@@ -13,6 +13,7 @@ import { MatchModal } from "./MatchModal";
 
 interface MatchSectionProps {
   isActive: boolean;
+  isDark?: boolean;
   currentUserName?: string;
   onMatchConfirmed: (response: SwipeResponse) => void;
   onOpenChatFromMatch: (conversationId?: string) => void;
@@ -22,6 +23,7 @@ const SWIPE_THRESHOLD_PX = 95;
 
 export function MatchSection({
   isActive,
+  isDark = false,
   currentUserName,
   onMatchConfirmed,
   onOpenChatFromMatch,
@@ -180,9 +182,15 @@ export function MatchSection({
   );
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 font-helvetica">
+    <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col items-center justify-center space-y-5 font-helvetica">
       {isMock && (
-        <div className="mx-auto max-w-md rounded-xl border border-[#E5E4DF] bg-[#F0F2F8]/80 px-4 py-2.5 text-center text-xs text-[#5C6066]">
+        <div
+          className={`mx-auto max-w-md rounded-xl border px-4 py-2.5 text-center text-xs ${
+            isDark
+              ? "border-white/15 bg-[#111111] text-white/80"
+              : "border-[#E5E4DF] bg-[#F0F2F8]/80 text-[#5C6066]"
+          }`}
+        >
           Showing local sample profiles for UI testing. Connect the Date² backend for live match discovery.
         </div>
       )}
@@ -206,18 +214,56 @@ export function MatchSection({
       {swipeError && <StatusBanner variant="error" message={swipeError} />}
 
       {loading ? (
-        <div className="space-y-4 rounded-[26px] border border-date2-border bg-date2-white p-6 shadow-indigoCard">
-          <div className="aspect-[4/3] w-full animate-pulse rounded-2xl bg-date2-surface" />
-          <div className="h-6 w-40 animate-pulse rounded-lg bg-date2-lavenderMist" />
-          <div className="h-4 w-full animate-pulse rounded-lg bg-date2-canvas" />
+        <div
+          className={`space-y-4 rounded-[26px] border p-6 ${
+            isDark
+              ? "border-white/15 bg-black"
+              : "border-date2-border bg-date2-white shadow-indigoCard"
+          }`}
+        >
+          <div
+            className={`aspect-[4/3] w-full animate-pulse rounded-2xl ${
+              isDark ? "bg-[#111111]" : "bg-date2-surface"
+            }`}
+          />
+          <div
+            className={`h-6 w-40 animate-pulse rounded-lg ${
+              isDark ? "bg-[#111111]" : "bg-date2-lavenderMist"
+            }`}
+          />
+          <div
+            className={`h-4 w-full animate-pulse rounded-lg ${
+              isDark ? "bg-[#111111]" : "bg-date2-canvas"
+            }`}
+          />
           <div className="flex gap-2">
-            <div className="h-7 w-20 animate-pulse rounded-full bg-date2-lavenderMist" />
-            <div className="h-7 w-24 animate-pulse rounded-full bg-date2-lavenderMist" />
+            <div
+              className={`h-7 w-20 animate-pulse rounded-full ${
+                isDark ? "bg-[#111111]" : "bg-date2-lavenderMist"
+              }`}
+            />
+            <div
+              className={`h-7 w-24 animate-pulse rounded-full ${
+                isDark ? "bg-[#111111]" : "bg-date2-lavenderMist"
+              }`}
+            />
           </div>
         </div>
       ) : !currentCandidate ? (
-        <div className="space-y-4 rounded-[26px] border border-date2-border bg-date2-white p-8 text-center shadow-indigoCard">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-date2-lavenderMist text-date2-deepIndigo">
+        <div
+          className={`space-y-4 rounded-[26px] border p-8 text-center ${
+            isDark
+              ? "border-white/15 bg-black"
+              : "border-date2-border bg-date2-white shadow-indigoCard"
+          }`}
+        >
+          <div
+            className={`mx-auto flex h-16 w-16 items-center justify-center rounded-full ${
+              isDark
+                ? "border border-white/15 bg-[#111111] text-white"
+                : "bg-date2-lavenderMist text-date2-deepIndigo"
+            }`}
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -230,10 +276,18 @@ export function MatchSection({
             </svg>
           </div>
           <div>
-            <h2 className="text-xl font-bold text-date2-ink">
+            <h2
+              className={`text-xl font-bold ${
+                isDark ? "text-white" : "text-date2-ink"
+              }`}
+            >
               You&apos;ve seen everyone for now!
             </h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-date2-slate">
+            <p
+              className={`mt-1.5 text-sm leading-relaxed ${
+                isDark ? "text-white/80" : "text-date2-slate"
+              }`}
+            >
               Check back soon or refresh your discovery deck to explore more
               compatible profiles.
             </p>
@@ -241,14 +295,18 @@ export function MatchSection({
           <button
             type="button"
             onClick={() => void loadDeck()}
-            className="inline-flex h-[48px] items-center justify-center rounded-[14px] bg-date2-midnight px-6 text-sm font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo"
+            className={`inline-flex h-[48px] items-center justify-center rounded-[14px] px-6 text-sm font-bold transition-colors ${
+              isDark
+                ? "border border-white/15 bg-white text-black hover:bg-white/90"
+                : "bg-date2-midnight text-date2-white shadow-indigoSoft hover:bg-date2-deepIndigo"
+            }`}
           >
             Refresh Deck
           </button>
         </div>
       ) : (
-        <div className="space-y-5">
-          {/* Interactive Draggable Candidate Profile Card (Stacked on mobile/tablet, Split 7/5 on lg+) */}
+        <div className="w-full min-w-0 space-y-5">
+          {/* Interactive Draggable Candidate Profile Card (Stacked on mobile, Split 7/5 on md+) */}
           <article
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -262,7 +320,11 @@ export function MatchSection({
                 ? "none"
                 : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className="relative mx-auto grid w-full max-w-5xl min-h-[540px] grid-cols-1 cursor-grab touch-pan-y select-none overflow-hidden rounded-3xl border border-[#E5E4DF] bg-white shadow-[0_8px_30px_rgba(20,22,25,0.04)] active:cursor-grabbing lg:h-[580px] lg:grid-cols-12"
+            className={`relative mx-auto grid w-full max-w-5xl xl:max-w-6xl min-h-[440px] sm:min-h-[500px] lg:h-[min(680px,calc(100dvh-145px))] min-w-0 grid-cols-1 md:grid-cols-12 cursor-grab touch-pan-y select-none overflow-hidden rounded-3xl border active:cursor-grabbing ${
+              isDark
+                ? "border-white/15 bg-black shadow-none"
+                : "border-[#E5E4DF] bg-white shadow-[0_8px_30px_rgba(20,22,25,0.04)]"
+            }`}
           >
             {/* Drag Direction Stamp Overlays */}
             {dragOffsetX > 35 && (
@@ -277,7 +339,13 @@ export function MatchSection({
             )}
 
             {/* LEFT COLUMN: Full-Bleed Photo Stage */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-date2-lavenderMist via-date2-paleLavender to-date2-softPeriwinkle/45 lg:col-span-7 lg:aspect-auto lg:h-full">
+            <div
+              className={`relative aspect-[4/3] w-full min-w-0 overflow-hidden md:col-span-7 md:aspect-auto md:h-full ${
+                isDark
+                  ? "bg-[#111111]"
+                  : "bg-gradient-to-br from-date2-lavenderMist via-date2-paleLavender to-date2-softPeriwinkle/45"
+              }`}
+            >
               {candidatePhotos.length > 1 && (
                 <div className="absolute inset-x-4 top-4 z-20 flex gap-1.5">
                   {candidatePhotos.map((_, idx) => (
@@ -301,12 +369,20 @@ export function MatchSection({
               )}
 
               {/* Top-right Verified Pill Badge */}
-              <div className="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-[#18191B] shadow-sm">
+              <div
+                className={`pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium shadow-sm ${
+                  isDark
+                    ? "border border-white/20 bg-black/70 text-white backdrop-blur-md"
+                    : "bg-white/95 text-[#18191B]"
+                }`}
+              >
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 20 20"
                   fill="currentColor"
-                  className="h-3.5 w-3.5 text-emerald-600"
+                  className={`h-3.5 w-3.5 ${
+                    isDark ? "text-emerald-400" : "text-emerald-600"
+                  }`}
                 >
                   <path
                     fillRule="evenodd"
@@ -325,8 +401,18 @@ export function MatchSection({
                   className="pointer-events-none h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-date2-midnight">
-                  <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white text-3xl font-bold shadow-indigoSoft">
+                <div
+                  className={`flex h-full w-full flex-col items-center justify-center gap-2 ${
+                    isDark ? "text-white" : "text-date2-midnight"
+                  }`}
+                >
+                  <span
+                    className={`flex h-24 w-24 items-center justify-center rounded-full text-3xl font-bold ${
+                      isDark
+                        ? "border border-white/15 bg-black text-white"
+                        : "bg-white shadow-indigoSoft"
+                    }`}
+                  >
                     {currentCandidate.name[0]?.toUpperCase() ?? "D"}
                   </span>
                 </div>
@@ -391,13 +477,19 @@ export function MatchSection({
             </div>
 
             {/* RIGHT COLUMN: Clean Bio, Interests & Swipe Controls */}
-            <div className="flex h-full flex-col justify-between bg-white p-6 sm:p-8 lg:col-span-5 lg:p-10">
+            <div
+              className={`flex h-full min-w-0 flex-col justify-between p-6 sm:p-8 md:col-span-5 lg:p-10 ${
+                isDark
+                  ? "border-t border-white/15 bg-black md:border-l md:border-t-0"
+                  : "bg-white"
+              }`}
+            >
               <div>
                 {currentCandidate.bio && (
                   <p
-                    className={`text-base font-normal leading-relaxed text-[#18191B] lg:text-lg ${
-                      showProfileDetails ? "" : "line-clamp-4"
-                    }`}
+                    className={`text-base font-normal leading-relaxed lg:text-lg ${
+                      isDark ? "text-white" : "text-[#18191B]"
+                    } ${showProfileDetails ? "" : "line-clamp-4"}`}
                   >
                     {currentCandidate.bio}
                   </p>
@@ -405,7 +497,11 @@ export function MatchSection({
 
                 {currentCandidate.interests.length > 0 && (
                   <div>
-                    <p className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wider text-[#5C6066]">
+                    <p
+                      className={`mb-3 mt-6 text-xs font-semibold uppercase tracking-wider ${
+                        isDark ? "text-white/80" : "text-[#5C6066]"
+                      }`}
+                    >
                       Interests
                     </p>
                     <div className="flex flex-wrap gap-2.5">
@@ -415,9 +511,13 @@ export function MatchSection({
                           <span
                             key={interest}
                             className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm ${
-                              isShared
-                                ? "bg-[#1E2246] font-semibold text-white"
-                                : "bg-[#EEF0FA] font-medium text-[#18191B]"
+                              isDark
+                                ? isShared
+                                  ? "bg-white font-semibold text-black"
+                                  : "border border-white/15 bg-[#111111] font-medium text-white/80"
+                                : isShared
+                                  ? "bg-[#1E2246] font-semibold text-white"
+                                  : "bg-[#EEF0FA] font-medium text-[#18191B]"
                             }`}
                           >
                             {isShared && <span aria-hidden="true">★</span>}
@@ -430,16 +530,42 @@ export function MatchSection({
                 )}
 
                 {showProfileDetails && (
-                  <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-[#E5E4DF] bg-[#F5F4F0] p-3.5 text-xs">
+                  <div
+                    className={`mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border p-3.5 text-xs ${
+                      isDark
+                        ? "border-white/15 bg-[#111111]"
+                        : "border-[#E5E4DF] bg-[#F5F4F0]"
+                    }`}
+                  >
                     <div>
-                      <p className="font-semibold text-[#5C6066]">Location</p>
-                      <p className="mt-0.5 font-bold text-[#18191B]">
+                      <p
+                        className={`font-semibold ${
+                          isDark ? "text-white/80" : "text-[#5C6066]"
+                        }`}
+                      >
+                        Location
+                      </p>
+                      <p
+                        className={`mt-0.5 font-bold ${
+                          isDark ? "text-white" : "text-[#18191B]"
+                        }`}
+                      >
                         {currentCandidate.location ?? "Nearby"}
                       </p>
                     </div>
                     <div>
-                      <p className="font-semibold text-[#5C6066]">Shared Vibes</p>
-                      <p className="mt-0.5 font-bold text-[#1E2246]">
+                      <p
+                        className={`font-semibold ${
+                          isDark ? "text-white/80" : "text-[#5C6066]"
+                        }`}
+                      >
+                        Shared Vibes
+                      </p>
+                      <p
+                        className={`mt-0.5 font-bold ${
+                          isDark ? "text-white" : "text-[#1E2246]"
+                        }`}
+                      >
                         {currentCandidate.sharedInterests?.length ?? 0} interests
                       </p>
                     </div>
@@ -456,7 +582,11 @@ export function MatchSection({
                     aria-label="Dislike profile (Left arrow)"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => void handleSwipe("DISLIKE")}
-                    className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EB6A5A] text-white shadow-md transition-all hover:scale-105 hover:bg-[#e05847] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#EB6A5A]/30 disabled:opacity-50"
+                    className={`flex h-14 w-14 items-center justify-center rounded-full text-white transition-all hover:scale-105 focus:outline-none focus-visible:ring-4 disabled:opacity-50 ${
+                      isDark
+                        ? "border border-white/15 bg-[#E05252] shadow-[0_4px_20px_rgba(224,82,82,0.3)] hover:bg-[#d14343] focus-visible:ring-[#E05252]/40"
+                        : "bg-[#EB6A5A] shadow-md hover:bg-[#e05847] focus-visible:ring-[#EB6A5A]/30"
+                    }`}
                   >
                     <svg
                       aria-hidden="true"
@@ -478,7 +608,11 @@ export function MatchSection({
                     aria-label="Like profile (Right arrow)"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => void handleSwipe("LIKE")}
-                    className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1E2246] text-white shadow-md transition-all hover:scale-105 hover:bg-[#151833] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1E2246]/30 disabled:opacity-50"
+                    className={`flex h-14 w-14 items-center justify-center rounded-full text-white transition-all hover:scale-105 focus:outline-none focus-visible:ring-4 disabled:opacity-50 ${
+                      isDark
+                        ? "border border-white/25 bg-[#1E2246] shadow-[0_4px_20px_rgba(30,34,70,0.5)] hover:bg-[#272c59] focus-visible:ring-white/25"
+                        : "bg-[#1E2246] shadow-md hover:bg-[#151833] focus-visible:ring-[#1E2246]/30"
+                    }`}
                   >
                     <svg
                       aria-hidden="true"
@@ -491,7 +625,11 @@ export function MatchSection({
                   </button>
                 </div>
 
-                <p className="mt-3 text-center text-xs text-[#5C6066]">
+                <p
+                  className={`mt-3 text-center text-xs ${
+                    isDark ? "text-white/80" : "text-[#5C6066]"
+                  }`}
+                >
                   Drag card or press ← to pass and → to like
                 </p>
               </div>

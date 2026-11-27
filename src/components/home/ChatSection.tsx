@@ -1638,10 +1638,10 @@ export function ChatSection({
                                   : isMine
                                     ? isLoveTheme
                                       ? "border border-white/30 bg-[#831843] text-white"
-                                      : "border border-white/30 bg-[#1E2246] text-white"
+                                      : "border border-white/30 bg-[#2E305F] text-white"
                                     : isLoveTheme
-                                      ? "border border-[#F472B6]/50 bg-white text-[#18191B]"
-                                      : "border border-[#E5E4DF] bg-white text-[#18191B]"
+                                      ? "border border-[#F472B6]/50 bg-white text-[#040515]"
+                                      : "border border-[#E2E5EF] bg-white text-[#040515]"
                               }`}
                             >
                               <button
@@ -1653,7 +1653,7 @@ export function ChatSection({
                                     ? "bg-white/20 text-white"
                                     : isLoveTheme
                                       ? "bg-[#BE185D] text-white"
-                                      : "bg-[#1E2246] text-white"
+                                      : "bg-[#2E305F] text-white"
                                 }`}
                               >
                                 {isPlaying ? "❚❚" : "▶"}
@@ -1673,8 +1673,8 @@ export function ChatSection({
                                             ? "animate-pulse bg-[#BE185D]"
                                             : "bg-[#BE185D]/80"
                                           : isPlaying
-                                            ? "animate-pulse bg-[#1E2246]"
-                                            : "bg-[#1E2246]/80"
+                                            ? "animate-pulse bg-[#2E305F]"
+                                            : "bg-[#2E305F]/80"
                                     }`}
                                   />
                                 ))}
@@ -1683,7 +1683,7 @@ export function ChatSection({
                                 className={`text-[11px] font-bold ${
                                   isMine || isVanishActive
                                     ? "text-white"
-                                    : "text-[#18191B]"
+                                    : "text-[#040515]"
                                 }`}
                               >
                                 {durLabel}
@@ -1739,7 +1739,7 @@ export function ChatSection({
                                               ? "#0F766E"
                                               : activeSavedTheme.id === "sunset_peach"
                                                 ? "#C2410C"
-                                                : "#1E2246",
+                                                : "#2E305F",
                                     color: "#FFFFFF",
                                   }
                                 : undefined
@@ -1747,13 +1747,13 @@ export function ChatSection({
                             className={`max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm sm:max-w-[70%] ${
                               isVanishActive
                                 ? isMine
-                                  ? "rounded-br-sm bg-[#4F46E5] text-white"
+                                  ? "rounded-br-sm bg-[#6463D7] text-white"
                                   : "rounded-bl-sm bg-[#22242A] text-white"
                                 : isMine
                                   ? "rounded-br-sm border border-black/10 text-white"
                                   : activeSavedTheme.id === "midnight_sky"
                                     ? "rounded-bl-sm border border-white/10 bg-[#1E293B] text-white"
-                                    : "rounded-bl-sm border border-black/10 bg-white text-[#18191B]"
+                                    : "rounded-bl-sm border border-[#E2E5EF] bg-white text-[#040515]"
                             }`}
                           >
                             {msg.content}

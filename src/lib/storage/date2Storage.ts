@@ -5,6 +5,7 @@ export const DATE2_STORAGE_KEYS = {
   profile: "date2_v1_profile",
   matches: "date2_v1_matches",
   chats: "date2_v1_chats",
+  theme: "date2_v1_theme",
 } as const;
 
 export function readDate2Storage<T>(key: string, fallback: T): T {

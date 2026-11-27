@@ -6,6 +6,7 @@ export type WebcamStatus =
   | "idle"
   | "requesting"
   | "active"
+  | "insecure-context"
   | "permission-denied"
   | "unavailable"
   | "error";
@@ -34,7 +35,7 @@ function mapMediaError(err: unknown): {
         return {
           status: "permission-denied",
           message:
-            "Camera access was denied. Enable camera permissions in your browser settings and try again.",
+            "Camera access was denied or blocked. Allow Camera in your browser site settings and click Retry Camera.",
         };
       case "NotFoundError":
       case "DevicesNotFoundError":
@@ -42,14 +43,14 @@ function mapMediaError(err: unknown): {
         return {
           status: "unavailable",
           message:
-            "No compatible camera was found on this device. Connect a webcam or switch devices to continue.",
+            "No compatible camera was found on this device. Connect a webcam or check your OS camera settings, then click Retry Camera.",
         };
       case "NotReadableError":
       case "TrackStartError":
         return {
           status: "error",
           message:
-            "Your camera is currently in use by another application. Close other camera apps and retry.",
+            "Your camera is currently busy or in use by another application. Close other camera apps and click Retry Camera.",
         };
       default:
         return {
@@ -93,6 +94,14 @@ export function useWebcam(): UseWebcamResult {
     async (facingMode: "user" | "environment" = "user"): Promise<boolean> => {
       stopCamera();
 
+      if (typeof window !== "undefined" && !window.isSecureContext) {
+        setStatus("insecure-context");
+        setErrorMessage(
+          "Browser camera access requires a secure context (https://, localhost, or 127.0.0.1). Open this page on localhost or HTTPS and click Retry Camera."
+        );
+        return false;
+      }
+
       if (
         typeof navigator === "undefined" ||
         !navigator.mediaDevices ||
@@ -100,7 +109,7 @@ export function useWebcam(): UseWebcamResult {
       ) {
         setStatus("unavailable");
         setErrorMessage(
-          "Camera capture is not supported in this browser or requires a secure HTTPS connection."
+          "Camera capture is not supported in this browser or no media device API is available."
         );
         return false;
       }
@@ -109,14 +118,29 @@ export function useWebcam(): UseWebcamResult {
       setErrorMessage(null);
 
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: {
-            facingMode: { ideal: facingMode },
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
-          },
-          audio: false,
-        });
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              facingMode: { ideal: facingMode },
+              width: { ideal: 1280 },
+              height: { ideal: 720 },
+            },
+            audio: false,
+          });
+        } catch (constraintErr) {
+          if (
+            constraintErr instanceof DOMException &&
+            constraintErr.name === "OverconstrainedError"
+          ) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              video: true,
+              audio: false,
+            });
+          } else {
+            throw constraintErr;
+          }
+        }
 
         // Prevent leaked camera stream if component unmounted during permission prompt
         if (!isMountedRef.current) {

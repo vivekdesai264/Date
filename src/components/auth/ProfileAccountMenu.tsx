@@ -17,12 +17,16 @@ interface ProfileAccountMenuProps {
   username?: string;
   showHomeLink?: boolean;
   theme?: "brand" | "date2";
+  isDark?: boolean;
+  menuPlacement?: "bottom-right" | "top-left";
 }
 
 export function ProfileAccountMenu({
   username,
   showHomeLink = false,
   theme = "brand",
+  isDark = false,
+  menuPlacement = "bottom-right",
 }: ProfileAccountMenuProps) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -94,21 +98,35 @@ export function ProfileAccountMenu({
           aria-haspopup="menu"
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((prev) => !prev)}
-          className={
-            theme === "date2"
-              ? "inline-flex items-center gap-2 rounded-full border border-date2-border bg-date2-white py-1 pl-1 pr-3 font-helvetica text-xs font-bold text-date2-ink shadow-sm transition-colors hover:bg-date2-lavenderMist focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
-              : "inline-flex items-center gap-2 rounded-full border border-brand-border bg-white py-1 pl-1 pr-3 text-xs font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-ice focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-mint/30"
-          }
+          className={`${
+            menuPlacement === "top-left"
+              ? "w-full justify-center lg:justify-between "
+              : ""
+          }${
+            isDark
+              ? "inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111111] py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-white shadow-sm transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
+              : theme === "date2"
+                ? "inline-flex items-center gap-2 rounded-full border border-date2-border bg-date2-white py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-date2-ink shadow-sm transition-colors hover:bg-date2-lavenderMist focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+                : "inline-flex items-center gap-2 rounded-full border border-brand-border bg-white py-1 pl-1 pr-3 text-xs font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-ice focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-mint/30"
+          }`}
         >
           <ProfileAvatar name={username ?? "Date²"} photoUrl={mainPhotoUrl} size="sm" />
-          <span className="hidden sm:inline">
+          <span
+            className={
+              menuPlacement === "top-left"
+                ? "hidden max-w-[120px] truncate lg:inline"
+                : "hidden max-w-[140px] truncate min-[400px]:inline"
+            }
+          >
             {username ? `@${username}` : "Account"}
           </span>
           <svg
             aria-hidden="true"
             viewBox="0 0 20 20"
             fill="currentColor"
-            className={`h-4 w-4 text-brand-muted transition-transform ${
+            className={`h-4 w-4 transition-transform ${
+              menuPlacement === "top-left" ? "hidden lg:block " : ""
+            }${isDark ? "text-white/80" : "text-brand-muted"} ${
               menuOpen ? "rotate-180" : ""
             }`}
           >
@@ -124,12 +142,34 @@ export function ProfileAccountMenu({
           <div
             role="menu"
             aria-label="Account menu"
-            className="absolute right-0 z-40 mt-2 w-56 rounded-2xl border border-brand-border bg-white p-1.5 shadow-card"
+            className={`absolute z-40 w-56 rounded-2xl border p-1.5 shadow-card ${
+              menuPlacement === "top-left"
+                ? "bottom-full left-0 mb-2"
+                : "right-0 mt-2"
+            } ${
+              isDark
+                ? "border-white/15 bg-black text-white"
+                : "border-brand-border bg-white"
+            }`}
           >
             {username && (
-              <div className="border-b border-brand-border/70 px-3 py-2">
-                <p className="text-[11px] text-brand-muted">Signed in as</p>
-                <p className="truncate text-xs font-bold text-brand-ink">
+              <div
+                className={`border-b px-3 py-2 ${
+                  isDark ? "border-white/15" : "border-brand-border/70"
+                }`}
+              >
+                <p
+                  className={`text-[11px] ${
+                    isDark ? "text-white/80" : "text-brand-muted"
+                  }`}
+                >
+                  Signed in as
+                </p>
+                <p
+                  className={`truncate text-xs font-bold ${
+                    isDark ? "text-white" : "text-brand-ink"
+                  }`}
+                >
                   @{username}
                 </p>
               </div>
@@ -141,7 +181,11 @@ export function ProfileAccountMenu({
                   href="/home"
                   role="menuitem"
                   onClick={() => setMenuOpen(false)}
-                  className="block rounded-xl px-3 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice"
+                  className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                    isDark
+                      ? "text-white hover:bg-[#111111]"
+                      : "text-brand-ink hover:bg-brand-ice"
+                  }`}
                 >
                   Home Dashboard
                 </Link>
@@ -150,7 +194,11 @@ export function ProfileAccountMenu({
                 href="/onboarding/personal-info"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-xl px-3 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice"
+                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                  isDark
+                    ? "text-white hover:bg-[#111111]"
+                    : "text-brand-ink hover:bg-brand-ice"
+                }`}
               >
                 Edit Profile &amp; Photos
               </Link>
@@ -158,7 +206,11 @@ export function ProfileAccountMenu({
                 href="/security-check/status"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
-                className="block rounded-xl px-3 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice"
+                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
+                  isDark
+                    ? "text-white hover:bg-[#111111]"
+                    : "text-brand-ink hover:bg-brand-ice"
+                }`}
               >
                 Account Verification Status
               </Link>
@@ -172,14 +224,22 @@ export function ProfileAccountMenu({
                     clearAllDate2Storage();
                     window.location.href = "/register";
                   }}
-                  className="block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-date2-slate transition-colors hover:bg-date2-surface hover:text-date2-ink"
+                  className={`block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                    isDark
+                      ? "text-white/80 hover:bg-[#111111] hover:text-white"
+                      : "text-date2-slate hover:bg-date2-surface hover:text-date2-ink"
+                  }`}
                 >
                   Reset Demo Data
                 </button>
               )}
             </div>
 
-            <div className="border-t border-brand-border/70 pt-1">
+            <div
+              className={`border-t pt-1 ${
+                isDark ? "border-white/15" : "border-brand-border/70"
+              }`}
+            >
               <button
                 type="button"
                 role="menuitem"
@@ -188,7 +248,11 @@ export function ProfileAccountMenu({
                   setLogoutError(null);
                   setConfirmOpen(true);
                 }}
-                className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50"
+                className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                  isDark
+                    ? "text-[#E05252] hover:bg-[#111111]"
+                    : "text-rose-700 hover:bg-rose-50"
+                }`}
               >
                 <span>Logout</span>
                 <svg

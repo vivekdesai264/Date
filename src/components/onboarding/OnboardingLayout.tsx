@@ -24,8 +24,8 @@ export function OnboardingLayout({
   const progressPercent = Math.round((currentStep / ONBOARDING_STEPS.length) * 100);
 
   return (
-    <div className="date2-auth-backdrop relative flex min-h-screen flex-col px-4 py-6 font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
-      <header className="mx-auto flex w-full max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
+      <header className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/onboarding/personal-info"
           className="inline-flex w-fit items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
@@ -95,7 +95,7 @@ export function OnboardingLayout({
         </div>
       </div>
 
-      <main className="mx-auto my-6 w-full max-w-6xl flex-1 sm:my-7">
+      <main className="mx-auto my-6 w-full max-w-6xl flex-1 min-w-0 sm:my-7">
         {children}
       </main>
     </div>

@@ -23,7 +23,7 @@ export function AuthLayout({
   return (
     <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
       {/* Top Bar */}
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
+      <header className="flex w-full items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {backHref && (
             <Link
@@ -59,10 +59,10 @@ export function AuthLayout({
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto my-6 flex w-full max-w-5xl flex-1 items-center justify-center sm:my-8">
-        <div className="grid w-full items-center gap-8 lg:grid-cols-12 lg:gap-12">
+      <main className="mx-auto my-6 flex w-full max-w-5xl flex-1 min-w-0 items-center justify-center sm:my-8">
+        <div className="grid w-full min-w-0 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Desktop Brand Panel mirroring Date² Welcome Hero */}
-          <aside className="hidden lg:col-span-5 lg:flex lg:flex-col">
+          <aside className="hidden min-w-0 lg:col-span-5 lg:flex lg:flex-col">
             <div className="overflow-hidden rounded-[24px] border border-date2-border bg-date2-white p-8 shadow-indigoCard">
               <div className="rounded-2xl bg-date2-midnight p-6 text-date2-white shadow-indigoSoft">
                 <Date2Logo height={34} showContainer={false} className="mb-4" />

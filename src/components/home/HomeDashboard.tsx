@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Date2Logo } from "@/components/auth/Date2Logo";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { registerLogoutCleanup } from "@/lib/auth/sessionCleanup";
+import { DATE2_STORAGE_KEYS } from "@/lib/storage/date2Storage";
 import type { AuthUser } from "@/services/auth/types";
 import {
   ChatServiceError,
@@ -18,6 +19,7 @@ import {
 } from "@/services/chat/chatService";
 import { clearMockEphemeralMessages } from "@/services/chat/mockChatService";
 import { ChatSection } from "./ChatSection";
+import { FloatingMessagesWidget } from "./FloatingMessagesWidget";
 import { GameSection } from "./GameSection";
 import { MatchSection } from "./MatchSection";
 import {
@@ -59,6 +61,34 @@ function mergeIncomingMessage(
 
 export function HomeDashboard({ user }: HomeDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>("match");
+  const [isBlackMode, setIsBlackMode] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(DATE2_STORAGE_KEYS.theme);
+      const isBlack = saved === "black" || saved === "dark";
+      setIsBlackMode(isBlack);
+      document.documentElement.classList.toggle("dark", isBlack);
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  const handleToggleBlackMode = useCallback(() => {
+    setIsBlackMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(
+          DATE2_STORAGE_KEYS.theme,
+          next ? "black" : "light"
+        );
+        document.documentElement.classList.toggle("dark", next);
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
+  }, []);
 
   // Shared Chat & Match-derived Conversations State
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
@@ -571,73 +601,310 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
 
   return (
     <div
-      className={`date2-auth-backdrop relative flex flex-col overflow-x-hidden font-helvetica text-date2-ink ${
+      className={`relative flex min-w-0 flex-col md:flex-row overflow-x-hidden font-helvetica transition-colors duration-200 ${
+        isBlackMode
+          ? "bg-black text-white"
+          : "date2-auth-backdrop text-date2-ink"
+      } ${
         activeTab === "chat"
-          ? "h-[100dvh] max-h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0"
-          : "min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-6"
+          ? "h-[100dvh] max-h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
+          : "min-h-[100dvh] pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0"
       }`}
     >
-      {/* Persistent Date² Dashboard Header */}
-      <header className="sticky top-0 z-30 shrink-0 border-b border-date2-border bg-date2-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-3 sm:h-16 sm:px-6">
+      {/* Left-Side Vertical Navigation Rail (Desktop & Tablet md+) */}
+      <aside
+        aria-label="Primary sidebar navigation"
+        className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[80px] lg:w-[220px] shrink-0 flex-col justify-between border-r py-5 px-3 backdrop-blur transition-colors duration-200 ${
+          isBlackMode
+            ? "border-white/15 bg-black/95 text-white"
+            : "border-[#E5E4DF] bg-white/95 text-date2-ink"
+        }`}
+      >
+        {/* Top Brand Mark */}
+        <div className="flex w-full items-center justify-center lg:justify-start">
           <Link
             href="/home"
-            className="inline-flex items-center rounded-xl py-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="inline-flex items-center rounded-xl px-1 py-1 lg:px-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
           >
             <Date2Logo height={24} showContainer={false} />
           </Link>
+        </div>
 
-          {/* Desktop & Tablet Primary Navigation */}
-          <nav
-            aria-label="Dashboard sections"
-            className="hidden items-center gap-1 rounded-2xl border border-date2-border bg-date2-canvas p-1 sm:flex"
-          >
-            {tabs.map((tab) => {
-              const isActive = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => {
-                    setActiveTab(tab.id);
-                    if (tab.id === "chat" && selectedConversationId) {
-                      handleSelectConversation(selectedConversationId);
-                    }
-                  }}
-                  className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
-                    isActive
+        {/* Centered Navigation Items (Match, Chat, Game) */}
+        <nav
+          aria-label="Sidebar sections"
+          className="flex w-full flex-1 flex-col items-center justify-center gap-3"
+        >
+          {tabs.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={`rail-${tab.id}`}
+                type="button"
+                aria-current={isActive ? "page" : undefined}
+                aria-label={tab.label}
+                title={tab.label}
+                onClick={() => {
+                  setActiveTab(tab.id);
+                  if (tab.id === "chat" && selectedConversationId) {
+                    handleSelectConversation(selectedConversationId);
+                  }
+                }}
+                className={`relative flex h-11 w-11 items-center justify-center rounded-xl text-sm font-semibold transition-colors lg:h-11 lg:w-full lg:justify-between lg:px-4 ${
+                  isBlackMode
+                    ? isActive
+                      ? "bg-white text-black shadow-sm"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                    : isActive
                       ? "bg-date2-midnight text-date2-white shadow-sm"
                       : "text-date2-slate hover:bg-date2-lavenderMist hover:text-date2-midnight"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  {tab.badge !== undefined && tab.badge > 0 && (
+                }`}
+              >
+                <span className="inline-flex items-center justify-center gap-3 lg:justify-start">
+                  {tab.id === "match" && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill={isActive ? "currentColor" : "none"}
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      className="h-5 w-5 shrink-0"
+                    >
+                      <path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" />
+                    </svg>
+                  )}
+                  {tab.id === "chat" && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 shrink-0"
+                    >
+                      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
+                    </svg>
+                  )}
+                  {tab.id === "game" && (
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 shrink-0"
+                    >
+                      <line x1="6" x2="10" y1="12" y2="12" />
+                      <line x1="8" x2="8" y1="10" y2="14" />
+                      <line x1="15" x2="15.01" y1="13" y2="13" />
+                      <line x1="18" x2="18.01" y1="11" y2="11" />
+                      <rect width="20" height="12" x="2" y="6" rx="2" />
+                    </svg>
+                  )}
+                  <span className="hidden lg:inline">{tab.label}</span>
+                </span>
+
+                {tab.badge !== undefined && tab.badge > 0 && (
+                  <>
                     <span
-                      className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
-                        isActive
-                          ? "bg-date2-limeMark text-date2-midnight"
+                      className={`hidden h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold lg:inline-flex ${
+                        isBlackMode
+                          ? isActive
+                            ? "bg-[#1E2246] text-white"
+                            : "bg-white text-black"
+                          : isActive
+                            ? "bg-date2-limeMark text-date2-midnight"
+                            : "bg-date2-midnight text-date2-white"
+                      }`}
+                    >
+                      {tab.badge}
+                    </span>
+                    <span
+                      className={`absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold lg:hidden ${
+                        isBlackMode
+                          ? "bg-white text-black"
                           : "bg-date2-midnight text-date2-white"
                       }`}
                     >
                       {tab.badge}
                     </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
+                  </>
+                )}
+              </button>
+            );
+          })}
+        </nav>
 
-          {/* User Profile & Logout Menu */}
-          <ProfileAccountMenu username={user?.username} theme="date2" />
+        {/* Bottom Section: Theme Toggle + Compact Profile Menu */}
+        <div
+          className={`flex w-full flex-col items-center gap-2.5 border-t pt-3 ${
+            isBlackMode ? "border-white/15" : "border-[#E5E4DF]"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={handleToggleBlackMode}
+            aria-label={
+              isBlackMode ? "Switch to Light Mode" : "Switch to True Black Mode"
+            }
+            aria-pressed={isBlackMode}
+            title={isBlackMode ? "Switch to Light Mode" : "Switch to True Black Mode"}
+            className={`flex h-11 w-11 items-center justify-center gap-3 rounded-xl border text-xs font-semibold transition-colors lg:h-11 lg:w-full lg:justify-start lg:px-4 ${
+              isBlackMode
+                ? "border-white/15 bg-[#111111] text-white hover:bg-white/10"
+                : "border-date2-border bg-date2-canvas text-date2-ink hover:bg-date2-lavenderMist"
+            }`}
+          >
+            {isBlackMode ? (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5 shrink-0"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2" />
+                <path d="M12 20v2" />
+                <path d="m4.93 4.93 1.41 1.41" />
+                <path d="m17.66 17.66 1.41 1.41" />
+                <path d="M2 12h2" />
+                <path d="M20 12h2" />
+                <path d="m6.34 17.66-1.41 1.41" />
+                <path d="m19.07 4.93-1.41 1.41" />
+              </svg>
+            ) : (
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5 shrink-0"
+              >
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
+            <span className="hidden lg:inline">
+              {isBlackMode ? "Light Mode" : "True Black"}
+            </span>
+          </button>
+
+          <ProfileAccountMenu
+            username={user?.username}
+            theme="date2"
+            isDark={isBlackMode}
+            menuPlacement="top-left"
+          />
+        </div>
+      </aside>
+
+      {/* Mobile Top Header (< 768px) */}
+      <header
+        className={`sticky top-0 z-30 w-full shrink-0 border-b pt-[env(safe-area-inset-top)] backdrop-blur transition-colors duration-200 md:hidden ${
+          isBlackMode
+            ? "border-white/15 bg-black/95"
+            : "border-[#E5E4DF] bg-white/95"
+        }`}
+      >
+        <div className="flex h-14 w-full items-center justify-between gap-2 px-3 sm:px-6">
+          {/* Far Left: DaTe² Logo */}
+          <Link
+            href="/home"
+            className="inline-flex shrink-0 items-center rounded-xl py-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+          >
+            <Date2Logo height={24} showContainer={false} />
+          </Link>
+
+          {/* Far Right: Theme Toggle & User Profile Pill */}
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={handleToggleBlackMode}
+              aria-label={
+                isBlackMode
+                  ? "Switch to Light Mode"
+                  : "Switch to True Black Mode"
+              }
+              aria-pressed={isBlackMode}
+              title={
+                isBlackMode
+                  ? "Switch to Light Mode"
+                  : "Switch to True Black Mode"
+              }
+              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm transition-colors focus:outline-none focus-visible:ring-4 ${
+                isBlackMode
+                  ? "border-white/15 bg-[#111111] text-white hover:bg-white/10 focus-visible:ring-white/20"
+                  : "border-date2-border bg-date2-white text-date2-ink hover:bg-date2-lavenderMist focus-visible:ring-date2-paleLavender"
+              }`}
+            >
+              {isBlackMode ? (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <circle cx="12" cy="12" r="4" />
+                  <path d="M12 2v2" />
+                  <path d="M12 20v2" />
+                  <path d="m4.93 4.93 1.41 1.41" />
+                  <path d="m17.66 17.66 1.41 1.41" />
+                  <path d="M2 12h2" />
+                  <path d="M20 12h2" />
+                  <path d="m6.34 17.66-1.41 1.41" />
+                  <path d="m19.07 4.93-1.41 1.41" />
+                </svg>
+              ) : (
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-4 w-4"
+                >
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                </svg>
+              )}
+            </button>
+
+            <ProfileAccountMenu
+              username={user?.username}
+              theme="date2"
+              isDark={isBlackMode}
+            />
+          </div>
         </div>
       </header>
 
       {/* Main Content Area (All 3 panels remain mounted to preserve state across tabs) */}
-      <main className="mx-auto flex w-full max-w-6xl flex-1 min-h-0 flex-col px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5">
-        <div className={activeTab === "match" ? "block" : "hidden"}>
+      <main className="mx-auto flex w-full max-w-7xl flex-1 min-h-0 min-w-0 flex-col px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5 lg:px-10">
+        <div
+          className={
+            activeTab === "match"
+              ? "flex flex-1 min-h-0 min-w-0 w-full items-center justify-center px-3 py-3 sm:px-6 sm:py-5 lg:px-10"
+              : "hidden"
+          }
+        >
           <MatchSection
             isActive={activeTab === "match"}
+            isDark={isBlackMode}
             currentUserName={user?.username ?? "You"}
             onMatchConfirmed={() => {
               loadConversations();
@@ -655,7 +922,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         <div
           className={
             activeTab === "chat"
-              ? "flex flex-1 min-h-0 flex-col"
+              ? "flex flex-1 min-h-0 min-w-0 flex-col"
               : "hidden"
           }
         >
@@ -703,7 +970,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           />
         </div>
 
-        <div className={activeTab === "game" ? "block" : "hidden"}>
+        <div className={activeTab === "game" ? "block min-w-0" : "hidden"}>
           <GameSection
             conversations={conversations}
             selectedConversationId={selectedConversationId}
@@ -724,7 +991,11 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       {/* Responsive Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile dashboard sections"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-date2-border bg-date2-white/95 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden"
+        className={`fixed inset-x-0 bottom-0 z-30 border-t px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden ${
+          isBlackMode
+            ? "border-white/15 bg-black/95"
+            : "border-date2-border bg-date2-white/95"
+        }`}
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
           {tabs.map((tab) => {
@@ -741,14 +1012,26 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                   }
                 }}
                 className={`relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-colors ${
-                  isActive
-                    ? "bg-date2-midnight text-date2-white"
-                    : "text-date2-slate hover:bg-date2-lavenderMist"
+                  isBlackMode
+                    ? isActive
+                      ? "bg-white text-black"
+                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                    : isActive
+                      ? "bg-date2-midnight text-date2-white"
+                      : "text-date2-slate hover:bg-date2-lavenderMist"
                 }`}
               >
                 <span>{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span className="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-date2-limeMark px-1 text-[10px] font-bold text-date2-midnight">
+                  <span
+                    className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
+                      isBlackMode
+                        ? isActive
+                          ? "bg-[#1E2246] text-white"
+                          : "bg-white text-black"
+                        : "bg-date2-limeMark text-date2-midnight"
+                    }`}
+                  >
                     {tab.badge}
                   </span>
                 )}
@@ -757,6 +1040,25 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           })}
         </div>
       </nav>
+
+      {/* Floating Bottom-Right Messages Pill & Drawer (on Match / Game tabs) */}
+      {activeTab !== "chat" && (
+        <FloatingMessagesWidget
+          conversations={conversations}
+          isDark={isBlackMode}
+          onOpenConversation={(convId) => {
+            handleSelectConversation(convId);
+            setActiveTab("chat");
+          }}
+          onOpenFullChat={() => {
+            if (selectedConversationId) {
+              handleSelectConversation(selectedConversationId);
+            }
+            setActiveTab("chat");
+          }}
+          onGoToMatch={() => setActiveTab("match")}
+        />
+      )}
 
       {/* Incoming Call Consent Modal */}
       <IncomingCallPrompt

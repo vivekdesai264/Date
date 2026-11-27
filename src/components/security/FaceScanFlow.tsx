@@ -270,18 +270,25 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
   }
 
   if (stage === "permission-error") {
-    const unavailable = webcam.status === "unavailable";
+    const isInsecureContext = webcam.status === "insecure-context";
+    const isPermissionDenied = webcam.status === "permission-denied";
+    const isUnavailable = webcam.status === "unavailable";
+
+    const bannerTitle = isInsecureContext
+      ? "Secure Context Required (HTTPS or Localhost)"
+      : isPermissionDenied
+        ? "Camera Permission Required"
+        : isUnavailable
+          ? "Camera Hardware Unavailable"
+          : "Camera In Use or Unavailable";
+
     return (
       <div className="space-y-5 font-helvetica">
         <VerificationStatusBadge status="CAMERA_PERMISSION_REQUIRED" />
 
         <StatusBanner
           variant="warning"
-          title={
-            unavailable
-              ? "Camera Hardware Unavailable"
-              : "Camera Access Required"
-          }
+          title={bannerTitle}
           message={
             webcam.errorMessage ??
             "To run live liveness checks without storing photos, Date² requires front camera permission."
@@ -290,35 +297,64 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
 
         <div className="space-y-3 rounded-[16px] border border-date2-border bg-date2-surface p-5 text-sm">
           <h2 className="font-bold text-date2-ink">
-            How to enable camera access
+            {isInsecureContext
+              ? "How to fix secure context access"
+              : isPermissionDenied
+                ? "How to allow camera permissions"
+                : "How to troubleshoot your camera"}
           </h2>
-          <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
-            <li>
-              Click the camera or lock icon in your browser&apos;s address bar.
-            </li>
-            <li>
-              Set <strong>Camera</strong> permission to <strong>Allow</strong>{" "}
-              for this site.
-            </li>
-            <li>
-              Ensure no other video call or camera app is locking the webcam,
-              then click{" "}
-              <strong>
-                {unavailable ? "Retry Camera" : "Retry Webcam Permission"}
-              </strong>
-              .
-            </li>
-          </ol>
+          {isInsecureContext ? (
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
+              <li>
+                Open this page using <strong>http://localhost:3000</strong>,{" "}
+                <strong>http://127.0.0.1:3000</strong>, or an{" "}
+                <strong>https://</strong> URL (browsers block camera APIs on
+                insecure LAN IPs).
+              </li>
+              <li>
+                Once on a secure URL, click <strong>Retry Camera</strong> below.
+              </li>
+            </ol>
+          ) : isPermissionDenied ? (
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
+              <li>
+                Click the camera or lock icon in your browser&apos;s address bar.
+              </li>
+              <li>
+                Set <strong>Camera</strong> permission to <strong>Allow</strong>{" "}
+                for this site.
+              </li>
+              <li>
+                Click <strong>Retry Camera</strong> below to request a fresh
+                video stream.
+              </li>
+            </ol>
+          ) : (
+            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
+              <li>
+                Ensure a webcam is connected and enabled in your device&apos;s
+                OS privacy settings.
+              </li>
+              <li>
+                Close any other video call, tab, or camera app that may be
+                locking the camera.
+              </li>
+              <li>
+                Click <strong>Retry Camera</strong> below, or return to the
+                Security Check overview.
+              </li>
+            </ol>
+          )}
         </div>
 
         <div className="flex flex-col gap-3 sm:flex-row">
           <SubmitButton type="button" onClick={() => void handleStartScan()}>
-            {unavailable ? "Retry Camera" : "Retry Webcam Permission"}
+            Retry Camera
           </SubmitButton>
           <SubmitButton
             type="button"
             variant="secondary"
-            onClick={() => setStage("intro")}
+            onClick={handleCancelCamera}
           >
             Back to Security Check
           </SubmitButton>

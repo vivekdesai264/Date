@@ -21,7 +21,7 @@ export function SecurityLayout({
   return (
     <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
       {/* Minimal Top Bar: Left Logo + Right Account Pill */}
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
+      <header className="flex w-full items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {backHref && (
             <Link
@@ -56,10 +56,10 @@ export function SecurityLayout({
       </header>
 
       {/* Main Content Container */}
-      <main className="mx-auto my-6 flex w-full max-w-4xl flex-1 items-start justify-center sm:my-8">
+      <main className="mx-auto my-6 flex w-full max-w-4xl flex-1 min-w-0 items-start justify-center sm:my-8">
         <section
           aria-labelledby="security-page-title"
-          className="w-full rounded-[24px] border border-date2-border bg-date2-white p-5 shadow-indigoCard sm:p-8"
+          className="w-full min-w-0 rounded-[24px] border border-date2-border bg-date2-white p-5 shadow-indigoCard sm:p-8"
         >
           <div className="border-b border-date2-border pb-5">
             <h1
