@@ -21,7 +21,7 @@ export function AuthLayout({
   backHref = "/welcome",
 }: AuthLayoutProps) {
   return (
-    <div className="date2-auth-backdrop relative flex min-h-screen flex-col px-4 py-6 font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
+    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
       {/* Top Bar */}
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -29,7 +29,7 @@ export function AuthLayout({
             <Link
               href={backHref}
               aria-label="Go back"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-date2-border bg-date2-white text-date2-charcoal shadow-sm transition-colors hover:bg-date2-lavenderMist hover:text-date2-midnight focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-date2-border bg-date2-white text-date2-charcoal shadow-sm transition-colors hover:bg-date2-lavenderMist hover:text-date2-midnight focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
             >
               <svg
                 aria-hidden="true"
@@ -56,10 +56,6 @@ export function AuthLayout({
             </span>
           </Link>
         </div>
-
-        <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-3 py-1 text-xs font-bold text-date2-midnight">
-          Date²
-        </span>
       </header>
 
       {/* Main Content */}
@@ -136,7 +132,7 @@ export function AuthLayout({
           {/* Primary Auth Card */}
           <section
             aria-labelledby="auth-page-title"
-            className="mx-auto w-full max-w-md lg:col-span-7 lg:max-w-lg"
+            className="mx-auto w-full max-w-lg lg:col-span-7"
           >
             <div className="rounded-[24px] border border-date2-border bg-date2-white p-6 shadow-indigoCard sm:p-8">
               <h1

@@ -27,6 +27,7 @@ export interface PersonalInfoPayload {
   interestedIn: DiscoveryPreferenceId[];
   interests: string[];
   visibility: ProfileVisibilitySettings;
+  photos?: string[];
   completeOnboarding?: boolean;
 }
 

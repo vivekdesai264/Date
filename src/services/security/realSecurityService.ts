@@ -4,10 +4,18 @@ import { AuthServiceError } from "@/services/auth/types";
 import { SECURITY_ENDPOINTS } from "./endpoints";
 import {
   SecurityServiceError,
+  type DigiLockerExchangeRequest,
+  type DigiLockerExchangeResponse,
+  type DigiLockerInitiateRequest,
+  type DigiLockerInitiateResponse,
   type DocumentVerifyRequest,
   type DocumentVerifyResponse,
   type FaceScanSubmitRequest,
   type FaceScanSubmitResponse,
+  type GlobalIdCompleteRequest,
+  type GlobalIdCompleteResponse,
+  type GlobalIdInitiateRequest,
+  type GlobalIdInitiateResponse,
   type KycStatusResponse,
   type SecurityService,
 } from "./types";
@@ -185,6 +193,106 @@ export const realSecurityService: SecurityService = {
       throw new SecurityServiceError(
         "Unable to fetch verification status right now.",
         { status: 0, code: "STATUS_FETCH_ERROR" }
+      );
+    }
+  },
+
+  async initiateDigiLocker(
+    payload: DigiLockerInitiateRequest
+  ): Promise<DigiLockerInitiateResponse> {
+    try {
+      return await authHttpRequest<DigiLockerInitiateResponse>(
+        SECURITY_ENDPOINTS.digilockerInitiate,
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+    } catch (err) {
+      if (err instanceof AuthServiceError) {
+        throw new SecurityServiceError(err.message, {
+          status: err.status,
+          code: err.code,
+        });
+      }
+      throw new SecurityServiceError(
+        "Unable to start DigiLocker authorization right now.",
+        { status: 0, code: "DIGILOCKER_INITIATE_ERROR" }
+      );
+    }
+  },
+
+  async exchangeDigiLocker(
+    payload: DigiLockerExchangeRequest
+  ): Promise<DigiLockerExchangeResponse> {
+    try {
+      return await authHttpRequest<DigiLockerExchangeResponse>(
+        SECURITY_ENDPOINTS.digilockerExchange,
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+    } catch (err) {
+      if (err instanceof AuthServiceError) {
+        throw new SecurityServiceError(err.message, {
+          status: err.status,
+          code: err.code,
+        });
+      }
+      throw new SecurityServiceError(
+        "Unable to complete DigiLocker verification. Please try again.",
+        { status: 0, code: "DIGILOCKER_EXCHANGE_ERROR" }
+      );
+    }
+  },
+
+  async initiateGlobalId(
+    payload: GlobalIdInitiateRequest
+  ): Promise<GlobalIdInitiateResponse> {
+    try {
+      return await authHttpRequest<GlobalIdInitiateResponse>(
+        SECURITY_ENDPOINTS.globalIdInitiate,
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+    } catch (err) {
+      if (err instanceof AuthServiceError) {
+        throw new SecurityServiceError(err.message, {
+          status: err.status,
+          code: err.code,
+        });
+      }
+      throw new SecurityServiceError(
+        "Unable to start Global ID verification right now.",
+        { status: 0, code: "GLOBAL_ID_INITIATE_ERROR" }
+      );
+    }
+  },
+
+  async completeGlobalId(
+    payload: GlobalIdCompleteRequest
+  ): Promise<GlobalIdCompleteResponse> {
+    try {
+      return await authHttpRequest<GlobalIdCompleteResponse>(
+        SECURITY_ENDPOINTS.globalIdComplete,
+        {
+          method: "POST",
+          body: payload,
+        }
+      );
+    } catch (err) {
+      if (err instanceof AuthServiceError) {
+        throw new SecurityServiceError(err.message, {
+          status: err.status,
+          code: err.code,
+        });
+      }
+      throw new SecurityServiceError(
+        "Unable to complete Global ID verification. Please try again.",
+        { status: 0, code: "GLOBAL_ID_COMPLETE_ERROR" }
       );
     }
   },

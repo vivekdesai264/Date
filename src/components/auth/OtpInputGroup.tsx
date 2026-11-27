@@ -136,7 +136,7 @@ export function OtpInputGroup({
     <div
       role="group"
       aria-label="Six-digit verification code"
-      className="grid grid-cols-6 gap-2 sm:gap-3"
+      className="flex items-center justify-center gap-1.5 sm:gap-2.5"
     >
       {digits.map((digit, index) => (
         <input
@@ -157,13 +157,12 @@ export function OtpInputGroup({
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={(e) => handlePaste(index, e)}
           onFocus={(e) => e.currentTarget.select()}
-          className={`h-12 w-full rounded-[14px] border bg-date2-white text-center font-helvetica text-lg font-bold tracking-wider text-date2-ink transition-all duration-150 focus:outline-none focus:ring-4 sm:h-14 sm:text-xl ${
-            hasError
+          className={`h-11 w-9 min-[375px]:h-12 min-[375px]:w-11 sm:h-14 sm:w-12 rounded-[14px] border bg-date2-white text-center font-helvetica text-lg font-bold tracking-wider text-date2-ink transition-all duration-150 focus:outline-none focus:ring-4 sm:text-xl ${hasError
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
               : digit
                 ? "border-date2-violet bg-date2-lavenderMist/60 focus:border-date2-deepIndigo focus:ring-date2-paleLavender"
                 : "border-date2-border focus:border-date2-violet focus:ring-date2-paleLavender"
-          } disabled:cursor-not-allowed disabled:bg-date2-surface disabled:opacity-75`}
+            } disabled:cursor-not-allowed disabled:bg-date2-surface disabled:opacity-75`}
         />
       ))}
     </div>

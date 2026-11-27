@@ -1,4 +1,10 @@
 import { AUTH_CONFIG } from "@/services/auth/endpoints";
+import {
+  DATE2_STORAGE_KEYS,
+  getScopedDate2Key,
+  readDate2Storage,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
 import type {
   GetInterestsResponse,
   InterestCategory,
@@ -107,15 +113,13 @@ function readSavedMockPersonalInfo(): PersonalInfoResponse | null {
     return globalForMockProfile.__date2SavedMockPersonalInfo;
   }
   if (typeof window !== "undefined" && isDevMockMode()) {
-    try {
-      const raw = window.sessionStorage.getItem(DEV_PROFILE_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as PersonalInfoResponse;
-        globalForMockProfile.__date2SavedMockPersonalInfo = parsed;
-        return parsed;
-      }
-    } catch {
-      // Ignore storage access errors
+    const parsed = readDate2Storage<PersonalInfoResponse | null>(
+      getScopedDate2Key(DATE2_STORAGE_KEYS.profile),
+      null
+    );
+    if (parsed) {
+      globalForMockProfile.__date2SavedMockPersonalInfo = parsed;
+      return parsed;
     }
   }
   return null;
@@ -124,14 +128,7 @@ function readSavedMockPersonalInfo(): PersonalInfoResponse | null {
 function writeSavedMockPersonalInfo(record: PersonalInfoResponse): void {
   globalForMockProfile.__date2SavedMockPersonalInfo = record;
   if (typeof window !== "undefined" && isDevMockMode()) {
-    try {
-      window.sessionStorage.setItem(
-        DEV_PROFILE_STORAGE_KEY,
-        JSON.stringify(record)
-      );
-    } catch {
-      // Ignore storage access errors
-    }
+    writeDate2Storage(getScopedDate2Key(DATE2_STORAGE_KEYS.profile), record);
   }
 }
 
@@ -193,6 +190,11 @@ export const mockProfileService: ProfileService = {
         interestedIn: [...payload.interestedIn],
         interests: [...payload.interests],
         visibility: { ...payload.visibility },
+        photos: payload.photos
+          ? [...payload.photos]
+          : existing?.personalInfo.photos
+            ? [...existing.personalInfo.photos]
+            : undefined,
       },
       updatedAt: new Date().toISOString(),
       isMockResponse: true,

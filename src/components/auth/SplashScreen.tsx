@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { authService } from "@/services/auth/authService";
 import { profileService } from "@/services/profile/profileService";
@@ -24,7 +25,7 @@ export function SplashScreen() {
         setTimeout(resolve, 1800)
       );
 
-      let destination = "/welcome";
+      let destination = "/login";
 
       try {
         const session = await authService.getSession();
@@ -50,7 +51,7 @@ export function SplashScreen() {
           }
         }
       } catch {
-        destination = "/welcome";
+        destination = "/login";
       }
 
       await waitMin;
@@ -89,6 +90,13 @@ export function SplashScreen() {
           <span className="h-2 w-2 animate-pulse rounded-full bg-date2-indigo [animation-delay:180ms]" />
           <span className="h-2 w-2 animate-pulse rounded-full bg-date2-softPeriwinkle [animation-delay:360ms]" />
         </div>
+
+        <Link
+          href="/login"
+          className="mt-7 inline-flex min-h-[44px] items-center justify-center rounded-[14px] bg-date2-midnight px-6 py-2.5 text-sm font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+        >
+          Continue to Log In
+        </Link>
       </div>
     </main>
   );

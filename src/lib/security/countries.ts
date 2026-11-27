@@ -58,9 +58,145 @@ export function getDocumentTypesForCountry(
   countryCode: string
 ): DocumentTypeConfig[] {
   const normalized = countryCode.trim().toUpperCase();
-  return DOCUMENT_TYPES.filter(
-    (doc) => !doc.countryCodes || doc.countryCodes.includes(normalized)
-  );
+
+  if (normalized === "IN") {
+    return [
+      {
+        id: "PAN",
+        label: "PAN Card",
+        description: "Indian Permanent Account Number card (front side only).",
+        requiresBackSide: false,
+        countryCodes: ["IN"],
+      },
+      {
+        id: "DRIVERS_LICENSE",
+        label: "Driving Licence",
+        description: "Indian Driving Licence issued by RTO (front and back).",
+        requiresBackSide: true,
+        countryCodes: ["IN"],
+      },
+      {
+        id: "AADHAAR",
+        label: "[Aadhaar Redacted]",
+        description: "Masked Indian government ID upload (front and back).",
+        requiresBackSide: true,
+        countryCodes: ["IN"],
+      },
+    ];
+  }
+
+  if (normalized === "US") {
+    return [
+      {
+        id: "PASSPORT",
+        label: "Passport",
+        description: "Photo page of your valid U.S. passport.",
+        requiresBackSide: false,
+      },
+      {
+        id: "DRIVERS_LICENSE",
+        label: "Driver's License",
+        description: "U.S. state-issued driver's license (front and back).",
+        requiresBackSide: true,
+      },
+      {
+        id: "NATIONAL_ID",
+        label: "State / National ID",
+        description: "Official U.S. state ID or federal identity card (front and back).",
+        requiresBackSide: true,
+      },
+    ];
+  }
+
+  if (normalized === "GB" || normalized === "UK") {
+    return [
+      {
+        id: "PASSPORT",
+        label: "Passport",
+        description: "Photo page of your valid UK passport.",
+        requiresBackSide: false,
+      },
+      {
+        id: "DRIVERS_LICENSE",
+        label: "UK Photocard Driving Licence",
+        description: "DVLA photocard driving licence (front and back).",
+        requiresBackSide: true,
+      },
+      {
+        id: "NATIONAL_ID",
+        label: "National Identity Card",
+        description: "Government-issued identity card (front and back).",
+        requiresBackSide: true,
+      },
+    ];
+  }
+
+  if (normalized === "AU") {
+    return [
+      {
+        id: "PASSPORT",
+        label: "Australian Passport",
+        description: "Photo page of your valid Australian passport.",
+        requiresBackSide: false,
+      },
+      {
+        id: "DRIVERS_LICENSE",
+        label: "Driver's Licence",
+        description: "Australian state/territory driver's licence (front and back).",
+        requiresBackSide: true,
+      },
+      {
+        id: "NATIONAL_ID",
+        label: "Photo Card / Proof of Age",
+        description: "Official Australian Photo Card or Proof of Age ID (front and back).",
+        requiresBackSide: true,
+      },
+    ];
+  }
+
+  if (normalized === "CA") {
+    return [
+      {
+        id: "PASSPORT",
+        label: "Canadian Passport",
+        description: "Photo page of your valid Canadian passport.",
+        requiresBackSide: false,
+      },
+      {
+        id: "DRIVERS_LICENSE",
+        label: "Driver's Licence",
+        description: "Canadian provincial/territorial driver's licence (front and back).",
+        requiresBackSide: true,
+      },
+      {
+        id: "NATIONAL_ID",
+        label: "Provincial / National ID",
+        description: "Official provincial photo ID or national card (front and back).",
+        requiresBackSide: true,
+      },
+    ];
+  }
+
+  return [
+    {
+      id: "PASSPORT",
+      label: "Passport",
+      description: "Photo page of your valid international passport.",
+      requiresBackSide: false,
+    },
+    {
+      id: "NATIONAL_ID",
+      label: "National ID Card",
+      description: "Government-issued national identity card (front and back).",
+      requiresBackSide: true,
+    },
+    {
+      id: "DRIVERS_LICENSE",
+      label: "Driver's License",
+      description: "Valid driving license showing photo and details (front and back).",
+      requiresBackSide: true,
+    },
+  ];
 }
 
 export const COUNTRIES: readonly CountryOption[] = [

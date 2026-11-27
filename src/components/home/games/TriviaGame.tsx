@@ -63,7 +63,7 @@ export function TriviaGame({ session, onSubmitAnswer }: TriviaGameProps) {
               type="button"
               disabled={alreadySubmitted}
               onClick={() => setSelectedOptionId(option.id)}
-              className={`rounded-[16px] border p-4 text-left text-sm font-bold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed ${
+              className={`min-h-[48px] rounded-[16px] border p-4 text-left text-sm font-bold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed ${
                 isCorrectChoice
                   ? "border-date2-indigo bg-date2-lavenderMist text-date2-midnight"
                   : isSelected

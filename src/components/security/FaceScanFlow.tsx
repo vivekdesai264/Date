@@ -48,7 +48,11 @@ const LIVENESS_CHALLENGES: readonly LivenessChallenge[] = [
   },
 ] as const;
 
-export function FaceScanFlow() {
+interface FaceScanFlowProps {
+  onComplete?: () => void;
+}
+
+export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
   const webcam = useWebcam();
 
   const [stage, setStage] = useState<FaceScanStage>("intro");
@@ -186,6 +190,10 @@ export function FaceScanFlow() {
       });
       setCapturedBlob(null);
       setSubmitResult(response);
+      if (response.status !== "FAILED" && response.status !== "REJECTED" && onComplete) {
+        onComplete();
+        return;
+      }
       setStage("submitted");
     } catch (err) {
       if (err instanceof SecurityServiceError) {
@@ -357,13 +365,12 @@ export function FaceScanFlow() {
           {/* Live Mirrored Webcam Viewport + SVG Oval Alignment Guide */}
           <div className="lg:col-span-7">
             <div
-              className={`relative mx-auto aspect-[3/4] max-w-sm overflow-hidden rounded-[24px] border-2 bg-date2-ink shadow-indigoCard sm:aspect-[4/3] sm:max-w-none ${
-                isLivenessComplete
-                  ? "border-date2-limeMark"
-                  : lightingGood
-                    ? "border-date2-violet"
-                    : "border-amber-400"
-              }`}
+              className={`relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-[24px] border-2 bg-date2-ink shadow-indigoCard sm:max-w-[360px] lg:max-w-[400px] ${isLivenessComplete
+                ? "border-date2-limeMark"
+                : lightingGood
+                  ? "border-date2-violet"
+                  : "border-amber-400"
+                }`}
             >
               <video
                 ref={webcam.videoRef}
@@ -407,11 +414,10 @@ export function FaceScanFlow() {
               {/* Environmental Status Badges matching Flutter */}
               <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-center gap-2">
                 <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-sm ${
-                    lightingGood
-                      ? "bg-date2-midnight/85 text-date2-limeMark"
-                      : "bg-amber-600/90 text-white"
-                  }`}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-sm ${lightingGood
+                    ? "bg-date2-midnight/85 text-date2-limeMark"
+                    : "bg-amber-600/90 text-white"
+                    }`}
                 >
                   <span className="h-2 w-2 rounded-full bg-current" />
                   {lightingGood ? "Lighting OK" : "Improve lighting"}
@@ -471,20 +477,18 @@ export function FaceScanFlow() {
                   return (
                     <li
                       key={item.id}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-xs transition-colors ${
-                        active
-                          ? "border-date2-violet bg-date2-white font-bold text-date2-midnight shadow-sm"
-                          : done
-                            ? "border-date2-paleLavender bg-date2-lavenderMist/80 font-bold text-date2-deepIndigo"
-                            : "border-date2-border/80 bg-date2-white/60 text-date2-slate"
-                      }`}
+                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-xs transition-colors ${active
+                        ? "border-date2-violet bg-date2-white font-bold text-date2-midnight shadow-sm"
+                        : done
+                          ? "border-date2-paleLavender bg-date2-lavenderMist/80 font-bold text-date2-deepIndigo"
+                          : "border-date2-border/80 bg-date2-white/60 text-date2-slate"
+                        }`}
                     >
                       <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                          active || done
-                            ? "bg-date2-midnight text-date2-limeMark"
-                            : "bg-date2-lavenderMist text-date2-deepIndigo"
-                        }`}
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${active || done
+                          ? "bg-date2-midnight text-date2-limeMark"
+                          : "bg-date2-lavenderMist text-date2-deepIndigo"
+                          }`}
                       >
                         {done ? "✓" : idx + 1}
                       </span>

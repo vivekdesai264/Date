@@ -1,10 +1,26 @@
 import { AUTH_CONFIG } from "@/services/auth/endpoints";
 import type { DocumentTypeId } from "@/lib/security/countries";
+import {
+  DATE2_STORAGE_KEYS,
+  getScopedDate2Key,
+  readDate2Storage,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
 import type {
+  DigiLockerDocType,
+  DigiLockerExchangeRequest,
+  DigiLockerExchangeResponse,
+  DigiLockerInitiateRequest,
+  DigiLockerInitiateResponse,
   DocumentVerifyRequest,
   DocumentVerifyResponse,
   FaceScanSubmitRequest,
   FaceScanSubmitResponse,
+  GlobalIdCompleteRequest,
+  GlobalIdCompleteResponse,
+  GlobalIdDocType,
+  GlobalIdInitiateRequest,
+  GlobalIdInitiateResponse,
   KycOverallStatus,
   KycStatusResponse,
   SecurityService,
@@ -17,6 +33,11 @@ interface MockKycState {
   documentStatus: StepVerificationStatus;
   documentCountry?: string;
   documentType?: DocumentTypeId;
+  verificationMethod?: "manual" | "digilocker";
+  verificationProvider?: "digilocker" | "global_id" | "manual";
+  verifiedDocType?: DigiLockerDocType | GlobalIdDocType;
+  verifiedName?: string;
+  verifiedAt?: string;
   documentSubmittedAt?: string;
   updatedAt?: string;
 }
@@ -44,24 +65,26 @@ function readPersistedDevKycState(): MockKycState {
   };
 
   if (typeof window !== "undefined" && isDevMockSimulationAllowed()) {
-    try {
-      const raw = window.sessionStorage.getItem(DEV_KYC_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Partial<MockKycState>;
-        if (parsed.faceScanStatus) {
-          initial.faceScanStatus = parsed.faceScanStatus;
-        }
-        if (parsed.documentStatus) {
-          initial.documentStatus = parsed.documentStatus;
-        }
-        initial.faceScanSubmittedAt = parsed.faceScanSubmittedAt;
-        initial.documentCountry = parsed.documentCountry;
-        initial.documentType = parsed.documentType;
-        initial.documentSubmittedAt = parsed.documentSubmittedAt;
-        initial.updatedAt = parsed.updatedAt;
+    const parsed = readDate2Storage<Partial<MockKycState> | null>(
+      getScopedDate2Key(DATE2_STORAGE_KEYS.kyc),
+      null
+    );
+    if (parsed) {
+      if (parsed.faceScanStatus) {
+        initial.faceScanStatus = parsed.faceScanStatus;
       }
-    } catch {
-      // Ignore storage access errors
+      if (parsed.documentStatus) {
+        initial.documentStatus = parsed.documentStatus;
+      }
+      initial.faceScanSubmittedAt = parsed.faceScanSubmittedAt;
+      initial.documentCountry = parsed.documentCountry;
+      initial.documentType = parsed.documentType;
+      initial.verificationMethod = parsed.verificationMethod;
+      initial.verifiedDocType = parsed.verifiedDocType;
+      initial.verifiedName = parsed.verifiedName;
+      initial.verifiedAt = parsed.verifiedAt;
+      initial.documentSubmittedAt = parsed.documentSubmittedAt;
+      initial.updatedAt = parsed.updatedAt;
     }
   }
 
@@ -72,12 +95,7 @@ function readPersistedDevKycState(): MockKycState {
 function writePersistedDevKycState(state: MockKycState): void {
   globalForMockKyc.__date2MockKycState = state;
   if (typeof window !== "undefined" && isDevMockSimulationAllowed()) {
-    try {
-      // Stores only non-sensitive status metadata (never images or tokens)
-      window.sessionStorage.setItem(DEV_KYC_STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Ignore storage access errors
-    }
+    writeDate2Storage(getScopedDate2Key(DATE2_STORAGE_KEYS.kyc), state);
   }
 }
 
@@ -159,10 +177,20 @@ function buildStatusResponse(state: MockKycState): KycStatusResponse {
       status: state.documentStatus,
       country: state.documentCountry,
       documentType: state.documentType,
+      verificationMethod: state.verificationMethod,
+      verificationProvider: state.verificationProvider,
+      verifiedDocType: state.verifiedDocType,
+      verifiedName: state.verifiedName,
+      verifiedAt: state.verifiedAt,
       submittedAt: state.documentSubmittedAt,
       message:
         state.documentStatus === "VERIFIED"
-          ? "Identity document verified (development test simulation)."
+          ? state.verificationProvider === "digilocker" ||
+            state.verificationMethod === "digilocker"
+            ? "Verified via India DigiLocker."
+            : state.verificationProvider === "global_id"
+              ? `ID Verified (${state.documentCountry ?? "Global"}).`
+              : "Identity document verified (development test simulation)."
           : state.documentStatus === "SUBMITTED"
             ? "Identity document submitted and awaiting backend review."
             : "No identity document submitted yet.",
@@ -221,20 +249,41 @@ export const mockSecurityService: SecurityService = {
 
     const updated: MockKycState = {
       ...current,
-      faceScanStatus: "SUBMITTED",
+      faceScanStatus: "VERIFIED",
       faceScanSubmittedAt: now,
       updatedAt: now,
     };
     writePersistedDevKycState(updated);
 
+    const existingProfile = readDate2Storage<Record<string, unknown> | null>(
+      getScopedDate2Key(DATE2_STORAGE_KEYS.profile),
+      null
+    );
+    if (existingProfile) {
+      writeDate2Storage(getScopedDate2Key(DATE2_STORAGE_KEYS.profile), {
+        ...existingProfile,
+        faceVerified: true,
+      });
+    }
+    const sessionUser = readDate2Storage<Record<string, unknown> | null>(
+      DATE2_STORAGE_KEYS.session,
+      null
+    );
+    if (sessionUser) {
+      writeDate2Storage(DATE2_STORAGE_KEYS.session, {
+        ...sessionUser,
+        faceVerified: true,
+      });
+    }
+
     return {
-      status: "SUBMITTED",
+      status: "VERIFIED",
       overallStatus: deriveOverallStatus(updated),
       submissionId: "mock-face-submission",
       submittedAt: now,
       isMockResponse: true,
       message:
-        "Face capture recorded in local UI test mode. Actual liveness and facial verification require the backend service.",
+        "Face scan verified in local demo mode.",
     };
   },
 
@@ -252,9 +301,9 @@ export const mockSecurityService: SecurityService = {
     const now = new Date().toISOString();
     const refUpper = payload.documentReference?.trim().toUpperCase() ?? "";
 
-    let docStatus: StepVerificationStatus = "SUBMITTED";
+    let docStatus: StepVerificationStatus = "VERIFIED";
     let statusMessage =
-      "Document submission recorded in local UI test mode. Actual government ID verification requires the backend service.";
+      `Document verified in local demo mode (${payload.country}).`;
 
     if (refUpper.startsWith("REJECT")) {
       docStatus = "REJECTED";
@@ -275,10 +324,44 @@ export const mockSecurityService: SecurityService = {
       documentStatus: docStatus,
       documentCountry: payload.country,
       documentType: payload.documentType,
+      verificationMethod: "manual",
+      verificationProvider: "manual",
+      verifiedAt: docStatus === "VERIFIED" ? now : current.verifiedAt,
       documentSubmittedAt: now,
       updatedAt: now,
     };
     writePersistedDevKycState(updated);
+
+    if (docStatus === "VERIFIED") {
+      const existingProfile = readDate2Storage<Record<string, unknown> | null>(
+        getScopedDate2Key(DATE2_STORAGE_KEYS.profile),
+        null
+      );
+      if (existingProfile) {
+        writeDate2Storage(getScopedDate2Key(DATE2_STORAGE_KEYS.profile), {
+          ...existingProfile,
+          docVerified: true,
+          verificationProvider: "manual",
+          countryCode: payload.country,
+          verifiedDocType: payload.documentType,
+          verifiedAt: now,
+        });
+      }
+      const sessionUser = readDate2Storage<Record<string, unknown> | null>(
+        DATE2_STORAGE_KEYS.session,
+        null
+      );
+      if (sessionUser) {
+        writeDate2Storage(DATE2_STORAGE_KEYS.session, {
+          ...sessionUser,
+          docVerified: true,
+          verificationProvider: "manual",
+          countryCode: payload.country,
+          verifiedDocType: payload.documentType,
+          verifiedAt: now,
+        });
+      }
+    }
 
     return {
       status: docStatus,
@@ -294,5 +377,170 @@ export const mockSecurityService: SecurityService = {
     await delay(180, signal);
     const current = readPersistedDevKycState();
     return buildStatusResponse(current);
+  },
+
+  async initiateDigiLocker(
+    payload: DigiLockerInitiateRequest
+  ): Promise<DigiLockerInitiateResponse> {
+    await delay(200);
+    const callbackUrl = new URL(
+      payload.redirectUri || "/auth/digilocker/callback",
+      typeof window !== "undefined" ? window.location.origin : "http://localhost:3000"
+    );
+    callbackUrl.searchParams.set("code", `demo_dl_${Date.now()}`);
+    callbackUrl.searchParams.set("state", payload.state);
+    callbackUrl.searchParams.set("status", "authorized");
+
+    return {
+      authorizationUrl: `${callbackUrl.pathname}${callbackUrl.search}`,
+      state: payload.state,
+      isMockResponse: true,
+    };
+  },
+
+  async exchangeDigiLocker(
+    payload: DigiLockerExchangeRequest
+  ): Promise<DigiLockerExchangeResponse> {
+    await delay(320);
+    const current = readPersistedDevKycState();
+    const now = new Date().toISOString();
+    const docType = payload.docType ?? "PAN";
+
+    const sessionUser = readDate2Storage<{ username?: string } | null>(
+      DATE2_STORAGE_KEYS.session,
+      null
+    );
+    const verifiedName = sessionUser?.username
+      ? `@${sessionUser.username}`
+      : "Verified Indian Resident";
+
+    const updated: MockKycState = {
+      ...current,
+      documentStatus: "VERIFIED",
+      documentCountry: "IN",
+      verificationMethod: "digilocker",
+      verificationProvider: "digilocker",
+      verifiedDocType: docType,
+      verifiedName,
+      verifiedAt: now,
+      documentSubmittedAt: now,
+      updatedAt: now,
+    };
+    writePersistedDevKycState(updated);
+
+    // Sync docVerified + DigiLocker metadata into localStorage profile & session
+    const existingProfile = readDate2Storage<Record<string, unknown> | null>(
+      getScopedDate2Key(DATE2_STORAGE_KEYS.profile),
+      null
+    );
+    if (existingProfile) {
+      writeDate2Storage(getScopedDate2Key(DATE2_STORAGE_KEYS.profile), {
+        ...existingProfile,
+        docVerified: true,
+        verificationProvider: "digilocker",
+        verificationMethod: "digilocker",
+        countryCode: "IN",
+        verifiedDocType: docType,
+        verifiedName,
+        verifiedAt: now,
+      });
+    }
+
+    if (sessionUser) {
+      writeDate2Storage(DATE2_STORAGE_KEYS.session, {
+        ...sessionUser,
+        docVerified: true,
+        verificationProvider: "digilocker",
+        verificationMethod: "digilocker",
+        countryCode: "IN",
+        verifiedDocType: docType,
+        verifiedAt: now,
+      });
+    }
+
+    return {
+      status: "VERIFIED",
+      overallStatus: deriveOverallStatus(updated),
+      verificationMethod: "digilocker",
+      verifiedDocType: docType,
+      verifiedName,
+      verifiedAt: now,
+      message: "DigiLocker identity verified successfully.",
+      isMockResponse: true,
+    };
+  },
+
+  async initiateGlobalId(
+    payload: GlobalIdInitiateRequest
+  ): Promise<GlobalIdInitiateResponse> {
+    await delay(200);
+    return {
+      verificationUrl: payload.redirectUri || "/security-check",
+      sessionToken: `mock-gid-${payload.countryCode}-${Date.now()}`,
+      provider: "global_id",
+      isMockResponse: true,
+    };
+  },
+
+  async completeGlobalId(
+    payload: GlobalIdCompleteRequest
+  ): Promise<GlobalIdCompleteResponse> {
+    await delay(300);
+    const current = readPersistedDevKycState();
+    const now = new Date().toISOString();
+
+    const updated: MockKycState = {
+      ...current,
+      documentStatus: "VERIFIED",
+      documentCountry: payload.countryCode,
+      verificationMethod: "manual",
+      verificationProvider: "global_id",
+      verifiedDocType: payload.docType,
+      verifiedAt: now,
+      documentSubmittedAt: now,
+      updatedAt: now,
+    };
+    writePersistedDevKycState(updated);
+
+    const existingProfile = readDate2Storage<Record<string, unknown> | null>(
+      getScopedDate2Key(DATE2_STORAGE_KEYS.profile),
+      null
+    );
+    if (existingProfile) {
+      writeDate2Storage(getScopedDate2Key(DATE2_STORAGE_KEYS.profile), {
+        ...existingProfile,
+        docVerified: true,
+        verificationProvider: "global_id",
+        countryCode: payload.countryCode,
+        verifiedDocType: payload.docType,
+        verifiedAt: now,
+      });
+    }
+
+    const sessionUser = readDate2Storage<Record<string, unknown> | null>(
+      DATE2_STORAGE_KEYS.session,
+      null
+    );
+    if (sessionUser) {
+      writeDate2Storage(DATE2_STORAGE_KEYS.session, {
+        ...sessionUser,
+        docVerified: true,
+        verificationProvider: "global_id",
+        countryCode: payload.countryCode,
+        verifiedDocType: payload.docType,
+        verifiedAt: now,
+      });
+    }
+
+    return {
+      status: "VERIFIED",
+      overallStatus: deriveOverallStatus(updated),
+      verificationProvider: "global_id",
+      countryCode: payload.countryCode,
+      verifiedDocType: payload.docType,
+      verifiedAt: now,
+      message: `Global ID verified for ${payload.countryCode}.`,
+      isMockResponse: true,
+    };
   },
 };

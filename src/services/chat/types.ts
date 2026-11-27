@@ -33,9 +33,14 @@ export interface ChatMessage {
   senderId: string;
   senderName?: string;
   content: string;
-  type?: "text" | "game_result" | "date_plan";
+  type?: "text" | "game_result" | "date_plan" | "photo" | "voice" | "sticker";
   gameResult?: GameResultChatPayload;
   datePlan?: DatePlanChatPayload;
+  photoDataUrl?: string;
+  voiceUrl?: string;
+  voiceDurationSec?: number;
+  voiceBars?: number[];
+  stickerId?: string;
   isEphemeral?: boolean;
   createdAt?: string;
   status?: ChatMessageDeliveryStatus;
@@ -57,6 +62,9 @@ export interface ChatConversation {
   lastMessageAt?: string;
   unreadCount: number;
   vanishEnabled?: boolean;
+  muted?: boolean;
+  blocked?: boolean;
+  pinnedMessageId?: string | null;
   messages?: ChatMessage[];
 }
 
@@ -164,8 +172,13 @@ export interface ChatSocketConnection {
     content: string;
     clientMessageId: string;
     isEphemeral?: boolean;
-    type?: "text" | "date_plan";
+    type?: "text" | "date_plan" | "photo" | "voice" | "sticker";
     datePlan?: DatePlanChatPayload;
+    photoDataUrl?: string;
+    voiceUrl?: string;
+    voiceDurationSec?: number;
+    voiceBars?: number[];
+    stickerId?: string;
   }) => boolean;
   sendTyping: (payload: {
     conversationId: string;

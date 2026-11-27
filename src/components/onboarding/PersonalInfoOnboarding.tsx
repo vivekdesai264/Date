@@ -22,9 +22,14 @@ import {
 import { DiscoveryPreferencesSection } from "./DiscoveryPreferencesSection";
 import { InterestSelectionSection } from "./InterestSelectionSection";
 import { OnboardingLayout } from "./OnboardingLayout";
+import { ProfilePhotoManager } from "./ProfilePhotoManager";
 import { ProfilePreviewCard } from "./ProfilePreviewCard";
 import { ProfileVisibilitySection } from "./ProfileVisibilitySection";
 import { SexSelectionSection } from "./SexSelectionSection";
+import {
+  readSavedProfilePhotos,
+  writeSavedProfilePhotos,
+} from "@/lib/profile/photoStorage";
 
 interface PersonalInfoOnboardingProps {
   user?: AuthUser;
@@ -40,6 +45,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     DEFAULT_VISIBILITY_SETTINGS
   );
   const [selectedInterestIds, setSelectedInterestIds] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>([]);
 
   const [categories, setCategories] = useState<InterestCategory[]>([]);
   const [loadingInterests, setLoadingInterests] = useState(true);
@@ -82,6 +88,11 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     const controller = new AbortController();
     void loadInterests(controller.signal);
 
+    const localPhotos = readSavedProfilePhotos();
+    if (localPhotos.length > 0) {
+      setPhotos(localPhotos);
+    }
+
     profileService
       .getPersonalInfo(controller.signal)
       .then((saved) => {
@@ -90,6 +101,10 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
         setInterestedIn(saved.personalInfo.interestedIn);
         setVisibility(saved.personalInfo.visibility);
         setSelectedInterestIds(saved.personalInfo.interests);
+        if (saved.personalInfo.photos && saved.personalInfo.photos.length > 0) {
+          setPhotos(saved.personalInfo.photos);
+          writeSavedProfilePhotos(saved.personalInfo.photos);
+        }
       })
       .catch(() => {
         // Non-blocking preload
@@ -97,6 +112,11 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
 
     return () => controller.abort();
   }, [loadInterests]);
+
+  const handlePhotosChange = (nextPhotos: string[]) => {
+    setPhotos(nextPhotos);
+    writeSavedProfilePhotos(nextPhotos);
+  };
 
   const tagLabelMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -158,6 +178,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
         interestedIn,
         interests: selectedInterestIds,
         visibility,
+        photos,
         completeOnboarding: false,
       });
       setVisibilitySaveStatus({
@@ -199,6 +220,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
         interestedIn,
         interests: selectedInterestIds,
         visibility,
+        photos,
         completeOnboarding: true,
       });
 
@@ -239,6 +261,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
 
           {step === 1 && (
             <div className="space-y-7">
+              <ProfilePhotoManager
+                photos={photos}
+                onChange={handlePhotosChange}
+                disabled={isCompleting}
+              />
+
+              <hr className="border-date2-border" />
+
               <SexSelectionSection
                 value={sex}
                 onChange={(next) => {
@@ -465,6 +495,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
             selectedInterestIds={selectedInterestIds}
             categories={categories}
             visibility={visibility}
+            photos={photos}
           />
         </div>
       </div>

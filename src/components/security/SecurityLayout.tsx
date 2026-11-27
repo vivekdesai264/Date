@@ -2,7 +2,6 @@
 
 import React from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { Date2Logo } from "@/components/auth/Date2Logo";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 
@@ -13,33 +12,21 @@ interface SecurityLayoutProps {
   backHref?: string;
 }
 
-const SECURITY_STEPS = [
-  { href: "/security-check", label: "Security Check" },
-  { href: "/security-check/face-scan", label: "Face Scan" },
-  { href: "/security-check/document-verification", label: "Government ID" },
-  { href: "/security-check/status", label: "Status" },
-] as const;
-
 export function SecurityLayout({
   title,
   subtitle,
   children,
   backHref,
 }: SecurityLayoutProps) {
-  const pathname = usePathname();
-  const resolvedBackHref =
-    backHref ??
-    (pathname === "/security-check" ? undefined : "/security-check");
-
   return (
-    <div className="date2-auth-backdrop relative flex min-h-screen flex-col px-4 py-6 font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
-      {/* Top Bar */}
-      <header className="mx-auto flex w-full max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
+      {/* Minimal Top Bar: Left Logo + Right Account Pill */}
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          {resolvedBackHref && (
+          {backHref && (
             <Link
-              href={resolvedBackHref}
-              aria-label="Back to Security Check"
+              href={backHref}
+              aria-label="Go back"
               className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-date2-border bg-date2-white text-date2-charcoal shadow-sm transition-colors hover:bg-date2-lavenderMist hover:text-date2-midnight focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
             >
               <svg
@@ -59,44 +46,13 @@ export function SecurityLayout({
 
           <Link
             href="/security-check"
-            className="inline-flex w-fit items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="inline-flex w-fit items-center rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
           >
             <Date2Logo height={24} showContainer={false} />
-            <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-2.5 py-0.5 text-[11px] font-bold text-date2-midnight">
-              Security Check
-            </span>
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <nav
-            aria-label="Security verification steps"
-            className="overflow-x-auto"
-          >
-            <ul className="flex items-center gap-1 rounded-[16px] border border-date2-border bg-date2-white/95 p-1 shadow-sm backdrop-blur-sm">
-              {SECURITY_STEPS.map((step) => {
-                const isActive = pathname === step.href;
-                return (
-                  <li key={step.href}>
-                    <Link
-                      href={step.href}
-                      aria-current={isActive ? "page" : undefined}
-                      className={`inline-flex whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-date2-violet ${
-                        isActive
-                          ? "bg-date2-midnight text-date2-white shadow-sm"
-                          : "text-date2-slate hover:bg-date2-lavenderMist hover:text-date2-midnight"
-                      }`}
-                    >
-                      {step.label}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </nav>
-
-          <ProfileAccountMenu theme="date2" />
-        </div>
+        <ProfileAccountMenu theme="date2" />
       </header>
 
       {/* Main Content Container */}

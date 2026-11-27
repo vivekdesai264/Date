@@ -1,4 +1,9 @@
 import { addMockConversationFromMatch } from "@/services/chat/mockChatService";
+import {
+  DATE2_STORAGE_KEYS,
+  readDate2Storage,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
 import type {
   CandidateProfile,
   MatchDeckResponse,
@@ -53,7 +58,13 @@ const MOCK_CANDIDATES: CandidateProfile[] = [
 // Deterministic subset of mock candidates that simulate a mutual match on Like
 const MUTUAL_MATCH_IDS = new Set(["cand-2", "cand-4"]);
 
-const swipedIds = new Set<string>();
+const swipedIds = new Set<string>(
+  readDate2Storage<string[]>(DATE2_STORAGE_KEYS.matches, [])
+);
+
+function persistSwipedIds(): void {
+  writeDate2Storage(DATE2_STORAGE_KEYS.matches, Array.from(swipedIds));
+}
 
 function delay(ms: number, signal?: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -90,6 +101,7 @@ export const mockMatchService: MatchService = {
     // Allow deck refresh to cycle back if all mock profiles were swiped
     if (remaining.length === 0) {
       swipedIds.clear();
+      persistSwipedIds();
       return {
         candidates: [...MOCK_CANDIDATES],
         isMockResponse: true,
@@ -105,6 +117,7 @@ export const mockMatchService: MatchService = {
   async swipe(payload: SwipeRequest): Promise<SwipeResponse> {
     await delay(220);
     swipedIds.add(payload.candidateId);
+    persistSwipedIds();
 
     const candidate = MOCK_CANDIDATES.find((c) => c.id === payload.candidateId);
 

@@ -33,6 +33,7 @@ export function MatchSection({
   const [swipeError, setSwipeError] = useState<string | null>(null);
   const [isSwiping, setIsSwiping] = useState(false);
   const [showProfileDetails, setShowProfileDetails] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
 
   const [dragOffsetX, setDragOffsetX] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -70,6 +71,20 @@ export function MatchSection({
   }, [loadDeck]);
 
   const currentCandidate = candidates[0] ?? null;
+
+  useEffect(() => {
+    setActivePhotoIndex(0);
+  }, [currentCandidate?.id]);
+
+  const candidatePhotos = currentCandidate
+    ? currentCandidate.photos && currentCandidate.photos.length > 0
+      ? currentCandidate.photos
+      : currentCandidate.photoUrl
+        ? [currentCandidate.photoUrl]
+        : []
+    : [];
+  const activePhotoSrc =
+    candidatePhotos[Math.min(activePhotoIndex, Math.max(0, candidatePhotos.length - 1))];
 
   const handleSwipe = useCallback(
     async (action: SwipeAction) => {
@@ -165,12 +180,11 @@ export function MatchSection({
   );
 
   return (
-    <div className="mx-auto max-w-xl space-y-5 font-helvetica">
+    <div className="mx-auto w-full max-w-6xl space-y-5 font-helvetica">
       {isMock && (
-        <StatusBanner
-          variant="info"
-          message="Showing local sample profiles for UI testing. Connect the Date² backend for live match discovery."
-        />
+        <div className="mx-auto max-w-md rounded-xl border border-[#E5E4DF] bg-[#F0F2F8]/80 px-4 py-2.5 text-center text-xs text-[#5C6066]">
+          Showing local sample profiles for UI testing. Connect the Date² backend for live match discovery.
+        </div>
       )}
 
       {loadError && (
@@ -234,7 +248,7 @@ export function MatchSection({
         </div>
       ) : (
         <div className="space-y-5">
-          {/* Interactive Draggable Candidate Profile Card */}
+          {/* Interactive Draggable Candidate Profile Card (Stacked on mobile/tablet, Split 7/5 on lg+) */}
           <article
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
@@ -248,63 +262,118 @@ export function MatchSection({
                 ? "none"
                 : "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)",
             }}
-            className="relative touch-pan-y select-none overflow-hidden rounded-[26px] border border-date2-border bg-date2-white shadow-indigoCard cursor-grab active:cursor-grabbing"
+            className="relative mx-auto grid w-full max-w-5xl min-h-[540px] grid-cols-1 cursor-grab touch-pan-y select-none overflow-hidden rounded-3xl border border-[#E5E4DF] bg-white shadow-[0_8px_30px_rgba(20,22,25,0.04)] active:cursor-grabbing lg:h-[580px] lg:grid-cols-12"
           >
             {/* Drag Direction Stamp Overlays */}
             {dragOffsetX > 35 && (
-              <div className="pointer-events-none absolute left-5 top-5 z-10 rounded-xl border-2 border-date2-limeMark bg-date2-midnight/95 px-3.5 py-1 text-xs font-bold tracking-wider text-date2-limeMark">
+              <div className="pointer-events-none absolute left-5 top-5 z-30 rounded-xl border-2 border-date2-limeMark bg-date2-midnight/95 px-3.5 py-1 text-xs font-bold tracking-wider text-date2-limeMark">
                 LIKE
               </div>
             )}
             {dragOffsetX < -35 && (
-              <div className="pointer-events-none absolute right-5 top-5 z-10 rounded-xl border-2 border-rose-400 bg-rose-600/95 px-3.5 py-1 text-xs font-bold tracking-wider text-white">
+              <div className="pointer-events-none absolute right-5 top-5 z-30 rounded-xl border-2 border-rose-400 bg-rose-600/95 px-3.5 py-1 text-xs font-bold tracking-wider text-white">
                 PASS
               </div>
             )}
 
-            {/* Profile Photo / Clean Portrait */}
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-date2-lavenderMist via-date2-paleLavender to-date2-softPeriwinkle/45">
-              {currentCandidate.photoUrl ? (
+            {/* LEFT COLUMN: Full-Bleed Photo Stage */}
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-gradient-to-br from-date2-lavenderMist via-date2-paleLavender to-date2-softPeriwinkle/45 lg:col-span-7 lg:aspect-auto lg:h-full">
+              {candidatePhotos.length > 1 && (
+                <div className="absolute inset-x-4 top-4 z-20 flex gap-1.5">
+                  {candidatePhotos.map((_, idx) => (
+                    <button
+                      key={`photo-bar-${idx}`}
+                      type="button"
+                      aria-label={`View photo ${idx + 1} of ${candidatePhotos.length}`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setActivePhotoIndex(idx);
+                      }}
+                      className={`h-1 flex-1 rounded-full transition-colors ${
+                        idx === activePhotoIndex
+                          ? "bg-white"
+                          : "bg-white/40 hover:bg-white/75"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
+
+              {/* Top-right Verified Pill Badge */}
+              <div className="pointer-events-none absolute right-4 top-4 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-medium text-[#18191B] shadow-sm">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                  className="h-3.5 w-3.5 text-emerald-600"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                <span>Verified Date² Member</span>
+              </div>
+
+              {activePhotoSrc ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img
-                  src={currentCandidate.photoUrl}
-                  alt={currentCandidate.name}
+                  src={activePhotoSrc}
+                  alt={`${currentCandidate.name} photo ${activePhotoIndex + 1}`}
                   className="pointer-events-none h-full w-full object-cover"
                 />
               ) : (
                 <div className="flex h-full w-full flex-col items-center justify-center gap-2 text-date2-midnight">
-                  <span className="flex h-20 w-20 items-center justify-center rounded-full bg-date2-white text-3xl font-bold shadow-indigoSoft">
+                  <span className="flex h-24 w-24 items-center justify-center rounded-full bg-white text-3xl font-bold shadow-indigoSoft">
                     {currentCandidate.name[0]?.toUpperCase() ?? "D"}
-                  </span>
-                  <span className="rounded-full bg-date2-white/90 px-3 py-1 text-xs font-bold text-date2-deepIndigo">
-                    Verified Date² Member
                   </span>
                 </div>
               )}
 
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-date2-ink/85 via-date2-ink/40 to-transparent p-5 text-date2-white">
+              {candidatePhotos.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous photo"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePhotoIndex((prev) =>
+                        prev > 0 ? prev - 1 : candidatePhotos.length - 1
+                      );
+                    }}
+                    className="absolute inset-y-0 left-0 z-10 w-1/3 cursor-pointer bg-transparent focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Next photo"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActivePhotoIndex((prev) =>
+                        prev < candidatePhotos.length - 1 ? prev + 1 : 0
+                      );
+                    }}
+                    className="absolute inset-y-0 right-0 z-10 w-1/3 cursor-pointer bg-transparent focus:outline-none"
+                  />
+                </>
+              )}
+
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent p-5 text-white sm:p-6">
                 <div className="flex items-end justify-between gap-3">
                   <div>
-                    <div className="flex items-baseline gap-2">
-                      <h2 className="text-2xl font-bold tracking-tight">
-                        {currentCandidate.name}
-                      </h2>
-                      {currentCandidate.age !== undefined && (
-                        <span className="text-xl font-normal opacity-95">
-                          {currentCandidate.age}
-                        </span>
-                      )}
-                    </div>
+                    <h2 className="text-3xl font-bold tracking-tight text-white">
+                      {currentCandidate.name}
+                      {currentCandidate.age !== undefined ? `, ${currentCandidate.age}` : ""}
+                    </h2>
 
-                    {(currentCandidate.location ||
-                      currentCandidate.occupation) && (
-                      <p className="mt-0.5 text-xs font-bold text-date2-paleLavender">
-                        {[
-                          currentCandidate.occupation,
-                          currentCandidate.location,
-                        ]
+                    {(currentCandidate.occupation || currentCandidate.location) && (
+                      <p className="mt-1 text-sm text-white/85">
+                        {[currentCandidate.occupation, currentCandidate.location]
                           .filter(Boolean)
-                          .join(" · ")}
+                          .join(" • ")}
                       </p>
                     )}
                   </div>
@@ -313,7 +382,7 @@ export function MatchSection({
                     type="button"
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={() => setShowProfileDetails((prev) => !prev)}
-                    className="shrink-0 rounded-full border border-date2-paleLavender/40 bg-date2-midnight/85 px-3 py-1.5 text-[11px] font-bold text-date2-white backdrop-blur-sm transition-colors hover:bg-date2-deepIndigo"
+                    className="shrink-0 rounded-full border border-white/20 bg-black/45 px-4 py-2 text-xs font-medium text-white backdrop-blur-md transition-colors hover:bg-black/65"
                   >
                     {showProfileDetails ? "Hide Info" : "Profile Info"}
                   </button>
@@ -321,122 +390,113 @@ export function MatchSection({
               </div>
             </div>
 
-            {/* Card Body */}
-            <div className="space-y-4 p-5 sm:p-6">
-              {currentCandidate.bio && (
-                <p
-                  className={`text-sm leading-relaxed text-date2-charcoal ${
-                    showProfileDetails ? "" : "line-clamp-3"
-                  }`}
-                >
-                  {currentCandidate.bio}
-                </p>
-              )}
-
-              {currentCandidate.interests.length > 0 && (
-                <div className="space-y-2">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-date2-muted">
-                    Interests
+            {/* RIGHT COLUMN: Clean Bio, Interests & Swipe Controls */}
+            <div className="flex h-full flex-col justify-between bg-white p-6 sm:p-8 lg:col-span-5 lg:p-10">
+              <div>
+                {currentCandidate.bio && (
+                  <p
+                    className={`text-base font-normal leading-relaxed text-[#18191B] lg:text-lg ${
+                      showProfileDetails ? "" : "line-clamp-4"
+                    }`}
+                  >
+                    {currentCandidate.bio}
                   </p>
-                  <div className="flex flex-wrap gap-1.5">
-                    {currentCandidate.interests.map((interest) => {
-                      const isShared = sharedSet.has(interest.toLowerCase());
-                      return (
-                        <span
-                          key={interest}
-                          className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold ${
-                            isShared
-                              ? "bg-date2-midnight text-date2-white"
-                              : "border border-date2-paleLavender bg-date2-lavenderMist text-date2-deepIndigo"
-                          }`}
-                        >
-                          {isShared && (
-                            <span
-                              aria-hidden="true"
-                              className="text-date2-limeMark"
-                            >
-                              ★
-                            </span>
-                          )}
-                          <span>{interest}</span>
-                        </span>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                )}
 
-              {showProfileDetails && (
-                <div className="grid grid-cols-2 gap-2.5 rounded-[16px] border border-date2-border bg-date2-surface p-3.5 text-xs">
+                {currentCandidate.interests.length > 0 && (
                   <div>
-                    <p className="font-bold text-date2-muted">Location</p>
-                    <p className="mt-0.5 font-bold text-date2-ink">
-                      {currentCandidate.location ?? "Nearby"}
+                    <p className="mb-3 mt-6 text-xs font-semibold uppercase tracking-wider text-[#5C6066]">
+                      Interests
                     </p>
+                    <div className="flex flex-wrap gap-2.5">
+                      {currentCandidate.interests.map((interest) => {
+                        const isShared = sharedSet.has(interest.toLowerCase());
+                        return (
+                          <span
+                            key={interest}
+                            className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm ${
+                              isShared
+                                ? "bg-[#1E2246] font-semibold text-white"
+                                : "bg-[#EEF0FA] font-medium text-[#18191B]"
+                            }`}
+                          >
+                            {isShared && <span aria-hidden="true">★</span>}
+                            <span>{interest}</span>
+                          </span>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-bold text-date2-muted">Shared Vibes</p>
-                    <p className="mt-0.5 font-bold text-date2-deepIndigo">
-                      {currentCandidate.sharedInterests?.length ?? 0} interests
-                    </p>
+                )}
+
+                {showProfileDetails && (
+                  <div className="mt-5 grid grid-cols-2 gap-2.5 rounded-2xl border border-[#E5E4DF] bg-[#F5F4F0] p-3.5 text-xs">
+                    <div>
+                      <p className="font-semibold text-[#5C6066]">Location</p>
+                      <p className="mt-0.5 font-bold text-[#18191B]">
+                        {currentCandidate.location ?? "Nearby"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="font-semibold text-[#5C6066]">Shared Vibes</p>
+                      <p className="mt-0.5 font-bold text-[#1E2246]">
+                        {currentCandidate.sharedInterests?.length ?? 0} interests
+                      </p>
+                    </div>
                   </div>
+                )}
+              </div>
+
+              {/* Bottom Block: Circular Pass / Like Buttons + Keyboard Hint */}
+              <div className="pt-6">
+                <div className="flex items-center justify-center gap-4">
+                  <button
+                    type="button"
+                    disabled={isSwiping}
+                    aria-label="Dislike profile (Left arrow)"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => void handleSwipe("DISLIKE")}
+                    className="flex h-14 w-14 items-center justify-center rounded-full bg-[#EB6A5A] text-white shadow-md transition-all hover:scale-105 hover:bg-[#e05847] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#EB6A5A]/30 disabled:opacity-50"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      className="h-6 w-6"
+                    >
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isSwiping}
+                    aria-label="Like profile (Right arrow)"
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={() => void handleSwipe("LIKE")}
+                    className="flex h-14 w-14 items-center justify-center rounded-full bg-[#1E2246] text-white shadow-md transition-all hover:scale-105 hover:bg-[#151833] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1E2246]/30 disabled:opacity-50"
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      className="h-6 w-6"
+                    >
+                      <path d="M12 21s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 11c0 5.5-7 10-7 10Z" />
+                    </svg>
+                  </button>
                 </div>
-              )}
+
+                <p className="mt-3 text-center text-xs text-[#5C6066]">
+                  Drag card or press ← to pass and → to like
+                </p>
+              </div>
             </div>
           </article>
-
-          {/* Like / Dislike Controls + Keyboard Hint */}
-          <div className="flex items-center justify-center gap-6">
-            <button
-              type="button"
-              disabled={isSwiping}
-              aria-label="Dislike profile (Left arrow)"
-              onClick={() => void handleSwipe("DISLIKE")}
-              className="flex h-14 w-14 items-center justify-center rounded-full border border-date2-border bg-date2-white text-rose-600 shadow-indigoSoft transition-all hover:scale-105 hover:border-rose-300 hover:bg-rose-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-200 disabled:opacity-50"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                className="h-6 w-6"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              disabled={isSwiping}
-              aria-label="Like profile (Right arrow)"
-              onClick={() => void handleSwipe("LIKE")}
-              className="flex h-16 w-16 items-center justify-center rounded-full bg-date2-midnight text-date2-limeMark shadow-indigoCard transition-all hover:scale-105 hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:opacity-50"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="currentColor"
-                className="h-7 w-7"
-              >
-                <path d="M12 21s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 11c0 5.5-7 10-7 10Z" />
-              </svg>
-            </button>
-          </div>
-
-          <p className="text-center text-xs text-date2-slate">
-            Drag card or press{" "}
-            <kbd className="rounded border border-date2-border bg-date2-white px-1.5 py-0.5 text-[11px] font-bold text-date2-ink">
-              ←
-            </kbd>{" "}
-            to pass and{" "}
-            <kbd className="rounded border border-date2-border bg-date2-white px-1.5 py-0.5 text-[11px] font-bold text-date2-ink">
-              →
-            </kbd>{" "}
-            to like
-          </p>
         </div>
       )}
 

@@ -294,8 +294,13 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       content: string,
       options?: {
         isEphemeral?: boolean;
-        type?: "text" | "date_plan";
+        type?: "text" | "date_plan" | "photo" | "voice" | "sticker";
         datePlan?: DatePlanChatPayload;
+        photoDataUrl?: string;
+        voiceUrl?: string;
+        voiceDurationSec?: number;
+        voiceBars?: number[];
+        stickerId?: string;
       }
     ): boolean => {
       const clientMessageId = `client-${Date.now()}-${Math.random()
@@ -310,6 +315,11 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         content,
         type: options?.type ?? "text",
         datePlan: options?.datePlan,
+        photoDataUrl: options?.photoDataUrl,
+        voiceUrl: options?.voiceUrl,
+        voiceDurationSec: options?.voiceDurationSec,
+        voiceBars: options?.voiceBars,
+        stickerId: options?.stickerId,
         isEphemeral: Boolean(options?.isEphemeral),
         createdAt: new Date().toISOString(),
         status: "sending",
@@ -323,6 +333,11 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           isEphemeral: options?.isEphemeral,
           type: options?.type,
           datePlan: options?.datePlan,
+          photoDataUrl: options?.photoDataUrl,
+          voiceUrl: options?.voiceUrl,
+          voiceDurationSec: options?.voiceDurationSec,
+          voiceBars: options?.voiceBars,
+          stickerId: options?.stickerId,
         }) ?? false;
 
       setConversations((prev) =>
@@ -555,10 +570,16 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
   ];
 
   return (
-    <div className="date2-auth-backdrop relative flex min-h-screen flex-col pb-20 font-helvetica text-date2-ink sm:pb-8">
+    <div
+      className={`date2-auth-backdrop relative flex flex-col overflow-x-hidden font-helvetica text-date2-ink ${
+        activeTab === "chat"
+          ? "h-[100dvh] max-h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] sm:pb-0"
+          : "min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-6"
+      }`}
+    >
       {/* Persistent Date² Dashboard Header */}
-      <header className="sticky top-0 z-30 border-b border-date2-border bg-date2-white/95 backdrop-blur-md">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-10">
+      <header className="sticky top-0 z-30 shrink-0 border-b border-date2-border bg-date2-white/95 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-4 px-3 sm:h-16 sm:px-6">
           <Link
             href="/home"
             className="inline-flex items-center rounded-xl py-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
@@ -613,7 +634,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       </header>
 
       {/* Main Content Area (All 3 panels remain mounted to preserve state across tabs) */}
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+      <main className="mx-auto flex w-full max-w-6xl flex-1 min-h-0 flex-col px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5">
         <div className={activeTab === "match" ? "block" : "hidden"}>
           <MatchSection
             isActive={activeTab === "match"}
@@ -631,7 +652,13 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           />
         </div>
 
-        <div className={activeTab === "chat" ? "block" : "hidden"}>
+        <div
+          className={
+            activeTab === "chat"
+              ? "flex flex-1 min-h-0 flex-col"
+              : "hidden"
+          }
+        >
           <ChatSection
             conversations={conversations}
             currentUserId={currentUserId}
@@ -697,7 +724,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       {/* Responsive Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile dashboard sections"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-date2-border bg-date2-white/95 px-4 py-2 backdrop-blur-md sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-date2-border bg-date2-white/95 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden"
       >
         <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
           {tabs.map((tab) => {
@@ -713,7 +740,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     handleSelectConversation(selectedConversationId);
                   }
                 }}
-                className={`relative flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-colors ${
+                className={`relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-colors ${
                   isActive
                     ? "bg-date2-midnight text-date2-white"
                     : "text-date2-slate hover:bg-date2-lavenderMist"

@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             href="/register"
             className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
           >
-            Sign Up
+            Create Account
           </Link>
         </p>
       }

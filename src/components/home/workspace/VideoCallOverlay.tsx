@@ -336,7 +336,7 @@ export function VideoCallOverlay({
       role="dialog"
       aria-modal="true"
       aria-label={`Video call with ${call.partnerName}`}
-      className="fixed inset-0 z-50 flex flex-col bg-[#0F2A27] text-white"
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-[#0F2A27] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
     >
       {/* Top Status Bar */}
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6">
@@ -408,7 +408,7 @@ export function VideoCallOverlay({
           onPointerCancel={handlePipPointerUp}
           style={{ right: `${pipPos.x}px`, bottom: `${pipPos.y}px` }}
           title="Drag to move local video window"
-          className="absolute z-20 h-32 w-44 cursor-grab overflow-hidden rounded-2xl border-2 border-brand-mint/70 bg-brand-ink shadow-card select-none touch-none active:cursor-grabbing sm:h-36 sm:w-48"
+          className="absolute z-20 h-36 w-24 cursor-grab overflow-hidden rounded-2xl border-2 border-brand-mint/70 bg-brand-ink shadow-card select-none touch-none active:cursor-grabbing sm:h-44 sm:w-32 lg:h-56 lg:w-40"
         >
           <video
             ref={localVideoRef}
@@ -431,13 +431,13 @@ export function VideoCallOverlay({
       </div>
 
       {/* Bottom Call Controls */}
-      <div className="flex items-center justify-center gap-4 border-t border-white/10 bg-black/25 px-4 py-4">
+      <div className="flex flex-wrap items-center justify-center gap-3 border-t border-white/10 bg-black/25 px-4 py-4 sm:gap-4">
         <button
           type="button"
           onClick={toggleMic}
           disabled={Boolean(permissionError)}
           aria-pressed={micMuted}
-          className={`rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors disabled:opacity-45 ${
+          className={`min-h-[48px] rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors disabled:opacity-45 ${
             micMuted
               ? "border-amber-400 bg-amber-500/20 text-amber-100"
               : "border-white/20 bg-white/10 text-white hover:bg-white/20"
@@ -451,7 +451,7 @@ export function VideoCallOverlay({
           onClick={toggleCamera}
           disabled={Boolean(permissionError)}
           aria-pressed={cameraOff}
-          className={`rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors disabled:opacity-45 ${
+          className={`min-h-[48px] rounded-2xl border px-4 py-2.5 text-xs font-semibold transition-colors disabled:opacity-45 ${
             cameraOff
               ? "border-amber-400 bg-amber-500/20 text-amber-100"
               : "border-white/20 bg-white/10 text-white hover:bg-white/20"
@@ -463,7 +463,7 @@ export function VideoCallOverlay({
         <button
           type="button"
           onClick={handleEnd}
-          className="rounded-2xl bg-rose-600 px-5 py-2.5 text-xs font-semibold text-white shadow-soft transition-colors hover:bg-rose-700"
+          className="min-h-[48px] rounded-2xl bg-rose-600 px-5 py-2.5 text-xs font-semibold text-white shadow-soft transition-colors hover:bg-rose-700"
         >
           End Call
         </button>

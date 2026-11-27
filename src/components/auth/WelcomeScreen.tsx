@@ -77,9 +77,6 @@ export function WelcomeScreen() {
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <Date2Logo height={26} showContainer={false} />
-            <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-3 py-1 text-xs font-bold text-date2-midnight">
-              Date²
-            </span>
           </div>
           <p className="text-xs font-bold uppercase tracking-[0.08em] text-date2-deepIndigo">
             Date Smart • Connect Meaningfully

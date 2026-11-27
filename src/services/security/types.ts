@@ -53,6 +53,71 @@ export interface DocumentVerifyResponse {
   isMockResponse?: boolean;
 }
 
+export type DigiLockerDocType = "PAN" | "DRIVING_LICENCE" | "DIGILOCKER_ID";
+export type GlobalIdDocType = "PASSPORT" | "NATIONAL_ID" | "DRIVERS_LICENSE";
+export type VerificationProvider = "digilocker" | "global_id" | "manual";
+
+export interface GlobalIdInitiateRequest {
+  countryCode: string;
+  docType: GlobalIdDocType;
+  redirectUri: string;
+}
+
+export interface GlobalIdInitiateResponse {
+  verificationUrl: string;
+  sessionToken: string;
+  provider: string;
+  isMockResponse?: boolean;
+}
+
+export interface GlobalIdCompleteRequest {
+  countryCode: string;
+  docType: GlobalIdDocType;
+  sessionToken: string;
+}
+
+export interface GlobalIdCompleteResponse {
+  status: StepVerificationStatus;
+  overallStatus: KycOverallStatus;
+  verificationProvider: "global_id";
+  countryCode: string;
+  verifiedDocType: GlobalIdDocType;
+  verifiedAt: string;
+  message: string;
+  isMockResponse?: boolean;
+}
+
+export interface DigiLockerInitiateRequest {
+  docType: DigiLockerDocType;
+  redirectUri: string;
+  codeChallenge: string;
+  state: string;
+}
+
+export interface DigiLockerInitiateResponse {
+  authorizationUrl: string;
+  state: string;
+  isMockResponse?: boolean;
+}
+
+export interface DigiLockerExchangeRequest {
+  code: string;
+  state: string;
+  codeVerifier: string;
+  docType?: DigiLockerDocType;
+}
+
+export interface DigiLockerExchangeResponse {
+  status: StepVerificationStatus;
+  overallStatus: KycOverallStatus;
+  verificationMethod: "digilocker";
+  verifiedDocType: DigiLockerDocType;
+  verifiedName?: string;
+  verifiedAt: string;
+  message: string;
+  isMockResponse?: boolean;
+}
+
 export interface KycStatusResponse {
   overallStatus: KycOverallStatus;
   faceScan: {
@@ -64,6 +129,11 @@ export interface KycStatusResponse {
     status: StepVerificationStatus;
     country?: string;
     documentType?: DocumentTypeId;
+    verificationMethod?: "manual" | "digilocker";
+    verificationProvider?: VerificationProvider;
+    verifiedDocType?: DigiLockerDocType | GlobalIdDocType;
+    verifiedName?: string;
+    verifiedAt?: string;
     submittedAt?: string;
     message?: string;
   };
@@ -99,4 +169,16 @@ export interface SecurityService {
     payload: DocumentVerifyRequest
   ): Promise<DocumentVerifyResponse>;
   getKycStatus(signal?: AbortSignal): Promise<KycStatusResponse>;
+  initiateDigiLocker(
+    payload: DigiLockerInitiateRequest
+  ): Promise<DigiLockerInitiateResponse>;
+  exchangeDigiLocker(
+    payload: DigiLockerExchangeRequest
+  ): Promise<DigiLockerExchangeResponse>;
+  initiateGlobalId(
+    payload: GlobalIdInitiateRequest
+  ): Promise<GlobalIdInitiateResponse>;
+  completeGlobalId(
+    payload: GlobalIdCompleteRequest
+  ): Promise<GlobalIdCompleteResponse>;
 }

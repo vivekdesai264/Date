@@ -21,6 +21,7 @@ import {
   type DocumentVerifyResponse,
 } from "@/services/security/securityService";
 import { CountrySelect } from "./CountrySelect";
+import { DigiLockerVerifyCard } from "./DigiLockerVerifyCard";
 import { DocumentDropzone } from "./DocumentDropzone";
 import { DocumentTypeSelector } from "./DocumentTypeSelector";
 import { VerificationStatusBadge } from "./VerificationStatusBadge";
@@ -43,12 +44,18 @@ const QUICK_FEATURED_COUNTRIES = [
   { code: "CA", label: "Canada", flag: "🇨🇦" },
 ] as const;
 
-export function DocumentVerificationFlow() {
+interface DocumentVerificationFlowProps {
+  onComplete?: () => void;
+}
+
+export function DocumentVerificationFlow({
+  onComplete,
+}: DocumentVerificationFlowProps = {}) {
   // Default India ("IN") matching Flutter's GovernmentIdCountry.india default
   const [stage, setStage] = useState<GovIdStage>(1);
   const [countryCode, setCountryCode] = useState("IN");
   const [documentTypeId, setDocumentTypeId] =
-    useState<DocumentTypeId | null>("AADHAAR");
+    useState<DocumentTypeId | null>("PAN");
   const [documentReference, setDocumentReference] = useState("");
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
@@ -122,16 +129,17 @@ export function DocumentVerificationFlow() {
   const handleCountryChange = (nextCode: string) => {
     setCountryCode(nextCode);
     setCountryError(null);
+    setDocTypeError(null);
+    setFrontError(null);
+    setBackError(null);
     setSubmitError(null);
 
     const nextAvailable = getDocumentTypesForCountry(nextCode);
-    if (!nextAvailable.some((d) => d.id === documentTypeId)) {
-      setDocumentTypeId(nextAvailable[0]?.id ?? null);
-      setFrontFile(null);
-      setBackFile(null);
-      setFrontQuality(null);
-      setBackQuality(null);
-    }
+    setDocumentTypeId(nextAvailable[0]?.id ?? null);
+    setFrontFile(null);
+    setBackFile(null);
+    setFrontQuality(null);
+    setBackQuality(null);
   };
 
   const handleDocumentSelect = (doc: DocumentTypeConfig) => {
@@ -219,6 +227,10 @@ export function DocumentVerificationFlow() {
       setBackQuality(null);
       setDocumentReference("");
       setSubmitResult(response);
+      if (response.status === "VERIFIED" && onComplete) {
+        onComplete();
+        return;
+      }
       setStage(6);
     } catch (err) {
       if (err instanceof SecurityServiceError) {
@@ -246,9 +258,12 @@ export function DocumentVerificationFlow() {
       <div className="space-y-6 font-helvetica">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <VerificationStatusBadge status={submitResult.overallStatus} />
-          {submitResult.isMockResponse && (
-            <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-3 py-1 text-xs font-bold text-date2-deepIndigo">
-              Local Verification Queue
+          {isVerified && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+              <span aria-hidden="true">✓</span>
+              <span>
+                Verified — {selectedDocConfig?.label ?? "Document"} ({selectedCountryName})
+              </span>
             </span>
           )}
         </div>
@@ -424,6 +439,10 @@ export function DocumentVerificationFlow() {
       {/* Stage 2: Document Type Selection */}
       {stage === 2 && (
         <div className="space-y-5">
+          {countryCode === "IN" && (
+            <DigiLockerVerifyCard onVerifiedSuccess={onComplete} />
+          )}
+
           <div>
             <h2 className="text-lg font-bold text-date2-ink">
               Select Document for {selectedCountryName}
@@ -457,7 +476,11 @@ export function DocumentVerificationFlow() {
               type="text"
               value={documentReference}
               onChange={(e) => setDocumentReference(e.target.value)}
-              placeholder="Optional last 4 digits or reference ID"
+              placeholder={
+                countryCode === "IN"
+                  ? "[ID Redacted] or optional reference"
+                  : "Optional last 4 digits or reference ID"
+              }
               className="date2-input-base"
             />
           </div>

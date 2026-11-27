@@ -7,6 +7,7 @@ export interface CandidateProfile {
   location?: string;
   bio?: string;
   photoUrl?: string;
+  photos?: string[];
   interests: string[];
   sharedInterests?: string[];
   occupation?: string;

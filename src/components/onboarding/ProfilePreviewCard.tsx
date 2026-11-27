@@ -17,6 +17,7 @@ interface ProfilePreviewCardProps {
   selectedInterestIds: string[];
   categories: InterestCategory[];
   visibility: ProfileVisibilitySettings;
+  photos?: string[];
 }
 
 export function ProfilePreviewCard({
@@ -26,6 +27,7 @@ export function ProfilePreviewCard({
   selectedInterestIds,
   categories,
   visibility,
+  photos = [],
 }: ProfilePreviewCardProps) {
   const sexLabel = SEX_OPTIONS.find((s) => s.id === sex)?.label ?? null;
 
@@ -79,6 +81,30 @@ export function ProfilePreviewCard({
       </div>
 
       <div className="mt-4 space-y-3.5 text-sm">
+        {/* Main Photo Preview */}
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] border border-date2-border bg-date2-surface">
+          {photos[0] ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              src={photos[0]}
+              alt="Main profile photo preview"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
+              <span className="text-xs font-bold text-date2-deepIndigo">
+                No Main Photo Yet
+              </span>
+              <span className="text-[11px] text-date2-slate">
+                Upload or capture a photo to preview your Match card.
+              </span>
+            </div>
+          )}
+          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-date2-midnight/90 px-2.5 py-1 text-[11px] font-bold text-date2-white shadow-sm">
+            {photos.length} {photos.length === 1 ? "photo" : "photos"}
+          </span>
+        </div>
+
         {/* Sex */}
         <div className="rounded-[16px] border border-date2-border bg-date2-surface p-3.5">
           <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-date2-muted">

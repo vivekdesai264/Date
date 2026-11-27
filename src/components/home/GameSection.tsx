@@ -3,6 +3,11 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { StatusBanner } from "@/components/auth/StatusBanner";
 import { registerLogoutCleanup } from "@/lib/auth/sessionCleanup";
+import {
+  COUPLE_GAMES_CATALOG,
+  type CoupleGameId,
+} from "@/lib/games/miniGamesCatalog";
+import { postMockGameResultToChat } from "@/services/chat/mockChatService";
 import type { ChatConversation } from "@/services/chat/types";
 import {
   GameServiceError,
@@ -14,6 +19,7 @@ import {
   type GameSocketConnection,
 } from "@/services/games/gameService";
 import { CompatibilityQuizGame } from "./games/CompatibilityQuizGame";
+import { CoupleMiniGames } from "./games/CoupleMiniGames";
 import { TriviaGame } from "./games/TriviaGame";
 import { TwoTruthsLieGame } from "./games/TwoTruthsLieGame";
 
@@ -88,6 +94,8 @@ export function GameSection({
   const [catalogError, setCatalogError] = useState<string | null>(null);
 
   const [activeGame, setActiveGame] = useState<GameCatalogItem | null>(null);
+  const [activeCoupleGame, setActiveCoupleGame] =
+    useState<CoupleGameId | null>(null);
   const [connectionStatus, setConnectionStatus] =
     useState<GameConnectionStatus>("disconnected");
   const [sessionState, setSessionState] = useState<GameSessionState | null>(
@@ -208,10 +216,37 @@ export function GameSection({
     );
   }
 
+  const selectedConversation =
+    conversations.find((c) => c.id === selectedConversationId) ??
+    conversations[0] ??
+    null;
+
+  if (activeCoupleGame && selectedConversation) {
+    return (
+      <div className="mx-auto w-full max-w-2xl rounded-[26px] border border-date2-border bg-date2-white p-6 font-helvetica shadow-indigoCard sm:p-8">
+        <CoupleMiniGames
+          gameId={activeCoupleGame}
+          matchName={selectedConversation.participant.name}
+          onBack={() => setActiveCoupleGame(null)}
+          onShareToChat={(gameName, summary) => {
+            postMockGameResultToChat(selectedConversation.id, {
+              gameId: "compatibility_quiz",
+              gameName,
+              summary,
+            });
+            setActiveCoupleGame(null);
+            onGameCompleted();
+            onReturnToChat(selectedConversation.id);
+          }}
+        />
+      </div>
+    );
+  }
+
   // Active Game Session View
   if (activeGame && activePartnerConversation) {
     return (
-      <div className="mx-auto max-w-2xl space-y-5 font-helvetica">
+      <div className="mx-auto w-full max-w-6xl space-y-5 font-helvetica">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-[18px] border border-date2-border bg-date2-white px-5 py-3.5 shadow-indigoSoft">
           <div>
             <p className="text-xs font-bold text-date2-slate">
@@ -474,6 +509,41 @@ export function GameSection({
                 className="mt-6 h-[46px] w-full rounded-[14px] bg-date2-midnight px-4 text-sm font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
               >
                 Play {game.name}
+              </button>
+            </div>
+          ))}
+
+          {COUPLE_GAMES_CATALOG.map((cGame) => (
+            <div
+              key={cGame.id}
+              className="flex flex-col justify-between rounded-[24px] border border-date2-border bg-date2-white p-6 shadow-indigoCard transition-all hover:border-date2-violet"
+            >
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-date2-lavenderMist text-date2-deepIndigo">
+                    <GameCardIcon id="compatibility_quiz" />
+                  </span>
+                  <span className="rounded-full bg-date2-surface px-2.5 py-1 text-[11px] font-bold text-date2-slate">
+                    {cGame.estimatedTime}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-bold text-date2-ink">
+                    {cGame.name}
+                  </h3>
+                  <p className="mt-1.5 text-xs leading-relaxed text-date2-slate">
+                    {cGame.description}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setActiveCoupleGame(cGame.id)}
+                className="mt-6 h-[46px] w-full rounded-[14px] bg-date2-midnight px-4 text-sm font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+              >
+                Play {cGame.name}
               </button>
             </div>
           ))}

@@ -19,6 +19,7 @@
     scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
   }
 
   body {
@@ -29,25 +30,26 @@
       radial-gradient(circle at 88% 82%, rgba(79, 212, 196, 0.24) 0%, transparent 48%),
       linear-gradient(145deg, #f8fcfc 0%, #ebf7f7 52%, #dff3f1 100%);
     min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
   }
 }
 
 /* Smooth focus ring consistent with the Date² mint/forest palette */
 @layer utilities {
   .auth-input-base {
-    @apply w-full rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-sm text-brand-ink placeholder:text-brand-muted/65 transition-colors duration-150 focus:border-brand-mint focus:outline-none focus:ring-4 focus:ring-brand-mint/20 disabled:cursor-not-allowed disabled:bg-brand-ice/70 disabled:opacity-75;
+    @apply w-full min-h-[44px] rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base sm:text-sm text-brand-ink placeholder:text-brand-muted/65 transition-colors duration-150 focus:border-brand-mint focus:outline-none focus:ring-4 focus:ring-brand-mint/20 disabled:cursor-not-allowed disabled:bg-brand-ice/70 disabled:opacity-75;
   }
 
   .date2-input-base {
-    @apply w-full rounded-[14px] border border-date2-border bg-date2-white px-4 py-3 font-helvetica text-sm font-normal text-date2-ink placeholder:text-date2-muted/75 transition-all duration-150 focus:border-date2-violet focus:outline-none focus:ring-4 focus:ring-date2-paleLavender/70 disabled:cursor-not-allowed disabled:bg-date2-surface disabled:text-date2-slate disabled:opacity-75;
+    @apply w-full min-h-[44px] rounded-[14px] border border-date2-border bg-date2-white px-4 py-3 font-helvetica text-base sm:text-sm font-normal text-date2-ink placeholder:text-date2-muted/75 transition-all duration-150 focus:border-date2-violet focus:outline-none focus:ring-4 focus:ring-date2-paleLavender/70 disabled:cursor-not-allowed disabled:bg-date2-surface disabled:text-date2-slate disabled:opacity-75;
   }
 
   .date2-auth-backdrop {
-    background-color: #f7f8fc;
+    background-color: #f7f6f2;
     background-image:
-      radial-gradient(circle at 10% 10%, rgba(189, 190, 255, 0.48) 0%, transparent 42%),
-      radial-gradient(circle at 90% 88%, rgba(220, 164, 232, 0.25) 0%, transparent 45%),
-      radial-gradient(circle at 75% 15%, rgba(85, 201, 216, 0.14) 0%, transparent 38%),
-      linear-gradient(155deg, #f7f8fc 0%, #eef0f7 55%, #eeeeff 100%);
+      radial-gradient(circle at 12% 10%, rgba(217, 238, 246, 0.72) 0%, transparent 45%),
+      radial-gradient(circle at 88% 85%, rgba(230, 242, 248, 0.65) 0%, transparent 48%),
+      linear-gradient(155deg, #f7f6f2 0%, #f1efe9 55%, #e6f2f8 100%);
   }
 }

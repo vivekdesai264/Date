@@ -1,5 +1,12 @@
 import { AUTH_CONFIG } from "./endpoints";
 import {
+  DATE2_STORAGE_KEYS,
+  readDate2Storage,
+  removeDate2Storage,
+  resetInMemoryUserCaches,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
+import {
   AuthServiceError,
   type AuthService,
   type AuthUser,
@@ -26,6 +33,9 @@ interface MockUserRecord {
   email: string;
   password: string;
   emailVerified: boolean;
+  docVerified?: boolean;
+  faceVerified?: boolean;
+  profileComplete?: boolean;
 }
 
 interface MockOtpRecord {
@@ -66,7 +76,16 @@ const globalForMockAuth = globalThis as typeof globalThis & {
 
 const mockUsers: MockUserRecord[] =
   globalForMockAuth.__date2MockUsers ??
-  (globalForMockAuth.__date2MockUsers = []);
+  (globalForMockAuth.__date2MockUsers = readDate2Storage<MockUserRecord[]>(
+    DATE2_STORAGE_KEYS.users,
+    []
+  ));
+
+function persistMockUsers(): void {
+  if (typeof window !== "undefined" && isDevMockMode()) {
+    writeDate2Storage(DATE2_STORAGE_KEYS.users, mockUsers);
+  }
+}
 
 const mockOtpStore: Map<string, MockOtpRecord> =
   globalForMockAuth.__date2MockOtps ??
@@ -102,22 +121,19 @@ function issueMockOtp(
 }
 
 function setActiveSessionUser(user: MockUserRecord | null): void {
+  const prevId = globalForMockAuth.__date2ActiveSessionUser?.id;
   const publicUser = user ? toPublicUser(user) : null;
   globalForMockAuth.__date2ActiveSessionUser = publicUser;
 
+  if (prevId !== publicUser?.id) {
+    resetInMemoryUserCaches();
+  }
+
   if (typeof window !== "undefined" && isDevMockMode()) {
-    try {
-      if (publicUser) {
-        // Stores only non-sensitive mock profile metadata (never passwords or tokens)
-        window.sessionStorage.setItem(
-          DEV_SESSION_STORAGE_KEY,
-          JSON.stringify(publicUser)
-        );
-      } else {
-        window.sessionStorage.removeItem(DEV_SESSION_STORAGE_KEY);
-      }
-    } catch {
-      // Ignore storage access errors
+    if (publicUser) {
+      writeDate2Storage(DATE2_STORAGE_KEYS.session, publicUser);
+    } else {
+      removeDate2Storage(DATE2_STORAGE_KEYS.session);
     }
   }
 }
@@ -128,17 +144,13 @@ function getActiveSessionUser(): AuthUser | null {
   }
 
   if (typeof window !== "undefined" && isDevMockMode()) {
-    try {
-      const raw = window.sessionStorage.getItem(DEV_SESSION_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as AuthUser;
-        if (parsed && parsed.email && parsed.username) {
-          globalForMockAuth.__date2ActiveSessionUser = parsed;
-          return parsed;
-        }
-      }
-    } catch {
-      // Ignore storage access errors
+    const parsed = readDate2Storage<AuthUser | null>(
+      DATE2_STORAGE_KEYS.session,
+      null
+    );
+    if (parsed && parsed.email && parsed.username) {
+      globalForMockAuth.__date2ActiveSessionUser = parsed;
+      return parsed;
     }
   }
 
@@ -273,13 +285,18 @@ export const mockAuthService: AuthService = {
     }
 
     const createdUser: MockUserRecord = {
-      id: `mock-user-${mockUsers.length + 1}`,
+      id: `mock-user-${Date.now()}-${mockUsers.length + 1}`,
       username: normalizedUsername,
       email: normalizedEmail,
       password: payload.password,
       emailVerified: false,
+      docVerified: false,
+      faceVerified: false,
+      profileComplete: false,
     };
     mockUsers.push(createdUser);
+    persistMockUsers();
+    resetInMemoryUserCaches();
     setActiveSessionUser(createdUser);
 
     issueMockOtp(normalizedEmail, "verify-email");
@@ -341,6 +358,7 @@ export const mockAuthService: AuthService = {
     if (user) {
       user.email = newEmail;
       user.emailVerified = false;
+      persistMockUsers();
       setActiveSessionUser(user);
     } else {
       const existing = getActiveSessionUser();
@@ -430,6 +448,7 @@ export const mockAuthService: AuthService = {
     );
     if (user) {
       user.emailVerified = true;
+      persistMockUsers();
       setActiveSessionUser(user);
     } else {
       const existing = getActiveSessionUser();
@@ -444,14 +463,7 @@ export const mockAuthService: AuthService = {
             };
       globalForMockAuth.__date2ActiveSessionUser = updatedSession;
       if (typeof window !== "undefined" && isDevMockMode()) {
-        try {
-          window.sessionStorage.setItem(
-            DEV_SESSION_STORAGE_KEY,
-            JSON.stringify(updatedSession)
-          );
-        } catch {
-          // Ignore storage access errors
-        }
+        writeDate2Storage(DATE2_STORAGE_KEYS.session, updatedSession);
       }
     }
 
@@ -538,6 +550,7 @@ export const mockAuthService: AuthService = {
     );
     if (user) {
       user.password = payload.newPassword;
+      persistMockUsers();
     }
     if (targetEmail) {
       mockResetTokens.delete(token);

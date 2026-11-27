@@ -9,6 +9,7 @@ import {
   securityService,
   type KycStatusResponse,
 } from "@/services/security/securityService";
+import { CountryVerificationRouter } from "./CountryVerificationRouter";
 import { VerificationStatusBadge } from "./VerificationStatusBadge";
 
 export function SecurityOverview() {
@@ -229,6 +230,21 @@ export function SecurityOverview() {
           />
         </div>
       </div>
+
+      {/* Country-Aware Document Verification (India DigiLocker vs Global ID) */}
+      <CountryVerificationRouter
+        initialCountry={statusData?.documentVerification.country ?? "IN"}
+        isVerified={statusData?.documentVerification.status === "VERIFIED"}
+        verificationProvider={
+          statusData?.documentVerification.verificationProvider ??
+          (statusData?.documentVerification.verificationMethod === "digilocker"
+            ? "digilocker"
+            : undefined)
+        }
+        verifiedDocType={statusData?.documentVerification.verifiedDocType}
+        verifiedAt={statusData?.documentVerification.verifiedAt}
+        onVerifiedSuccess={() => void loadStatus()}
+      />
 
       {/* 4 Verification Steps matching Flutter */}
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">

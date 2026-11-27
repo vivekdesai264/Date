@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 import { StatusBanner } from "@/components/auth/StatusBanner";
 import { ProfileAvatar } from "@/components/home/ProfileAvatar";
 import { runAllLogoutCleanups } from "@/lib/auth/sessionCleanup";
+import { readSavedProfilePhotos } from "@/lib/profile/photoStorage";
+import { clearAllDate2Storage } from "@/lib/storage/date2Storage";
 import {
   AuthServiceError,
   authService,
@@ -27,8 +29,14 @@ export function ProfileAccountMenu({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [mainPhotoUrl, setMainPhotoUrl] = useState<string | undefined>(undefined);
 
   const menuRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const saved = readSavedProfilePhotos();
+    setMainPhotoUrl(saved[0] ?? undefined);
+  }, [menuOpen, username]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -92,7 +100,7 @@ export function ProfileAccountMenu({
               : "inline-flex items-center gap-2 rounded-full border border-brand-border bg-white py-1 pl-1 pr-3 text-xs font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-ice focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-mint/30"
           }
         >
-          <ProfileAvatar name={username ?? "Date²"} size="sm" />
+          <ProfileAvatar name={username ?? "Date²"} photoUrl={mainPhotoUrl} size="sm" />
           <span className="hidden sm:inline">
             {username ? `@${username}` : "Account"}
           </span>
@@ -144,7 +152,7 @@ export function ProfileAccountMenu({
                 onClick={() => setMenuOpen(false)}
                 className="block rounded-xl px-3 py-2 text-xs font-semibold text-brand-ink transition-colors hover:bg-brand-ice"
               >
-                Profile &amp; Preferences
+                Edit Profile &amp; Photos
               </Link>
               <Link
                 href="/security-check/status"
@@ -154,6 +162,21 @@ export function ProfileAccountMenu({
               >
                 Account Verification Status
               </Link>
+              {process.env.NODE_ENV !== "production" && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    runAllLogoutCleanups();
+                    clearAllDate2Storage();
+                    window.location.href = "/register";
+                  }}
+                  className="block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold text-date2-slate transition-colors hover:bg-date2-surface hover:text-date2-ink"
+                >
+                  Reset Demo Data
+                </button>
+              )}
             </div>
 
             <div className="border-t border-brand-border/70 pt-1">

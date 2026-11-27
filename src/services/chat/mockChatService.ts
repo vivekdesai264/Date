@@ -10,6 +10,11 @@ import type {
   VcRequestPayload,
   VcRequestResponse,
 } from "./types";
+import {
+  DATE2_STORAGE_KEYS,
+  readDate2Storage,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
 
 const MOCK_CURRENT_USER_ID = "current-user";
 
@@ -66,16 +71,46 @@ const globalForMockChat = globalThis as typeof globalThis & {
   >;
 };
 
+function purgeExpiredMessages(conversations: ChatConversation[]): ChatConversation[] {
+  const now = Date.now();
+  return conversations.map((c) => {
+    const filtered = (c.messages ?? []).filter((m) => {
+      const exp = (m as ChatMessage & { expiresAt?: string }).expiresAt;
+      if (!exp) return true;
+      const ms = new Date(exp).getTime();
+      return Number.isNaN(ms) || ms > now;
+    });
+    return { ...c, messages: filtered };
+  });
+}
+
 function getConversationStore(): ChatConversation[] {
   if (!globalForMockChat.__date2MockConversations) {
-    globalForMockChat.__date2MockConversations = initialConversations.map(
-      (c) => ({
-        ...c,
-        messages: c.messages ? [...c.messages] : [],
-      })
+    const saved = readDate2Storage<ChatConversation[] | null>(
+      DATE2_STORAGE_KEYS.chats,
+      null
     );
+    if (saved && Array.isArray(saved) && saved.length > 0) {
+      globalForMockChat.__date2MockConversations = purgeExpiredMessages(saved);
+    } else {
+      globalForMockChat.__date2MockConversations = initialConversations.map(
+        (c) => ({
+          ...c,
+          messages: c.messages ? [...c.messages] : [],
+        })
+      );
+    }
   }
   return globalForMockChat.__date2MockConversations;
+}
+
+function persistConversationStore(): void {
+  if (globalForMockChat.__date2MockConversations) {
+    writeDate2Storage(
+      DATE2_STORAGE_KEYS.chats,
+      globalForMockChat.__date2MockConversations
+    );
+  }
 }
 
 function getListeners(): Set<
@@ -92,6 +127,54 @@ export function clearMockEphemeralMessages(): void {
   for (const conv of store) {
     conv.vanishEnabled = false;
     conv.messages = (conv.messages ?? []).filter((m) => !m.isEphemeral);
+  }
+  persistConversationStore();
+}
+
+export function setMockConversationMuted(
+  conversationId: string,
+  muted: boolean
+): void {
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (conv) {
+    conv.muted = muted;
+    persistConversationStore();
+  }
+}
+
+export function setMockConversationBlocked(
+  conversationId: string,
+  blocked: boolean
+): void {
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (conv) {
+    conv.blocked = blocked;
+    persistConversationStore();
+  }
+}
+
+export function setMockConversationPinnedMessage(
+  conversationId: string,
+  pinnedMessageId: string | null
+): void {
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (conv) {
+    conv.pinnedMessageId = pinnedMessageId;
+    persistConversationStore();
+  }
+}
+
+export function clearMockConversationMessages(conversationId: string): void {
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (conv) {
+    conv.messages = [];
+    conv.pinnedMessageId = null;
+    conv.lastMessage = "Chat cleared";
+    persistConversationStore();
   }
 }
 
@@ -127,6 +210,7 @@ export function addMockConversationFromMatch(input: {
   };
 
   store.unshift(created);
+  persistConversationStore();
   return created;
 }
 
@@ -151,6 +235,7 @@ export function postMockGameResultToChat(
   target.messages = [...(target.messages ?? []), message];
   target.lastMessage = `${result.gameName} result shared`;
   target.lastMessageAt = message.createdAt;
+  persistConversationStore();
 
   for (const listener of getListeners()) {
     listener({ type: "message", message });
@@ -215,6 +300,7 @@ export const mockChatService: ChatService = {
         // Clear temporary vanish messages when Vanish Mode is turned off
         conv.messages = (conv.messages ?? []).filter((m) => !m.isEphemeral);
       }
+      persistConversationStore();
     }
 
     return {
@@ -278,6 +364,11 @@ export const mockChatService: ChatService = {
         isEphemeral,
         type = "text",
         datePlan,
+        photoDataUrl,
+        voiceUrl,
+        voiceDurationSec,
+        voiceBars,
+        stickerId,
       }) => {
         if (closed) return false;
         const store = getConversationStore();
@@ -294,6 +385,11 @@ export const mockChatService: ChatService = {
           content,
           type,
           datePlan,
+          photoDataUrl,
+          voiceUrl,
+          voiceDurationSec,
+          voiceBars,
+          stickerId,
           isEphemeral: Boolean(isEphemeral),
           createdAt: now,
           status: "sent",
@@ -306,6 +402,7 @@ export const mockChatService: ChatService = {
               : content;
           conversation.lastMessageAt = now;
         }
+        persistConversationStore();
 
         const ackTimer = setTimeout(() => {
           if (closed) return;
@@ -362,6 +459,7 @@ export const mockChatService: ChatService = {
             conversation.lastMessage = replyMsg.content;
             conversation.lastMessageAt = replyTime;
           }
+          persistConversationStore();
 
           handlers.onEvent({ type: "message", message: replyMsg });
         }, 1800);
@@ -381,6 +479,7 @@ export const mockChatService: ChatService = {
         const conversation = store.find((c) => c.id === conversationId);
         if (conversation) {
           conversation.unreadCount = 0;
+          persistConversationStore();
         }
         handlers.onEvent({ type: "read", conversationId });
       },

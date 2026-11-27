@@ -256,7 +256,7 @@ export function InterestSelectionSection({
                       aria-pressed={isSelected}
                       disabled={disabled}
                       onClick={() => toggleInterest(tag.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-date2-violet disabled:cursor-not-allowed disabled:opacity-60 ${
+                      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-bold transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-date2-violet disabled:cursor-not-allowed disabled:opacity-60 ${
                         isSelected
                           ? "border-date2-midnight bg-date2-midnight text-date2-white shadow-sm"
                           : "border-date2-border bg-date2-white text-date2-ink hover:border-date2-violet hover:bg-date2-lavenderMist"

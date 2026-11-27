@@ -62,7 +62,7 @@ export function CompatibilityQuizGame({
               type="button"
               disabled={alreadySubmitted}
               onClick={() => setSelectedOptionId(option.id)}
-              className={`rounded-[16px] border p-4 text-left text-sm font-bold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed ${
+              className={`min-h-[48px] rounded-[16px] border p-4 text-left text-sm font-bold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed ${
                 isSelected
                   ? "border-date2-midnight bg-date2-midnight text-date2-white shadow-indigoSoft"
                   : "border-date2-border bg-date2-white text-date2-ink hover:border-date2-violet hover:bg-date2-canvas"
