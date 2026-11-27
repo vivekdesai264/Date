@@ -5,6 +5,12 @@ export interface CandidateProfile {
   name: string;
   age?: number;
   location?: string;
+  distanceKm?: number;
+  pronouns?: string;
+  orientation?: string;
+  isHeteroOnly?: boolean;
+  compatibilityScore?: number;
+  verified?: boolean;
   bio?: string;
   photoUrl?: string;
   photos?: string[];
@@ -18,7 +24,7 @@ export interface MatchDeckResponse {
   isMockResponse?: boolean;
 }
 
-export type SwipeAction = "LIKE" | "DISLIKE";
+export type SwipeAction = "LIKE" | "DISLIKE" | "SUPER_LIKE";
 
 export interface SwipeRequest {
   candidateId: string;

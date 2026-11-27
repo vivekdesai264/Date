@@ -153,6 +153,12 @@ export function ChatSection({
   const [blockedByConv, setBlockedByConv] = useState<Record<string, boolean>>({});
   const [pinnedByConv, setPinnedByConv] = useState<Record<string, string | null>>({});
   const [clearedConvIds, setClearedConvIds] = useState<Record<string, boolean>>({});
+
+  // Vanish TTL & WhatsApp-style deletion states (unconditional top-level hooks)
+  const [vanishTtl, setVanishTtl] = useState<"30s" | "1m" | "5m">("1m");
+  const [deletedForMeIds, setDeletedForMeIds] = useState<Record<string, boolean>>({});
+  const [deletedForEveryoneIds, setDeletedForEveryoneIds] = useState<Record<string, boolean>>({});
+  const [deleteModalMsg, setDeleteModalMsg] = useState<{ id: string; isMine: boolean } | null>(null);
   const [confirmModal, setConfirmModal] = useState<null | "block" | "clear">(null);
 
   const photoInputRef = useRef<HTMLInputElement | null>(null);
@@ -415,6 +421,23 @@ export function ChatSection({
     const trimmed = draft.trim();
     if (!trimmed) {
       setDraftError("Type a message before sending.");
+      return;
+    }
+
+    // Outbound Safety & Moderation Filter
+    const moderationPattern =
+      /\b(send\s+nudes|bank\s+pin|share\s+otp|send\s+money|wire\s+transfer|kill\s+yourself|kys)\b/i;
+    const unsolicitedPhonePattern = /(?:\+91[\s-]?)?[6-9]\d{9}\b/;
+    if (moderationPattern.test(trimmed)) {
+      setDraftError(
+        "Safety Guard: This message contains restricted or unsafe content and was not sent."
+      );
+      return;
+    }
+    if (unsolicitedPhonePattern.test(trimmed)) {
+      setDraftError(
+        "Safety Tip: Avoid sharing personal phone numbers before completing an in-app Date² check-in."
+      );
       return;
     }
 
@@ -1327,19 +1350,37 @@ export function ChatSection({
 
                 {/* Vanish Mode Banner OR 24h Disappearing Banner */}
                 {isVanishActive && (
-                  <div className="flex flex-col items-center gap-1.5 border-b border-[#26282E] bg-[#111215] px-4 py-3 text-center">
-                    <button
-                      type="button"
-                      disabled={vanishToggling}
-                      onClick={() =>
-                        void onToggleVanishMode(activeConversation.id, false)
-                      }
-                      className="rounded-full border border-white/10 bg-[#26282E] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#32353D]"
-                    >
-                      Turn off vanish mode
-                    </button>
-                    <p className="text-[11px] text-white/65">
-                      Vanish mode — Seen messages disappear when you close the chat.
+                  <div className="flex flex-col items-center gap-2 border-b border-[#2A304A] bg-[#0E1018] px-4 py-3 text-center">
+                    <div className="flex flex-wrap items-center justify-center gap-2">
+                      <button
+                        type="button"
+                        disabled={vanishToggling}
+                        onClick={() =>
+                          void onToggleVanishMode(activeConversation.id, false)
+                        }
+                        className="rounded-full border border-[#2A304A] bg-[#22283F] px-4 py-1 text-xs font-semibold text-white transition-colors hover:bg-[#2A304A]"
+                      >
+                        Turn off vanish mode
+                      </button>
+                      <div className="flex items-center gap-1 rounded-full border border-[#2A304A] bg-[#16182A] p-0.5">
+                        {(["30s", "1m", "5m"] as const).map((ttl) => (
+                          <button
+                            key={ttl}
+                            type="button"
+                            onClick={() => setVanishTtl(ttl)}
+                            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
+                              vanishTtl === ttl
+                                ? "bg-[#2ED8C8] text-[#0E1018]"
+                                : "text-white/75 hover:text-white"
+                            }`}
+                          >
+                            {ttl}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-[#7DE8E8]">
+                      Messages disappear after viewing ({vanishTtl}). Screenshots restricted.
                     </p>
                   </div>
                 )}
@@ -1716,6 +1757,14 @@ export function ChatSection({
                         );
                       }
 
+                      if (deletedForMeIds[msg.id]) {
+                        return null;
+                      }
+
+                      const isDeletedForEveryone = Boolean(
+                        deletedForEveryoneIds[msg.id]
+                      );
+
                       return (
                         <div
                           id={`msg-${msg.id}`}
@@ -1726,7 +1775,7 @@ export function ChatSection({
                         >
                           <div
                             style={
-                              !isVanishActive && isMine
+                              !isDeletedForEveryone && !isVanishActive && isMine
                                 ? {
                                     backgroundColor:
                                       activeSavedTheme.id === "love_hearts"
@@ -1739,69 +1788,91 @@ export function ChatSection({
                                               ? "#0F766E"
                                               : activeSavedTheme.id === "sunset_peach"
                                                 ? "#C2410C"
-                                                : "#2E305F",
+                                                : "#1C2134",
                                     color: "#FFFFFF",
                                   }
                                 : undefined
                             }
                             className={`max-w-[82%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm sm:max-w-[70%] ${
-                              isVanishActive
-                                ? isMine
-                                  ? "rounded-br-sm bg-[#6463D7] text-white"
-                                  : "rounded-bl-sm bg-[#22242A] text-white"
-                                : isMine
-                                  ? "rounded-br-sm border border-black/10 text-white"
-                                  : activeSavedTheme.id === "midnight_sky"
-                                    ? "rounded-bl-sm border border-white/10 bg-[#1E293B] text-white"
-                                    : "rounded-bl-sm border border-[#E2E5EF] bg-white text-[#040515]"
+                              isDeletedForEveryone
+                                ? "rounded-br-sm border border-[#E2E5EF] bg-[#F4F3F0] italic text-[#545A67]"
+                                : isVanishActive
+                                  ? isMine
+                                    ? "rounded-br-sm bg-[#22283F] text-white"
+                                    : "rounded-bl-sm bg-[#16182A] text-white"
+                                  : isMine
+                                    ? "rounded-br-sm border border-black/10 text-white"
+                                    : activeSavedTheme.id === "midnight_sky"
+                                      ? "rounded-bl-sm border border-white/10 bg-[#1E293B] text-white"
+                                      : "rounded-bl-sm border border-[#E2E5EF] bg-white text-[#1C2134]"
                             }`}
                           >
-                            {msg.content}
+                            {isDeletedForEveryone
+                              ? "🚫 This message was deleted"
+                              : msg.content}
                           </div>
                           <div
                             className={`mt-1 flex items-center gap-1.5 px-1 text-[10px] ${
                               isVanishActive
                                 ? "text-white/60"
                                 : activeSavedTheme.id === "custom"
-                                  ? "rounded bg-white/75 px-1.5 text-[#18191B]"
+                                  ? "rounded bg-white/75 px-1.5 text-[#1C2134]"
                                   : activePresetTheme.timestampClass
                             }`}
                           >
                             {msg.createdAt && (
                               <span>{formatMessageTime(msg.createdAt)}</span>
                             )}
-                            {!isVanishActive && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  const nextPin =
-                                    activePinnedId === msg.id ? null : msg.id;
-                                  setPinnedByConv((prev) => ({
-                                    ...prev,
-                                    [activeConversation.id]: nextPin,
-                                  }));
-                                  setMockConversationPinnedMessage(
-                                    activeConversation.id,
-                                    nextPin
-                                  );
-                                }}
-                                className="opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:underline"
-                              >
-                                {activePinnedId === msg.id ? "· Unpin" : "· Pin"}
-                              </button>
+                            {!isVanishActive && !isDeletedForEveryone && (
+                              <>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    const nextPin =
+                                      activePinnedId === msg.id ? null : msg.id;
+                                    setPinnedByConv((prev) => ({
+                                      ...prev,
+                                      [activeConversation.id]: nextPin,
+                                    }));
+                                    setMockConversationPinnedMessage(
+                                      activeConversation.id,
+                                      nextPin
+                                    );
+                                  }}
+                                  className="opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:underline"
+                                >
+                                  {activePinnedId === msg.id ? "· Unpin" : "· Pin"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    setDeleteModalMsg({ id: msg.id, isMine })
+                                  }
+                                  className="opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100 hover:text-rose-600 hover:underline"
+                                >
+                                  · Delete
+                                </button>
+                              </>
                             )}
                             {isVanishActive && <span>· Ephemeral</span>}
                             {!isVanishActive && is24hActive && expMeta && (
                               <span>· {formatRemainingHours(expMeta.expiresAt, nowTick)}</span>
                             )}
-                            {isMine && msg.status && (
-                              <span>
-                                ·{" "}
+                            {isMine && (
+                              <span
+                                className={
+                                  msg.status === "failed"
+                                    ? "font-bold text-rose-500"
+                                    : msg.status === "sending"
+                                      ? "text-[#7C8493]"
+                                      : "font-bold text-[#2ED8C8]"
+                                }
+                              >
                                 {msg.status === "sending"
-                                  ? "Sending..."
+                                  ? "· Sending..."
                                   : msg.status === "failed"
-                                    ? "Failed"
-                                    : "Sent"}
+                                    ? "· Failed"
+                                    : "✓✓"}
                               </span>
                             )}
                             {isMine &&
@@ -2144,6 +2215,59 @@ export function ChatSection({
           partnerPhotoUrl={activeConversation.participant.photoUrl}
           onEndCall={() => setAudioCallOpen(false)}
         />
+      )}
+
+      {/* WhatsApp-Style Delete Message Modal */}
+      {deleteModalMsg && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Delete message"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1018]/60 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-xs space-y-3 rounded-3xl border border-[#B8DDF0] bg-white p-5 shadow-2xl">
+            <h3 className="text-base font-bold text-[#1C2134]">
+              Delete message?
+            </h3>
+            <div className="space-y-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setDeletedForMeIds((prev) => ({
+                    ...prev,
+                    [deleteModalMsg.id]: true,
+                  }));
+                  setDeleteModalMsg(null);
+                }}
+                className="w-full rounded-xl border border-[#E2E5EF] bg-[#FBFBFB] px-4 py-2.5 text-left text-xs font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+              >
+                Delete for me
+              </button>
+              {deleteModalMsg.isMine && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDeletedForEveryoneIds((prev) => ({
+                      ...prev,
+                      [deleteModalMsg.id]: true,
+                    }));
+                    setDeleteModalMsg(null);
+                  }}
+                  className="w-full rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-left text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                >
+                  Delete for everyone
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => setDeleteModalMsg(null)}
+                className="w-full rounded-xl px-4 py-2 text-center text-xs font-semibold text-[#545A67] hover:bg-[#F4F3F0]"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
       )}
 
       {lightboxPhoto && (

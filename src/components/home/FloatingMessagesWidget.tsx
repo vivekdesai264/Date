@@ -53,7 +53,7 @@ export function FloatingMessagesWidget({
         onClick={() => setIsOpen(true)}
         aria-label="Open Chat"
         aria-expanded={false}
-        className={`fixed bottom-20 right-4 md:bottom-4 z-40 flex items-center gap-3 rounded-full border px-4 py-2.5 shadow-lg transition ${
+        className={`fixed bottom-4 right-4 z-40 hidden lg:flex items-center gap-3 rounded-full border px-4 py-2.5 shadow-lg transition ${
           isDark
             ? "border-white/15 bg-[#141416] text-white hover:bg-[#1E1E22]"
             : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
@@ -123,7 +123,7 @@ export function FloatingMessagesWidget({
   return (
     <section
       aria-label="Chat"
-      className={`fixed bottom-20 right-4 md:bottom-4 z-50 flex max-h-[430px] w-[330px] sm:w-[350px] flex-col overflow-hidden rounded-2xl border shadow-2xl ${
+      className={`fixed bottom-4 right-4 z-50 hidden lg:flex max-h-[430px] w-[350px] flex-col overflow-hidden rounded-2xl border shadow-2xl ${
         isDark
           ? "border-white/15 bg-[#121214] text-white"
           : "border-[#E5E4DF] bg-white text-[#18191B]"

@@ -30,6 +30,36 @@ import {
   readSavedProfilePhotos,
   writeSavedProfilePhotos,
 } from "@/lib/profile/photoStorage";
+import {
+  readDate2Storage,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
+
+const PRONOUN_OPTIONS = [
+  "she/her",
+  "he/him",
+  "they/them",
+  "she/they",
+  "he/they",
+  "Custom",
+] as const;
+
+const INTENT_OPTIONS = [
+  "Dating",
+  "Platonic Companionship",
+  "Both",
+] as const;
+
+const ORIENTATION_OPTIONS = [
+  "Straight",
+  "Gay",
+  "Lesbian",
+  "Bisexual",
+  "Pansexual",
+  "Queer",
+  "Asexual",
+  "Demisexual",
+] as const;
 
 interface PersonalInfoOnboardingProps {
   user?: AuthUser;
@@ -46,6 +76,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
   );
   const [selectedInterestIds, setSelectedInterestIds] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
+
+  // 6-Step Spectrum Identity fields
+  const [firstName, setFirstName] = useState(user?.username ?? "");
+  const [birthDate, setBirthDate] = useState("1999-05-14");
+  const [shortBio, setShortBio] = useState("");
+  const [intent, setIntent] = useState<(typeof INTENT_OPTIONS)[number]>("Both");
+  const [pronoun, setPronoun] = useState<string>("they/them");
+  const [customPronoun, setCustomPronoun] = useState("");
+  const [orientations, setOrientations] = useState<string[]>(["Queer"]);
 
   const [categories, setCategories] = useState<InterestCategory[]>([]);
   const [loadingInterests, setLoadingInterests] = useState(true);
@@ -91,6 +130,25 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     const localPhotos = readSavedProfilePhotos();
     if (localPhotos.length > 0) {
       setPhotos(localPhotos);
+    }
+
+    const savedSpectrum = readDate2Storage<{
+      firstName?: string;
+      birthDate?: string;
+      shortBio?: string;
+      intent?: (typeof INTENT_OPTIONS)[number];
+      pronoun?: string;
+      customPronoun?: string;
+      orientations?: string[];
+    } | null>(`date2_v1_spectrum_${user?.id ?? "guest"}`, null);
+    if (savedSpectrum) {
+      if (savedSpectrum.firstName) setFirstName(savedSpectrum.firstName);
+      if (savedSpectrum.birthDate) setBirthDate(savedSpectrum.birthDate);
+      if (savedSpectrum.shortBio) setShortBio(savedSpectrum.shortBio);
+      if (savedSpectrum.intent) setIntent(savedSpectrum.intent);
+      if (savedSpectrum.pronoun) setPronoun(savedSpectrum.pronoun);
+      if (savedSpectrum.customPronoun) setCustomPronoun(savedSpectrum.customPronoun);
+      if (savedSpectrum.orientations) setOrientations(savedSpectrum.orientations);
     }
 
     profileService
@@ -214,6 +272,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     }
 
     setIsCompleting(true);
+    writeDate2Storage(`date2_v1_spectrum_${user?.id ?? "guest"}`, {
+      firstName,
+      birthDate,
+      shortBio,
+      intent,
+      pronoun,
+      customPronoun,
+      orientations,
+    });
     try {
       const response = await profileService.savePersonalInfo({
         sex,
@@ -266,6 +333,153 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 onChange={handlePhotosChange}
                 disabled={isCompleting}
               />
+
+              <hr className="border-date2-border" />
+
+              {/* Step 1: The Essentials */}
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-base font-bold text-[#1C2134]">
+                    The Essentials
+                  </h3>
+                  <p className="text-xs text-[#545A67]">
+                    Add your first name, 18+ birth date, and a short bio.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-[#1C2134]">
+                      First Name
+                    </label>
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="Your first name"
+                      className="date2-input-base"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-[#1C2134]">
+                      Date of Birth (18+)
+                    </label>
+                    <input
+                      type="date"
+                      value={birthDate}
+                      onChange={(e) => setBirthDate(e.target.value)}
+                      className="date2-input-base"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-[#1C2134]">
+                    Short Bio
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={shortBio}
+                    onChange={(e) => setShortBio(e.target.value)}
+                    placeholder="What makes a great weekend or coffee chat with you?"
+                    className="date2-input-base min-h-[72px]"
+                  />
+                </div>
+              </div>
+
+              <hr className="border-date2-border" />
+
+              {/* Spectrum Identity: Intent, Pronouns & Sexual Orientation */}
+              <div className="space-y-5">
+                <div>
+                  <h3 className="text-base font-bold text-[#1C2134]">
+                    Intent, Pronouns &amp; Orientation
+                  </h3>
+                  <p className="text-xs text-[#545A67]">
+                    Express how you connect and how you want to be addressed.
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-bold text-[#1C2134]">Intent</p>
+                  <div className="flex flex-wrap gap-2">
+                    {INTENT_OPTIONS.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setIntent(opt)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          intent === opt
+                            ? "bg-[#1C2134] text-white"
+                            : "border border-[#B8DDF0] bg-[#F2F9FC] text-[#102A38] hover:bg-[#E8F4F8]"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-bold text-[#1C2134]">
+                    Pronouns
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {PRONOUN_OPTIONS.map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setPronoun(opt)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          pronoun === opt
+                            ? "bg-[#2ED8C8] text-[#0E1018]"
+                            : "border border-[#B8DDF0] bg-[#F2F9FC] text-[#102A38] hover:bg-[#E8F4F8]"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
+                  </div>
+                  {pronoun === "Custom" && (
+                    <input
+                      type="text"
+                      value={customPronoun}
+                      onChange={(e) => setCustomPronoun(e.target.value)}
+                      placeholder="Enter your pronouns (e.g. ze/zir)"
+                      className="date2-input-base mt-2"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-bold text-[#1C2134]">
+                    Sexual Orientation
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {ORIENTATION_OPTIONS.map((opt) => {
+                      const active = orientations.includes(opt);
+                      return (
+                        <button
+                          key={opt}
+                          type="button"
+                          onClick={() =>
+                            setOrientations((prev) =>
+                              prev.includes(opt)
+                                ? prev.filter((o) => o !== opt)
+                                : [...prev, opt]
+                            )
+                          }
+                          className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                            active
+                              ? "bg-[#1C2134] text-white"
+                              : "border border-[#B8DDF0] bg-[#F2F9FC] text-[#102A38] hover:bg-[#E8F4F8]"
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
 
               <hr className="border-date2-border" />
 

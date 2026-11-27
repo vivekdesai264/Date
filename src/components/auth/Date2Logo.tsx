@@ -1,63 +1,47 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 
 interface Date2LogoProps {
-  /** Pixel height of the rendered wordmark image. */
+  /** Pixel height scale for the free-standing wordmark. */
   height?: number;
-  /** Whether to wrap the official wordmark inside the Midnight Indigo badge card (matching Flutter's Date2LogoWidget). */
+  /** Kept for API compatibility; never renders a dark box around the logo. */
   showContainer?: boolean;
-  /** Render flat without outer box shadow when showContainer is true. */
+  /** Kept for API compatibility. */
   flat?: boolean;
+  /** Force white wordmark text when placed on dark surfaces. */
+  inverted?: boolean;
   className?: string;
 }
 
 /**
- * Official Date² wordmark component mirroring Flutter's Date2LogoWidget
- * using the brand PNG asset extracted from assets/images/date2_logo.png.
+ * Official free-standing DaTe² typographic wordmark:
+ * "DaTe" in Glanceable Encre (#1C2134 or white in dark mode)
+ * followed by superscript "²" in Mineral Deep Teal (#2ED8C8).
+ * Never wrapped in a dark rounded rectangle, container box, or pill.
  */
 export function Date2Logo({
-  height = 44,
-  showContainer = false,
-  flat = false,
+  height = 28,
+  inverted = false,
   className = "",
 }: Date2LogoProps) {
-  const imgWidth = Math.round(height * (711 / 281));
-
-  if (!showContainer) {
-    return (
-      <span className={`inline-flex items-center ${className}`}>
-        <span className="inline-flex items-center justify-center rounded-xl bg-date2-midnight px-3 py-1.5 shadow-indigoSoft">
-          <Image
-            src="/images/date2_logo.png"
-            alt="Date²"
-            width={imgWidth}
-            height={height}
-            priority
-            className="h-auto w-auto object-contain"
-            style={{ height }}
-          />
-        </span>
-      </span>
-    );
-  }
+  const fontSize = Math.max(18, Math.round(height * 0.92));
 
   return (
-    <div
-      className={`inline-flex items-center justify-center rounded-[20px] bg-date2-midnight px-6 py-4 ${
-        flat ? "border border-date2-deepIndigo/30" : "shadow-indigoCard"
+    <span
+      className={`inline-flex items-baseline font-sans font-extrabold leading-none tracking-[-0.03em] select-none ${
+        inverted ? "text-white" : "text-[#1C2134] dark:text-white"
       } ${className}`}
+      style={{ fontSize }}
+      aria-label="DaTe²"
     >
-      <Image
-        src="/images/date2_logo.png"
-        alt="Date²"
-        width={imgWidth}
-        height={height}
-        priority
-        className="h-auto w-auto object-contain"
-        style={{ height }}
-      />
-    </div>
+      <span>DaTe</span>
+      <sup
+        className="ml-0.5 font-extrabold text-[#2ED8C8]"
+        style={{ fontSize: Math.round(fontSize * 0.62) }}
+      >
+        2
+      </sup>
+    </span>
   );
 }

@@ -25,3 +25,7 @@ pnpm-debug.log*
 # TypeScript
 *.tsbuildinfo
 next-env.d.ts
+.vercel
+.env*
+
+date2-web/node_modules/

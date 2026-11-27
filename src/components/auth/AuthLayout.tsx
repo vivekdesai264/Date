@@ -65,7 +65,7 @@ export function AuthLayout({
           <aside className="hidden min-w-0 lg:col-span-5 lg:flex lg:flex-col">
             <div className="overflow-hidden rounded-[24px] border border-date2-border bg-date2-white p-8 shadow-indigoCard">
               <div className="rounded-2xl bg-date2-midnight p-6 text-date2-white shadow-indigoSoft">
-                <Date2Logo height={34} showContainer={false} className="mb-4" />
+                <Date2Logo height={34} inverted className="mb-4" />
                 <p className="text-xs font-bold uppercase tracking-[0.12em] text-date2-lightPeriwinkle">
                   Authentic Dating &amp; Verified Companionship
                 </p>

@@ -2,6 +2,18 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import {
+  CalendarHeart,
+  CreditCard,
+  EyeOff,
+  Gamepad2,
+  Heart,
+  MessageCircle,
+  Moon,
+  ShieldCheck,
+  Sun,
+  Users,
+} from "lucide-react";
 import { Date2Logo } from "@/components/auth/Date2Logo";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { registerLogoutCleanup } from "@/lib/auth/sessionCleanup";
@@ -18,7 +30,10 @@ import {
   type DatePlanChatPayload,
 } from "@/services/chat/chatService";
 import { clearMockEphemeralMessages } from "@/services/chat/mockChatService";
+import { BillingSubscriptionSection } from "./BillingSubscriptionSection";
+import { BudgetDatePlannerSection } from "./BudgetDatePlannerSection";
 import { ChatSection } from "./ChatSection";
+import { CompanionMarketplaceSection } from "./CompanionMarketplaceSection";
 import { FloatingMessagesWidget } from "./FloatingMessagesWidget";
 import { GameSection } from "./GameSection";
 import { MatchSection } from "./MatchSection";
@@ -31,7 +46,13 @@ import {
   type ActiveVcCall,
 } from "./workspace/VideoCallOverlay";
 
-type DashboardTab = "match" | "chat" | "game";
+type DashboardTab =
+  | "match"
+  | "chat"
+  | "game"
+  | "companions"
+  | "planner"
+  | "billing";
 
 interface HomeDashboardProps {
   user?: AuthUser;
@@ -62,6 +83,7 @@ function mergeIncomingMessage(
 export function HomeDashboard({ user }: HomeDashboardProps) {
   const [activeTab, setActiveTab] = useState<DashboardTab>("match");
   const [isBlackMode, setIsBlackMode] = useState(false);
+  const [incognitoEnabled, setIncognitoEnabled] = useState(false);
 
   useEffect(() => {
     try {
@@ -69,9 +91,26 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       const isBlack = saved === "black" || saved === "dark";
       setIsBlackMode(isBlack);
       document.documentElement.classList.toggle("dark", isBlack);
+
+      const savedIncognito = window.localStorage.getItem(
+        DATE2_STORAGE_KEYS.incognito
+      );
+      setIncognitoEnabled(savedIncognito === "true");
     } catch {
       // Ignore storage access errors
     }
+  }, []);
+
+  const handleToggleIncognito = useCallback(() => {
+    setIncognitoEnabled((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem(DATE2_STORAGE_KEYS.incognito, String(next));
+      } catch {
+        // Ignore storage access errors
+      }
+      return next;
+    });
   }, []);
 
   const handleToggleBlackMode = useCallback(() => {
@@ -597,14 +636,17 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     { id: "match", label: "Match" },
     { id: "chat", label: "Chat", badge: totalUnread },
     { id: "game", label: "Game" },
+    { id: "companions", label: "Companions" },
+    { id: "planner", label: "Planner" },
+    { id: "billing", label: "Billing" },
   ];
 
   return (
     <div
-      className={`relative flex min-w-0 flex-col md:flex-row overflow-x-hidden font-helvetica transition-colors duration-200 ${
+      className={`relative flex min-w-0 flex-col md:flex-row overflow-x-hidden font-sans transition-colors duration-200 ${
         isBlackMode
-          ? "bg-black text-white"
-          : "date2-auth-backdrop text-date2-ink"
+          ? "bg-[#0E1018] text-white"
+          : "bg-[#FBFBFB] text-[#1C2134]"
       } ${
         activeTab === "chat"
           ? "h-[100dvh] max-h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
@@ -614,26 +656,26 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       {/* Left-Side Vertical Navigation Rail (Desktop & Tablet md+) */}
       <aside
         aria-label="Primary sidebar navigation"
-        className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[80px] lg:w-[220px] shrink-0 flex-col justify-between border-r py-5 px-3 backdrop-blur transition-colors duration-200 ${
+        className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[80px] lg:w-[228px] shrink-0 flex-col justify-between border-r py-5 px-3 backdrop-blur transition-colors duration-200 ${
           isBlackMode
-            ? "border-white/15 bg-black/95 text-white"
-            : "border-[#E5E4DF] bg-white/95 text-date2-ink"
+            ? "border-[#2A304A] bg-[#16182A]/95 text-white"
+            : "border-[#E2E5EF] bg-white/95 text-[#1C2134]"
         }`}
       >
         {/* Top Brand Mark */}
         <div className="flex w-full items-center justify-center lg:justify-start">
           <Link
             href="/home"
-            className="inline-flex items-center rounded-xl px-1 py-1 lg:px-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="inline-flex items-center rounded-xl px-1 py-1 lg:px-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D6EEF8]"
           >
-            <Date2Logo height={24} showContainer={false} />
+            <Date2Logo height={26} inverted={isBlackMode} />
           </Link>
         </div>
 
-        {/* Centered Navigation Items (Match, Chat, Game) */}
+        {/* Centered Navigation Items */}
         <nav
           aria-label="Sidebar sections"
-          className="flex w-full flex-1 flex-col items-center justify-center gap-3"
+          className="flex w-full flex-1 flex-col items-center justify-center gap-2"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -650,61 +692,23 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     handleSelectConversation(selectedConversationId);
                   }
                 }}
-                className={`relative flex h-11 w-11 items-center justify-center rounded-xl text-sm font-semibold transition-colors lg:h-11 lg:w-full lg:justify-between lg:px-4 ${
+                className={`relative flex h-11 w-11 items-center justify-center rounded-xl text-sm font-semibold transition-colors lg:h-11 lg:w-full lg:justify-between lg:px-3.5 ${
                   isBlackMode
                     ? isActive
-                      ? "bg-white text-black shadow-sm"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                      ? "bg-[#2ED8C8] text-[#0E1018] shadow-sm"
+                      : "text-white/80 hover:bg-[#22283F] hover:text-white"
                     : isActive
-                      ? "bg-date2-midnight text-date2-white shadow-sm"
-                      : "text-date2-slate hover:bg-date2-lavenderMist hover:text-date2-midnight"
+                      ? "bg-[#1C2134] text-white shadow-sm"
+                      : "text-[#545A67] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
                 }`}
               >
                 <span className="inline-flex items-center justify-center gap-3 lg:justify-start">
-                  {tab.id === "match" && (
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill={isActive ? "currentColor" : "none"}
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      className="h-5 w-5 shrink-0"
-                    >
-                      <path d="M12 20s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 10c0 5.5-7 10-7 10Z" />
-                    </svg>
-                  )}
-                  {tab.id === "chat" && (
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-5 w-5 shrink-0"
-                    >
-                      <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-                    </svg>
-                  )}
-                  {tab.id === "game" && (
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      className="h-5 w-5 shrink-0"
-                    >
-                      <line x1="6" x2="10" y1="12" y2="12" />
-                      <line x1="8" x2="8" y1="10" y2="14" />
-                      <line x1="15" x2="15.01" y1="13" y2="13" />
-                      <line x1="18" x2="18.01" y1="11" y2="11" />
-                      <rect width="20" height="12" x="2" y="6" rx="2" />
-                    </svg>
-                  )}
+                  {tab.id === "match" && <Heart className="h-5 w-5 shrink-0" />}
+                  {tab.id === "chat" && <MessageCircle className="h-5 w-5 shrink-0" />}
+                  {tab.id === "game" && <Gamepad2 className="h-5 w-5 shrink-0" />}
+                  {tab.id === "companions" && <Users className="h-5 w-5 shrink-0" />}
+                  {tab.id === "planner" && <CalendarHeart className="h-5 w-5 shrink-0" />}
+                  {tab.id === "billing" && <CreditCard className="h-5 w-5 shrink-0" />}
                   <span className="hidden lg:inline">{tab.label}</span>
                 </span>
 
@@ -714,11 +718,11 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                       className={`hidden h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold lg:inline-flex ${
                         isBlackMode
                           ? isActive
-                            ? "bg-[#1E2246] text-white"
-                            : "bg-white text-black"
+                            ? "bg-[#1C2134] text-[#7DE8E8]"
+                            : "bg-[#2ED8C8] text-[#0E1018]"
                           : isActive
-                            ? "bg-date2-limeMark text-date2-midnight"
-                            : "bg-date2-midnight text-date2-white"
+                            ? "bg-[#2ED8C8] text-[#0E1018]"
+                            : "bg-[#1C2134] text-white"
                       }`}
                     >
                       {tab.badge}
@@ -726,8 +730,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     <span
                       className={`absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold lg:hidden ${
                         isBlackMode
-                          ? "bg-white text-black"
-                          : "bg-date2-midnight text-date2-white"
+                          ? "bg-[#2ED8C8] text-[#0E1018]"
+                          : "bg-[#1C2134] text-white"
                       }`}
                     >
                       {tab.badge}
@@ -739,63 +743,56 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           })}
         </nav>
 
-        {/* Bottom Section: Theme Toggle + Compact Profile Menu */}
+        {/* Bottom Section: Incognito Shield, Theme Toggle + Profile */}
         <div
-          className={`flex w-full flex-col items-center gap-2.5 border-t pt-3 ${
-            isBlackMode ? "border-white/15" : "border-[#E5E4DF]"
+          className={`flex w-full flex-col items-center gap-2 border-t pt-3 ${
+            isBlackMode ? "border-[#2A304A]" : "border-[#E2E5EF]"
           }`}
         >
           <button
             type="button"
+            onClick={handleToggleIncognito}
+            aria-pressed={incognitoEnabled}
+            title="Incognito Privacy Shield"
+            className={`flex h-10 w-10 items-center justify-center gap-2.5 rounded-xl border text-xs font-semibold transition-colors lg:h-10 lg:w-full lg:justify-start lg:px-3.5 ${
+              incognitoEnabled
+                ? "border-[#2ED8C8] bg-[#E5FAFA] text-[#063838]"
+                : isBlackMode
+                  ? "border-[#2A304A] bg-[#22283F] text-white/85 hover:border-[#2ED8C8]"
+                  : "border-[#E2E5EF] bg-[#F2F9FC] text-[#1C2134] hover:bg-[#E8F4F8]"
+            }`}
+          >
+            {incognitoEnabled ? (
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#2ED8C8]" />
+            ) : (
+              <EyeOff className="h-4 w-4 shrink-0" />
+            )}
+            <span className="hidden lg:inline">
+              {incognitoEnabled ? "Incognito ON" : "Incognito Shield"}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleToggleBlackMode}
             aria-label={
-              isBlackMode ? "Switch to Light Mode" : "Switch to True Black Mode"
+              isBlackMode ? "Switch to Light Mode" : "Switch to Dark Mode"
             }
             aria-pressed={isBlackMode}
-            title={isBlackMode ? "Switch to Light Mode" : "Switch to True Black Mode"}
-            className={`flex h-11 w-11 items-center justify-center gap-3 rounded-xl border text-xs font-semibold transition-colors lg:h-11 lg:w-full lg:justify-start lg:px-4 ${
+            title={isBlackMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className={`flex h-10 w-10 items-center justify-center gap-2.5 rounded-xl border text-xs font-semibold transition-colors lg:h-10 lg:w-full lg:justify-start lg:px-3.5 ${
               isBlackMode
-                ? "border-white/15 bg-[#111111] text-white hover:bg-white/10"
-                : "border-date2-border bg-date2-canvas text-date2-ink hover:bg-date2-lavenderMist"
+                ? "border-[#2A304A] bg-[#22283F] text-white hover:border-[#7DE8E8]"
+                : "border-[#E2E5EF] bg-[#F4F3F0] text-[#1C2134] hover:bg-[#E8F4F8]"
             }`}
           >
             {isBlackMode ? (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5 shrink-0"
-              >
-                <circle cx="12" cy="12" r="4" />
-                <path d="M12 2v2" />
-                <path d="M12 20v2" />
-                <path d="m4.93 4.93 1.41 1.41" />
-                <path d="m17.66 17.66 1.41 1.41" />
-                <path d="M2 12h2" />
-                <path d="M20 12h2" />
-                <path d="m6.34 17.66-1.41 1.41" />
-                <path d="m19.07 4.93-1.41 1.41" />
-              </svg>
+              <Sun className="h-4 w-4 shrink-0 text-[#7DE8E8]" />
             ) : (
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="h-5 w-5 shrink-0"
-              >
-                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-              </svg>
+              <Moon className="h-4 w-4 shrink-0 text-[#1C2134]" />
             )}
             <span className="hidden lg:inline">
-              {isBlackMode ? "Light Mode" : "True Black"}
+              {isBlackMode ? "Light Mode" : "Dark Encre"}
             </span>
           </button>
 
@@ -812,78 +809,45 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       <header
         className={`sticky top-0 z-30 w-full shrink-0 border-b pt-[env(safe-area-inset-top)] backdrop-blur transition-colors duration-200 md:hidden ${
           isBlackMode
-            ? "border-white/15 bg-black/95"
-            : "border-[#E5E4DF] bg-white/95"
+            ? "border-[#2A304A] bg-[#16182A]/95"
+            : "border-[#E2E5EF] bg-white/95"
         }`}
       >
-        <div className="flex h-14 w-full items-center justify-between gap-2 px-3 sm:px-6">
-          {/* Far Left: DaTe² Logo */}
+        <div className="flex h-14 w-full items-center justify-between gap-2 px-3 sm:px-5">
           <Link
             href="/home"
-            className="inline-flex shrink-0 items-center rounded-xl py-0.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="inline-flex shrink-0 items-center rounded-xl py-0.5 focus:outline-none"
           >
-            <Date2Logo height={24} showContainer={false} />
+            <Date2Logo height={24} inverted={isBlackMode} />
           </Link>
 
-          {/* Far Right: Theme Toggle & User Profile Pill */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={handleToggleIncognito}
+              aria-label="Toggle Incognito Shield"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border ${
+                incognitoEnabled
+                  ? "border-[#2ED8C8] bg-[#E5FAFA] text-[#063838]"
+                  : isBlackMode
+                    ? "border-[#2A304A] bg-[#22283F] text-white"
+                    : "border-[#E2E5EF] bg-white text-[#1C2134]"
+              }`}
+            >
+              <ShieldCheck className="h-4 w-4" />
+            </button>
             <button
               type="button"
               onClick={handleToggleBlackMode}
-              aria-label={
+              aria-label="Toggle Dark Mode"
+              className={`inline-flex h-8 w-8 items-center justify-center rounded-full border ${
                 isBlackMode
-                  ? "Switch to Light Mode"
-                  : "Switch to True Black Mode"
-              }
-              aria-pressed={isBlackMode}
-              title={
-                isBlackMode
-                  ? "Switch to Light Mode"
-                  : "Switch to True Black Mode"
-              }
-              className={`inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm transition-colors focus:outline-none focus-visible:ring-4 ${
-                isBlackMode
-                  ? "border-white/15 bg-[#111111] text-white hover:bg-white/10 focus-visible:ring-white/20"
-                  : "border-date2-border bg-date2-white text-date2-ink hover:bg-date2-lavenderMist focus-visible:ring-date2-paleLavender"
+                  ? "border-[#2A304A] bg-[#22283F] text-[#7DE8E8]"
+                  : "border-[#E2E5EF] bg-white text-[#1C2134]"
               }`}
             >
-              {isBlackMode ? (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-4 w-4"
-                >
-                  <circle cx="12" cy="12" r="4" />
-                  <path d="M12 2v2" />
-                  <path d="M12 20v2" />
-                  <path d="m4.93 4.93 1.41 1.41" />
-                  <path d="m17.66 17.66 1.41 1.41" />
-                  <path d="M2 12h2" />
-                  <path d="M20 12h2" />
-                  <path d="m6.34 17.66-1.41 1.41" />
-                  <path d="m19.07 4.93-1.41 1.41" />
-                </svg>
-              ) : (
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="h-4 w-4"
-                >
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                </svg>
-              )}
+              {isBlackMode ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
-
             <ProfileAccountMenu
               username={user?.username}
               theme="date2"
@@ -905,6 +869,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           <MatchSection
             isActive={activeTab === "match"}
             isDark={isBlackMode}
+            incognitoEnabled={incognitoEnabled}
             currentUserName={user?.username ?? "You"}
             onMatchConfirmed={() => {
               loadConversations();
@@ -915,6 +880,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                 handleSelectConversation(conversationId);
               }
               setActiveTab("chat");
+            }}
+            onInviteFriendToPlanner={() => {
+              setActiveTab("planner");
             }}
           />
         </div>
@@ -986,18 +954,43 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             }}
           />
         </div>
+
+        <div className={activeTab === "companions" ? "block min-w-0" : "hidden"}>
+          <CompanionMarketplaceSection isDark={isBlackMode} />
+        </div>
+
+        <div className={activeTab === "planner" ? "block min-w-0" : "hidden"}>
+          <BudgetDatePlannerSection
+            isDark={isBlackMode}
+            onShareItineraryToChat={(summaryText) => {
+              const targetConvId =
+                selectedConversationId ?? conversations[0]?.id;
+              if (targetConvId) {
+                handleSendMessage(targetConvId, summaryText, {
+                  isEphemeral: false,
+                });
+                handleSelectConversation(targetConvId);
+              }
+              setActiveTab("chat");
+            }}
+          />
+        </div>
+
+        <div className={activeTab === "billing" ? "block min-w-0" : "hidden"}>
+          <BillingSubscriptionSection isDark={isBlackMode} />
+        </div>
       </main>
 
       {/* Responsive Mobile Bottom Navigation */}
       <nav
         aria-label="Mobile dashboard sections"
-        className={`fixed inset-x-0 bottom-0 z-30 border-t px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden ${
+        className={`fixed inset-x-0 bottom-0 z-30 border-t px-2 py-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-md md:hidden ${
           isBlackMode
-            ? "border-white/15 bg-black/95"
-            : "border-date2-border bg-date2-white/95"
+            ? "border-[#2A304A] bg-[#16182A]/95"
+            : "border-[#E2E5EF] bg-white/95"
         }`}
       >
-        <div className="mx-auto grid max-w-md grid-cols-3 gap-2">
+        <div className="mx-auto grid max-w-md grid-cols-6 gap-1">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -1011,27 +1004,19 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     handleSelectConversation(selectedConversationId);
                   }
                 }}
-                className={`relative flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition-colors ${
+                className={`relative flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors ${
                   isBlackMode
                     ? isActive
-                      ? "bg-white text-black"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                      ? "bg-[#2ED8C8] text-[#0E1018]"
+                      : "text-white/80 hover:bg-[#22283F]"
                     : isActive
-                      ? "bg-date2-midnight text-date2-white"
-                      : "text-date2-slate hover:bg-date2-lavenderMist"
+                      ? "bg-[#1C2134] text-white"
+                      : "text-[#545A67] hover:bg-[#E8F4F8]"
                 }`}
               >
-                <span>{tab.label}</span>
+                <span className="truncate">{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
-                  <span
-                    className={`inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold ${
-                      isBlackMode
-                        ? isActive
-                          ? "bg-[#1E2246] text-white"
-                          : "bg-white text-black"
-                        : "bg-date2-limeMark text-date2-midnight"
-                    }`}
-                  >
+                  <span className="absolute right-1 top-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#2ED8C8] px-1 text-[9px] font-bold text-[#0E1018]">
                     {tab.badge}
                   </span>
                 )}

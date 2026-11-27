@@ -23,13 +23,13 @@
   }
 
   body {
-    font-family: Helvetica, "Helvetica Neue", Arial, sans-serif;
-    color: #040515;
-    background-color: #f7f8fc;
+    font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+    color: #1c2134;
+    background-color: #fbfbfb;
     background-image:
-      radial-gradient(circle at 12% 10%, rgba(214, 214, 255, 0.45) 0%, transparent 44%),
-      radial-gradient(circle at 88% 82%, rgba(238, 238, 255, 0.55) 0%, transparent 48%),
-      linear-gradient(145deg, #f7f8fc 0%, #eef0f7 52%, #eeeeff 100%);
+      radial-gradient(circle at 12% 10%, rgba(214, 238, 248, 0.65) 0%, transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(229, 250, 250, 0.7) 0%, transparent 48%),
+      linear-gradient(155deg, #fbfbfb 0%, #f4f3f0 52%, #e8f4f8 100%);
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: hidden;
@@ -37,7 +37,7 @@
 
   html.dark body {
     color: #ffffff;
-    background-color: #000000;
+    background-color: #0e1018;
     background-image: none;
   }
 }
@@ -53,10 +53,10 @@
   }
 
   .date2-auth-backdrop {
-    background-color: #f7f8fc;
+    background-color: #fbfbfb;
     background-image:
-      radial-gradient(circle at 12% 10%, rgba(214, 214, 255, 0.55) 0%, transparent 45%),
-      radial-gradient(circle at 88% 85%, rgba(238, 238, 255, 0.65) 0%, transparent 48%),
-      linear-gradient(155deg, #f7f8fc 0%, #eef0f7 55%, #eeeeff 100%);
+      radial-gradient(circle at 12% 10%, rgba(214, 238, 248, 0.7) 0%, transparent 45%),
+      radial-gradient(circle at 88% 85%, rgba(229, 250, 250, 0.72) 0%, transparent 48%),
+      linear-gradient(155deg, #fbfbfb 0%, #f4f3f0 55%, #e8f4f8 100%);
   }
 }
