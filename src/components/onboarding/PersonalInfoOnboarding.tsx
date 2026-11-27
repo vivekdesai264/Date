@@ -31,6 +31,7 @@ import {
   writeSavedProfilePhotos,
 } from "@/lib/profile/photoStorage";
 import {
+  purgeStaleDemoSeed,
   readDate2Storage,
   writeDate2Storage,
 } from "@/lib/storage/date2Storage";
@@ -77,14 +78,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
   const [selectedInterestIds, setSelectedInterestIds] = useState<string[]>([]);
   const [photos, setPhotos] = useState<string[]>([]);
 
-  // 6-Step Spectrum Identity fields
-  const [firstName, setFirstName] = useState(user?.username ?? "");
-  const [birthDate, setBirthDate] = useState("1999-05-14");
+  // 6-Step Spectrum Identity fields (empty by default for fresh user setup)
+  const [firstName, setFirstName] = useState("");
+  const [birthDate, setBirthDate] = useState("");
   const [shortBio, setShortBio] = useState("");
-  const [intent, setIntent] = useState<(typeof INTENT_OPTIONS)[number]>("Both");
-  const [pronoun, setPronoun] = useState<string>("they/them");
+  const [intent, setIntent] = useState<(typeof INTENT_OPTIONS)[number] | null>(null);
+  const [pronoun, setPronoun] = useState<string>("");
   const [customPronoun, setCustomPronoun] = useState("");
-  const [orientations, setOrientations] = useState<string[]>(["Queer"]);
+  const [orientations, setOrientations] = useState<string[]>([]);
 
   const [categories, setCategories] = useState<InterestCategory[]>([]);
   const [loadingInterests, setLoadingInterests] = useState(true);
@@ -124,6 +125,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
   }, []);
 
   useEffect(() => {
+    purgeStaleDemoSeed();
     const controller = new AbortController();
     void loadInterests(controller.signal);
 

@@ -57,7 +57,7 @@ export function ProfilePreviewCard({
             Profile Preview
           </p>
           <p className="mt-0.5 truncate text-lg font-bold text-date2-white">
-            {username ? `@${username}` : "Date² Member"}
+            {username ? `@${username}` : "@your_username"}
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export function ProfilePreviewCard({
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
               <span className="text-xs font-bold text-date2-deepIndigo">
-                No Main Photo Yet
+                No photos added yet
               </span>
               <span className="text-[11px] text-date2-slate">
                 Upload or capture a photo to preview your Match card.

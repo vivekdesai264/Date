@@ -83,3 +83,38 @@ export function clearAllDate2Storage(): void {
     // Ignore storage access errors
   }
 }
+
+/**
+ * Purges any legacy @ananya_qa / @qa_demo seeded demo state from localStorage
+ * so existing browser sessions start completely blank.
+ */
+export function purgeStaleDemoSeed(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const sessionRaw = window.localStorage.getItem(DATE2_STORAGE_KEYS.session);
+    const hasLegacySeed =
+      sessionRaw &&
+      (sessionRaw.includes("qa-demo-user") ||
+        sessionRaw.includes("ananya_qa") ||
+        sessionRaw.includes("qa_demo@date2.app"));
+
+    if (hasLegacySeed) {
+      clearAllDate2Storage();
+      return;
+    }
+
+    // Also clear any scoped demo keys left behind
+    const demoKeys: string[] = [];
+    for (let i = 0; i < window.localStorage.length; i += 1) {
+      const k = window.localStorage.key(i);
+      if (k && k.includes("qa-demo-user")) {
+        demoKeys.push(k);
+      }
+    }
+    for (const k of demoKeys) {
+      window.localStorage.removeItem(k);
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}

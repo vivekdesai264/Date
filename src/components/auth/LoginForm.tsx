@@ -13,11 +13,6 @@ import {
   validateLoginIdentifier,
   validateLoginPassword,
 } from "@/lib/validation/authValidation";
-import {
-  DATE2_STORAGE_KEYS,
-  getScopedDate2Key,
-  writeDate2Storage,
-} from "@/lib/storage/date2Storage";
 import { FormField } from "./FormField";
 import { PasswordInput } from "./PasswordInput";
 import { StatusBanner } from "./StatusBanner";
@@ -251,83 +246,6 @@ export function LoginForm({
       <SubmitButton isLoading={isSubmitting} loadingText="Authenticating...">
         Log In
       </SubmitButton>
-
-      {/* Quick QA Demo Helper Chips */}
-      <div className="rounded-2xl border border-[#B8DDF0] bg-[#F2F9FC] p-3.5">
-        <p className="mb-2 text-[11px] font-bold uppercase tracking-wider text-[#102A38]">
-          Quick QA Demo States
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {(
-            [
-              { label: "Needs OTP", target: "otp" },
-              { label: "Needs Face", target: "face" },
-              { label: "Needs ID", target: "id" },
-              { label: "Verified", target: "verified" },
-            ] as const
-          ).map((chip) => (
-            <button
-              key={chip.target}
-              type="button"
-              onClick={() => {
-                const qaUser = {
-                  id: "qa-demo-user",
-                  username: "ananya_qa",
-                  email: "qa_demo@date2.app",
-                  emailVerified: chip.target !== "otp",
-                };
-                writeDate2Storage(DATE2_STORAGE_KEYS.session, qaUser);
-
-                if (chip.target === "otp") {
-                  router.push(
-                    `/verify-email?email=${encodeURIComponent(qaUser.email)}`
-                  );
-                  return;
-                }
-
-                const kycKey = getScopedDate2Key(DATE2_STORAGE_KEYS.kyc);
-                if (chip.target === "face") {
-                  writeDate2Storage(kycKey, {
-                    faceScanStatus: "NOT_STARTED",
-                    documentStatus: "NOT_STARTED",
-                  });
-                  router.push("/security-check/face-scan");
-                  return;
-                }
-
-                if (chip.target === "id") {
-                  writeDate2Storage(kycKey, {
-                    faceScanStatus: "VERIFIED",
-                    documentStatus: "NOT_STARTED",
-                  });
-                  router.push("/security-check/document-verification");
-                  return;
-                }
-
-                writeDate2Storage(kycKey, {
-                  faceScanStatus: "VERIFIED",
-                  documentStatus: "VERIFIED",
-                });
-                const profKey = getScopedDate2Key(DATE2_STORAGE_KEYS.profile);
-                writeDate2Storage(profKey, {
-                  profileCompleted: true,
-                  personalInfo: {
-                    sex: "female",
-                    interestedIn: ["female", "male", "trans"],
-                    visibility: { showProfileTo: "everyone", hideAge: false },
-                    interests: ["Food & Cafes", "Art", "Music"],
-                    photos: [],
-                  },
-                });
-                router.push("/home");
-              }}
-              className="rounded-full border border-[#B8DDF0] bg-white px-3 py-1 text-xs font-semibold text-[#1C2134] transition-colors hover:bg-[#E8F4F8]"
-            >
-              {chip.label}
-            </button>
-          ))}
-        </div>
-      </div>
     </form>
   );
 }

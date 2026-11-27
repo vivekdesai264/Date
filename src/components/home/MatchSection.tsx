@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import {
   Check,
@@ -89,12 +89,7 @@ export function MatchSection({
     return () => controller.abort();
   }, [loadDeck]);
 
-  const visibleCandidates = useMemo(() => {
-    if (!incognitoEnabled) return candidates;
-    return candidates.filter((c) => !c.isHeteroOnly);
-  }, [candidates, incognitoEnabled]);
-
-  const currentCandidate = visibleCandidates[0] ?? null;
+  const currentCandidate = candidates[0] ?? null;
 
   useEffect(() => {
     setActivePhotoIndex(0);
@@ -249,8 +244,8 @@ export function MatchSection({
           <span className="inline-flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-[#2ED8C8]" />
             <span>
-              Incognito Privacy Shield is ON — heterosexual-only profiles are
-              filtered out of your discovery queue.
+              Incognito Privacy Shield is ON — only people you like can see your
+              profile
             </span>
           </span>
         </div>

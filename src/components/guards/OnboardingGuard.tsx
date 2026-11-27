@@ -7,6 +7,7 @@ import {
   authService,
   type AuthUser,
 } from "@/services/auth/authService";
+import { purgeStaleDemoSeed } from "@/lib/storage/date2Storage";
 import { profileService } from "@/services/profile/profileService";
 import {
   SecurityServiceError,
@@ -45,6 +46,7 @@ export function OnboardingGuard({
 
     async function verifyAccess() {
       try {
+        purgeStaleDemoSeed();
         const session = await authService.getSession(controller.signal);
         if (!active) return;
 
@@ -81,7 +83,13 @@ export function OnboardingGuard({
             controller.signal
           );
           if (!active) return;
-          if (!profile?.profileCompleted) {
+          const hasRequiredFields = Boolean(
+            profile?.profileCompleted &&
+              profile.personalInfo?.sex &&
+              profile.personalInfo.interestedIn.length > 0 &&
+              profile.personalInfo.interests.length > 0
+          );
+          if (!hasRequiredFields) {
             router.replace("/onboarding/personal-info");
             return;
           }

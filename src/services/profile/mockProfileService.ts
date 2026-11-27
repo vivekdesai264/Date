@@ -194,7 +194,7 @@ export const mockProfileService: ProfileService = {
           ? [...payload.photos]
           : existing?.personalInfo.photos
             ? [...existing.personalInfo.photos]
-            : undefined,
+            : [],
       },
       updatedAt: new Date().toISOString(),
       isMockResponse: true,
