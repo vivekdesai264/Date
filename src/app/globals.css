@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import "../styles/v2Tokens.css";
+
+@layer base {
+  :root {
+    --bg-canvas: #f5fbfb;
+    --bg-ice: #ebf7f7;
+    --bg-frost: #d8f1ef;
+    --accent-mint: #4fd4c4;
+    --accent-seafoam: #9ae6dc;
+    --accent-forest: #163f3b;
+    --text-ink: #182a2e;
+    --text-muted: #53696e;
+    --border-soft: #d4e9e7;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+    color: #302436;
+    background-color: #fcfaf7;
+    background-image: none;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    color: #ffffff;
+    background-color: #0e1018;
+    background-image: none;
+  }
+}
+
+/* Smooth focus ring consistent with the Date² mint/forest palette */
+@layer utilities {
+  .auth-input-base {
+    @apply w-full min-h-[44px] rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base sm:text-sm text-brand-ink placeholder:text-brand-muted/65 transition-colors duration-150 focus:border-brand-mint focus:outline-none focus:ring-4 focus:ring-brand-mint/20 disabled:cursor-not-allowed disabled:bg-brand-ice/70 disabled:opacity-75;
+  }
+
+  .date2-input-base {
+    @apply w-full min-h-[48px] rounded-[12px] border border-[#E5E0E5] bg-white px-4 py-3 font-sans text-[15px] font-normal text-[#302436] placeholder:text-[#6E6570]/85 transition-all duration-150 focus:border-[#165CE0] focus:outline-none focus:ring-4 focus:ring-[#165CE0]/15 disabled:cursor-not-allowed disabled:bg-[#EFEBF5] disabled:text-[#6E6570] disabled:opacity-75;
+  }
+
+  .date2-auth-backdrop {
+    background-color: #fcfaf7;
+    background-image: none;
+  }
+}
