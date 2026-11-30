@@ -24,17 +24,20 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
 
   return (
     <AuthLayout
-      title="Welcome Back"
-      subtitle="Log in with your username or registered email."
+      eyebrow="WELCOME BACK"
+      kicker="GOOD TO SEE YOU"
+      title="Your people are out there."
+      subtitle="Welcome Back"
+      description="Log in and pick up where you left off."
       backHref="/welcome"
       footer={
         <p>
           Don&apos;t have an account?{" "}
           <Link
             href="/register"
-            className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+            className="font-bold text-[#2A2230] transition-colors hover:text-[#1A5FD9] hover:underline"
           >
-            Create Account
+            Sign Up
           </Link>
         </p>
       }

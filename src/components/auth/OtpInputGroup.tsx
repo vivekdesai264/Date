@@ -157,12 +157,13 @@ export function OtpInputGroup({
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={(e) => handlePaste(index, e)}
           onFocus={(e) => e.currentTarget.select()}
-          className={`h-11 w-9 min-[375px]:h-12 min-[375px]:w-11 sm:h-14 sm:w-12 rounded-[14px] border bg-date2-white text-center font-helvetica text-lg font-bold tracking-wider text-date2-ink transition-all duration-150 focus:outline-none focus:ring-4 sm:text-xl ${hasError
+          className={`min-h-[52px] h-[52px] w-11 min-[375px]:w-12 sm:h-[54px] sm:w-[54px] rounded-[16px] border bg-white text-center font-sans text-lg font-bold tracking-wider text-[#2A2230] transition-all duration-150 focus:outline-none focus:ring-4 sm:text-xl ${
+            hasError
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
               : digit
-                ? "border-date2-violet bg-date2-lavenderMist/60 focus:border-date2-deepIndigo focus:ring-date2-paleLavender"
-                : "border-date2-border focus:border-date2-violet focus:ring-date2-paleLavender"
-            } disabled:cursor-not-allowed disabled:bg-date2-surface disabled:opacity-75`}
+                ? "border-[#1A5FD9] focus:border-[#1A5FD9] focus:ring-[#1A5FD9]/15"
+                : "border-[#E5E0E5] focus:border-[#1A5FD9] focus:ring-[#1A5FD9]/15"
+          } disabled:cursor-not-allowed disabled:bg-[#EFEAF0] disabled:opacity-75`}
         />
       ))}
     </div>

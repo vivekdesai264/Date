@@ -10,10 +10,10 @@ interface StatusBannerProps {
 }
 
 const VARIANT_STYLES: Record<StatusBannerProps["variant"], string> = {
-  error: "border-rose-200 bg-rose-50/90 text-rose-800",
-  success: "border-date2-paleLavender bg-date2-lavenderMist text-date2-midnight",
-  info: "border-date2-border bg-date2-surface text-date2-charcoal",
-  warning: "border-amber-200 bg-amber-50/90 text-amber-900",
+  error: "border-[#F4A6C1] bg-[#FDF2D6] text-[#F087A8]",
+  success: "border-[#0EA13B]/30 bg-[#EBF7EE] text-[#0EA13B]",
+  info: "border-[#E5E0E5] bg-[#EFEBF5] text-[#302436]",
+  warning: "border-[#F4A6C1] bg-[#FDF2D6] text-[#F087A8]",
 };
 
 export function StatusBanner({

@@ -2,6 +2,16 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  AtSign,
+  FlaskConical,
+  Lock,
+  Mail,
+  RotateCcw,
+  UserPlus,
+} from "lucide-react";
+import { FRAME_TOKENS } from "@/lib/auth/frameTokens";
+import { signInWithDemoAccount } from "@/lib/local/localDataLayer";
 import { AUTH_CONFIG } from "@/services/auth/endpoints";
 import { AuthServiceError, authService } from "@/services/auth/authService";
 import {
@@ -71,12 +81,12 @@ export function RegisterForm() {
       if (result.available) {
         setAvailability({
           status: "available",
-          message: "✓ Username available",
+          message: "✓ Username is available",
         });
       } else {
         setAvailability({
           status: "taken",
-          message: "✗ Username already taken. Try another.",
+          message: "This username is already taken",
         });
       }
     } catch (err) {
@@ -222,15 +232,17 @@ export function RegisterForm() {
 
     if (availability.status === "available") {
       return (
-        <span className="rounded-full bg-date2-lavenderMist px-2.5 py-0.5 text-xs font-bold text-date2-deepIndigo">
-          ✓ Username available
+        <span className="rounded-full bg-[#EBF7EE] px-2.5 py-0.5 text-[12px] font-bold text-[#0EA13B]">
+          ✓ Username is available
         </span>
       );
     }
 
     if (availability.status === "taken") {
       return (
-        <span className="text-xs font-bold text-rose-600">Already taken</span>
+        <span className="text-[12px] font-bold text-[#F087A8]">
+          This username is already taken
+        </span>
       );
     }
 
@@ -253,73 +265,77 @@ export function RegisterForm() {
     errors.username ??
     (availability.status === "taken" ? availability.message : null);
 
-  const showMockNotice =
-    AUTH_CONFIG.mode === "mock" && process.env.NODE_ENV !== "production";
+  const showMockNotice = AUTH_CONFIG.mode === "mock";
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-4 font-helvetica">
-      {showMockNotice && (
-        <StatusBanner
-          variant="info"
-          message="Frontend Demo Mode: Accounts use mock local auth until backend endpoints go live."
-        />
-      )}
+    <form onSubmit={handleSubmit} noValidate className="space-y-4 font-sans">
+      <div
+        className="flex items-start gap-2.5 rounded-[16px] px-3.5 py-3 text-[12px] leading-relaxed text-[#2A2230]"
+        style={{ backgroundColor: FRAME_TOKENS.colors.infoBox }}
+      >
+        <FlaskConical className="mt-0.5 h-4 w-4 shrink-0 text-[#1A5FD9]" />
+        <span>
+          Frontend Demo Mode: Accounts use mock local auth until backend endpoints go live.
+        </span>
+      </div>
 
       {formError && <StatusBanner variant="error" message={formError} />}
 
       <FormField
         id="register-username"
-        label="Username"
+        label="USERNAME"
         required
         error={usernameErrorText}
         hint={
           availability.status === "error"
             ? availability.message
-            : `${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} chars: lowercase letters, numbers & _`
+            : "3-20 chars: lowercase letters, numbers & _"
         }
         rightAccessory={renderUsernameAccessory()}
       >
-        <input
-          id="register-username"
-          name="username"
-          type="text"
-          autoComplete="username"
-          placeholder="e.g. ananya_24"
-          value={username}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(usernameErrorText)}
-          aria-describedby={
-            usernameErrorText
-              ? "register-username-error"
-              : "register-username-hint"
-          }
-          onChange={(e) => {
-            const next = e.target.value;
-            setUsername(next);
-            if (errors.username) {
+        <div className="relative">
+          <AtSign className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6570]" />
+          <input
+            id="register-username"
+            name="username"
+            type="text"
+            autoComplete="username"
+            placeholder="e.g. ananya_24"
+            value={username}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(usernameErrorText)}
+            aria-describedby={
+              usernameErrorText
+                ? "register-username-error"
+                : "register-username-hint"
+            }
+            onChange={(e) => {
+              const next = e.target.value;
+              setUsername(next);
+              if (errors.username) {
+                setErrors((prev) => ({
+                  ...prev,
+                  username: validateUsername(next),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                username: validateUsername(next),
-              }));
+                username: validateUsername(username),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              username: validateUsername(username),
-            }))
-          }
-          className={`date2-input-base ${
-            usernameErrorText
-              ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+            className={`${FRAME_TOKENS.layout.inputClass} !pl-11 ${usernameErrorText
+              ? "border-[#F4A6C1] focus:border-[#F087A8] focus:ring-[#F4A6C1]/25"
               : availability.status === "available"
-                ? "border-date2-indigo"
+                ? "border-[#0EA13B] focus:border-[#0EA13B] focus:ring-[#0EA13B]/15"
                 : ""
-          }`}
-        />
+              }`}
+          />
+        </div>
 
         {showNormalizedPreview && !usernameErrorText && (
-          <p className="pt-1 text-xs font-bold text-date2-deepIndigo">
+          <p className="pt-1 text-xs font-semibold text-[#1A5FD9]">
             Normalized: @{normalized}
           </p>
         )}
@@ -327,47 +343,49 @@ export function RegisterForm() {
 
       <FormField
         id="register-email"
-        label="Email Address"
+        label="EMAIL ADDRESS"
         required
         error={errors.email}
       >
-        <input
-          id="register-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="your.name@example.com"
-          value={email}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? "register-email-error" : undefined}
-          onChange={(e) => {
-            const next = e.target.value;
-            setEmail(next);
-            if (errors.email) {
+        <div className="relative">
+          <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6570]" />
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="your.name@example.com"
+            value={email}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "register-email-error" : undefined}
+            onChange={(e) => {
+              const next = e.target.value;
+              setEmail(next);
+              if (errors.email) {
+                setErrors((prev) => ({
+                  ...prev,
+                  email: validateEmail(next, "Email is required"),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                email: validateEmail(next, "Email is required"),
-              }));
+                email: validateEmail(email, "Email is required"),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              email: validateEmail(email, "Email is required"),
-            }))
-          }
-          className={`date2-input-base ${
-            errors.email
+            className={`${FRAME_TOKENS.layout.inputClass} !pl-11 ${errors.email
               ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
               : ""
-          }`}
-        />
+              }`}
+          />
+        </div>
       </FormField>
 
       <FormField
         id="register-password"
-        label="Password"
+        label="PASSWORD"
         required
         error={errors.password}
       >
@@ -380,6 +398,9 @@ export function RegisterForm() {
           disabled={isSubmitting}
           hasError={Boolean(errors.password)}
           describedBy={errors.password ? "register-password-error" : undefined}
+          leftIcon={<Lock className="h-4 w-4" />}
+          useEyeIcon
+          inputClassName="!h-[52px] !min-h-[52px] !rounded-[16px]"
           onChange={(next) => {
             setPassword(next);
             setErrors((prev) => ({
@@ -402,7 +423,7 @@ export function RegisterForm() {
 
       <FormField
         id="register-confirm-password"
-        label="Confirm Password"
+        label="CONFIRM PASSWORD"
         required
         error={errors.confirmPassword}
       >
@@ -419,6 +440,9 @@ export function RegisterForm() {
               ? "register-confirm-password-error"
               : undefined
           }
+          leftIcon={<RotateCcw className="h-4 w-4" />}
+          useEyeIcon
+          inputClassName="!h-[52px] !min-h-[52px] !rounded-[16px]"
           onChange={(next) => {
             setConfirmPassword(next);
             if (errors.confirmPassword || next.length > 0) {
@@ -440,9 +464,8 @@ export function RegisterForm() {
         />
       </FormField>
 
-      {/* Terms Acceptance Checkbox matching Flutter */}
       <div className="space-y-1 pt-1">
-        <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-date2-border bg-date2-canvas px-3.5 py-3 text-xs leading-relaxed text-date2-charcoal">
+        <label className="flex cursor-pointer items-center gap-3 py-1.5 text-[13px] leading-relaxed text-[#2A2230]">
           <input
             type="checkbox"
             checked={acceptedTerms}
@@ -454,24 +477,37 @@ export function RegisterForm() {
                 setErrors((prev) => ({ ...prev, terms: null }));
               }
             }}
-            className="mt-0.5 h-4 w-4 rounded border-date2-softBorder text-date2-midnight focus:ring-date2-violet"
+            className="h-5 w-5 rounded border-[#E5E0E5] text-[#1A5FD9] focus:ring-[#1A5FD9]"
           />
           <span>I accept the Terms of Service &amp; Affirming Guidelines.</span>
         </label>
         {errors.terms && (
-          <p role="alert" className="text-xs font-bold text-rose-600">
+          <p role="alert" className="text-xs font-semibold text-rose-600">
             {errors.terms}
           </p>
         )}
       </div>
 
-      <div className="pt-1">
-        <SubmitButton
-          isLoading={isSubmitting}
-          loadingText="Creating Account..."
+      <div className="space-y-3 pt-1">
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className={FRAME_TOKENS.layout.pillButtonClass}
         >
-          Create Account
-        </SubmitButton>
+          <UserPlus className="h-4 w-4" />
+          <span>{isSubmitting ? "Creating Account..." : "Create Account"}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            signInWithDemoAccount();
+            router.push("/home");
+          }}
+          className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#B8DDF0] bg-[#E8F4F8] px-5 py-3 text-[14px] font-semibold text-[#1C2134] transition-colors hover:bg-[#D6EEF8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1A5FD9]/20"
+        >
+          <span>Continue with demo account</span>
+        </button>
       </div>
     </form>
   );

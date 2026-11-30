@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { ProtectedHomeDashboard } from "@/components/home/ProtectedHomeDashboard";
+import { HomeV2Screen } from "@/components/v2/screens/home/HomeV2Screen";
 
 export const metadata: Metadata = {
-  title: "Home",
-  description: "Match, Chat, and Play Games on Date².",
+  title: "Home – Find your next plan",
+  description: "Meet someone, pick up a chat or play a game on Date².",
 };
 
 export default function HomeDashboardPage() {
-  return <ProtectedHomeDashboard />;
+  return <HomeV2Screen />;
 }

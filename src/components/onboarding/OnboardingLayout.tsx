@@ -2,101 +2,90 @@
 
 import React from "react";
 import Link from "next/link";
+import { ChevronLeft } from "lucide-react";
 import { Date2Logo } from "@/components/auth/Date2Logo";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
+import { FRAME_TOKENS } from "@/lib/auth/frameTokens";
 
 interface OnboardingLayoutProps {
-  currentStep: 1 | 2 | 3 | 4;
+  currentStep: number;
+  totalSteps?: number;
+  onBack?: () => void;
+  wide?: boolean;
   children: React.ReactNode;
 }
 
-const ONBOARDING_STEPS = [
-  { step: 1, label: "About You" },
-  { step: 2, label: "What Do You Like?" },
-  { step: 3, label: "Review Profile" },
-  { step: 4, label: "Ready" },
-] as const;
-
 export function OnboardingLayout({
   currentStep,
+  totalSteps = 6,
+  onBack,
+  wide = false,
   children,
 }: OnboardingLayoutProps) {
-  const progressPercent = Math.round((currentStep / ONBOARDING_STEPS.length) * 100);
+  const progressPercent = Math.min(
+    100,
+    Math.max(0, Math.round((currentStep / totalSteps) * 100))
+  );
+  const maxWidthClass = wide
+    ? "max-w-4xl"
+    : "min-[600px]:max-w-[480px]";
 
   return (
-    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:px-6 sm:py-8 lg:px-10">
-      <header className="flex w-full flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div
+      className="relative flex min-h-dvh flex-col overflow-x-hidden px-4 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-sans text-[#2A2230] sm:px-6"
+      style={{ backgroundColor: FRAME_TOKENS.colors.canvas }}
+    >
+      {/* Top Bar */}
+      <header
+        className={`mx-auto flex w-full ${maxWidthClass} items-center justify-between gap-4`}
+      >
+        {onBack ? (
+          <button
+            type="button"
+            onClick={onBack}
+            aria-label="Previous step"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0E5] bg-white text-[#2A2230] transition-colors hover:bg-[#EFEAF0]"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </button>
+        ) : (
+          <Link
+            href="/security-check"
+            aria-label="Back to Security Check"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#E5E0E5] bg-white text-[#2A2230] transition-colors hover:bg-[#EFEAF0]"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+        )}
+
         <Link
           href="/onboarding/personal-info"
-          className="inline-flex w-fit items-center gap-2.5 rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+          className="inline-flex items-center rounded-[12px] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1A5FD9]/20"
         >
-          <Date2Logo height={24} showContainer={false} />
-          <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-2.5 py-0.5 text-[11px] font-bold text-date2-midnight">
-            Personal Info
-          </span>
+          <Date2Logo height={26} variant="gallery" />
         </Link>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <ol
-            aria-label="Profile onboarding progress"
-            className="flex flex-wrap items-center gap-1.5 rounded-[16px] border border-date2-border bg-date2-white/95 p-1.5 shadow-sm backdrop-blur-sm"
-          >
-            {ONBOARDING_STEPS.map((item) => {
-              const isActive = item.step === currentStep;
-              const isDone = item.step < currentStep;
-              return (
-                <li
-                  key={item.step}
-                  aria-current={isActive ? "step" : undefined}
-                  className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition-colors ${
-                    isActive
-                      ? "bg-date2-midnight text-date2-white shadow-sm"
-                      : isDone
-                        ? "bg-date2-lavenderMist text-date2-deepIndigo"
-                        : "text-date2-muted"
-                  }`}
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] ${
-                      isActive
-                        ? "bg-date2-violet text-date2-white"
-                        : isDone
-                          ? "bg-date2-deepIndigo text-date2-limeMark"
-                          : "bg-date2-surface text-date2-muted"
-                    }`}
-                  >
-                    {isDone ? "✓" : item.step}
-                  </span>
-                  <span>{item.label}</span>
-                </li>
-              );
-            })}
-          </ol>
-
-          <ProfileAccountMenu theme="date2" />
-        </div>
+        <ProfileAccountMenu theme="date2" />
       </header>
 
-      {/* Mobile / Compact Progress Bar */}
-      <div className="mx-auto mt-4 w-full max-w-6xl space-y-1.5">
-        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.11em] text-date2-deepIndigo">
-          <span>
-            Step {currentStep} of {ONBOARDING_STEPS.length}:{" "}
-            {ONBOARDING_STEPS.find((s) => s.step === currentStep)?.label}
-          </span>
-          <span>{progressPercent}%</span>
-        </div>
-        <div className="h-1.5 w-full overflow-hidden rounded-full bg-date2-lavenderMist">
+      {/* Progress Bar */}
+      <div className={`mx-auto mt-4 w-full ${maxWidthClass} space-y-1.5`}>
+        <p className="text-[13px] font-bold text-[#2A2230]">
+          Step {currentStep} of {totalSteps}
+        </p>
+        <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E0E5]">
           <div
-            className="h-full rounded-full bg-date2-violet transition-all duration-300"
+            className="h-full rounded-full bg-[#2A2230] transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
       </div>
 
-      <main className="mx-auto my-6 w-full max-w-6xl flex-1 min-w-0 sm:my-7">
-        {children}
+      {/* Main Content */}
+      <main className={`mx-auto my-5 w-full ${maxWidthClass} flex-1 min-w-0 sm:my-7`}>
+        <div className="min-[600px]:rounded-[24px] min-[600px]:border min-[600px]:border-[#E5E0E5] min-[600px]:bg-white min-[600px]:p-7 min-[600px]:shadow-sm">
+          {children}
+        </div>
       </main>
     </div>
   );

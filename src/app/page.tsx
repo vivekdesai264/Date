@@ -3,9 +3,11 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Date2Logo } from "@/components/auth/Date2Logo";
-import { authService } from "@/services/auth/authService";
-import { profileService } from "@/services/profile/profileService";
-import { securityService } from "@/services/security/securityService";
+import {
+  getActiveSessionUser,
+  readLocalOnboarding,
+  readLocalVerification,
+} from "@/lib/local/localDataLayer";
 
 export default function RootSplashPage() {
   const router = useRouter();
@@ -18,36 +20,32 @@ export default function RootSplashPage() {
 
     const resolveDestination = async () => {
       const waitMin = new Promise<void>((resolve) => {
-        timerId = setTimeout(resolve, 2200);
+        timerId = setTimeout(resolve, 1800);
       });
 
-      let destination = "/login";
+      let destination = "/welcome";
 
       try {
-        const session = await authService.getSession();
-        if (session.authenticated && session.user) {
-          if (!session.user.emailVerified) {
+        const user = getActiveSessionUser();
+        if (user) {
+          if (!user.emailVerified) {
             destination = `/verify-email?email=${encodeURIComponent(
-              session.user.email
+              user.email
             )}`;
           } else {
-            try {
-              const kyc = await securityService.getKycStatus();
-              if (kyc.overallStatus === "VERIFIED") {
-                const profile = await profileService.getPersonalInfo();
-                destination = profile?.profileCompleted
-                  ? "/home"
-                  : "/onboarding/personal-info";
-              } else {
-                destination = "/security-check";
-              }
-            } catch {
-              destination = "/security-check";
+            const ver = readLocalVerification(user.id);
+            const onb = readLocalOnboarding(user.id);
+            if (ver.status !== "verified") {
+              destination = "/security-check/document-verification";
+            } else if (!onb.completed) {
+              destination = "/onboarding/personal-info";
+            } else {
+              destination = "/home";
             }
           }
         }
       } catch {
-        destination = "/login";
+        destination = "/welcome";
       }
 
       await waitMin;
@@ -68,27 +66,16 @@ export default function RootSplashPage() {
   }, [router]);
 
   return (
-    <main className="date2-auth-backdrop flex min-h-[100dvh] flex-col items-center justify-center px-6 py-12 font-helvetica text-date2-ink">
+    <main className="min-h-dvh bg-white flex flex-col items-center justify-center px-6 py-12 font-sans text-[#1E1824]">
       <div
-        className={`flex max-w-md flex-col items-center text-center transition-all duration-1000 ease-out ${
-          entered ? "scale-100 opacity-100" : "scale-95 opacity-0"
-        }`}
+        className={`flex max-w-md flex-col items-center text-center transition-all duration-700 ease-out ${entered ? "scale-100 opacity-100" : "scale-95 opacity-0"
+          }`}
       >
-        <Date2Logo height={64} showContainer={true} />
+        <Date2Logo height={64} variant="gallery" />
 
-        <h1 className="mt-7 font-helvetica text-lg font-bold tracking-tight text-date2-midnight sm:text-xl">
+        <p className="mt-4 text-[14px] sm:text-[15px] font-medium tracking-[0.01em] text-[#6E6570]">
           Date Smart • Connect Meaningfully
-        </h1>
-
-        <p className="mt-2 font-helvetica text-sm font-normal text-date2-slate">
-          Inclusive Romance &amp; Verified Companionship
         </p>
-
-        <div className="mt-8 flex items-center gap-2.5" aria-label="Loading">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-date2-violet" />
-          <span className="h-2 w-2 animate-pulse rounded-full bg-date2-indigo [animation-delay:180ms]" />
-          <span className="h-2 w-2 animate-pulse rounded-full bg-date2-softPeriwinkle [animation-delay:360ms]" />
-        </div>
       </div>
     </main>
   );

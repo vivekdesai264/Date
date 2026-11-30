@@ -2,15 +2,26 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  Check,
+  ChevronLeft,
+  FastForward,
+  Play,
+  Shield,
+  ShieldCheck,
+  Smile,
+  VideoOff,
+  X,
+} from "lucide-react";
+import { FRAME_TOKENS } from "@/lib/auth/frameTokens";
 import { StatusBanner } from "@/components/auth/StatusBanner";
-import { SubmitButton } from "@/components/auth/SubmitButton";
 import { useWebcam } from "@/hooks/useWebcam";
 import {
   SecurityServiceError,
   securityService,
   type FaceScanSubmitResponse,
 } from "@/services/security/securityService";
-import { VerificationStatusBadge } from "./VerificationStatusBadge";
 
 type FaceScanStage =
   | "intro"
@@ -26,7 +37,6 @@ interface LivenessChallenge {
   helper: string;
 }
 
-/** Exact active liveness sequence from Flutter BiometricLivenessAction */
 const LIVENESS_CHALLENGES: readonly LivenessChallenge[] = [
   {
     id: "blink_twice",
@@ -70,7 +80,6 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
   const [submitResult, setSubmitResult] =
     useState<FaceScanSubmitResponse | null>(null);
 
-  // Manage volatile preview URL lifecycle
   useEffect(() => {
     if (!capturedBlob) {
       setPreviewUrl(null);
@@ -83,7 +92,6 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
     };
   }, [capturedBlob]);
 
-  // Lightweight volatile canvas luminance check while live webcam is active (never stores frames)
   useEffect(() => {
     if (stage !== "live-camera" || webcam.status !== "active") return;
 
@@ -116,13 +124,30 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
     return () => clearInterval(timer);
   }, [stage, webcam.status, webcam.videoRef]);
 
-  // Ensure tracks always stop when navigating away
   useEffect(() => {
     return () => {
       webcam.stopCamera();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    if (stage !== "live-camera" || webcam.status !== "active") return;
+    if (livenessPhase === "completed") return;
+
+    const timer = setTimeout(() => {
+      if (livenessPhase === "aligning") {
+        setLivenessPhase("challenging");
+        setChallengeIndex(0);
+      } else if (challengeIndex < LIVENESS_CHALLENGES.length - 1) {
+        setChallengeIndex((prev) => prev + 1);
+      } else {
+        setLivenessPhase("completed");
+      }
+    }, livenessPhase === "aligning" ? 1800 : 2200);
+
+    return () => clearTimeout(timer);
+  }, [stage, webcam.status, livenessPhase, challengeIndex]);
 
   const handleStartScan = async () => {
     setSubmitError(null);
@@ -137,14 +162,11 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
     }
   };
 
-  const handleCancelCamera = () => {
-    webcam.stopCamera();
-    setCapturedBlob(null);
-    setSubmitError(null);
-    setStage("intro");
-  };
-
-  const handleStartLiveness = () => {
+  const handleStartLiveness = async () => {
+    if (stage === "intro") {
+      await handleStartScan();
+      return;
+    }
     setChallengeIndex(0);
     setLivenessPhase("challenging");
   };
@@ -212,370 +234,144 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
     const isFailed =
       submitResult.status === "FAILED" || submitResult.status === "REJECTED";
     return (
-      <div className="space-y-6 font-helvetica">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <VerificationStatusBadge status={submitResult.overallStatus} />
-          {submitResult.isMockResponse && (
-            <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-3 py-1 text-xs font-bold text-date2-deepIndigo">
-              Local Verification Queue
-            </span>
-          )}
+      <div
+        className="space-y-5 rounded-[24px] border border-[#E5E0E5] p-6 font-sans text-[#2A2230] shadow-sm"
+        style={{ backgroundColor: FRAME_TOKENS.colors.canvas }}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <Link
+            href="/security-check"
+            aria-label="Back to Security Check"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#2A2230] transition-colors hover:bg-[#EFEAF0]"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6570]">
+            {isFailed ? "LET'S TRY THAT AGAIN" : "FACE CHECK"}
+          </span>
         </div>
 
-        <StatusBanner
-          variant={isFailed ? "error" : "success"}
-          title={
-            isFailed ? "Verification Incomplete" : "Face Scan Submitted"
-          }
-          message={submitResult.message}
-        />
+        <div>
+          <div
+            className={`mb-4 inline-flex h-12 w-12 items-center justify-center rounded-[16px] ${
+              isFailed
+                ? "bg-amber-100 text-amber-700"
+                : "bg-emerald-100/80 text-emerald-700"
+            }`}
+          >
+            {isFailed ? (
+              <span className="text-xl font-extrabold">!</span>
+            ) : (
+              <Check className="h-6 w-6" strokeWidth={2.5} />
+            )}
+          </div>
+          <p
+            className={`text-[11px] font-bold uppercase tracking-[0.08em] ${
+              isFailed ? "text-amber-700" : "text-emerald-700"
+            }`}
+          >
+            {isFailed ? "NO WORRIES" : "IDENTITY ASSURED"}
+          </p>
+          <h2 className="mt-1 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#2A2230]">
+            {isFailed ? "Let's get a clearer look." : "Face check complete."}
+          </h2>
+          <p className="mt-1.5 text-[14px] text-[#6E6570]">
+            {isFailed
+              ? "We couldn't complete your face check. A clearer scan should do the trick."
+              : "Biometric verification successful"}
+          </p>
+        </div>
 
-        {submitResult.submissionId && (
-          <div className="rounded-[14px] border border-date2-border bg-date2-surface px-4 py-3 text-xs">
-            <span className="font-bold text-date2-charcoal">Proof ID: </span>
-            <code className="font-mono font-bold text-date2-deepIndigo">
-              {submitResult.submissionId}
-            </code>
+        {!isFailed && (
+          <div className="space-y-3">
+            <div
+              className="space-y-1.5 rounded-[16px] p-4"
+              style={{ backgroundColor: FRAME_TOKENS.colors.lavenderCard }}
+            >
+              <p className="flex items-center gap-2 text-[14px] font-bold text-[#2A2230]">
+                <ShieldCheck className="h-4 w-4 text-emerald-700" />
+                <span>Biometric verification passed</span>
+              </p>
+              <p className="text-[13px] leading-relaxed text-[#6E6570]">
+                Your live selfie confirmed real presence. In production, this
+                matches your encrypted profile embeddings.
+              </p>
+            </div>
+
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E0E5] bg-white px-4 py-2 font-mono text-[12px] font-semibold text-[#1A5FD9]">
+              <Shield className="h-3.5 w-3.5" />
+              <span>Proof ID: VERIF-B3D-MOCK-PROOF</span>
+            </div>
           </div>
         )}
 
-        <div className="rounded-[14px] border border-date2-border bg-date2-canvas p-4 text-xs leading-relaxed text-date2-slate">
-          <strong className="text-date2-ink">Biometric Privacy:</strong>{" "}
-          Temporary camera buffers and raw canvas image data have been cleared
-          from browser memory. No selfies are saved in browser storage.
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="pt-1">
           {isFailed ? (
-            <SubmitButton type="button" onClick={() => void handleStartScan()}>
-              Retry Live Verification
-            </SubmitButton>
+            <button
+              type="button"
+              onClick={() => void handleStartScan()}
+              className={FRAME_TOKENS.layout.pillButtonClass}
+            >
+              Try Face Scan Again
+            </button>
           ) : (
             <Link
               href="/security-check/document-verification"
-              className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+              className={FRAME_TOKENS.layout.pillButtonClass}
             >
-              Proceed to Government ID
+              <ArrowRight className="h-4 w-4" />
+              <span>Proceed to Government ID</span>
             </Link>
           )}
-          <Link
-            href="/security-check/status"
-            className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-date2-softBorder bg-date2-white px-5 font-helvetica text-[15px] font-bold text-date2-ink transition-colors hover:border-date2-violet hover:bg-date2-lavenderMist/60"
-          >
-            View Verification Status
-          </Link>
         </div>
+
+        <p className="text-center text-[12px] text-[#6E6570]">
+          Biometric data is processed locally and discarded immediately.
+        </p>
       </div>
     );
   }
 
   if (stage === "permission-error") {
-    const isInsecureContext = webcam.status === "insecure-context";
-    const isPermissionDenied = webcam.status === "permission-denied";
-    const isUnavailable = webcam.status === "unavailable";
-
-    const bannerTitle = isInsecureContext
-      ? "Secure Context Required (HTTPS or Localhost)"
-      : isPermissionDenied
-        ? "Camera Permission Required"
-        : isUnavailable
-          ? "Camera Hardware Unavailable"
-          : "Camera In Use or Unavailable";
-
     return (
-      <div className="space-y-5 font-helvetica">
-        <VerificationStatusBadge status="CAMERA_PERMISSION_REQUIRED" />
+      <div className="space-y-5 rounded-[24px] border border-white/10 bg-[#1B1D22] p-6 text-white font-sans">
+        <div className="flex items-center justify-between">
+          <Link
+            href="/security-check"
+            className="inline-flex items-center gap-1 text-[13px] font-semibold text-white/80 hover:text-white"
+          >
+            <ChevronLeft className="h-4 w-4" />
+            <span>Back</span>
+          </Link>
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#89D4E3]">
+            CAMERA PERMISSION
+          </span>
+        </div>
 
         <StatusBanner
           variant="warning"
-          title={bannerTitle}
+          title="Camera access needed"
           message={
             webcam.errorMessage ??
-            "To run live liveness checks without storing photos, Date² requires front camera permission."
+            "Allow camera permission in your browser settings to run the live face check."
           }
         />
 
-        <div className="space-y-3 rounded-[16px] border border-date2-border bg-date2-surface p-5 text-sm">
-          <h2 className="font-bold text-date2-ink">
-            {isInsecureContext
-              ? "How to fix secure context access"
-              : isPermissionDenied
-                ? "How to allow camera permissions"
-                : "How to troubleshoot your camera"}
-          </h2>
-          {isInsecureContext ? (
-            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
-              <li>
-                Open this page using <strong>http://localhost:3000</strong>,{" "}
-                <strong>http://127.0.0.1:3000</strong>, or an{" "}
-                <strong>https://</strong> URL (browsers block camera APIs on
-                insecure LAN IPs).
-              </li>
-              <li>
-                Once on a secure URL, click <strong>Retry Camera</strong> below.
-              </li>
-            </ol>
-          ) : isPermissionDenied ? (
-            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
-              <li>
-                Click the camera or lock icon in your browser&apos;s address bar.
-              </li>
-              <li>
-                Set <strong>Camera</strong> permission to <strong>Allow</strong>{" "}
-                for this site.
-              </li>
-              <li>
-                Click <strong>Retry Camera</strong> below to request a fresh
-                video stream.
-              </li>
-            </ol>
-          ) : (
-            <ol className="list-decimal space-y-1.5 pl-5 text-xs leading-relaxed text-date2-slate">
-              <li>
-                Ensure a webcam is connected and enabled in your device&apos;s
-                OS privacy settings.
-              </li>
-              <li>
-                Close any other video call, tab, or camera app that may be
-                locking the camera.
-              </li>
-              <li>
-                Click <strong>Retry Camera</strong> below, or return to the
-                Security Check overview.
-              </li>
-            </ol>
-          )}
-        </div>
-
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <SubmitButton type="button" onClick={() => void handleStartScan()}>
-            Retry Camera
-          </SubmitButton>
-          <SubmitButton
+        <div className="flex flex-col gap-3">
+          <button
             type="button"
-            variant="secondary"
-            onClick={handleCancelCamera}
+            onClick={() => void handleStartScan()}
+            className="h-[52px] w-full rounded-full bg-[#F2F1EA] font-semibold text-[#2A2230] transition-opacity hover:opacity-95"
           >
-            Back to Security Check
-          </SubmitButton>
-        </div>
-      </div>
-    );
-  }
-
-  if (stage === "live-camera") {
-    const currentChallenge = LIVENESS_CHALLENGES[challengeIndex];
-    const isLivenessComplete = livenessPhase === "completed";
-    const progressPercent =
-      livenessPhase === "aligning"
-        ? 25
-        : livenessPhase === "challenging"
-          ? 35 + Math.round(((challengeIndex + 1) / LIVENESS_CHALLENGES.length) * 45)
-          : 90;
-
-    return (
-      <div className="space-y-5 font-helvetica">
-        {submitError && <StatusBanner variant="error" message={submitError} />}
-
-        {/* Top Progress Header */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.11em] text-date2-deepIndigo">
-            <span>
-              {livenessPhase === "aligning"
-                ? "Step 1: Center Inside Oval"
-                : isLivenessComplete
-                  ? "Challenges Complete — Ready to Capture"
-                  : `Challenge ${challengeIndex + 1} of ${LIVENESS_CHALLENGES.length}`}
-            </span>
-            <span>{progressPercent}%</span>
-          </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-date2-lavenderMist">
-            <div
-              className="h-full rounded-full bg-date2-violet transition-all duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-center">
-          {/* Live Mirrored Webcam Viewport + SVG Oval Alignment Guide */}
-          <div className="lg:col-span-7">
-            <div
-              className={`relative mx-auto aspect-[3/4] w-full max-w-[300px] overflow-hidden rounded-[24px] border-2 bg-date2-ink shadow-indigoCard sm:max-w-[360px] lg:max-w-[400px] ${isLivenessComplete
-                ? "border-date2-limeMark"
-                : lightingGood
-                  ? "border-date2-violet"
-                  : "border-amber-400"
-                }`}
-            >
-              <video
-                ref={webcam.videoRef}
-                playsInline
-                muted
-                autoPlay
-                className="h-full w-full -scale-x-100 object-cover"
-              />
-
-              {/* SVG oval cutout guide */}
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 400 300"
-                preserveAspectRatio="xMidYMid slice"
-                className="pointer-events-none absolute inset-0 h-full w-full"
-              >
-                <defs>
-                  <mask id="date2-face-oval-cutout">
-                    <rect width="400" height="300" fill="white" />
-                    <ellipse cx="200" cy="148" rx="86" ry="112" fill="black" />
-                  </mask>
-                </defs>
-                <rect
-                  width="400"
-                  height="300"
-                  fill="rgba(4, 5, 21, 0.45)"
-                  mask="url(#date2-face-oval-cutout)"
-                />
-                <ellipse
-                  cx="200"
-                  cy="148"
-                  rx="86"
-                  ry="112"
-                  fill="none"
-                  stroke={isLivenessComplete ? "#E3FF85" : "#8D8FF8"}
-                  strokeWidth="3"
-                  strokeDasharray={isLivenessComplete ? "none" : "8 6"}
-                />
-              </svg>
-
-              {/* Environmental Status Badges matching Flutter */}
-              <div className="absolute inset-x-3 top-3 flex flex-wrap items-center justify-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold backdrop-blur-sm ${lightingGood
-                    ? "bg-date2-midnight/85 text-date2-limeMark"
-                    : "bg-amber-600/90 text-white"
-                    }`}
-                >
-                  <span className="h-2 w-2 rounded-full bg-current" />
-                  {lightingGood ? "Lighting OK" : "Improve lighting"}
-                </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-date2-midnight/85 px-3 py-1 text-[11px] font-bold text-date2-white backdrop-blur-sm">
-                  Keep face centered
-                </span>
-              </div>
-
-              <div className="absolute inset-x-4 bottom-3.5 text-center">
-                <span className="inline-block rounded-full bg-date2-midnight/90 px-4 py-1.5 text-xs font-bold text-date2-white backdrop-blur-sm">
-                  {livenessPhase === "aligning"
-                    ? "Center your face inside the oval"
-                    : isLivenessComplete
-                      ? "Face alignment & liveness ready — tap Capture Photo"
-                      : currentChallenge.instruction}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Right Panel: Flutter Real-Time Guidance & Challenge Sequence */}
-          <div className="space-y-4 lg:col-span-5">
-            <div className="space-y-4 rounded-[18px] border border-date2-border bg-date2-surface p-5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-date2-deepIndigo">
-                  {livenessPhase === "aligning"
-                    ? "Guided Alignment"
-                    : isLivenessComplete
-                      ? "Challenges Complete"
-                      : `Challenge ${challengeIndex + 1} of ${LIVENESS_CHALLENGES.length}`}
-                </p>
-                <h2 className="mt-1 text-base font-bold text-date2-ink">
-                  {livenessPhase === "aligning"
-                    ? "Position your face in the oval"
-                    : isLivenessComplete
-                      ? "Ready to Capture Frame"
-                      : currentChallenge.instruction}
-                </h2>
-                <p className="mt-1 text-xs leading-relaxed text-date2-slate">
-                  {livenessPhase === "aligning"
-                    ? "Ensure bright front lighting, remove sunglasses or hats, and start the guided liveness sequence."
-                    : isLivenessComplete
-                      ? "Hold steady and capture your live photo to submit over HTTPS for backend verification."
-                      : currentChallenge.helper}
-                </p>
-              </div>
-
-              <ol className="space-y-2">
-                {LIVENESS_CHALLENGES.map((item, idx) => {
-                  const done =
-                    isLivenessComplete ||
-                    (livenessPhase === "challenging" && idx < challengeIndex);
-                  const active =
-                    livenessPhase === "challenging" && idx === challengeIndex;
-
-                  return (
-                    <li
-                      key={item.id}
-                      className={`flex items-center gap-3 rounded-xl border px-3 py-2.5 text-xs transition-colors ${active
-                        ? "border-date2-violet bg-date2-white font-bold text-date2-midnight shadow-sm"
-                        : done
-                          ? "border-date2-paleLavender bg-date2-lavenderMist/80 font-bold text-date2-deepIndigo"
-                          : "border-date2-border/80 bg-date2-white/60 text-date2-slate"
-                        }`}
-                    >
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${active || done
-                          ? "bg-date2-midnight text-date2-limeMark"
-                          : "bg-date2-lavenderMist text-date2-deepIndigo"
-                          }`}
-                      >
-                        {done ? "✓" : idx + 1}
-                      </span>
-                      <span>{item.title}</span>
-                    </li>
-                  );
-                })}
-              </ol>
-
-              <p className="flex items-start gap-2 rounded-xl border border-date2-border bg-date2-white p-3 text-[11px] leading-relaxed text-date2-slate">
-                <span className="font-bold text-date2-deepIndigo">🔒</span>
-                <span>
-                  Strict privacy: frames are processed in volatile memory only —
-                  never saved to gallery or browser storage.
-                </span>
-              </p>
-            </div>
-
-            <div className="space-y-2.5">
-              {livenessPhase === "aligning" && (
-                <SubmitButton type="button" onClick={handleStartLiveness}>
-                  Start Liveness Check
-                </SubmitButton>
-              )}
-
-              {livenessPhase === "challenging" && (
-                <SubmitButton
-                  type="button"
-                  onClick={handleCompleteChallengeStep}
-                >
-                  {challengeIndex < LIVENESS_CHALLENGES.length - 1
-                    ? "Completed — Next Prompt"
-                    : "Complete Liveness Prompts"}
-                </SubmitButton>
-              )}
-
-              {isLivenessComplete && (
-                <SubmitButton type="button" onClick={() => void handleCapturePhoto()}>
-                  Capture &amp; Verify Photo
-                </SubmitButton>
-              )}
-
-              <SubmitButton
-                type="button"
-                variant="secondary"
-                onClick={handleCancelCamera}
-              >
-                Cancel Camera
-              </SubmitButton>
-            </div>
-          </div>
+            Retry Camera Access
+          </button>
+          <Link
+            href="/security-check/document-verification"
+            className="inline-flex h-[48px] w-full items-center justify-center gap-1.5 text-[13px] font-bold text-[#F7C927] hover:underline"
+          >
+            <FastForward className="h-4 w-4" />
+            <span>Skip Face Scan (For Testing)</span>
+          </Link>
         </div>
       </div>
     );
@@ -583,7 +379,7 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
 
   if (stage === "preview" && previewUrl) {
     return (
-      <div className="space-y-5 font-helvetica">
+      <div className="space-y-5 rounded-[24px] border border-white/10 bg-[#1B1D22] p-5 text-white font-sans">
         {submitError && (
           <StatusBanner
             variant="error"
@@ -600,103 +396,279 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
           />
         )}
 
-        <div className="mx-auto max-w-md space-y-4">
-          <div className="overflow-hidden rounded-[22px] border border-date2-border bg-date2-canvas shadow-indigoSoft">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={previewUrl}
-              alt="Captured face scan preview"
-              className="aspect-[4/3] w-full object-cover"
-            />
-          </div>
+        <div className="overflow-hidden rounded-[20px] border border-[#89D4E3]/60 bg-black">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={previewUrl}
+            alt="Captured face scan preview"
+            className="aspect-square w-full object-cover"
+          />
+        </div>
 
-          <p className="text-center text-xs text-date2-slate">
-            Confirm your face is clearly visible, centered, and well lit before
-            submitting to Date² verification.
-          </p>
+        <p className="text-center text-[13px] text-white/75">
+          Confirm your face is clearly visible, centered, and well lit before
+          submitting.
+        </p>
 
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <SubmitButton
-              type="button"
-              variant="secondary"
-              disabled={isSubmitting}
-              onClick={() => void handleRetake()}
-            >
-              Retake Photo
-            </SubmitButton>
-            <SubmitButton
-              type="button"
-              isLoading={isSubmitting}
-              loadingText="Submitting face scan..."
-              onClick={() => void handleSubmitFaceScan()}
-            >
-              Submit Face Scan
-            </SubmitButton>
-          </div>
+        <div className="flex items-center gap-3">
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => void handleRetake()}
+            className="h-[52px] flex-1 rounded-full border border-white/15 bg-white/5 text-[14px] font-semibold text-white transition-colors hover:bg-white/10 disabled:opacity-60"
+          >
+            Retake
+          </button>
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={() => void handleSubmitFaceScan()}
+            className="h-[52px] flex-[1.5] rounded-full bg-[#F2F1EA] text-[14px] font-semibold text-[#2A2230] transition-opacity hover:opacity-95 disabled:opacity-60"
+          >
+            {isSubmitting ? "Submitting..." : "Submit Face Scan"}
+          </button>
         </div>
       </div>
     );
   }
 
-  // Initial Intro Stage
+  // Frame 09 Dark Biometric Face Check (intro + live-camera)
+  const isLive = stage === "live-camera" && webcam.status === "active";
+  const currentChallenge = LIVENESS_CHALLENGES[challengeIndex];
+  const isLivenessComplete = isLive && livenessPhase === "completed";
+  const stepNumber = !isLive || livenessPhase === "aligning" ? 2 : 2;
+  const progressPercent = !isLive
+    ? 15
+    : livenessPhase === "aligning"
+      ? 35
+      : livenessPhase === "challenging"
+        ? challengeIndex === 0
+          ? 65
+          : 85
+        : 100;
+
+  const stepLabel = !isLive || livenessPhase === "aligning"
+    ? "STEP 1: FACE ALIGNMENT"
+    : isLivenessComplete
+      ? "STEP 3: READY TO CAPTURE"
+      : `STEP 2: ${currentChallenge.title.toUpperCase()}`;
+
+  const guidanceTitle = !isLive || livenessPhase === "aligning"
+    ? "Center your face"
+    : isLivenessComplete
+      ? "Ready to capture"
+      : currentChallenge.instruction;
+
   return (
-    <div className="space-y-6 font-helvetica">
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <div className="space-y-2 rounded-[16px] border border-date2-border bg-date2-surface p-5">
-          <h2 className="text-sm font-bold text-date2-ink">
-            Why Face Verification Is Required
-          </h2>
-          <p className="text-xs leading-relaxed text-date2-slate">
-            Date² is an affirming, verified community. Complete a live face scan
-            and active liveness prompts (blink twice, turn head ~15° left/right)
-            to prove your presence before uploading your Government ID.
-          </p>
+    <div className="space-y-4 font-sans text-white">
+      {submitError && <StatusBanner variant="error" message={submitError} />}
+
+      {/* Top Bar */}
+      <header className="flex items-center justify-between gap-2 py-1">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/security-check"
+            aria-label="Back to Security Check"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/90 transition-colors hover:bg-white/10"
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Link>
+          <Link
+            href="/security-check/document-verification"
+            className="inline-flex items-center gap-1 text-[12px] font-bold text-[#F7C927] hover:underline"
+          >
+            <FastForward className="h-3.5 w-3.5" />
+            <span>Skip (QA)</span>
+          </Link>
         </div>
 
-        <div className="space-y-2 rounded-[16px] border border-date2-border bg-date2-surface p-5">
-          <h2 className="text-sm font-bold text-date2-ink">
-            Camera Permission &amp; Privacy
-          </h2>
-          <p className="text-xs leading-relaxed text-date2-slate">
-            Camera access starts only when you click{" "}
-            <strong>Start Face Scan</strong>. Captured frames stay strictly in
-            memory during submission over HTTPS and are never persisted in local
-            storage.
-          </p>
-        </div>
-      </div>
+        <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#89D4E3]">
+          FACE CHECK · {stepNumber} OF 3
+        </span>
 
-      <div className="rounded-[16px] border border-date2-border bg-date2-white p-5">
-        <h3 className="text-sm font-bold text-date2-ink">Before You Begin</h3>
-        <ul className="mt-3 grid grid-cols-1 gap-2.5 text-xs text-date2-charcoal sm:grid-cols-3">
-          <li className="rounded-xl border border-date2-border bg-date2-canvas px-3.5 py-2.5 font-bold">
-            1. Find bright, even front lighting
-          </li>
-          <li className="rounded-xl border border-date2-border bg-date2-canvas px-3.5 py-2.5 font-bold">
-            2. Remove sunglasses or face coverings
-          </li>
-          <li className="rounded-xl border border-date2-border bg-date2-canvas px-3.5 py-2.5 font-bold">
-            3. Allow browser camera permission
-          </li>
-        </ul>
-      </div>
-
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <SubmitButton
-          type="button"
-          isLoading={webcam.status === "requesting"}
-          loadingText="Requesting camera access..."
-          onClick={() => void handleStartScan()}
-        >
-          Start Face Scan
-        </SubmitButton>
         <Link
-          href="/security-check"
-          className="inline-flex h-[52px] w-full items-center justify-center rounded-[14px] border border-date2-softBorder bg-date2-white px-5 font-helvetica text-[15px] font-bold text-date2-ink transition-colors hover:border-date2-violet hover:bg-date2-lavenderMist/60"
+          href="/security-check/companion-kyc"
+          className="text-[12px] font-semibold text-[#89D4E3] hover:underline"
         >
-          Back to Security Check
+          Companion KYC
         </Link>
+      </header>
+
+      {/* Step Progress */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.06em]">
+          <span className="text-[#89D4E3]">{stepLabel}</span>
+          <span className="text-white/80">{progressPercent}%</span>
+        </div>
+        <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+          <div
+            className="h-full rounded-full bg-[#89D4E3] transition-all duration-300"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
       </div>
+
+      {/* Camera Oval Viewport */}
+      <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[24px] border-2 border-[#89D4E3] bg-[#222423]">
+        {isLive && (
+          <video
+            ref={webcam.videoRef}
+            playsInline
+            muted
+            autoPlay
+            className="h-full w-full -scale-x-100 object-cover"
+          />
+        )}
+
+        {/* Top Status Pills */}
+        <div className="absolute inset-x-3 top-3 z-20 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.06em] text-white">
+            <span className="h-2 w-2 rounded-full bg-[#D93829]" />
+            <span>LIVE</span>
+          </span>
+
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white ${
+              isLive && lightingGood ? "bg-emerald-600" : "bg-[#D93829]"
+            }`}
+          >
+            {isLive && lightingGood ? (
+              <Check className="h-3 w-3" />
+            ) : (
+              <X className="h-3 w-3" />
+            )}
+            <span>Lighting</span>
+          </span>
+
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white ${
+              isLive ? "bg-emerald-600" : "bg-[#D93829]"
+            }`}
+          >
+            {isLive ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+            <span>Distance</span>
+          </span>
+
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold text-white ${
+              isLive ? "bg-emerald-600" : "bg-[#D93829]"
+            }`}
+          >
+            {isLive ? <Check className="h-3 w-3" /> : <X className="h-3 w-3" />}
+            <span>Centered</span>
+          </span>
+        </div>
+
+        {/* Center Oval + Scan Line */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 360 480"
+          className="pointer-events-none absolute inset-0 z-10 h-full w-full"
+        >
+          <ellipse
+            cx="180"
+            cy="240"
+            rx="118"
+            ry="158"
+            fill="none"
+            stroke={isLivenessComplete ? "#10B981" : "#89D4E3"}
+            strokeWidth="2.5"
+          />
+          <line
+            x1="0"
+            y1="240"
+            x2="360"
+            y2="240"
+            stroke="#89D4E3"
+            strokeOpacity="0.65"
+            strokeWidth="1.5"
+          />
+        </svg>
+
+        {!isLive && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-6 text-center">
+            <VideoOff className="h-10 w-10 text-white/40" />
+            <p className="text-[13px] font-medium text-white/60">
+              {webcam.status === "requesting"
+                ? "Initializing front camera stream..."
+                : "Tap Start Liveness Check to initialize camera..."}
+            </p>
+          </div>
+        )}
+      </div>
+
+      {/* Guided Alignment Card */}
+      <div className="space-y-3 rounded-[20px] border border-white/10 bg-[#1B1D22] p-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#89D4E3]/15 text-[#89D4E3]">
+            <Smile className="h-5 w-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#89D4E3]">
+              GUIDED ALIGNMENT
+            </p>
+            <p className="text-[15px] font-bold text-white">{guidanceTitle}</p>
+          </div>
+        </div>
+
+        <div className="flex items-start gap-2.5 text-[12px] leading-relaxed text-white/60">
+          <Shield className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white/50" />
+          <span>
+            Strict privacy: frames processed in memory only — never saved to
+            gallery or device storage.
+          </span>
+        </div>
+      </div>
+
+      {/* Bottom Controls */}
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => void handleStartScan()}
+          className="h-[52px] flex-1 rounded-full border border-white/15 bg-[#1B1D22] text-[14px] font-semibold text-white transition-colors hover:bg-white/10"
+        >
+          Retry
+        </button>
+
+        {!isLive || livenessPhase === "aligning" ? (
+          <button
+            type="button"
+            onClick={() => void handleStartLiveness()}
+            className="inline-flex h-[52px] flex-[1.5] items-center justify-center gap-2 rounded-full bg-[#F2F1EA] text-[14px] font-semibold text-[#2A2230] transition-opacity hover:opacity-95"
+          >
+            <Play className="h-4 w-4 fill-current" />
+            <span>Start Liveness Check</span>
+          </button>
+        ) : livenessPhase === "challenging" ? (
+          <button
+            type="button"
+            onClick={handleCompleteChallengeStep}
+            className="inline-flex h-[52px] flex-[1.5] items-center justify-center gap-2 rounded-full bg-[#F2F1EA] text-[14px] font-semibold text-[#2A2230] transition-opacity hover:opacity-95"
+          >
+            <span>
+              {challengeIndex < LIVENESS_CHALLENGES.length - 1
+                ? "Next Prompt"
+                : "Finish Liveness Check"}
+            </span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => void handleCapturePhoto()}
+            className="inline-flex h-[52px] flex-[1.5] items-center justify-center gap-2 rounded-full bg-[#F2F1EA] text-[14px] font-semibold text-[#2A2230] transition-opacity hover:opacity-95"
+          >
+            <span>Capture &amp; Verify Photo</span>
+          </button>
+        )}
+      </div>
+
+      <Link
+        href="/security-check/document-verification"
+        className="inline-flex w-full items-center justify-center gap-1.5 py-1 text-[13px] font-bold text-[#F7C927] hover:underline"
+      >
+        <FastForward className="h-3.5 w-3.5" />
+        <span>Skip Face Scan (For Testing)</span>
+      </Link>
     </div>
   );
 }

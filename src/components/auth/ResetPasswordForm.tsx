@@ -243,13 +243,58 @@ export function ResetPasswordForm({
         />
       </FormField>
 
-      <div className="pt-1">
+      {/* Live Checklist Validation ("01 · Authentication.pdf") */}
+      <div className="rounded-[18px] bg-[#EFEBF5] p-4 text-[13px] space-y-1.5">
+        <p
+          className={`flex items-center gap-2 font-semibold ${
+            newPassword.length >= PASSWORD_MIN_LENGTH
+              ? "text-[#0EA13B]"
+              : "text-[#6E6570]"
+          }`}
+        >
+          <span>{newPassword.length >= PASSWORD_MIN_LENGTH ? "✓" : "○"}</span>
+          <span>At least 8 characters</span>
+        </p>
+        <p
+          className={`flex items-center gap-2 font-semibold ${
+            /\d/.test(newPassword) && /[^A-Za-z0-9]/.test(newPassword)
+              ? "text-[#0EA13B]"
+              : "text-[#6E6570]"
+          }`}
+        >
+          <span>
+            {/\d/.test(newPassword) && /[^A-Za-z0-9]/.test(newPassword)
+              ? "✓"
+              : "○"}
+          </span>
+          <span>A number and a special character</span>
+        </p>
+        <p
+          className={`flex items-center gap-2 font-semibold ${
+            confirmPassword.length > 0 && newPassword === confirmPassword
+              ? "text-[#0EA13B]"
+              : "text-[#6E6570]"
+          }`}
+        >
+          <span>
+            {confirmPassword.length > 0 && newPassword === confirmPassword
+              ? "✓"
+              : "○"}
+          </span>
+          <span>Passwords match</span>
+        </p>
+      </div>
+
+      <div className="space-y-2 pt-1">
         <SubmitButton
           isLoading={isSubmitting}
-          loadingText="Updating Password..."
+          loadingText="Updating password..."
         >
           Update Password &amp; Sign In
         </SubmitButton>
+        <p className="text-center text-[12px] text-[#7D6E84]">
+          You&apos;ll return to log in with your new password.
+        </p>
       </div>
     </form>
   );

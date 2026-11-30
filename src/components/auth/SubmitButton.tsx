@@ -24,12 +24,12 @@ export function SubmitButton({
   const isDisabled = disabled || isLoading;
 
   const baseStyles =
-    "inline-flex h-[52px] w-full items-center justify-center gap-2.5 rounded-[14px] px-5 font-helvetica text-[15px] font-bold transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-[16px] px-5 py-3 text-center font-sans text-[15px] font-bold leading-snug transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1A5FD9]/20 disabled:cursor-not-allowed";
 
   const variantStyles =
     variant === "primary"
-      ? "bg-date2-midnight text-date2-white shadow-indigoSoft hover:bg-date2-deepIndigo active:scale-[0.99] disabled:bg-date2-softBorder disabled:text-date2-slate"
-      : "border border-date2-softBorder bg-date2-white text-date2-ink hover:border-date2-violet hover:bg-date2-lavenderMist/60";
+      ? "bg-[#1A5FD9] text-white shadow-sm hover:bg-[#1552BF] active:scale-[0.99] disabled:bg-[#E5E0E5] disabled:text-[#6E6570]"
+      : "bg-[#EFEAF0] text-[#1A5FD9] hover:bg-[#E5DFF0] disabled:bg-[#E5E0E5] disabled:text-[#6E6570]";
 
   return (
     <button

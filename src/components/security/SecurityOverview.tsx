@@ -302,8 +302,54 @@ export function SecurityOverview() {
         ))}
       </div>
 
-      {/* Strict Biometric Privacy & Camera Permission Card matching Flutter */}
-      <div className="divide-y divide-date2-border rounded-[16px] border border-date2-border bg-date2-surface p-4 text-xs">
+      {/* Safety First Banner ("02 · Security & identity.pdf") */}
+      <div className="space-y-4 rounded-[20px] border border-[#E6DCE8] bg-[#FCFAF7] p-6">
+        <div className="flex items-start gap-4">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px] bg-[#EFEBF5] text-[#165CE0]">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              className="h-6 w-6"
+            >
+              <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z" />
+              <path d="m9.5 12 2 2 3.5-4" />
+            </svg>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#165CE0]">
+              SAFETY FIRST · REAL PEOPLE. REAL CONNECTION.
+            </p>
+            <h2 className="mt-1 text-[24px] font-bold tracking-[-0.02em] text-[#302436]">
+              A safer space starts with you.
+            </h2>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#5E4F65]">
+              A quick identity check helps keep Arovia genuine. It only takes a
+              moment.
+            </p>
+          </div>
+        </div>
+
+        <ul className="space-y-2.5 text-[13px] text-[#302436]">
+          <li className="rounded-[14px] border border-[#E6DCE8] bg-white px-4 py-3">
+            <span className="font-bold">A quick face check</span> — Follow a few
+            simple on-screen prompts.
+          </li>
+          <li className="rounded-[14px] border border-[#E6DCE8] bg-white px-4 py-3">
+            <span className="font-bold">Have your ID ready</span> — Choose a
+            valid government-issued ID.
+          </li>
+          <li className="rounded-[14px] border border-[#E6DCE8] bg-white px-4 py-3">
+            <span className="font-bold">Private by design</span> — Your
+            verification details never appear on your profile.
+          </li>
+        </ul>
+      </div>
+
+      {/* Strict Biometric Privacy & Camera Permission Card */}
+      <div className="divide-y divide-[#E6DCE8] rounded-[18px] border border-[#E6DCE8] bg-[#FCFAF7] p-4 text-xs">
         <div className="flex items-start gap-3 pb-3.5">
           <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-date2-white text-date2-deepIndigo">
             <svg

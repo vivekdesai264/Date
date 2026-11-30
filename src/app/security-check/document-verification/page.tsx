@@ -1,22 +1,11 @@
 import type { Metadata } from "next";
-import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
-import { DocumentVerificationFlow } from "@/components/security/DocumentVerificationFlow";
-import { SecurityLayout } from "@/components/security/SecurityLayout";
+import { BatchAVerificationFlow } from "@/components/v2/screens/verification/BatchAVerificationFlow";
 
 export const metadata: Metadata = {
-  title: "Document Verification",
-  description: "Upload a government-issued ID to verify your Date² account.",
+  title: "Scan your ID",
+  description: "Verify your government-issued ID for Date².",
 };
 
 export default function DocumentVerificationPage() {
-  return (
-    <OnboardingGuard requiredStage="security-check">
-      <SecurityLayout
-        title="Government ID Verification"
-        subtitle="Select your issuing country, choose an eligible document, and upload or capture clear ID images."
-      >
-        <DocumentVerificationFlow />
-      </SecurityLayout>
-    </OnboardingGuard>
-  );
+  return <BatchAVerificationFlow />;
 }

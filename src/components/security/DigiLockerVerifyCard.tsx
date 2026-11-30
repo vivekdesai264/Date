@@ -163,7 +163,7 @@ export function DigiLockerVerifyCard({
         </div>
       ) : (
         <div className="mt-4 space-y-4">
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {DIGILOCKER_DOC_OPTIONS.map((opt) => {
               const active = selectedDoc === opt.id;
               return (
@@ -172,14 +172,14 @@ export function DigiLockerVerifyCard({
                   type="button"
                   disabled={busy}
                   onClick={() => setSelectedDoc(opt.id)}
-                  className={`rounded-2xl border p-3 text-left transition-colors ${
+                  className={`flex flex-col justify-between rounded-[16px] border p-4 text-left transition-colors ${
                     active
-                      ? "border-[#1E2246] bg-[#CFE5F7]/55"
-                      : "border-[#E5E4DF] bg-[#F5F4F0]/70 hover:bg-[#E5F0F8]/60"
+                      ? "border-[#1A5FD9] bg-[#E6EFF5]"
+                      : "border-[#E5E0E5] bg-[#F8F8F3] hover:border-[#1A5FD9]/50"
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#18191B]">{opt.label}</p>
-                  <p className="mt-0.5 text-[11px] text-[#5C6066]">
+                  <p className="text-[13px] font-bold text-[#2A2230]">{opt.label}</p>
+                  <p className="mt-1 text-[12px] leading-relaxed text-[#6E6570]">
                     {opt.description}
                   </p>
                 </button>
@@ -187,18 +187,18 @@ export function DigiLockerVerifyCard({
             })}
           </div>
 
-          <div className="rounded-2xl border border-[#E5E4DF] bg-[#E5F0F8]/70 px-4 py-3 text-xs leading-relaxed text-[#18191B]">
+          <div className="rounded-[16px] border border-[#CFE0EC] bg-[#E6EFF5] px-4 py-3 text-[12px] leading-relaxed text-[#2A2230]">
             <strong className="font-bold">Consent Notice:</strong> You will authorize
             sharing only your selected verification document on DigiLocker. Date² never
             receives your DigiLocker password, and you can revoke access anytime.
           </div>
 
-          <div className="flex flex-col gap-2.5 sm:flex-row">
+          <div className="flex flex-col gap-3 sm:flex-row">
             <button
               type="button"
               disabled={busy}
               onClick={() => void handleConnectDigiLocker()}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#151833] disabled:opacity-50"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#1A5FD9] px-5 py-2.5 text-center text-[14px] font-bold leading-snug text-white transition-colors hover:bg-[#1552BF] disabled:opacity-50"
             >
               {busy ? "Connecting..." : "Connect DigiLocker"}
             </button>
@@ -207,7 +207,7 @@ export function DigiLockerVerifyCard({
               type="button"
               disabled={busy}
               onClick={() => void handleDemoSimulate()}
-              className="min-h-[44px] rounded-xl border border-[#E5E4DF] bg-[#F5F4F0] px-4 py-2.5 text-xs font-bold text-[#18191B] transition-colors hover:bg-[#CFE5F7] disabled:opacity-50"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#E5E0E5] bg-[#F8F8F3] px-5 py-2.5 text-center text-[13px] font-bold leading-snug text-[#2A2230] transition-colors hover:bg-[#EFEAF0] disabled:opacity-50"
             >
               Local Demo Mode: Simulate DigiLocker Consent
             </button>

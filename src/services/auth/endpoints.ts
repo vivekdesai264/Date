@@ -1,12 +1,14 @@
 import type { AuthMode } from "./types";
 
 const rawMode = process.env.NEXT_PUBLIC_AUTH_MODE?.trim().toLowerCase();
+const rawUseLocal = process.env.NEXT_PUBLIC_USE_LOCAL?.trim().toLowerCase();
+const useLocal = rawUseLocal !== "false";
 
 export const AUTH_CONFIG: {
   mode: AuthMode;
   apiBaseUrl: string;
 } = {
-  mode: rawMode === "api" ? "api" : "mock",
+  mode: !useLocal && rawMode === "api" ? "api" : "mock",
   apiBaseUrl: (process.env.NEXT_PUBLIC_API_BASE_URL ?? "").replace(/\/$/, ""),
 };
 

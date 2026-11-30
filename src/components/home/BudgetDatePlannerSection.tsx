@@ -17,25 +17,26 @@ interface BudgetDatePlannerSectionProps {
 }
 
 const NEIGHBORHOODS = [
-  "Koramangala",
-  "Indiranagar",
-  "Bandra",
-  "Connaught Place",
+  "Bandra West, Mumbai",
+  "Indiranagar, Bengaluru",
+  "Hauz Khas, New Delhi",
+  "Koregaon Park, Pune",
 ] as const;
 
-const VIBES = ["Casual", "Romantic", "Cozy", "Adventure", "Artsy"] as const;
-const DIETARY = ["Any", "Vegetarian", "Vegan", "Halal"] as const;
+const VIBES = ["Romantic", "Casual", "Adventure", "Foodie", "Relaxed"] as const;
+const DIETARY = ["Any", "Vegetarian", "Vegan", "Halal", "Jain"] as const;
 
 export function BudgetDatePlannerSection({
   isDark = false,
   onShareItineraryToChat,
 }: BudgetDatePlannerSectionProps) {
-  const [budget, setBudget] = useState(2200);
+  const [budget, setBudget] = useState(1500);
   const [neighborhood, setNeighborhood] =
-    useState<(typeof NEIGHBORHOODS)[number]>("Indiranagar");
-  const [vibe, setVibe] = useState<(typeof VIBES)[number]>("Cozy");
+    useState<(typeof NEIGHBORHOODS)[number]>("Bandra West, Mumbai");
+  const [vibe, setVibe] = useState<(typeof VIBES)[number]>("Romantic");
   const [dietary, setDietary] = useState<(typeof DIETARY)[number]>("Any");
   const [voucherCode, setVoucherCode] = useState<string | null>(null);
+  const [planGenerated, setPlanGenerated] = useState(true);
 
   const stops = useMemo(() => {
     const stop1Cost = Math.round(budget * 0.25);
@@ -46,10 +47,10 @@ export function BudgetDatePlannerSection({
       {
         step: "1. Coffee & Starters",
         venue:
-          neighborhood === "Bandra"
+          neighborhood.startsWith("Bandra")
             ? "Subko Specialty Coffee"
-            : neighborhood === "Connaught Place"
-              ? "United Coffee House"
+            : neighborhood.startsWith("Hauz Khas")
+              ? "Blue Tokai Roasters"
               : `Third Wave Artisan Roasters (${neighborhood})`,
         timing: "5:00 PM – 6:00 PM",
         costPerPerson: Math.round(stop1Cost / 2),
@@ -59,8 +60,8 @@ export function BudgetDatePlannerSection({
       {
         step: "2. Experiential Activity",
         venue:
-          vibe === "Artsy"
-            ? `${neighborhood} Indie Gallery & Vinyl Walk`
+          vibe === "Foodie"
+            ? `${neighborhood} Artisanal Tasting & Walk`
             : vibe === "Adventure"
               ? `${neighborhood} Evening Cycling & Park Trail`
               : `${neighborhood} Bookstore & Botanical Stroll`,
@@ -86,103 +87,143 @@ export function BudgetDatePlannerSection({
         className={`rounded-3xl border p-6 ${
           isDark
             ? "border-[#2A304A] bg-[#16182A] text-white"
-            : "border-[#B8DDF0] bg-[#F2F9FC] text-[#1C2134]"
+            : "border-[#CBE0F7] bg-[#EEF6FD] text-[#1C2134]"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-start gap-3.5">
+          <Sparkles className="mt-0.5 h-6 w-6 shrink-0 text-[#1C2134] dark:text-[#7DE8E8]" />
           <div>
-            <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight">
-              <Sparkles className="h-5 w-5 text-[#2ED8C8]" />
-              <span>AI Budget Date Planner</span>
-            </h1>
-            <p
-              className={`mt-1 text-xs ${
-                isDark ? "text-white/75" : "text-[#545A67]"
-              }`}
-            >
-              Curate a 3-stop itinerary tailored to your budget, neighborhood,
-              vibe, and dietary preference.
+            <h2 className="text-[18px] font-bold">Curate Your Perfect Date</h2>
+            <p className="mt-1 text-[13px] leading-relaxed text-[#334E68] dark:text-white/75">
+              AI customizes chronological stops within your exact budget,
+              highlighting queer-friendly partner discounts.
             </p>
           </div>
-          <span className="rounded-full bg-[#1C2134] px-3.5 py-1.5 text-xs font-bold text-[#7DE8E8]">
-            Est. ₹{budget} for two
-          </span>
+        </div>
+      </div>
+
+      {/* Planner Controls */}
+      <div
+        className={`space-y-5 rounded-3xl border p-6 ${
+          isDark
+            ? "border-[#2A304A] bg-[#16182A] text-white"
+            : "border-[#E5E0E5] bg-white text-[#2A2230]"
+        }`}
+      >
+        {/* Budget Slider */}
+        <div className="space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6570]">
+              MAX BUDGET LIMIT
+            </span>
+            <span className="text-[20px] font-extrabold">₹{budget}</span>
+          </div>
+          <input
+            type="range"
+            min={500}
+            max={5000}
+            step={100}
+            value={budget}
+            onChange={(e) => setBudget(Number(e.target.value))}
+            aria-label="Maximum budget limit"
+            className="w-full accent-[#1C1D22]"
+          />
+          <div className="flex justify-between text-[11px] text-[#6E6570]">
+            <span>₹500 (Budget-friendly)</span>
+            <span>₹5,000 (Luxury date)</span>
+          </div>
         </div>
 
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-bold">
-              Total Budget (₹{budget})
-            </label>
-            <input
-              type="range"
-              min={500}
-              max={5000}
-              step={100}
-              value={budget}
-              onChange={(e) => setBudget(Number(e.target.value))}
-              className="w-full accent-[#2ED8C8]"
-            />
-          </div>
+        {/* Neighborhood */}
+        <div className="space-y-1.5">
+          <label
+            htmlFor="planner-neighborhood"
+            className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6570]"
+          >
+            SELECT NEIGHBORHOOD
+          </label>
+          <select
+            id="planner-neighborhood"
+            value={neighborhood}
+            onChange={(e) =>
+              setNeighborhood(
+                e.target.value as (typeof NEIGHBORHOODS)[number]
+              )
+            }
+            className={`h-12 w-full rounded-[16px] border px-4 text-[14px] font-semibold focus:outline-none ${
+              isDark
+                ? "border-[#2A304A] bg-[#0E1018] text-white"
+                : "border-[#E5E0E5] bg-white text-[#2A2230]"
+            }`}
+          >
+            {NEIGHBORHOODS.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-bold">
-              Neighborhood
-            </label>
-            <select
-              value={neighborhood}
-              onChange={(e) =>
-                setNeighborhood(e.target.value as (typeof NEIGHBORHOODS)[number])
-              }
-              className="date2-input-base"
-            >
-              {NEIGHBORHOODS.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-bold">Dietary</label>
-            <select
-              value={dietary}
-              onChange={(e) =>
-                setDietary(e.target.value as (typeof DIETARY)[number])
-              }
-              className="date2-input-base"
-            >
-              {DIETARY.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <p className="mb-1.5 text-xs font-bold">Vibe</p>
-            <div className="flex flex-wrap gap-1.5">
-              {VIBES.map((v) => (
+        {/* Date Vibe */}
+        <div className="space-y-2">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6570]">
+            CHOOSE DATE VIBE
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {VIBES.map((item) => {
+              const active = vibe === item;
+              return (
                 <button
-                  key={v}
+                  key={item}
                   type="button"
-                  onClick={() => setVibe(v)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                    vibe === v
-                      ? "bg-[#2ED8C8] text-[#0E1018]"
-                      : isDark
-                        ? "border border-[#2A304A] bg-[#22283F] text-white"
-                        : "border border-[#B8DDF0] bg-white text-[#102A38]"
+                  onClick={() => setVibe(item)}
+                  className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition-colors ${
+                    active
+                      ? "border-[#2A2230] bg-[#E6EFF5] text-[#2A2230]"
+                      : "border-[#E5E0E5] bg-white text-[#2A2230] hover:bg-[#EFEAF0]"
                   }`}
                 >
-                  {v}
+                  {active ? `✓ ${item}` : item}
                 </button>
-              ))}
-            </div>
+              );
+            })}
           </div>
         </div>
+
+        {/* Dietary Preference */}
+        <div className="space-y-2">
+          <span className="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6E6570]">
+            DIETARY PREFERENCE
+          </span>
+          <div className="flex flex-wrap gap-2">
+            {DIETARY.map((item) => {
+              const active = dietary === item;
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setDietary(item)}
+                  className={`rounded-full border px-4 py-2 text-[13px] font-semibold transition-colors ${
+                    active
+                      ? "border-[#1C1D22] bg-[#1C1D22] text-white"
+                      : "border-[#E5E0E5] bg-white text-[#2A2230] hover:bg-[#EFEAF0]"
+                  }`}
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setPlanGenerated(true)}
+          className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-full bg-[#1C1D22] px-6 text-[15px] font-semibold text-white transition-opacity hover:opacity-95"
+        >
+          <Sparkles className="h-4 w-4" />
+          <span>{planGenerated ? "Regenerate Date Plan" : "Generate Date Plan"}</span>
+        </button>
       </div>
 
       {/* 3-Stop Curated Itinerary */}

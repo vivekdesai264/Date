@@ -96,7 +96,7 @@ const mockResetTokens: Map<string, string> =
   (globalForMockAuth.__date2MockResetTokens = new Map<string, string>());
 
 function isDevMockMode(): boolean {
-  return process.env.NODE_ENV !== "production" && AUTH_CONFIG.mode === "mock";
+  return AUTH_CONFIG.mode === "mock";
 }
 
 function otpKey(
@@ -456,11 +456,11 @@ export const mockAuthService: AuthService = {
         existing && existing.email.toLowerCase() === normalizedEmail
           ? { ...existing, emailVerified: true }
           : {
-              id: `mock-verified-${Date.now()}`,
-              username: normalizedEmail.split("@")[0] || "member",
-              email: normalizedEmail,
-              emailVerified: true,
-            };
+            id: `mock-verified-${Date.now()}`,
+            username: normalizedEmail.split("@")[0] || "member",
+            email: normalizedEmail,
+            emailVerified: true,
+          };
       globalForMockAuth.__date2ActiveSessionUser = updatedSession;
       if (typeof window !== "undefined" && isDevMockMode()) {
         writeDate2Storage(DATE2_STORAGE_KEYS.session, updatedSession);

@@ -2,180 +2,197 @@
 
 import React from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Heart,
+  Link2,
+  Puzzle,
+  Search,
+  Shield,
+  ShieldCheck,
+} from "lucide-react";
+import { signInWithDemoAccount } from "@/lib/local/localDataLayer";
 import { Date2Logo } from "./Date2Logo";
 
-const WELCOME_BENEFITS = [
+const TRUST_PILLARS = [
   {
-    title: "Meaningful Connections",
-    subtitle:
-      "Discover people who appreciate who you are with authentic affirmation.",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-5 w-5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 21s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 11c0 5.5-7 10-7 10Z" />
-      </svg>
-    ),
-    accentClass: "bg-date2-lavenderMist text-date2-violet",
+    label: "100% Verified",
+    icon: ShieldCheck,
+    bgClass: "bg-[#E6F4EE] text-[#1D7A56]",
   },
   {
-    title: "Verified & Safer Experiences",
-    subtitle:
-      "Live biometric verification, mutual video consent, and privacy shields.",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-5 w-5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z" />
-        <path d="m9.5 12 2 2 3.5-4" />
-      </svg>
-    ),
-    accentClass: "bg-date2-lavenderMist text-date2-deepIndigo",
+    label: "Affirming Spaces",
+    icon: Heart,
+    bgClass: "bg-[#FEECE7] text-[#F4693E]",
   },
   {
-    title: "Dates Designed Around You",
-    subtitle:
-      "AI date planning within your exact budget and curated partner venues.",
-    icon: (
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        className="h-5 w-5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3Z" />
-        <path d="M19 16l.9 2.1L22 19l-2.1.9L19 22l-.9-2.1L16 19l2.1-.9L19 16Z" />
-      </svg>
-    ),
-    accentClass: "bg-date2-lavenderMist text-date2-accentViolet",
+    label: "Safety Escrow",
+    icon: Shield,
+    bgClass: "bg-[#E8F0FE] text-[#165CE0]",
   },
-];
+] as const;
 
-/**
- * Welcome screen matching Flutter's `WelcomeScreen` (`welcome_screen.dart`).
- */
 export function WelcomeScreen() {
+  const router = useRouter();
+
   return (
-    <div className="date2-auth-backdrop min-h-screen px-4 py-6 font-helvetica text-date2-ink sm:px-6 sm:py-10">
-      <div className="mx-auto flex w-full max-w-4xl flex-col">
-        {/* Top Brand Header */}
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <Date2Logo height={26} showContainer={false} />
-          </div>
-          <p className="text-xs font-bold uppercase tracking-[0.08em] text-date2-deepIndigo">
+    <div className="min-h-dvh bg-[#FCFAF7] text-[#1E1824] font-sans flex flex-col justify-between px-4 py-6 sm:px-6 sm:py-8 lg:px-10">
+      {/* Top Brand Header */}
+      <header className="mx-auto w-full max-w-5xl flex items-start justify-between gap-4">
+        <div>
+          <Date2Logo height={34} variant="gallery" />
+          <p className="mt-1.5 text-[13px] font-normal text-[#6E6570]">
             Date Smart • Connect Meaningfully
           </p>
-        </header>
+        </div>
 
-        {/* Main Content Grid */}
-        <main className="mt-8 grid items-center gap-8 lg:grid-cols-12 lg:gap-10">
-          {/* Hero Graphic Banner */}
-          <div className="lg:col-span-5">
-            <div className="relative overflow-hidden rounded-[26px] bg-gradient-to-br from-date2-midnight via-date2-deepIndigo to-date2-violet p-8 text-center text-date2-white shadow-indigoCard">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-date2-softPeriwinkle/25 blur-2xl"
-              />
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-10 -left-10 h-40 w-40 rounded-full bg-date2-accentOrchid/20 blur-2xl"
-              />
+        <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-[#FFF3EB] border border-[#FAD6BF] text-[12px] font-semibold text-[#F4693E]">
+          Date²
+        </span>
+      </header>
 
-              <div className="relative mx-auto flex flex-col items-center">
-                <Date2Logo height={56} showContainer={true} flat={true} />
-                <p className="mt-5 text-sm font-bold tracking-wide text-date2-paleLavender">
-                  Authentic Dating &amp; Verified Companionship
-                </p>
-              </div>
+      {/* Main Responsive Content */}
+      <main className="mx-auto w-full max-w-5xl my-6 lg:my-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
+        {/* Top Stickers (1 & 2) */}
+        <div className="lg:col-span-6 space-y-5 order-1">
+          {/* Sticker Row 1 */}
+          <div className="space-y-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <span className="inline-flex items-center px-5 py-2.5 rounded-full bg-[#F58EE5] text-white text-[13px] sm:text-[14px] font-semibold shadow-sm -rotate-2">
+                safety is our top priority
+              </span>
+              <span
+                aria-hidden="true"
+                className="w-11 h-11 rounded-full bg-[#F7C927] text-[#E65C1C] flex items-center justify-center shadow-sm shrink-0"
+              >
+                <Heart className="w-5 h-5 fill-current" />
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="w-11 h-11 rounded-full bg-[#FCE3F2] text-[#E83E8C] flex items-center justify-center shrink-0"
+              >
+                <Search className="w-5 h-5" />
+              </span>
+              <span className="flex-1 text-center px-5 py-3 rounded-full bg-[#165CE0] text-white text-[14px] font-semibold shadow-sm rotate-[1deg]">
+                find a match by compatibility
+              </span>
             </div>
           </div>
 
-          {/* Copy + Value Pillars + CTAs */}
-          <div className="rounded-[26px] border border-date2-border bg-date2-white p-6 shadow-indigoCard sm:p-8 lg:col-span-7">
-            <h1 className="font-helvetica text-3xl font-bold leading-tight tracking-tight text-date2-ink sm:text-[34px]">
+          {/* Mobile/Tablet Headline between Sticker Groups (matches reference image) */}
+          <div className="space-y-2.5 py-2 lg:hidden">
+            <h1 className="text-[32px] sm:text-[36px] font-extrabold tracking-[-0.025em] leading-[1.1] text-[#1E1824]">
               Meet someone who gets you.
             </h1>
-            <p className="mt-2.5 text-sm leading-relaxed text-date2-slate sm:text-[15px]">
-              Real connections. Memorable dates. Safe companionship. All on your
-              terms.
+            <p className="text-[15px] leading-[1.55] text-[#6E6570] max-w-md">
+              Real connections. Memorable dates. Safe companionship. All on your terms.
             </p>
+          </div>
 
-            {/* Three Core Value Pillars */}
-            <div className="mt-6 space-y-3.5">
-              {WELCOME_BENEFITS.map((benefit) => (
-                <div
-                  key={benefit.title}
-                  className="flex items-start gap-3.5 rounded-[16px] border border-date2-border bg-date2-canvas p-3.5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${benefit.accentClass}`}
-                  >
-                    {benefit.icon}
-                  </span>
-                  <div className="min-w-0">
-                    <h2 className="text-sm font-bold text-date2-ink">
-                      {benefit.title}
-                    </h2>
-                    <p className="mt-0.5 text-xs leading-relaxed text-date2-slate">
-                      {benefit.subtitle}
-                    </p>
-                  </div>
-                </div>
-              ))}
+          {/* Sticker Row 2 */}
+          <div className="space-y-3.5 pt-1">
+            <div className="flex items-center justify-end gap-3">
+              <span className="inline-flex items-center px-5 py-2.5 rounded-full bg-[#FA6D3B] text-white text-[13px] sm:text-[14px] font-semibold shadow-sm -rotate-1">
+                connect with genuine comfort
+              </span>
+              <span
+                aria-hidden="true"
+                className="w-11 h-11 rounded-full bg-[#FDE1C3] text-[#FA6D3B] flex items-center justify-center shrink-0"
+              >
+                <Puzzle className="w-5 h-5 fill-current" />
+              </span>
             </div>
 
-            {/* Action Buttons */}
-            <div className="mt-7 space-y-3.5">
-              <Link
-                href="/register"
-                className="inline-flex h-[54px] w-full items-center justify-center gap-2 rounded-[14px] bg-date2-midnight px-6 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-all hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="w-11 h-11 rounded-full bg-[#165CE0] text-white flex items-center justify-center shrink-0"
               >
-                <span>Create Your Account</span>
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  className="h-4 w-4"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M5 12h14" />
-                  <path d="m12 5 7 7-7 7" />
-                </svg>
-              </Link>
-
-              <p className="pt-1 text-center text-sm text-date2-slate">
-                Already a member?{" "}
-                <Link
-                  href="/login"
-                  className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
-                >
-                  Log In
-                </Link>
-              </p>
+                <Link2 className="w-5 h-5" />
+              </span>
+              <span className="flex-1 text-center px-5 py-3 rounded-full bg-[#FAD6EE] text-[#D42688] text-[13px] sm:text-[14px] font-semibold">
+                and make inspiring new connections
+              </span>
             </div>
           </div>
-        </main>
-      </div>
+
+          {/* 3 Trust Pillars Card */}
+          <div className="rounded-[22px] bg-white border border-[#E5E0E5] p-4 sm:p-5 grid grid-cols-3 divide-x divide-[#EFEBF5] shadow-sm">
+            {TRUST_PILLARS.map(({ label, icon: Icon, bgClass }) => (
+              <div
+                key={label}
+                className="flex flex-col items-center text-center px-2 gap-2"
+              >
+                <span
+                  className={`w-10 h-10 rounded-full flex items-center justify-center ${bgClass}`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span className="text-[12px] font-semibold text-[#1E1824] leading-tight">
+                  {label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Right / Bottom: Desktop Hero Headline & CTAs */}
+        <div className="lg:col-span-6 space-y-6 order-2">
+          <div className="hidden lg:block space-y-3">
+            <h1 className="text-[42px] font-extrabold tracking-[-0.025em] leading-[1.1] text-[#1E1824]">
+              Meet someone who gets you.
+            </h1>
+            <p className="text-[16px] leading-[1.55] text-[#6E6570] max-w-md">
+              Real connections. Memorable dates. Safe companionship. All on your terms.
+            </p>
+          </div>
+
+          <div className="space-y-4 pt-2 max-w-md">
+            <p className="text-[12px] text-[#6E6570]">
+              By continuing, you accept our{" "}
+              <Link href="/register" className="underline hover:text-[#1E1824]">
+                Terms of Service &amp; Affirming Guidelines
+              </Link>
+              .
+            </p>
+
+            <Link
+              href="/register"
+              className="min-h-[54px] w-full rounded-full bg-[#18161B] text-white text-[15px] font-semibold inline-flex items-center justify-center gap-2.5 px-6 hover:bg-[#2B2730] transition-colors"
+            >
+              <ArrowRight className="w-4 h-4" />
+              <span>Create Your Account</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => {
+                signInWithDemoAccount();
+                router.push("/home");
+              }}
+              className="min-h-[48px] w-full cursor-pointer rounded-full border border-[#B8DDF0] bg-[#E8F4F8] text-[#1C2134] text-[14px] font-semibold inline-flex items-center justify-center px-6 hover:bg-[#D6EEF8] transition-colors"
+            >
+              Continue with demo account
+            </button>
+
+            <p className="text-center text-[14px] text-[#6E6570]">
+              Already a member?{" "}
+              <Link
+                href="/login"
+                className="inline-flex min-h-[44px] items-center font-semibold text-[#FA6D3B] hover:underline ml-1"
+              >
+                Log In
+              </Link>
+            </p>
+          </div>
+        </div>
+      </main>
+
+      <div className="h-2" />
     </div>
   );
 }

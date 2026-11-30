@@ -2,8 +2,10 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { Check, Globe, Lock } from "lucide-react";
 import { StatusBanner } from "@/components/auth/StatusBanner";
 import { SubmitButton } from "@/components/auth/SubmitButton";
+import { FRAME_TOKENS } from "@/lib/auth/frameTokens";
 import {
   COUNTRIES,
   getDocumentTypesForCountry,
@@ -305,7 +307,7 @@ export function DocumentVerificationFlow({
           {isVerified ? (
             <Link
               href="/onboarding/personal-info"
-              className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full bg-[#1A5FD9] px-6 py-3 text-center font-sans text-[15px] font-bold leading-snug text-white shadow-sm transition-colors hover:bg-[#1552BF]"
             >
               Continue to Personal Information
             </Link>
@@ -322,7 +324,7 @@ export function DocumentVerificationFlow({
           ) : (
             <Link
               href="/security-check/status"
-              className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo"
+              className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full bg-[#1A5FD9] px-6 py-3 text-center font-sans text-[15px] font-bold leading-snug text-white shadow-sm transition-colors hover:bg-[#1552BF]"
             >
               View Verification Status
             </Link>
@@ -330,7 +332,7 @@ export function DocumentVerificationFlow({
 
           <Link
             href="/security-check"
-            className="inline-flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-date2-softBorder bg-date2-white px-5 font-helvetica text-[15px] font-bold text-date2-ink transition-colors hover:border-date2-violet hover:bg-date2-lavenderMist/60"
+            className="inline-flex min-h-[48px] flex-1 items-center justify-center rounded-full border border-[#E5E0E5] bg-white px-6 py-3 text-center font-sans text-[15px] font-bold leading-snug text-[#2A2230] transition-colors hover:border-[#1A5FD9] hover:bg-[#EFEAF0]"
           >
             Back to Security Check
           </Link>
@@ -342,18 +344,18 @@ export function DocumentVerificationFlow({
   const progressPercent = Math.round((stage / 5) * 100);
 
   return (
-    <div className="space-y-6 font-helvetica">
-      {/* Stage Progress Bar mirroring Flutter GovernmentIdVerificationScreen */}
-      <div className="space-y-2">
-        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.11em] text-date2-deepIndigo">
+    <div className="space-y-5 font-sans">
+      {/* Stage Progress Bar */}
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.06em] text-[#2A2230]">
           <span>
-            Stage {stage} of 5: {STAGE_TITLES[stage]}
+            STAGE {stage} OF 5: {STAGE_TITLES[stage].toUpperCase()}
           </span>
           <span>{progressPercent}%</span>
         </div>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-date2-lavenderMist">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-[#E5E0E5]">
           <div
-            className="h-full rounded-full bg-date2-violet transition-all duration-300"
+            className="h-full rounded-full bg-[#2A2230] transition-all duration-300"
             style={{ width: `${progressPercent}%` }}
           />
         </div>
@@ -361,18 +363,33 @@ export function DocumentVerificationFlow({
 
       {/* Stage 1: Country Selection */}
       {stage === 1 && (
-        <div className="space-y-5">
+        <div className="space-y-4">
           <div>
-            <h2 className="text-lg font-bold text-date2-ink">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#1A5FD9]">
+              THE LAST QUICK CHECK
+            </p>
+            <h1 className="mt-1.5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[#2A2230]">
+              Your ID.
+              <br />
+              Your peace of mind.
+            </h1>
+            <p className="mt-2 text-[14px] leading-relaxed text-[#6E6570]">
+              Choose a government-issued photo ID. Make sure it&apos;s valid and
+              easy to read.
+            </p>
+          </div>
+
+          <div className="space-y-1 pt-1">
+            <h2 className="text-[16px] font-bold text-[#2A2230]">
               Select Document Issuing Country
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-date2-slate">
+            <p className="text-[13px] leading-relaxed text-[#6E6570]">
               India is selected by default. Choose any supported issuing region
               to load eligible official documents.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             {QUICK_FEATURED_COUNTRIES.map((item) => {
               const selected = countryCode === item.code;
               const docCount = getDocumentTypesForCountry(item.code).length;
@@ -381,58 +398,107 @@ export function DocumentVerificationFlow({
                   key={item.code}
                   type="button"
                   onClick={() => handleCountryChange(item.code)}
-                  className={`flex items-center justify-between gap-3 rounded-[16px] border p-4 text-left transition-all ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-[16px] p-4 text-left transition-all ${
                     selected
-                      ? "border-date2-violet bg-date2-lavenderMist/80 shadow-indigoSoft"
-                      : "border-date2-border bg-date2-white hover:border-date2-lightPeriwinkle hover:bg-date2-canvas"
+                      ? "border-2 border-[#2A2230] bg-[#E6EFF5]"
+                      : "border border-[#E5E0E5] bg-white hover:border-[#1A5FD9]/50"
                   }`}
                 >
-                  <div className="flex items-center gap-3">
-                    <span className="text-2xl" aria-hidden="true">
+                  <div className="flex items-center gap-3.5">
+                    <span className="text-2xl leading-none" aria-hidden="true">
                       {item.flag}
                     </span>
                     <div>
-                      <p className="text-sm font-bold text-date2-ink">
+                      <p className="text-[14px] font-bold text-[#2A2230]">
                         {item.label}
                       </p>
-                      <p className="text-[11px] text-date2-slate">
+                      <p className="text-[12px] text-[#6E6570]">
                         {docCount} document types supported
                       </p>
                     </div>
                   </div>
                   {selected && (
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-date2-midnight text-xs font-bold text-date2-limeMark">
-                      ✓
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2A2230] text-white">
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
                     </span>
                   )}
                 </button>
               );
             })}
-          </div>
 
-          <div className="space-y-2">
-            <label
-              htmlFor="doc-country-select"
-              className="block text-[11px] font-bold uppercase tracking-[0.11em] text-date2-charcoal"
+            <button
+              type="button"
+              onClick={() => {
+                if (
+                  QUICK_FEATURED_COUNTRIES.some((c) => c.code === countryCode)
+                ) {
+                  handleCountryChange("AU");
+                }
+              }}
+              className={`flex w-full items-center justify-between gap-3 rounded-[16px] p-4 text-left transition-all ${
+                !QUICK_FEATURED_COUNTRIES.some((c) => c.code === countryCode)
+                  ? "border-2 border-[#2A2230] bg-[#E6EFF5]"
+                  : "border border-[#E5E0E5] bg-white hover:border-[#1A5FD9]/50"
+              }`}
             >
-              Or Search All Supported Countries
-            </label>
-            <CountrySelect
-              id="doc-country-select"
-              value={countryCode}
-              onChange={handleCountryChange}
-              error={countryError}
-            />
-            {countryError && (
-              <p role="alert" className="text-xs font-bold text-rose-600">
-                {countryError}
-              </p>
-            )}
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-7 w-7 items-center justify-center text-[#1A5FD9]">
+                  <Globe className="h-5 w-5" />
+                </span>
+                <div>
+                  <p className="text-[14px] font-bold text-[#2A2230]">
+                    Other / International
+                  </p>
+                  <p className="text-[12px] text-[#6E6570]">
+                    3 document types supported
+                  </p>
+                </div>
+              </div>
+              {!QUICK_FEATURED_COUNTRIES.some((c) => c.code === countryCode) && (
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2A2230] text-white">
+                  <Check className="h-3.5 w-3.5" strokeWidth={2.5} />
+                </span>
+              )}
+            </button>
           </div>
 
-          <SubmitButton type="button" onClick={handleContinueFromStage1}>
+          {!QUICK_FEATURED_COUNTRIES.some((c) => c.code === countryCode) && (
+            <div className="space-y-2 pt-1">
+              <label
+                htmlFor="doc-country-select"
+                className="block text-[11px] font-bold uppercase tracking-[0.06em] text-[#2A2230]"
+              >
+                SELECT ISSUING COUNTRY
+              </label>
+              <CountrySelect
+                id="doc-country-select"
+                value={countryCode}
+                onChange={handleCountryChange}
+                error={countryError}
+              />
+              {countryError && (
+                <p role="alert" className="text-xs font-bold text-rose-600">
+                  {countryError}
+                </p>
+              )}
+            </div>
+          )}
+
+          <div
+            className="flex items-center gap-3 rounded-[16px] px-4 py-3 text-[13px] text-[#2A2230]"
+            style={{ backgroundColor: FRAME_TOKENS.colors.lavenderCard }}
+          >
+            <Lock className="h-4 w-4 shrink-0 text-[#1A5FD9]" />
+            <span>Encrypted and kept off your profile.</span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleContinueFromStage1}
+            className={FRAME_TOKENS.layout.pillButtonClass}
+          >
             Continue to Document Selection
-          </SubmitButton>
+          </button>
         </div>
       )}
 

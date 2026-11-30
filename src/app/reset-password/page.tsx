@@ -23,12 +23,14 @@ export default async function ResetPasswordPage({
   const targetEmail = typeof params.email === "string" ? params.email : "";
 
   const subtitle = targetEmail
-    ? `Create a strong, unique password for ${targetEmail}.`
-    : "Create a strong, unique password for your Date² account.";
+    ? `Choose something strong and make it yours for ${targetEmail}.`
+    : "Choose something strong and make it yours.";
 
   return (
     <AuthLayout
-      title="Set New Password"
+      eyebrow="RESET PASSWORD"
+      kicker="A FRESH START"
+      title="A new password. A fresh start."
       subtitle={subtitle}
       backHref="/login"
       footer={
@@ -36,9 +38,9 @@ export default async function ResetPasswordPage({
           Need a fresh reset code?{" "}
           <Link
             href="/forgot-password"
-            className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+            className="font-bold text-[#165CE0] transition-colors hover:underline"
           >
-            Request Verification Code
+            Request verification code
           </Link>
         </p>
       }

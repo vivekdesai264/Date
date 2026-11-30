@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Mail } from "lucide-react";
 import { AuthLayout } from "@/components/auth/AuthLayout";
+import { SwitchAccountButton } from "@/components/auth/SwitchAccountButton";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 
 export const metadata: Metadata = {
@@ -24,38 +26,32 @@ export default async function VerifyEmailPage({
   const mode = params.mode === "reset" ? "reset" : "verify";
   const createdNotice = params.created === "1";
 
-  const title = mode === "reset" ? "Verify Reset Code" : "Verify Your Email";
-  const subtitle = initialEmail
-    ? `Enter the 6-digit verification code sent to ${initialEmail}.`
-    : "Enter the 6-digit verification code sent to your inbox.";
-
   return (
     <AuthLayout
-      title={title}
-      subtitle={subtitle}
+      hideCenteredLogo
+      topRightAction={!createdNotice && mode !== "reset" ? <SwitchAccountButton /> : <SwitchAccountButton />}
+      headerBadge={
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-[16px] bg-[#E6EFF5] text-[#1A5FD9]">
+          <Mail className="h-5 w-5" />
+        </div>
+      }
+      kicker="ONE QUICK CHECK"
+      title="Verify Your Email"
+      subtitle=""
+      description="Check your inbox. Enter the six-digit code sent to"
       backHref={mode === "reset" ? "/forgot-password" : "/register"}
       footer={
         mode === "reset" ? (
           <p>
-            Remember password?{" "}
+            Remember it now?{" "}
             <Link
               href="/login"
-              className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+              className="font-bold text-[#1A5FD9] transition-colors hover:underline"
             >
-              Log In
+              Log in
             </Link>
           </p>
-        ) : (
-          <p>
-            Need to start fresh?{" "}
-            <Link
-              href="/register"
-              className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
-            >
-              Back to Sign Up
-            </Link>
-          </p>
-        )
+        ) : undefined
       }
     >
       <VerifyEmailForm

@@ -157,13 +157,13 @@ function DigiLockerCallbackContent() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/security-check"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[#E5E4DF] bg-[#F5F4F0] px-4 py-2.5 text-sm font-bold text-[#18191B] hover:bg-[#CFE5F7]"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#E5E0E5] bg-[#F8F8F3] px-5 py-2.5 text-center text-sm font-bold leading-snug text-[#2A2230] hover:bg-[#EFEAF0]"
             >
               Security Check Overview
             </Link>
             <Link
               href="/onboarding/personal-info"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#1E2246] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#151833]"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#1A5FD9] px-5 py-2.5 text-center text-sm font-bold leading-snug text-white hover:bg-[#1552BF]"
             >
               Continue to Onboarding
             </Link>

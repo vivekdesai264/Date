@@ -3,12 +3,17 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Lock, LogIn, Shield, User } from "lucide-react";
+import { FRAME_TOKENS } from "@/lib/auth/frameTokens";
 import {
   AuthServiceError,
   authService,
 } from "@/services/auth/authService";
-import { profileService } from "@/services/profile/profileService";
-import { securityService } from "@/services/security/securityService";
+import {
+  readLocalOnboarding,
+  readLocalVerification,
+  signInWithDemoAccount,
+} from "@/lib/local/localDataLayer";
 import {
   validateLoginIdentifier,
   validateLoginPassword,
@@ -66,22 +71,18 @@ export function LoginForm({
 
     setIsSubmitting(true);
     try {
-      await authService.login({ identifier, password });
+      const result = await authService.login({ identifier, password });
+      const userId = result.user?.id;
+      const ver = readLocalVerification(userId);
+      const onb = readLocalOnboarding(userId);
 
-      let destination = "/security-check";
-      try {
-        const kyc = await securityService.getKycStatus();
-        if (kyc.overallStatus === "VERIFIED") {
-          const profile = await profileService.getPersonalInfo();
-          destination = profile?.profileCompleted
-            ? "/home"
-            : "/onboarding/personal-info";
-        }
-      } catch {
-        destination = "/security-check";
+      if (ver.status !== "verified") {
+        router.push("/security-check/document-verification");
+      } else if (!onb.completed) {
+        router.push("/onboarding/personal-info");
+      } else {
+        router.push("/home");
       }
-
-      router.push(destination);
     } catch (err) {
       if (err instanceof AuthServiceError) {
         if (err.code === "EMAIL_NOT_VERIFIED") {
@@ -162,59 +163,54 @@ export function LoginForm({
 
       <FormField
         id="login-identifier"
-        label="Username or Email"
+        label="USERNAME OR EMAIL"
         required
         error={errors.identifier}
       >
-        <input
-          id="login-identifier"
-          name="identifier"
-          type="text"
-          autoComplete="username"
-          placeholder="e.g. ananya_24 or name@example.com"
-          value={identifier}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(errors.identifier)}
-          aria-describedby={
-            errors.identifier ? "login-identifier-error" : undefined
-          }
-          onChange={(e) => {
-            const next = e.target.value;
-            setIdentifier(next);
-            if (errors.identifier) {
+        <div className="relative">
+          <User className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E6570]" />
+          <input
+            id="login-identifier"
+            name="identifier"
+            type="text"
+            autoComplete="username"
+            placeholder="e.g. ananya_24 or name@example.com"
+            value={identifier}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.identifier)}
+            aria-describedby={
+              errors.identifier ? "login-identifier-error" : undefined
+            }
+            onChange={(e) => {
+              const next = e.target.value;
+              setIdentifier(next);
+              if (errors.identifier) {
+                setErrors((prev) => ({
+                  ...prev,
+                  identifier: validateLoginIdentifier(next),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                identifier: validateLoginIdentifier(next),
-              }));
+                identifier: validateLoginIdentifier(identifier),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              identifier: validateLoginIdentifier(identifier),
-            }))
-          }
-          className={`date2-input-base ${
-            errors.identifier
-              ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
-              : ""
-          }`}
-        />
+            className={`${FRAME_TOKENS.layout.inputClass} !pl-11 ${
+              errors.identifier
+                ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                : ""
+            }`}
+          />
+        </div>
       </FormField>
 
       <FormField
         id="login-password"
-        label="Password"
+        label="PASSWORD"
         required
         error={errors.password}
-        rightAccessory={
-          <Link
-            href="/forgot-password"
-            className="text-xs font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-date2-violet"
-          >
-            Forgot Password?
-          </Link>
-        }
       >
         <PasswordInput
           id="login-password"
@@ -225,6 +221,9 @@ export function LoginForm({
           disabled={isSubmitting}
           hasError={Boolean(errors.password)}
           describedBy={errors.password ? "login-password-error" : undefined}
+          leftIcon={<Lock className="h-4 w-4" />}
+          useEyeIcon
+          inputClassName="!h-[52px] !min-h-[52px] !rounded-[16px]"
           onChange={(next) => {
             setPassword(next);
             if (errors.password) {
@@ -243,9 +242,78 @@ export function LoginForm({
         />
       </FormField>
 
-      <SubmitButton isLoading={isSubmitting} loadingText="Authenticating...">
-        Log In
-      </SubmitButton>
+      <div className="flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="text-[13px] font-bold text-[#1A5FD9] hover:underline"
+        >
+          Forgot Password?
+        </Link>
+      </div>
+
+      <div
+        className="flex items-start gap-2.5 rounded-[16px] px-4 py-3 text-[13px] leading-relaxed text-[#2A2230]"
+        style={{ backgroundColor: FRAME_TOKENS.colors.lavenderCard }}
+      >
+        <Shield className="mt-0.5 h-4 w-4 shrink-0 text-[#1A5FD9]" />
+        <p className="font-normal">
+          A space for genuine connection. Your details stay private.
+        </p>
+      </div>
+
+      <button
+        type="submit"
+        disabled={isSubmitting}
+        className={FRAME_TOKENS.layout.pillButtonClass}
+      >
+        <LogIn className="h-4 w-4" />
+        <span>{isSubmitting ? "Signing in..." : "Log In"}</span>
+      </button>
+
+      <button
+        type="button"
+        onClick={() => {
+          signInWithDemoAccount();
+          router.push("/home");
+        }}
+        className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-[#B8DDF0] bg-[#E8F4F8] px-5 py-3 text-[14px] font-semibold text-[#1C2134] transition-colors hover:bg-[#D6EEF8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#1A5FD9]/20"
+      >
+        <User className="h-4 w-4" />
+        <span>Continue with demo account</span>
+      </button>
+
+      {/* QA Demo Accounts Helper Chips (Frame 04) */}
+      <div
+        className="rounded-[16px] p-3.5 space-y-2.5"
+        style={{ backgroundColor: FRAME_TOKENS.colors.infoBox }}
+      >
+        <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#2A2230]">
+          QA DEMO ACCOUNTS (FRONTEND MOCK)
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            { label: "Needs OTP", id: "demo.otp@date2.app" },
+            { label: "Needs Face", id: "demo.face@date2.app" },
+            { label: "Needs ID", id: "demo.id@date2.app" },
+            { label: "Verified", id: "demo.verified@date2.app" },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => {
+                setIdentifier(preset.id);
+                setPassword("Date2@Demo123");
+                setErrors({});
+                setFormError(null);
+              }}
+              className="min-h-[36px] inline-flex items-center gap-1.5 rounded-full border border-[#D7E3F4] bg-white px-3 py-1 text-[12px] font-semibold text-[#2A2230] hover:border-[#1A5FD9] hover:text-[#1A5FD9] transition-colors cursor-pointer"
+            >
+              <User className="h-3 w-3 text-[#6E6570]" />
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
     </form>
   );
 }

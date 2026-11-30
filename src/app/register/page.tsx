@@ -11,19 +11,23 @@ export const metadata: Metadata = {
 export default function RegisterPage() {
   return (
     <AuthLayout
-      title="Create Your Account"
-      subtitle="Begin your verified, affirming journey on Date²."
+      eyebrow="GETTING STARTED"
+      kicker="YOUR NEXT CHAPTER"
+      title="Make room for something real."
+      subtitle="Create Your Account"
       backHref="/welcome"
       footer={
-        <p>
-          Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
-          >
-            Log In
-          </Link>
-        </p>
+        <div className="space-y-2">
+          <p>
+            Already have an account?{" "}
+            <Link
+              href="/login"
+              className="font-bold text-[#1A5FD9] transition-colors hover:underline"
+            >
+              Log in
+            </Link>
+          </p>
+        </div>
       }
     >
       <RegisterForm />

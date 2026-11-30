@@ -5,13 +5,17 @@ import Link from "next/link";
 import {
   CalendarHeart,
   CreditCard,
-  EyeOff,
   Gamepad2,
   Heart,
+  Home,
+  Lock,
+  MapPin,
   MessageCircle,
   Moon,
   ShieldCheck,
+  Sparkles,
   Sun,
+  User,
   Users,
 } from "lucide-react";
 import { Date2Logo } from "@/components/auth/Date2Logo";
@@ -36,7 +40,16 @@ import { ChatSection } from "./ChatSection";
 import { CompanionMarketplaceSection } from "./CompanionMarketplaceSection";
 import { FloatingMessagesWidget } from "./FloatingMessagesWidget";
 import { GameSection } from "./GameSection";
+import { DiscoveryPreferencesView } from "@/components/profile/DiscoveryPreferencesView";
+import { ProfileOverviewView } from "@/components/profile/ProfileOverviewView";
+import { SettingsView } from "@/components/profile/SettingsView";
+import {
+  DEFAULT_CORE_APP_STATE,
+  readCoreAppState,
+  writeCoreAppState,
+} from "@/lib/app/coreAppData";
 import { MatchSection } from "./MatchSection";
+import { SocialFeedSection } from "./SocialFeedSection";
 import {
   IncomingCallPrompt,
   type IncomingCallData,
@@ -47,12 +60,16 @@ import {
 } from "./workspace/VideoCallOverlay";
 
 type DashboardTab =
+  | "feed"
+  | "game"
   | "match"
   | "chat"
-  | "game"
   | "companions"
   | "planner"
-  | "billing";
+  | "billing"
+  | "privacy"
+  | "profile"
+  | "personal-info";
 
 interface HomeDashboardProps {
   user?: AuthUser;
@@ -81,9 +98,14 @@ function mergeIncomingMessage(
 }
 
 export function HomeDashboard({ user }: HomeDashboardProps) {
-  const [activeTab, setActiveTab] = useState<DashboardTab>("match");
+  const [activeTab, setActiveTab] = useState<DashboardTab>("feed");
   const [isBlackMode, setIsBlackMode] = useState(false);
   const [incognitoEnabled, setIncognitoEnabled] = useState(false);
+  const [coreAppState, setCoreAppState] = useState(DEFAULT_CORE_APP_STATE);
+
+  useEffect(() => {
+    setCoreAppState(readCoreAppState());
+  }, []);
 
   useEffect(() => {
     try {
@@ -633,49 +655,52 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
   );
 
   const tabs: { id: DashboardTab; label: string; badge?: number }[] = [
+    { id: "feed", label: "Feed" },
+    { id: "game", label: "Stream / Game" },
     { id: "match", label: "Match" },
     { id: "chat", label: "Chat", badge: totalUnread },
-    { id: "game", label: "Game" },
     { id: "companions", label: "Companions" },
-    { id: "planner", label: "Planner" },
-    { id: "billing", label: "Billing" },
+    { id: "planner", label: "AI Date Planner" },
+    { id: "billing", label: "Plans" },
+    { id: "privacy", label: "Privacy Shield" },
+    { id: "profile", label: "Profile" },
   ];
 
   return (
     <div
-      className={`relative flex min-w-0 flex-col md:flex-row overflow-x-hidden font-sans transition-colors duration-200 ${
+      className={`relative flex min-w-0 flex-col md:flex-row overflow-x-clip font-sans transition-colors duration-200 ${
         isBlackMode
           ? "bg-[#0E1018] text-white"
-          : "bg-[#FBFBFB] text-[#1C2134]"
+          : "bg-[#FCFAF7] text-[#302436]"
       } ${
         activeTab === "chat"
           ? "h-[100dvh] max-h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
           : "min-h-[100dvh] pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-0"
       }`}
     >
-      {/* Left-Side Vertical Navigation Rail (Desktop & Tablet md+) */}
+      {/* Left-Side Pinned Vertical Navigation Rail (Desktop & Tablet md+) */}
       <aside
         aria-label="Primary sidebar navigation"
-        className={`hidden md:flex md:sticky md:top-0 md:h-[100dvh] w-[80px] lg:w-[228px] shrink-0 flex-col justify-between border-r py-5 px-3 backdrop-blur transition-colors duration-200 ${
+        className={`hidden md:flex md:fixed md:inset-y-0 md:left-0 md:z-30 md:w-20 md:overflow-y-auto lg:fixed lg:inset-y-0 lg:left-0 lg:w-64 lg:overflow-y-auto flex-col justify-between border-r py-5 px-3 backdrop-blur transition-colors duration-200 ${
           isBlackMode
             ? "border-[#2A304A] bg-[#16182A]/95 text-white"
             : "border-[#E2E5EF] bg-white/95 text-[#1C2134]"
         }`}
       >
         {/* Top Brand Mark */}
-        <div className="flex w-full items-center justify-center lg:justify-start">
+        <div className="flex w-full shrink-0 items-center justify-center lg:justify-start">
           <Link
             href="/home"
             className="inline-flex items-center rounded-xl px-1 py-1 lg:px-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D6EEF8]"
           >
-            <Date2Logo height={26} inverted={isBlackMode} />
+            <Date2Logo height={34} inverted={isBlackMode} />
           </Link>
         </div>
 
-        {/* Centered Navigation Items */}
+        {/* Navigation Items (scrollable if viewport is short so bottom controls never clip) */}
         <nav
           aria-label="Sidebar sections"
-          className="flex w-full flex-1 flex-col items-center justify-center gap-2"
+          className="my-4 flex w-full flex-1 min-h-0 flex-col items-center gap-1.5 overflow-y-auto py-1"
         >
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
@@ -702,14 +727,17 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                       : "text-[#545A67] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
                 }`}
               >
-                <span className="inline-flex items-center justify-center gap-3 lg:justify-start">
+                <span className="inline-flex min-w-0 items-center justify-center gap-3 lg:justify-start">
+                  {tab.id === "feed" && <Home className="h-5 w-5 shrink-0" />}
+                  {tab.id === "game" && <Gamepad2 className="h-5 w-5 shrink-0" />}
                   {tab.id === "match" && <Heart className="h-5 w-5 shrink-0" />}
                   {tab.id === "chat" && <MessageCircle className="h-5 w-5 shrink-0" />}
-                  {tab.id === "game" && <Gamepad2 className="h-5 w-5 shrink-0" />}
                   {tab.id === "companions" && <Users className="h-5 w-5 shrink-0" />}
                   {tab.id === "planner" && <CalendarHeart className="h-5 w-5 shrink-0" />}
                   {tab.id === "billing" && <CreditCard className="h-5 w-5 shrink-0" />}
-                  <span className="hidden lg:inline">{tab.label}</span>
+                  {tab.id === "privacy" && <Lock className="h-5 w-5 shrink-0" />}
+                  {tab.id === "profile" && <User className="h-5 w-5 shrink-0" />}
+                  <span className="hidden truncate lg:inline">{tab.label}</span>
                 </span>
 
                 {tab.badge !== undefined && tab.badge > 0 && (
@@ -743,35 +771,12 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           })}
         </nav>
 
-        {/* Bottom Section: Incognito Shield, Theme Toggle + Profile */}
+        {/* Bottom Section: Theme Toggle + Profile */}
         <div
-          className={`flex w-full flex-col items-center gap-2 border-t pt-3 ${
+          className={`flex w-full shrink-0 flex-col items-center gap-2 border-t pt-3 ${
             isBlackMode ? "border-[#2A304A]" : "border-[#E2E5EF]"
           }`}
         >
-          <button
-            type="button"
-            onClick={handleToggleIncognito}
-            aria-pressed={incognitoEnabled}
-            title="Incognito Privacy Shield"
-            className={`flex h-10 w-10 items-center justify-center gap-2.5 rounded-xl border text-xs font-semibold transition-colors lg:h-10 lg:w-full lg:justify-start lg:px-3.5 ${
-              incognitoEnabled
-                ? "border-[#2ED8C8] bg-[#E5FAFA] text-[#063838]"
-                : isBlackMode
-                  ? "border-[#2A304A] bg-[#22283F] text-white/85 hover:border-[#2ED8C8]"
-                  : "border-[#E2E5EF] bg-[#F2F9FC] text-[#1C2134] hover:bg-[#E8F4F8]"
-            }`}
-          >
-            {incognitoEnabled ? (
-              <ShieldCheck className="h-4 w-4 shrink-0 text-[#2ED8C8]" />
-            ) : (
-              <EyeOff className="h-4 w-4 shrink-0" />
-            )}
-            <span className="hidden lg:inline">
-              {incognitoEnabled ? "Incognito ON" : "Incognito Shield"}
-            </span>
-          </button>
-
           <button
             type="button"
             onClick={handleToggleBlackMode}
@@ -791,7 +796,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             ) : (
               <Moon className="h-4 w-4 shrink-0 text-[#1C2134]" />
             )}
-            <span className="hidden lg:inline">
+            <span className="hidden truncate lg:inline">
               {isBlackMode ? "Light Mode" : "Dark Encre"}
             </span>
           </button>
@@ -818,7 +823,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             href="/home"
             className="inline-flex shrink-0 items-center rounded-xl py-0.5 focus:outline-none"
           >
-            <Date2Logo height={24} inverted={isBlackMode} />
+            <Date2Logo height={28} inverted={isBlackMode} />
           </Link>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -857,15 +862,74 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         </div>
       </header>
 
-      {/* Main Content Area (All 3 panels remain mounted to preserve state across tabs) */}
-      <main className="mx-auto flex w-full max-w-7xl flex-1 min-h-0 min-w-0 flex-col px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5 lg:px-10">
+      {/* Main Content Area (All panels remain mounted to preserve state across tabs) */}
+      <main className="w-full flex-1 min-h-0 min-w-0 md:pl-20 lg:pl-64">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 min-h-0 min-w-0 flex-col px-3 pt-3 pb-3 sm:px-6 sm:pt-4 sm:pb-5 lg:px-10">
+        <div className={activeTab === "feed" ? "block min-w-0 py-2" : "hidden"}>
+          <SocialFeedSection
+            isDark={isBlackMode}
+            onOpenChat={() => setActiveTab("chat")}
+            onOpenMatch={() => setActiveTab("match")}
+          />
+        </div>
+
         <div
           className={
             activeTab === "match"
-              ? "flex flex-1 min-h-0 min-w-0 w-full items-center justify-center px-3 py-3 sm:px-6 sm:py-5 lg:px-10"
+              ? "flex flex-1 min-h-0 min-w-0 w-full flex-col items-center gap-4 px-1 py-2 sm:px-4 sm:py-4"
               : "hidden"
           }
         >
+          {/* Quick Action Pills on mobile (< md); desktop uses sticky left sidebar */}
+          <div className="flex w-full max-w-3xl flex-wrap items-center justify-center gap-2 md:hidden">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold ${
+                isBlackMode
+                  ? "border-[#2A304A] bg-[#16182A] text-white/85"
+                  : "border-[#E5E0E5] bg-white text-[#2A2230]"
+              }`}
+            >
+              <MapPin className="h-3.5 w-3.5 text-[#6E6570]" />
+              <span>Nearby (30km)</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setActiveTab("companions")}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+                isBlackMode
+                  ? "border-[#2A304A] bg-[#16182A] text-white hover:border-[#2ED8C8]"
+                  : "border-[#E5E0E5] bg-white text-[#2A2230] hover:bg-[#EFEAF0]"
+              }`}
+            >
+              <Users className="h-3.5 w-3.5" />
+              <span>Companions (Escrow)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("planner")}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+                isBlackMode
+                  ? "border-[#2A304A] bg-[#16182A] text-white hover:border-[#2ED8C8]"
+                  : "border-[#E5E0E5] bg-white text-[#2A2230] hover:bg-[#EFEAF0]"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>AI Date Planner</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("billing")}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors ${
+                isBlackMode
+                  ? "border-[#2A304A] bg-[#16182A] text-white hover:border-[#2ED8C8]"
+                  : "border-[#E5E0E5] bg-white text-[#2A2230] hover:bg-[#EFEAF0]"
+              }`}
+            >
+              <CreditCard className="h-3.5 w-3.5" />
+              <span>Plans</span>
+            </button>
+          </div>
+
           <MatchSection
             isActive={activeTab === "match"}
             isDark={isBlackMode}
@@ -979,6 +1043,60 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         <div className={activeTab === "billing" ? "block min-w-0" : "hidden"}>
           <BillingSubscriptionSection isDark={isBlackMode} />
         </div>
+
+        <div className={activeTab === "privacy" ? "block min-w-0 py-2" : "hidden"}>
+          <SettingsView
+            settings={{ ...coreAppState.settings, incognitoMode: incognitoEnabled }}
+            onToggle={(key) => {
+              if (key === "incognitoMode") {
+                handleToggleIncognito();
+              }
+              setCoreAppState((prev) => {
+                const next = {
+                  ...prev,
+                  settings: {
+                    ...prev.settings,
+                    [key]:
+                      key === "incognitoMode"
+                        ? !incognitoEnabled
+                        : !prev.settings[key],
+                  },
+                };
+                writeCoreAppState(next);
+                return next;
+              });
+            }}
+            onLogout={() => {
+              window.location.href = "/login";
+            }}
+          />
+        </div>
+
+        <div className={activeTab === "profile" ? "block min-w-0 py-2" : "hidden"}>
+          <ProfileOverviewView
+            user={user}
+            isDark={isBlackMode}
+            onEditPreferences={() => setActiveTab("personal-info")}
+            onOpenCompanions={() => setActiveTab("companions")}
+            onOpenPlanner={() => setActiveTab("planner")}
+            onOpenPrivacy={() => setActiveTab("privacy")}
+          />
+        </div>
+
+        <div className={activeTab === "personal-info" ? "block min-w-0 py-2" : "hidden"}>
+          <DiscoveryPreferencesView
+            preferences={coreAppState.preferences}
+            onBack={() => setActiveTab("profile")}
+            onSave={(nextPrefs) => {
+              setCoreAppState((prev) => {
+                const next = { ...prev, preferences: nextPrefs };
+                writeCoreAppState(next);
+                return next;
+              });
+            }}
+          />
+        </div>
+        </div>
       </main>
 
       {/* Responsive Mobile Bottom Navigation */}
@@ -990,7 +1108,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             : "border-[#E2E5EF] bg-white/95"
         }`}
       >
-        <div className="mx-auto grid max-w-md grid-cols-6 gap-1">
+        <div className="mx-auto flex max-w-lg items-center gap-1 overflow-x-auto">
           {tabs.map((tab) => {
             const isActive = activeTab === tab.id;
             return (
@@ -1004,7 +1122,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     handleSelectConversation(selectedConversationId);
                   }
                 }}
-                className={`relative flex min-h-[42px] flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-semibold transition-colors ${
+                className={`relative flex min-h-[42px] shrink-0 flex-col items-center justify-center gap-0.5 rounded-xl px-3 py-1.5 text-[10px] font-semibold transition-colors ${
                   isBlackMode
                     ? isActive
                       ? "bg-[#2ED8C8] text-[#0E1018]"
@@ -1014,7 +1132,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                       : "text-[#545A67] hover:bg-[#E8F4F8]"
                 }`}
               >
-                <span className="truncate">{tab.label}</span>
+                <span className="whitespace-nowrap">{tab.label}</span>
                 {tab.badge !== undefined && tab.badge > 0 && (
                   <span className="absolute right-1 top-1 inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-[#2ED8C8] px-1 text-[9px] font-bold text-[#0E1018]">
                     {tab.badge}

@@ -2,6 +2,8 @@
 @tailwind components;
 @tailwind utilities;
 
+@import "../styles/v2Tokens.css";
+
 @layer base {
   :root {
     --bg-canvas: #f5fbfb;
@@ -23,13 +25,10 @@
   }
 
   body {
-    font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
-    color: #1c2134;
-    background-color: #fbfbfb;
-    background-image:
-      radial-gradient(circle at 12% 10%, rgba(214, 238, 248, 0.65) 0%, transparent 45%),
-      radial-gradient(circle at 88% 82%, rgba(229, 250, 250, 0.7) 0%, transparent 48%),
-      linear-gradient(155deg, #fbfbfb 0%, #f4f3f0 52%, #e8f4f8 100%);
+    font-family: var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+    color: #302436;
+    background-color: #fcfaf7;
+    background-image: none;
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: hidden;
@@ -49,14 +48,11 @@
   }
 
   .date2-input-base {
-    @apply w-full min-h-[44px] rounded-[14px] border border-date2-border bg-date2-white px-4 py-3 font-helvetica text-base sm:text-sm font-normal text-date2-ink placeholder:text-date2-muted/75 transition-all duration-150 focus:border-date2-violet focus:outline-none focus:ring-4 focus:ring-date2-paleLavender/70 disabled:cursor-not-allowed disabled:bg-date2-surface disabled:text-date2-slate disabled:opacity-75;
+    @apply w-full min-h-[48px] rounded-[12px] border border-[#E5E0E5] bg-white px-4 py-3 font-sans text-[15px] font-normal text-[#302436] placeholder:text-[#6E6570]/85 transition-all duration-150 focus:border-[#165CE0] focus:outline-none focus:ring-4 focus:ring-[#165CE0]/15 disabled:cursor-not-allowed disabled:bg-[#EFEBF5] disabled:text-[#6E6570] disabled:opacity-75;
   }
 
   .date2-auth-backdrop {
-    background-color: #fbfbfb;
-    background-image:
-      radial-gradient(circle at 12% 10%, rgba(214, 238, 248, 0.7) 0%, transparent 45%),
-      radial-gradient(circle at 88% 85%, rgba(229, 250, 250, 0.72) 0%, transparent 48%),
-      linear-gradient(155deg, #fbfbfb 0%, #f4f3f0 55%, #e8f4f8 100%);
+    background-color: #fcfaf7;
+    background-image: none;
   }
 }

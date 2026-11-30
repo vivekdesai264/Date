@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { ProtectedPersonalInfo } from "@/components/onboarding/ProtectedPersonalInfo";
+import { AboutYouStep1Screen } from "@/components/v2/screens/onboarding/AboutYouStep1Screen";
 
 export const metadata: Metadata = {
-  title: "Personal Information",
-  description:
-    "Tell Date² about yourself, your discovery preferences, and what you like.",
+  title: "About you – How do you identify?",
+  description: "Tell Date² how you identify — step 1 of 3.",
 };
 
 export default function PersonalInfoPage() {
-  return <ProtectedPersonalInfo />;
+  return <AboutYouStep1Screen />;
 }
