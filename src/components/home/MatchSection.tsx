@@ -223,13 +223,6 @@ export function MatchSection({
         onQuickChat={(friend) => {
           onOpenChatFromMatch(friend.conversationId);
         }}
-        onInviteToDatePlanner={(friend) => {
-          if (onInviteFriendToPlanner) {
-            onInviteFriendToPlanner(friend);
-          } else {
-            onOpenChatFromMatch(friend.conversationId);
-          }
-        }}
       />
 
       {/* Incognito Shield Active Banner */}

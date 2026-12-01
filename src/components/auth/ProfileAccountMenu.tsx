@@ -23,7 +23,6 @@ interface ProfileAccountMenuProps {
 
 export function ProfileAccountMenu({
   username,
-  showHomeLink = false,
   theme = "brand",
   isDark = false,
   menuPlacement = "bottom-right",
@@ -31,6 +30,7 @@ export function ProfileAccountMenu({
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState<string | null>(null);
   const [mainPhotoUrl, setMainPhotoUrl] = useState<string | undefined>(undefined);
@@ -176,56 +176,6 @@ export function ProfileAccountMenu({
             )}
 
             <div className="py-1">
-              {showHomeLink && (
-                <Link
-                  href="/home"
-                  role="menuitem"
-                  onClick={() => setMenuOpen(false)}
-                  className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                    isDark
-                      ? "text-white hover:bg-[#111111]"
-                      : "text-brand-ink hover:bg-brand-ice"
-                  }`}
-                >
-                  Home Dashboard
-                </Link>
-              )}
-              <Link
-                href="/profile"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
-                }`}
-              >
-                Profile Hub
-              </Link>
-              <Link
-                href="/profile/prompts"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
-                }`}
-              >
-                Edit Profile Prompts
-              </Link>
-              <Link
-                href="/discovery-preferences"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
-                }`}
-              >
-                Discovery Preferences
-              </Link>
               <Link
                 href="/plans"
                 role="menuitem"
@@ -236,7 +186,7 @@ export function ProfileAccountMenu({
                     : "text-brand-ink hover:bg-brand-ice"
                 }`}
               >
-                Subscription Plans
+                Subscription &amp; Billing
               </Link>
               <Link
                 href="/privacy"
@@ -251,18 +201,6 @@ export function ProfileAccountMenu({
                 Privacy Settings
               </Link>
               <Link
-                href="/onboarding/personal-info"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
-                }`}
-              >
-                Edit About You &amp; Photos
-              </Link>
-              <Link
                 href="/security-check/status"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}
@@ -272,8 +210,23 @@ export function ProfileAccountMenu({
                     : "text-brand-ink hover:bg-brand-ice"
                 }`}
               >
-                Account Verification Status
+                Verification Status
               </Link>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setHelpOpen(true);
+                }}
+                className={`block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
+                  isDark
+                    ? "text-white hover:bg-[#111111]"
+                    : "text-brand-ink hover:bg-brand-ice"
+                }`}
+              >
+                Help &amp; Safety
+              </button>
               {process.env.NODE_ENV !== "production" && (
                 <button
                   type="button"
@@ -337,6 +290,39 @@ export function ProfileAccountMenu({
           </div>
         )}
       </div>
+
+      {/* Help & Safety Dialog */}
+      {helpOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="help-dialog-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brand-forest/45 p-4 backdrop-blur-sm"
+        >
+          <div className="w-full max-w-sm rounded-3xl border border-brand-border bg-white p-6 shadow-card space-y-4">
+            <div>
+              <h2
+                id="help-dialog-title"
+                className="text-lg font-bold text-brand-ink"
+              >
+                Help &amp; Date² Safety
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-brand-muted">
+                Need support or want to report an urgent safety concern? Use
+                in-chat Block &amp; Mute tools anytime, or reach our 24/7 Trust
+                &amp; Safety desk at safety@date2.app.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setHelpOpen(false)}
+              className="w-full min-h-[48px] rounded-xl bg-[#1C2134] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2A304A]"
+            >
+              Got it
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Logout Confirmation Dialog */}
       {confirmOpen && (

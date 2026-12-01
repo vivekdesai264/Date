@@ -5,10 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Bookmark,
-  CalendarHeart,
   ChevronRight,
   Film,
-  Gamepad2,
   Heart,
   LayoutGrid,
   MapPin,
@@ -19,7 +17,6 @@ import {
   Send,
   Share2,
   SlidersHorizontal,
-  Sparkles,
   UserCheck,
   UserPlus,
   X,
@@ -28,14 +25,12 @@ import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { ActiveFriendsRail } from "@/components/home/ActiveFriendsRail";
 import {
   addUserStoryV2,
-  readDatePlansV2,
   readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
   readFeedBookmarksV2,
   readFeedLikesV2,
   readFeedRepliesV2,
   readFollowedHandlesV2,
-  readGameSummariesV2,
   readProfilePromptV2,
   readUserStoriesV2,
   toggleFollowedHandleV2,
@@ -45,7 +40,6 @@ import {
   type UserStoryV2,
 } from "@/lib/v2/date2V2State";
 import type { AuthUser } from "@/services/auth/types";
-import { chatService, type ChatConversation } from "@/services/chat/chatService";
 
 type FeedTabKey = "for_you" | "following" | "clips";
 
@@ -148,14 +142,9 @@ interface HomeDashboardProps {
 
 export function HomeDashboard({ user }: HomeDashboardProps) {
   const router = useRouter();
-  const [conversations, setConversations] = useState<ChatConversation[]>([]);
   const [paused, setPaused] = useState(false);
   const [distanceKm, setDistanceKm] = useState(15);
   const [ageRange, setAgeRange] = useState("23–31");
-  const [latestGameText, setLatestGameText] = useState(
-    "Play a quick icebreaker with a match."
-  );
-  const [activePlanTitle, setActivePlanTitle] = useState<string | null>(null);
   const [promptQuestion, setPromptQuestion] = useState<string>(
     "My perfect free Sunday"
   );
@@ -179,32 +168,10 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
   );
 
   useEffect(() => {
-    const controller = new AbortController();
-    chatService
-      .getConversations(controller.signal)
-      .then((res) => {
-        setConversations(res.conversations ?? []);
-      })
-      .catch(() => {
-        // Non-blocking
-      });
-
     setPaused(readDiscoveryPausedV2());
     const prefs = readDiscoveryPreferencesV2();
     setDistanceKm(prefs.distanceKm);
     setAgeRange(`${prefs.ageMin}–${prefs.ageMax}`);
-
-    const games = readGameSummariesV2();
-    if (games[0]) {
-      setLatestGameText(
-        `Last played with ${games[0].partnerName} · ${games[0].score} of ${games[0].total}`
-      );
-    }
-
-    const plans = Object.values(readDatePlansV2());
-    if (plans[0]) {
-      setActivePlanTitle(`${plans[0].title} · ${plans[0].dateTimeLabel}`);
-    }
 
     const prompt = readProfilePromptV2();
     setPromptQuestion(prompt.question);
@@ -223,23 +190,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         )
       );
     }
-
-    return () => controller.abort();
   }, []);
-
-  const primaryChat =
-    conversations.find((c) => c.unreadCount > 0) ?? conversations[0] ?? null;
-
-  const chatSubtitle = primaryChat
-    ? primaryChat.unreadCount > 0
-      ? `You have a new message from ${primaryChat.participant.name}.`
-      : `${primaryChat.participant.name}: ${primaryChat.lastMessage ?? "Open conversation"}`
-    : "Start a conversation with a match.";
-
-  const totalUnreadCount = conversations.reduce(
-    (sum, c) => sum + (c.unreadCount || 0),
-    0
-  );
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
   const visiblePosts = posts
@@ -368,18 +319,6 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           >
             <LayoutGrid className="h-4 w-4" />
           </button>
-          <Link
-            href="/chats"
-            aria-label="Open chats"
-            className="relative inline-flex h-12 w-12 items-center justify-center rounded-full border border-[#B8DDF0] bg-white text-[#1C2134] hover:bg-[#E8F4F8]"
-          >
-            <MessageCircle className="h-4 w-4" />
-            {totalUnreadCount > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#EE78A4] px-1 text-[10px] font-bold text-[#1C2134]">
-                {totalUnreadCount}
-              </span>
-            )}
-          </Link>
         </div>
       }
     >
@@ -442,9 +381,6 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               ? `/chats?id=${encodeURIComponent(friend.conversationId)}`
               : "/chats";
             router.push(target);
-          }}
-          onInviteToDatePlanner={() => {
-            router.push("/date-planner");
           }}
         />
 
@@ -741,48 +677,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           </div>
         </section>
 
-        {/* Connected Quick-Access Grid for Date Planner, Subscription Plans, Filters & Prompts */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Link
-            href="/date-planner"
-            className="flex min-h-[104px] flex-col justify-between rounded-[16px] border border-[#F8A46A]/60 bg-[#F8A46A]/15 p-5 transition-all hover:border-[#1C2134]"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
-                DATE PLANNER
-              </span>
-              <CalendarHeart className="h-5 w-5 text-[#1C2134]" />
-            </div>
-            <div className="mt-3">
-              <p className="text-base font-semibold text-[#1C2134]">
-                {activePlanTitle ?? "Make it a date."}
-              </p>
-              <p className="mt-0.5 text-xs text-[#505A78]">
-                Build a plan with neighborhood, budget, and vibe.
-              </p>
-            </div>
-          </Link>
-
-          <Link
-            href="/plans"
-            className="flex min-h-[104px] flex-col justify-between rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8] p-5 transition-all hover:border-[#1C2134]"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
-                SUBSCRIPTION PLANS
-              </span>
-              <Sparkles className="h-5 w-5 text-[#1C2134]" />
-            </div>
-            <div className="mt-3">
-              <p className="text-base font-semibold text-[#1C2134]">
-                ₹50 / ₹100 Micro-Plans
-              </p>
-              <p className="mt-0.5 text-xs text-[#505A78]">
-                UPI AutoPay &amp; ₹29–₹49 pay-per-plan boosts.
-              </p>
-            </div>
-          </Link>
-
+        {/* Connected Quick-Access Grid for Discovery Filters & Prompts */}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
           <Link
             href="/discovery-preferences"
             className="flex min-h-[96px] items-center justify-between rounded-[18px] border border-[#EAE7DF] bg-white p-5 transition-all hover:border-[#1C2134]"

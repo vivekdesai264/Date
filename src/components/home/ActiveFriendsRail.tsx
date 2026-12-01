@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  CalendarHeart,
   ChevronLeft,
   ChevronRight,
   Hand,
@@ -81,7 +80,6 @@ interface ActiveFriendsRailProps {
   userStories?: UserStoryV2[];
   onOpenStoryComposer?: () => void;
   onQuickChat: (friend: ActiveFriend) => void;
-  onInviteToDatePlanner: (friend: ActiveFriend) => void;
 }
 
 export function ActiveFriendsRail({
@@ -89,7 +87,6 @@ export function ActiveFriendsRail({
   userStories = [],
   onOpenStoryComposer,
   onQuickChat,
-  onInviteToDatePlanner,
 }: ActiveFriendsRailProps) {
   const [selectedFriend, setSelectedFriend] = useState<ActiveFriend | null>(
     null
@@ -495,23 +492,6 @@ export function ActiveFriendsRail({
               >
                 <MessageCircle className="h-4 w-4 text-[#7DE8E8]" />
                 <span>Quick Chat</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const target = selectedFriend;
-                  setSelectedFriend(null);
-                  onInviteToDatePlanner(target);
-                }}
-                className={`flex min-h-[44px] w-full items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-colors ${
-                  isDark
-                    ? "border-[#2ED8C8]/40 bg-[#0E1018] text-[#7DE8E8] hover:bg-[#22283F]"
-                    : "border-[#B8DDF0] bg-[#E5FAFA] text-[#063838] hover:bg-[#D6EEF8]"
-                }`}
-              >
-                <CalendarHeart className="h-4 w-4 text-[#2ED8C8]" />
-                <span>Invite to Date Planner</span>
               </button>
             </div>
           </div>

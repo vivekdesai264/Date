@@ -4,10 +4,8 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  CalendarHeart,
   ChevronLeft,
   Compass,
-  CreditCard,
   Gamepad2,
   Heart,
   Home,
@@ -32,6 +30,7 @@ interface AppShellV2Props {
   onBack?: () => void;
   rightSlot?: React.ReactNode;
   darkSurface?: boolean;
+  fixedViewport?: boolean;
   children: React.ReactNode;
 }
 
@@ -50,9 +49,7 @@ const PRIMARY_NAV_ITEMS: readonly {
 
 const SECONDARY_SHORTCUTS = [
   { label: "Icebreakers", href: "/icebreakers", icon: Gamepad2 },
-  { label: "Date Planner", href: "/date-planner", icon: CalendarHeart },
   { label: "Video Call", href: "/video-call", icon: Video },
-  { label: "Subscription Plans", href: "/plans", icon: CreditCard },
   { label: "Privacy", href: "/privacy", icon: ShieldCheck },
 ] as const;
 
@@ -91,6 +88,7 @@ export function AppShellV2({
   onBack,
   rightSlot,
   darkSurface = false,
+  fixedViewport = false,
   children,
 }: AppShellV2Props) {
   const pathname = usePathname();
@@ -116,13 +114,15 @@ export function AppShellV2({
 
   return (
     <div
-      className={`min-h-[100dvh] transition-colors duration-200 ${
+      className={`${
+        fixedViewport ? "h-[100dvh] overflow-hidden" : "min-h-[100dvh]"
+      } transition-colors duration-200 ${
         darkSurface
           ? "bg-[#1C2134] text-white"
           : "bg-[#FBFBF5] text-[#1C2134]"
       }`}
     >
-      <div className="min-h-[100dvh] w-full">
+      <div className={fixedViewport ? "h-full w-full" : "min-h-[100dvh] w-full"}>
         {/* Desktop Fixed Left Navigation Rail (anchored in place, never scrolls away) */}
         <aside
           aria-label="Primary navigation"
@@ -254,16 +254,26 @@ export function AppShellV2({
         </aside>
 
         {/* Main Column */}
-        <div className="flex min-h-[100dvh] min-w-0 flex-1 flex-col pb-24 lg:pb-10 lg:pl-[calc(240px+1.5rem)]">
+        <div
+          className={`flex min-w-0 flex-1 flex-col ${
+            fixedViewport
+              ? "h-[100dvh] overflow-hidden pb-[66px] lg:pb-0 lg:pl-[240px]"
+              : "min-h-[100dvh] pb-20 lg:pb-6 lg:pl-[240px]"
+          }`}
+        >
           {/* Sticky Top Bar */}
           <header
-            className={`sticky top-0 z-30 border-b backdrop-blur-md ${
+            className={`shrink-0 sticky top-0 z-30 border-b backdrop-blur-md ${
               darkSurface
                 ? "border-[#2A304A] bg-[#1C2134]/95"
                 : "border-[#B8DDF0]/60 bg-[#FBFBFB]/95"
             }`}
           >
-            <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-6 py-3 lg:px-8">
+            <div
+              className={`mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:px-6 ${
+                fixedViewport ? "max-w-6xl" : "max-w-4xl"
+              }`}
+            >
               <div className="flex min-w-0 items-center gap-3">
                 {(backHref || onBack) && (
                   <button
@@ -317,9 +327,15 @@ export function AppShellV2({
           </header>
 
           {/* Page Content Container */}
-          <main className="mx-auto w-full max-w-4xl flex-1 px-6 py-6 sm:py-8 lg:px-8">
+          <main
+            className={`mx-auto w-full flex-1 ${
+              fixedViewport
+                ? "min-h-0 flex flex-col max-w-6xl overflow-hidden px-3 py-2.5 sm:px-4 sm:py-3 lg:px-6"
+                : "max-w-4xl px-4 py-4 sm:py-5 lg:px-6"
+            }`}
+          >
             {(title || subtitle) && (
-              <div className="mb-6">
+              <div className="mb-4 shrink-0">
                 {!eyebrow && (
                   <div
                     aria-hidden="true"
