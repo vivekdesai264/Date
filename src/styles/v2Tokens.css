@@ -1,0 +1,109 @@
+/*
+ * DATE² V2 Design Tokens (Team PDF Pages 1–2)
+ * TODO: Supply Pangram Pangram PP Mori Regular (400) & Semibold (600) .woff2 files
+ * in public/fonts/ and wire @font-face here.
+ */
+:root {
+  /* Font (PP Mori Regular 400 & Semibold 600 only) */
+  --font-v2: "PP Mori", var(--font-inter), Inter, system-ui, -apple-system, sans-serif;
+
+  /* Palette Primitives (Date2.pdf p.13-60 Warm Cream + Purple + Lime + Pink + Plum) */
+  --ink: #1C2134;
+  --ink-border: #3E3156;
+  --paper: #FFFDF6;
+  --white: #FFFFFF;
+  --mist: #EAE1FA;
+  --sky: #E7FA9B;
+  --sky-border: #D9D2E6;
+  --slate: #505A78;
+  --muted: #6B6D80;
+  --on-ink-muted: #E8EAF0;
+  --lilac: #C6A0FF;
+  --aqua: #7DE8E8;
+  --pink: #EE78A4;
+  --peach: #F8A46A;
+  --teal: #2ED8C8;
+  --warm-paper: #FFFDF6;
+
+  /* Extended Date2.pdf p.13-60 Accent Tokens */
+  --accent-purple: #5324B8;
+  --accent-bar: #9A7BE8;
+  --lime-cta: #DCFC54;
+  --lime-soft: #E7FA9B;
+  --pink-soft: #FAD8EA;
+  --avatar-pink: #F598B3;
+  --dark-canvas: #1B132B;
+  --dark-surface: #2B213E;
+
+  /* Color Roles */
+  --role-match: var(--pink);
+  --role-conversation: var(--aqua);
+  --role-games: var(--lilac);
+  --role-planner: var(--peach);
+
+  /* Switchable Action & Highlight Tokens */
+  --btn-primary-bg: var(--accent-purple);
+  --btn-primary-text: var(--white);
+  --btn-sky-bg: var(--lime-cta);
+  --btn-sky-text: var(--ink);
+  --btn-sky-border: var(--ink);
+  --btn-sky-shadow: 0 3px 0 var(--ink);
+  --btn-mist-text: var(--accent-purple);
+  --btn-danger-bg: var(--pink);
+  --btn-danger-text: var(--ink);
+  --highlight: var(--mist);
+  --highlight-soft: var(--mist);
+
+  /* ID Camera Frame Tokens */
+  --id-frame-bg: #2B213E;
+  --id-frame-inner: #3E3156;
+  --id-frame-skeleton: #6B5B84;
+
+  /* Spacing Scale (4, 8, 12, 16, 24, 32, 40, 48, 64) */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-40: 40px;
+  --space-48: 48px;
+  --space-64: 64px;
+
+  /* Radii */
+  --radius-control: 8px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+
+  /* Fixed Sizes */
+  --h-control: 52px;
+  --h-nav-mobile: 64px;
+  --touch-min: 48px;
+  --mobile-margin: 24px;
+}
+
+/* Cross-browser fallbacks (100vh -> 100dvh, aspect-ratio, safe-area-inset) */
+.v2-shell-min-h {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.v2-safe-x {
+  padding-left: max(1.5rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.5rem, env(safe-area-inset-right, 0px));
+}
+
+.v2-safe-y {
+  padding-top: max(1.5rem, env(safe-area-inset-top, 0px));
+  padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));
+}
+
+.v2-id-frame {
+  aspect-ratio: 1.58 / 1;
+}
+
+@supports not (aspect-ratio: 1.58 / 1) {
+  .v2-id-frame {
+    min-height: 11.5rem;
+  }
+}
