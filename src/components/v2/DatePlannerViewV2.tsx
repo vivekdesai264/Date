@@ -5,11 +5,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
 import {
   readDatePlansV2,
   writeDatePlanV2,
   type DatePlanRecordV2,
 } from "@/lib/v2/date2V2State";
+import {
+  consumeDatePlanCredit,
+  readCachedSubscription,
+} from "@/services/billing";
 import { chatService, type ChatConversation } from "@/services/chat/chatService";
 
 type PlannerStep = "builder" | "preview" | "refine" | "confirmed" | "rain-check";
@@ -76,6 +81,10 @@ export function DatePlannerViewV2() {
   const [rainCheckNote, setRainCheckNote] = useState("");
 
   const [plan, setPlan] = useState<DatePlanRecordV2 | null>(null);
+  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
+  const [datePlanCredits, setDatePlanCredits] = useState(0);
+  const [existingPlanCount, setExistingPlanCount] = useState(0);
+  const [quotaError, setQuotaError] = useState<string | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -92,13 +101,21 @@ export function DatePlannerViewV2() {
       })
       .catch(() => {});
 
-    const saved = readDatePlansV2()[requestedConvId];
+    const allPlans = readDatePlansV2();
+    setExistingPlanCount(Object.keys(allPlans).length);
+    const saved = allPlans[requestedConvId];
     if (saved) {
       setPlan(saved);
       setNeighborhood(saved.neighborhood);
       setVibe(saved.vibe);
       setDateTimeLabel(saved.dateTimeLabel);
     }
+
+    const sub = readCachedSubscription();
+    setTierId(
+      sub.status === "active" || sub.status === "past_due" ? sub.tierId : "free"
+    );
+    setDatePlanCredits(sub.datePlanCredits);
 
     return () => controller.abort();
   }, [requestedConvId]);
@@ -186,9 +203,23 @@ export function DatePlannerViewV2() {
   };
 
   const handleGeneratePlan = () => {
+    const weeklyLimit = getTierConfig(tierId).limits.weeklyAiDatePlans;
+    if (weeklyLimit !== -1 && existingPlanCount >= weeklyLimit) {
+      if (datePlanCredits > 0) {
+        const updatedSub = consumeDatePlanCredit();
+        setDatePlanCredits(updatedSub.datePlanCredits);
+      } else {
+        setQuotaError(
+          `Free tier includes ${weeklyLimit} AI Date Plan/week. Upgrade to Plus (₹50/mo) or purchase a ₹29/₹49 Single Date Plan pass via Account → Subscription & Billing.`
+        );
+        return;
+      }
+    }
+    setQuotaError(null);
     const generated = buildGeneratedPlan();
     setPlan(generated);
     writeDatePlanV2(generated);
+    setExistingPlanCount((c) => c + 1);
     setStep("preview");
   };
 
@@ -771,6 +802,15 @@ export function DatePlannerViewV2() {
               </div>
             )}
           </div>
+
+          {quotaError && (
+            <div
+              role="alert"
+              className="rounded-[16px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]"
+            >
+              {quotaError}
+            </div>
+          )}
 
           <div className="pt-2">
             <button

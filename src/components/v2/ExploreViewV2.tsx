@@ -15,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
 import {
   readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
@@ -23,6 +24,7 @@ import {
   writeLastPassedCandidateV2,
   type DiscoveryPreferencesV2,
 } from "@/lib/v2/date2V2State";
+import { readCachedSubscription } from "@/services/billing";
 import {
   matchService,
   type CandidateProfile,
@@ -44,6 +46,9 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
   const [paused, setPaused] = useState(false);
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
   const [showUndoScreen, setShowUndoScreen] = useState(false);
+  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
+  const [undoCountToday, setUndoCountToday] = useState(0);
+  const [undoLimitMessage, setUndoLimitMessage] = useState<string | null>(null);
   const [matchedResult, setMatchedResult] = useState<{
     swipe: SwipeResponse;
     candidate: CandidateProfile;
@@ -56,6 +61,17 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
       setPrefs(currentPrefs);
       setPaused(readDiscoveryPausedV2());
       setLastPassed(readLastPassedCandidateV2());
+      const sub = readCachedSubscription();
+      setTierId(
+        sub.status === "active" || sub.status === "past_due"
+          ? sub.tierId
+          : "free"
+      );
+      if (typeof window !== "undefined") {
+        const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
+        const count = Number(window.localStorage.getItem(key) ?? "0");
+        setUndoCountToday(Number.isFinite(count) ? count : 0);
+      }
 
       const res = await matchService.getDeck(signal);
       const filtered = (res.candidates ?? []).filter((c) => {
@@ -108,6 +124,20 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
 
   const handleUndoPass = () => {
     if (!lastPassed) return;
+    const dailyLimit = getTierConfig(tierId).limits.dailyUndoPasses;
+    if (dailyLimit !== -1 && undoCountToday >= dailyLimit) {
+      setUndoLimitMessage(
+        `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${getTierConfig(tierId).name}). Upgrade via Account → Subscription & Billing for more.`
+      );
+      return;
+    }
+    const nextCount = undoCountToday + 1;
+    setUndoCountToday(nextCount);
+    setUndoLimitMessage(null);
+    if (typeof window !== "undefined") {
+      const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
+      window.localStorage.setItem(key, String(nextCount));
+    }
     unswipeMockCandidate(lastPassed.id);
     setCandidates((prev) => [
       lastPassed,
@@ -225,6 +255,12 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
               <RotateCcw className="h-6 w-6 shrink-0 text-[#4F39CE]" />
             </div>
           </div>
+
+          {undoLimitMessage && (
+            <div className="rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]">
+              {undoLimitMessage}
+            </div>
+          )}
 
           <div className="space-y-3">
             <button
