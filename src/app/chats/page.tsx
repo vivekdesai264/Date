@@ -4,7 +4,7 @@ import { ChatsViewV2 } from "@/components/v2/ChatsViewV2";
 
 export const metadata: Metadata = {
   title: "Chats",
-  description: "Conversations, AI Wingman, Date Planner, and Vanish Mode.",
+  description: "Conversations, Chat Tools, Date Planner, and Vanish Mode.",
 };
 
 export default function ChatsPage() {

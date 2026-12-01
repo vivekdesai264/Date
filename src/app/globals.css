@@ -4,6 +4,8 @@
 
 @layer base {
   :root {
+    --font-jakarta: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-inter: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --bg-canvas: #f5fbfb;
     --bg-ice: #ebf7f7;
     --bg-frost: #d8f1ef;
@@ -13,6 +15,35 @@
     --text-ink: #182a2e;
     --text-muted: #53696e;
     --border-soft: #d4e9e7;
+    --thread-bg: #ffffff;
+    --thread-surface: #e8f4f8;
+    --thread-border: #b8ddf0;
+    --thread-text: #1c2134;
+    --thread-muted: #505a78;
+    --thread-bubble-self: #4f39ce;
+    --thread-bubble-self-text: #ffffff;
+    --thread-bubble-other: #e8f4f8;
+    --thread-bubble-other-text: #1c2134;
+    --thread-input-bg: #ffffff;
+    --thread-accent: #2ed8c8;
+  }
+
+  /* Scoped ephemeral Vanish Mode theme: applies ONLY to the active chat thread container */
+  [data-vanish="true"] {
+    --thread-bg: #1c2134;
+    --thread-surface: #2a304a;
+    --thread-border: #2a304a;
+    --thread-text: #ffffff;
+    --thread-muted: #e8eafo;
+    --thread-bubble-self: #4f39ce;
+    --thread-bubble-self-text: #ffffff;
+    --thread-bubble-other: #2a304a;
+    --thread-bubble-other-text: #ffffff;
+    --thread-input-bg: #22283f;
+    --thread-accent: #7de8e8;
+    background-color: var(--thread-bg);
+    color: var(--thread-text);
+    border-color: var(--thread-border);
   }
 
   html {
