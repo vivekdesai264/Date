@@ -1,0 +1,39 @@
+[data-portal] {
+  --p-ink: #1C2134;
+  --p-ink-border: #2A304A;
+  --p-slate: #505A78;
+  --p-muted: #6B6D80;
+  --p-on-ink-muted: #E8EAF0;
+  --p-paper: #FBFBFB;
+  --p-warm-paper: #F6F6F3;
+  --p-white: #FFFFFF;
+  --p-mist: #E8F4F8;
+  --p-sky: #D6EEF8;
+  --p-sky-border: #B8DDF0;
+  --p-lilac: #C6A0FF;
+  --p-aqua: #7DE8E8;
+  --p-pink: #EE78A4;
+  --p-peach: #F8A46A;
+  --p-teal: #2ED8C8;
+  --p-radius-card: 16px;
+  --p-radius-control: 8px;
+  --p-font-sans: "Plus Jakarta Sans", Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--p-font-sans);
+  background-color: var(--p-warm-paper);
+  color: var(--p-ink);
+}
+
+[data-portal] *,
+[data-portal] *::before,
+[data-portal] *::after {
+  box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-portal] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
