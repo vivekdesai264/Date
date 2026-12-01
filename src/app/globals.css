@@ -1,0 +1,86 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --bg-canvas: #f5fbfb;
+    --bg-ice: #ebf7f7;
+    --bg-frost: #d8f1ef;
+    --accent-mint: #4fd4c4;
+    --accent-seafoam: #9ae6dc;
+    --accent-forest: #163f3b;
+    --text-ink: #182a2e;
+    --text-muted: #53696e;
+    --border-soft: #d4e9e7;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+    color: #1c2134;
+    background-color: #fbfbf5;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  html.dark body {
+    color: #ffffff;
+    background-color: #1c2134;
+    background-image: none;
+  }
+}
+
+/* Smooth focus ring consistent with the Date² Glanceable palette */
+@layer utilities {
+  .auth-input-base {
+    @apply w-full min-h-[44px] rounded-xl border border-brand-border bg-white px-3.5 py-2.5 text-base sm:text-sm text-brand-ink placeholder:text-brand-muted/65 transition-colors duration-150 focus:border-brand-mint focus:outline-none focus:ring-4 focus:ring-brand-mint/20 disabled:cursor-not-allowed disabled:bg-brand-ice/70 disabled:opacity-75;
+  }
+
+  .date2-input-base {
+    @apply w-full min-h-[44px] rounded-[14px] border border-date2-border bg-date2-white px-4 py-3 font-helvetica text-base sm:text-sm font-normal text-date2-ink placeholder:text-date2-muted/75 transition-all duration-150 focus:border-date2-violet focus:outline-none focus:ring-4 focus:ring-date2-paleLavender/70 disabled:cursor-not-allowed disabled:bg-date2-surface disabled:text-date2-slate disabled:opacity-75;
+  }
+
+  .date2-auth-backdrop {
+    background-color: #fbfbf5;
+  }
+
+  .v2-control {
+    @apply min-h-[48px] rounded-[14px] font-semibold transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0];
+  }
+
+  .v2-btn-primary {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#1C2134] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#2A304A] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0];
+  }
+
+  .v2-btn-indigo {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#4F39CE] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#3F2CB5] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A0FF];
+  }
+
+  .v2-btn-lime {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border-[1.5px] border-[#1C2134] bg-[#E3FF85] px-5 py-3 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] transition-all hover:bg-[#D7F574] active:translate-y-[1px] active:shadow-[0_2px_0_0_#1C2134] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A0FF];
+  }
+
+  .v2-btn-secondary {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#E8E2FA] px-5 py-3 text-sm font-semibold text-[#4F39CE] transition-all hover:bg-[#DDD4F7] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#C6A0FF];
+  }
+
+  .v2-btn-sky {
+    @apply inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border border-[#1C2134] bg-[#D6EEF8] px-5 py-3 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] transition-all hover:bg-[#C6E6F6] active:translate-y-[1px] active:shadow-[0_2px_0_0_#1C2134] disabled:cursor-not-allowed disabled:opacity-50 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0];
+  }
+
+  .v2-card {
+    @apply rounded-[16px] border border-[#E6E2DC] bg-white p-5 transition-all;
+  }
+
+  .v2-sheet {
+    @apply rounded-[24px] border border-[#E6E2DC] bg-white p-6 shadow-card sm:p-8;
+  }
+}

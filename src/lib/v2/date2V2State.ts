@@ -1,0 +1,666 @@
+import { readDate2Storage, writeDate2Storage } from "@/lib/storage/date2Storage";
+import type { CandidateProfile } from "@/services/home/types";
+
+export type DateIntentionOption = "Long-term" | "Short-term" | "Open to both";
+
+export interface DiscoveryPreferencesV2 {
+  distanceKm: number;
+  ageMin: number;
+  ageMax: number;
+  dateIntention: DateIntentionOption;
+  sharedInterests: string[];
+}
+
+export interface ProfilePromptV2 {
+  promptId: string;
+  question: string;
+  category: string;
+  answer: string;
+  showOnProfile: boolean;
+}
+
+export interface DatePlanStopV2 {
+  id: string;
+  order: number;
+  time: string;
+  title: string;
+  subtitle: string;
+  estimatedPerPerson: number;
+  votes: string[];
+}
+
+export interface DatePlanRecordV2 {
+  id: string;
+  conversationId: string;
+  partnerName: string;
+  title: string;
+  neighborhood: string;
+  budgetLabel: string;
+  vibe: "Cozy" | "Outdoors" | "Lively";
+  dateTimeLabel: string;
+  dietaryTags?: string[];
+  estimatedTotalEach: number;
+  stops: DatePlanStopV2[];
+  status: "draft" | "awaiting_partner" | "accepted" | "rain_check_sent";
+  rainCheckTime?: string;
+  rainCheckNote?: string;
+  updatedAt: string;
+}
+
+export interface WouldYouRatherQuestionV2 {
+  id: string;
+  prompt: string;
+  optionA: { id: "A"; title: string; subtitle: string };
+  optionB: { id: "B"; title: string; subtitle: string };
+  partnerPick: "A" | "B";
+}
+
+export interface GameRoundSummaryV2 {
+  id: string;
+  gameId:
+    | "would_you_rather"
+    | "this_or_that"
+    | "two_truths_lie"
+    | "compatibility_trivia";
+  gameTitle: string;
+  partnerId: string;
+  partnerName: string;
+  mode: "solo" | "match";
+  score: number;
+  total: number;
+  summaryText: string;
+  items: {
+    question: string;
+    yourPick: string;
+    partnerPick: string;
+    matched: boolean;
+  }[];
+  completedAt: string;
+}
+
+export interface IncomingLikeProfileV2 {
+  id: string;
+  name: string;
+  age: number;
+  location: string;
+  distanceKm: number;
+  verified: boolean;
+  sharedInterests: string[];
+  icebreaker: string;
+  photoUrl?: string;
+  likedAtLabel: string;
+  initial: string;
+}
+
+export interface SafetyReportV2 {
+  id: string;
+  partnerName: string;
+  category: "Harassment" | "Inappropriate content" | "Other";
+  details: string;
+  createdAt: string;
+}
+
+export interface ExpiredConversationV2 {
+  id: string;
+  partnerId: string;
+  partnerName: string;
+  initial: string;
+  sharedInterest: string;
+  expiredLabel: string;
+  rematchRequested: boolean;
+}
+
+export const PROMPT_CATALOG_V2 = [
+  {
+    id: "perfect-sunday",
+    question: "My perfect free Sunday",
+    category: "Everyday life",
+    placeholder:
+      "A bakery run, a long walk, and finding a record I didn’t know I needed.",
+  },
+  {
+    id: "topic-nonstop",
+    question: "A topic I won’t shut up about",
+    category: "Interests",
+    placeholder:
+      "Why tiny acoustic venues always beat stadium concerts.",
+  },
+  {
+    id: "get-along-if",
+    question: "We’ll get along if…",
+    category: "Values",
+    placeholder:
+      "You appreciate slow coffee mornings, honest conversation, and spontaneous walks.",
+  },
+] as const;
+
+export const THIS_OR_THAT_QUESTIONS_V2: WouldYouRatherQuestionV2[] = [
+  {
+    id: "tot-1",
+    prompt: "Coffee order on a first meetup?",
+    optionA: {
+      id: "A",
+      title: "Iced pour-over",
+      subtitle: "Single-origin, slow sips",
+    },
+    optionB: {
+      id: "B",
+      title: "Masala chai",
+      subtitle: "Warm, spiced, classic",
+    },
+    partnerPick: "A",
+  },
+  {
+    id: "tot-2",
+    prompt: "Friday night energy?",
+    optionA: {
+      id: "A",
+      title: "Indie bookstore & gelato",
+      subtitle: "Unhurried browsing",
+    },
+    optionB: {
+      id: "B",
+      title: "Live comedy & street food",
+      subtitle: "Laughs and late bites",
+    },
+    partnerPick: "B",
+  },
+  {
+    id: "tot-3",
+    prompt: "Travel style?",
+    optionA: {
+      id: "A",
+      title: "Spontaneous road trip",
+      subtitle: "Playlist & detours",
+    },
+    optionB: {
+      id: "B",
+      title: "Curated boutique itinerary",
+      subtitle: "Every hidden café mapped",
+    },
+    partnerPick: "A",
+  },
+];
+
+export const WOULD_YOU_RATHER_QUESTIONS_V2: WouldYouRatherQuestionV2[] = [
+  {
+    id: "wyr-1",
+    prompt: "Pick your Saturday morning.",
+    optionA: {
+      id: "A",
+      title: "Filter coffee & vinyl browsing",
+      subtitle: "Slow start in a quiet corner",
+    },
+    optionB: {
+      id: "B",
+      title: "Sunrise walk & street breakfast",
+      subtitle: "Fresh air and local flavours",
+    },
+    partnerPick: "A",
+  },
+  {
+    id: "wyr-2",
+    prompt: "Pick your plot twist.",
+    optionA: {
+      id: "A",
+      title: "Coffee and a bookstore",
+      subtitle: "A slow morning in the city",
+    },
+    optionB: {
+      id: "B",
+      title: "Hike and a picnic",
+      subtitle: "An afternoon outdoors",
+    },
+    partnerPick: "A",
+  },
+  {
+    id: "wyr-3",
+    prompt: "Pick your evening plan.",
+    optionA: {
+      id: "A",
+      title: "Live acoustic gig",
+      subtitle: "Intimate 40-seat indie room",
+    },
+    optionB: {
+      id: "B",
+      title: "Rooftop movie night",
+      subtitle: "Classic film under string lights",
+    },
+    partnerPick: "B",
+  },
+  {
+    id: "wyr-4",
+    prompt: "Pick your weekend detour.",
+    optionA: {
+      id: "A",
+      title: "Pottery studio trial",
+      subtitle: "Hands-on and slightly messy",
+    },
+    optionB: {
+      id: "B",
+      title: "Board-game café showdown",
+      subtitle: "Two hours of friendly rivalry",
+    },
+    partnerPick: "A",
+  },
+  {
+    id: "wyr-5",
+    prompt: "Pick your ideal third date.",
+    optionA: {
+      id: "A",
+      title: "Cook dinner together",
+      subtitle: "Playlist on, phones away",
+    },
+    optionB: {
+      id: "B",
+      title: "Short road trip for dessert",
+      subtitle: "Late-night drive & good music",
+    },
+    partnerPick: "A",
+  },
+];
+
+export const DEFAULT_DISCOVERY_PREFERENCES_V2: DiscoveryPreferencesV2 = {
+  distanceKm: 15,
+  ageMin: 23,
+  ageMax: 31,
+  dateIntention: "Long-term",
+  sharedInterests: ["Coffee", "Live music"],
+};
+
+export const DEFAULT_PROFILE_PROMPT_V2: ProfilePromptV2 = {
+  promptId: "perfect-sunday",
+  question: "My perfect free Sunday",
+  category: "Everyday life",
+  answer:
+    "A bakery run, a long walk, and finding a record I didn’t know I needed.",
+  showOnProfile: true,
+};
+
+export const DEFAULT_INCOMING_LIKES_V2: IncomingLikeProfileV2[] = [
+  {
+    id: "like-maya",
+    name: "Maya",
+    age: 25,
+    location: "Indiranagar, Bengaluru",
+    distanceKm: 1.5,
+    verified: true,
+    sharedInterests: ["Coffee", "Live music"],
+    icebreaker: "Found any good live gigs lately?",
+    photoUrl:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=80",
+    likedAtLabel: "Liked you 18m ago",
+    initial: "M",
+  },
+  {
+    id: "like-ananya",
+    name: "Ananya",
+    age: 24,
+    location: "Indiranagar, Bengaluru",
+    distanceKm: 2.1,
+    verified: true,
+    sharedInterests: ["Coffee", "Art", "Photography"],
+    icebreaker: "Best filter coffee spot near 12th Main?",
+    photoUrl:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=80",
+    likedAtLabel: "Liked you 2h ago",
+    initial: "A",
+  },
+  {
+    id: "like-kabir",
+    name: "Kabir",
+    age: 28,
+    location: "Koramangala, Bengaluru",
+    distanceKm: 4.8,
+    verified: true,
+    sharedInterests: ["Hiking", "Baking", "Coffee"],
+    icebreaker: "Sourdough toast + pour over this weekend?",
+    photoUrl:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=800&q=80",
+    likedAtLabel: "Liked you yesterday",
+    initial: "K",
+  },
+];
+
+export const DEFAULT_EXPIRED_CONVERSATIONS_V2: ExpiredConversationV2[] = [
+  {
+    id: "exp-1",
+    partnerId: "cand-expired-1",
+    partnerName: "Maya",
+    initial: "M",
+    sharedInterest: "Coffee & live music",
+    expiredLabel: "Expired 2 days ago",
+    rematchRequested: false,
+  },
+];
+
+const V2_KEYS = {
+  discoveryPrefs: "date2_v2_discovery_prefs",
+  discoveryPaused: "date2_v2_discovery_paused",
+  lastPassed: "date2_v2_last_passed",
+  profilePrompt: "date2_v2_profile_prompt",
+  datePlans: "date2_v2_date_plans",
+  gameSummaries: "date2_v2_game_summaries",
+  incomingLikes: "date2_v2_incoming_likes",
+  expiredConversations: "date2_v2_expired_conversations",
+  safetyReports: "date2_v2_safety_reports",
+  pendingDraft: "date2_v2_pending_draft",
+  activeIncomingGameInvite: "date2_v2_incoming_game_invite",
+  activeOutgoingGameInvite: "date2_v2_outgoing_game_invite",
+} as const;
+
+export function readDiscoveryPreferencesV2(): DiscoveryPreferencesV2 {
+  return readDate2Storage<DiscoveryPreferencesV2>(
+    V2_KEYS.discoveryPrefs,
+    DEFAULT_DISCOVERY_PREFERENCES_V2
+  );
+}
+
+export function writeDiscoveryPreferencesV2(prefs: DiscoveryPreferencesV2): void {
+  writeDate2Storage(V2_KEYS.discoveryPrefs, prefs);
+}
+
+export function readDiscoveryPausedV2(): boolean {
+  return readDate2Storage<boolean>(V2_KEYS.discoveryPaused, false);
+}
+
+export function writeDiscoveryPausedV2(paused: boolean): void {
+  writeDate2Storage(V2_KEYS.discoveryPaused, paused);
+}
+
+export function readLastPassedCandidateV2(): CandidateProfile | null {
+  return readDate2Storage<CandidateProfile | null>(V2_KEYS.lastPassed, null);
+}
+
+export function writeLastPassedCandidateV2(
+  candidate: CandidateProfile | null
+): void {
+  writeDate2Storage(V2_KEYS.lastPassed, candidate);
+}
+
+export function readProfilePromptV2(): ProfilePromptV2 {
+  return readDate2Storage<ProfilePromptV2>(
+    V2_KEYS.profilePrompt,
+    DEFAULT_PROFILE_PROMPT_V2
+  );
+}
+
+export function writeProfilePromptV2(prompt: ProfilePromptV2): void {
+  writeDate2Storage(V2_KEYS.profilePrompt, prompt);
+}
+
+export function readDatePlansV2(): Record<string, DatePlanRecordV2> {
+  return readDate2Storage<Record<string, DatePlanRecordV2>>(
+    V2_KEYS.datePlans,
+    {}
+  );
+}
+
+export function writeDatePlanV2(plan: DatePlanRecordV2): void {
+  const existing = readDatePlansV2();
+  writeDate2Storage(V2_KEYS.datePlans, {
+    ...existing,
+    [plan.conversationId]: plan,
+  });
+}
+
+export function readGameSummariesV2(): GameRoundSummaryV2[] {
+  const saved = readDate2Storage<GameRoundSummaryV2[] | null>(
+    V2_KEYS.gameSummaries,
+    null
+  );
+  if (saved && saved.length > 0) return saved;
+  return [
+    {
+      id: "round-seed-1",
+      gameId: "would_you_rather",
+      gameTitle: "Would You Rather?",
+      partnerId: "match-maya",
+      partnerName: "Maya",
+      mode: "match",
+      score: 4,
+      total: 5,
+      summaryText: "You agreed on 4 of 5 answers.",
+      items: [
+        {
+          question: "Coffee and a bookstore or Hike and a picnic?",
+          yourPick: "Coffee and a bookstore",
+          partnerPick: "Coffee and a bookstore",
+          matched: true,
+        },
+        {
+          question: "Live music or movie night?",
+          yourPick: "Live music",
+          partnerPick: "Movie night",
+          matched: false,
+        },
+        {
+          question: "Filter coffee & vinyl or Sunrise walk?",
+          yourPick: "Filter coffee & vinyl",
+          partnerPick: "Filter coffee & vinyl",
+          matched: true,
+        },
+        {
+          question: "Pottery studio or Board-game café?",
+          yourPick: "Pottery studio",
+          partnerPick: "Pottery studio",
+          matched: true,
+        },
+        {
+          question: "Cook dinner together or Short road trip?",
+          yourPick: "Cook dinner together",
+          partnerPick: "Cook dinner together",
+          matched: true,
+        },
+      ],
+      completedAt: new Date(Date.now() - 3600_000).toISOString(),
+    },
+  ];
+}
+
+export function addGameSummaryV2(summary: GameRoundSummaryV2): void {
+  const current = readGameSummariesV2();
+  writeDate2Storage(V2_KEYS.gameSummaries, [summary, ...current.slice(0, 9)]);
+}
+
+export function readIncomingLikesV2(): IncomingLikeProfileV2[] {
+  return readDate2Storage<IncomingLikeProfileV2[]>(
+    V2_KEYS.incomingLikes,
+    DEFAULT_INCOMING_LIKES_V2
+  );
+}
+
+export function writeIncomingLikesV2(items: IncomingLikeProfileV2[]): void {
+  writeDate2Storage(V2_KEYS.incomingLikes, items);
+}
+
+export function readExpiredConversationsV2(): ExpiredConversationV2[] {
+  return readDate2Storage<ExpiredConversationV2[]>(
+    V2_KEYS.expiredConversations,
+    DEFAULT_EXPIRED_CONVERSATIONS_V2
+  );
+}
+
+export function writeExpiredConversationsV2(
+  items: ExpiredConversationV2[]
+): void {
+  writeDate2Storage(V2_KEYS.expiredConversations, items);
+}
+
+export function readSafetyReportsV2(): SafetyReportV2[] {
+  return readDate2Storage<SafetyReportV2[]>(V2_KEYS.safetyReports, []);
+}
+
+export function addSafetyReportV2(report: SafetyReportV2): void {
+  const existing = readSafetyReportsV2();
+  writeDate2Storage(V2_KEYS.safetyReports, [report, ...existing]);
+}
+
+export function readPendingChatDraftV2(): {
+  conversationId?: string;
+  text: string;
+} | null {
+  return readDate2Storage<{ conversationId?: string; text: string } | null>(
+    V2_KEYS.pendingDraft,
+    null
+  );
+}
+
+export function writePendingChatDraftV2(
+  draft: { conversationId?: string; text: string } | null
+): void {
+  writeDate2Storage(V2_KEYS.pendingDraft, draft);
+}
+
+export function readOutgoingGameInviteV2(): {
+  partnerId: string;
+  partnerName: string;
+  gameTitle: string;
+  sentAt: string;
+} | null {
+  return readDate2Storage(V2_KEYS.activeOutgoingGameInvite, null);
+}
+
+export function writeOutgoingGameInviteV2(
+  invite: {
+    partnerId: string;
+    partnerName: string;
+    gameTitle: string;
+    sentAt: string;
+  } | null
+): void {
+  writeDate2Storage(V2_KEYS.activeOutgoingGameInvite, invite);
+}
+
+export interface BlockedUserV2 {
+  id: string;
+  name: string;
+  blockedAt: string;
+}
+
+export function readIncognitoShieldV2(): boolean {
+  return readDate2Storage<boolean>("date2_v2_incognito_shield", false);
+}
+
+export function writeIncognitoShieldV2(enabled: boolean): void {
+  writeDate2Storage("date2_v2_incognito_shield", enabled);
+}
+
+export function readMutedChatIdsV2(): string[] {
+  return readDate2Storage<string[]>("date2_v2_muted_chats", []);
+}
+
+export function toggleMutedChatIdV2(convId: string): string[] {
+  const current = readMutedChatIdsV2();
+  const next = current.includes(convId)
+    ? current.filter((id) => id !== convId)
+    : [...current, convId];
+  writeDate2Storage("date2_v2_muted_chats", next);
+  return next;
+}
+
+export function readBlockedUsersV2(): BlockedUserV2[] {
+  return readDate2Storage<BlockedUserV2[]>("date2_v2_blocked_users", []);
+}
+
+export function blockUserV2(id: string, name: string): BlockedUserV2[] {
+  const current = readBlockedUsersV2();
+  if (current.some((u) => u.id === id)) return current;
+  const next = [
+    { id, name, blockedAt: new Date().toISOString() },
+    ...current,
+  ];
+  writeDate2Storage("date2_v2_blocked_users", next);
+  return next;
+}
+
+export function unblockUserV2(id: string): BlockedUserV2[] {
+  const current = readBlockedUsersV2();
+  const next = current.filter((u) => u.id !== id);
+  writeDate2Storage("date2_v2_blocked_users", next);
+  return next;
+}
+
+export interface UserStoryV2 {
+  id: string;
+  author: string;
+  caption: string;
+  moodColor: string;
+  imageUrl?: string;
+  createdAt: string;
+}
+
+export function readUserStoriesV2(): UserStoryV2[] {
+  return readDate2Storage<UserStoryV2[]>("date2_v2_user_stories", []);
+}
+
+export function addUserStoryV2(story: UserStoryV2): UserStoryV2[] {
+  const current = readUserStoriesV2();
+  const next = [story, ...current].slice(0, 8);
+  writeDate2Storage("date2_v2_user_stories", next);
+  return next;
+}
+
+export function readFollowedHandlesV2(): string[] {
+  return readDate2Storage<string[]>("date2_v2_followed_handles", [
+    "@ananya_24",
+    "@maya_creates",
+  ]);
+}
+
+export function toggleFollowedHandleV2(handle: string): string[] {
+  const current = readFollowedHandlesV2();
+  const next = current.includes(handle)
+    ? current.filter((h) => h !== handle)
+    : [...current, handle];
+  writeDate2Storage("date2_v2_followed_handles", next);
+  return next;
+}
+
+export function readFeedLikesV2(): Record<string, boolean> {
+  return readDate2Storage<Record<string, boolean>>("date2_v2_feed_likes", {});
+}
+
+export function writeFeedLikesV2(likes: Record<string, boolean>): void {
+  writeDate2Storage("date2_v2_feed_likes", likes);
+}
+
+export function readFeedBookmarksV2(): Record<string, boolean> {
+  return readDate2Storage<Record<string, boolean>>("date2_v2_feed_bookmarks", {});
+}
+
+export function writeFeedBookmarksV2(bookmarks: Record<string, boolean>): void {
+  writeDate2Storage("date2_v2_feed_bookmarks", bookmarks);
+}
+
+export function readFeedRepliesV2(): Record<
+  string,
+  { id: string; author: string; text: string }[]
+> {
+  return readDate2Storage("date2_v2_feed_replies", {});
+}
+
+export function writeFeedRepliesV2(
+  replies: Record<string, { id: string; author: string; text: string }[]>
+): void {
+  writeDate2Storage("date2_v2_feed_replies", replies);
+}
+
+export function readClearedChatIdsV2(): string[] {
+  return readDate2Storage<string[]>("date2_v2_cleared_chats", []);
+}
+
+export function addClearedChatIdV2(convId: string): string[] {
+  const current = readClearedChatIdsV2();
+  if (current.includes(convId)) return current;
+  const next = [...current, convId];
+  writeDate2Storage("date2_v2_cleared_chats", next);
+  return next;
+}
+
+export function removeClearedChatIdV2(convId: string): string[] {
+  const current = readClearedChatIdsV2();
+  const next = current.filter((id) => id !== convId);
+  writeDate2Storage("date2_v2_cleared_chats", next);
+  return next;
+}

@@ -1,0 +1,1105 @@
+"use client";
+
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronRight,
+  Gamepad2,
+  MessageCircle,
+  Sparkles,
+  UserCheck,
+  Users,
+} from "lucide-react";
+import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
+import { TwoTruthsLieGame } from "@/components/home/games/TwoTruthsLieGame";
+import { TriviaGame } from "@/components/home/games/TriviaGame";
+import { AppShellV2 } from "@/components/v2/AppShellV2";
+import {
+  THIS_OR_THAT_QUESTIONS_V2,
+  WOULD_YOU_RATHER_QUESTIONS_V2,
+  addGameSummaryV2,
+  readGameSummariesV2,
+  readOutgoingGameInviteV2,
+  writeOutgoingGameInviteV2,
+  type GameRoundSummaryV2,
+} from "@/lib/v2/date2V2State";
+import { chatService, type ChatConversation } from "@/services/chat/chatService";
+import { postMockGameResultToChat } from "@/services/chat/mockChatService";
+import {
+  gameService,
+  type GameSessionState,
+  type GameSocketConnection,
+} from "@/services/games/gameService";
+
+type IcebreakerGameKey =
+  | "would_you_rather"
+  | "this_or_that"
+  | "two_truths_lie"
+  | "compatibility_trivia";
+
+type IcebreakerStage =
+  | "hub"
+  | "setup"
+  | "invite_sent"
+  | "incoming_invite"
+  | "playing_wyr"
+  | "waiting_turn"
+  | "playing_service"
+  | "scorecard"
+  | "run_it_back";
+
+interface GameCatalogOption {
+  id: IcebreakerGameKey;
+  title: string;
+  subtitle: string;
+  accentBg: string;
+}
+
+const GAME_OPTIONS: GameCatalogOption[] = [
+  {
+    id: "two_truths_lie",
+    title: "2 Truths & a Lie",
+    subtitle: "Spot the story that doesn’t add up.",
+    accentBg: "bg-[#ECE7FC]",
+  },
+  {
+    id: "compatibility_trivia",
+    title: "Compatibility Trivia",
+    subtitle: "Guess each other’s answers.",
+    accentBg: "bg-[#FCE7F1]",
+  },
+  {
+    id: "would_you_rather",
+    title: "Would You Rather?",
+    subtitle: "Make quick picks and compare.",
+    accentBg: "bg-[#D6EEF8]",
+  },
+  {
+    id: "this_or_that",
+    title: "This or That",
+    subtitle: "Hidden picks revealed together.",
+    accentBg: "bg-[#F8A46A]/25",
+  },
+];
+
+export function IcebreakersViewV2() {
+  const searchParams = useSearchParams();
+  const requestedMode = searchParams.get("mode");
+  const requestedConvId = searchParams.get("convId");
+
+  const [stage, setStage] = useState<IcebreakerStage>(() =>
+    requestedMode === "invite" ? "incoming_invite" : "hub"
+  );
+  const [selectedGame, setSelectedGame] =
+    useState<IcebreakerGameKey>("would_you_rather");
+  const [playMode, setPlayMode] = useState<"solo" | "match">("match");
+  const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [selectedConvId, setSelectedConvId] = useState<string>(
+    requestedConvId || "conv-maya"
+  );
+  const [summaries, setSummaries] = useState<GameRoundSummaryV2[]>([]);
+  const [outgoingInvite, setOutgoingInvite] = useState<{
+    partnerId: string;
+    partnerName: string;
+    gameTitle: string;
+    sentAt: string;
+  } | null>(null);
+
+  // Would You Rather round state
+  const [wyrIndex, setWyrIndex] = useState(0);
+  const [wyrSelection, setWyrSelection] = useState<"A" | "B" | null>(null);
+  const [wyrAnswers, setWyrAnswers] = useState<
+    {
+      question: string;
+      yourPick: string;
+      partnerPick: string;
+      matched: boolean;
+    }[]
+  >([]);
+  const [lastCompletedSummary, setLastCompletedSummary] =
+    useState<GameRoundSummaryV2 | null>(null);
+
+  // Realtime service session for 2 Truths & Trivia
+  const [serviceSession, setServiceSession] = useState<GameSessionState | null>(
+    null
+  );
+  const connectionRef = useRef<GameSocketConnection | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    chatService
+      .getConversations(controller.signal)
+      .then((res) => {
+        const list = res.conversations ?? [];
+        setConversations(list);
+        if (list.length > 0) {
+          setSelectedConvId((prev) =>
+            list.some((c) => c.id === prev) ? prev : list[0].id
+          );
+        }
+      })
+      .catch(() => {
+        // Ignore abort
+      });
+
+    setSummaries(readGameSummariesV2());
+    setOutgoingInvite(readOutgoingGameInviteV2());
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    if (requestedMode === "invite") {
+      setStage("incoming_invite");
+    }
+  }, [requestedMode]);
+
+  useEffect(() => {
+    return () => {
+      connectionRef.current?.close();
+      connectionRef.current = null;
+    };
+  }, []);
+
+  const activePartner = useMemo(() => {
+    const conv = conversations.find((c) => c.id === selectedConvId);
+    if (conv) {
+      return {
+        convId: conv.id,
+        id: conv.participant.id,
+        name: conv.participant.name,
+        initial: conv.participant.name.slice(0, 1).toUpperCase(),
+      };
+    }
+    return {
+      convId: "conv-maya",
+      id: "cand-3",
+      name: "Maya",
+      initial: "M",
+    };
+  }, [conversations, selectedConvId]);
+
+  const activeGameMeta = useMemo(
+    () =>
+      GAME_OPTIONS.find((g) => g.id === selectedGame) ?? GAME_OPTIONS[2],
+    [selectedGame]
+  );
+
+  const latestSummary = summaries[0] ?? null;
+
+  const startWouldYouRatherSession = (
+    mode: "solo" | "match",
+    gameId: "would_you_rather" | "this_or_that" = "would_you_rather"
+  ) => {
+    setPlayMode(mode);
+    setSelectedGame(gameId);
+    setWyrIndex(0);
+    setWyrSelection(null);
+    setWyrAnswers([]);
+    setStage("playing_wyr");
+  };
+
+  const startServiceGameSession = (
+    gameId: "two_truths_lie" | "compatibility_trivia",
+    mode: "solo" | "match"
+  ) => {
+    connectionRef.current?.close();
+    connectionRef.current = null;
+    setServiceSession(null);
+    setPlayMode(mode);
+    setStage("playing_service");
+
+    const serviceGameId =
+      gameId === "two_truths_lie" ? "two_truths_lie" : "trivia";
+
+    const conn = gameService.connectGameSession(
+      {
+        gameId: serviceGameId,
+        conversationId: activePartner.convId,
+        partnerName: mode === "solo" ? "Solo Practice" : activePartner.name,
+      },
+      {
+        onStatusChange: () => {
+          // Status managed smoothly
+        },
+        onSessionUpdate: (nextState) => {
+          setServiceSession(nextState);
+          if (nextState.completed && nextState.finalResult) {
+            const total = nextState.progress.total || 3;
+            const score = Math.min(total, Math.max(1, nextState.score.me || 2));
+            const record: GameRoundSummaryV2 = {
+              id: `round-${Date.now()}`,
+              gameId,
+              gameTitle: activeGameMeta.title,
+              partnerId: activePartner.id,
+              partnerName:
+                mode === "solo" ? "Solo Practice" : activePartner.name,
+              mode,
+              score,
+              total,
+              summaryText: nextState.finalResult.summary,
+              items: [
+                {
+                  question: `${activeGameMeta.title} session`,
+                  yourPick: `Score: ${nextState.score.me}`,
+                  partnerPick:
+                    mode === "solo"
+                      ? "Solo round"
+                      : `${activePartner.name}: ${nextState.score.partner}`,
+                  matched: nextState.score.me >= nextState.score.partner,
+                },
+              ],
+              completedAt: new Date().toISOString(),
+            };
+            addGameSummaryV2(record);
+            setSummaries(readGameSummariesV2());
+            setLastCompletedSummary(record);
+          }
+        },
+      }
+    );
+    connectionRef.current = conn;
+  };
+
+  const handleLaunchFromSetup = () => {
+    if (playMode === "match") {
+      const invite = {
+        partnerId: activePartner.id,
+        partnerName: activePartner.name,
+        gameTitle: activeGameMeta.title,
+        sentAt: new Date().toISOString(),
+      };
+      writeOutgoingGameInviteV2(invite);
+      setOutgoingInvite(invite);
+      setStage("invite_sent");
+      return;
+    }
+
+    if (selectedGame === "would_you_rather" || selectedGame === "this_or_that") {
+      startWouldYouRatherSession("solo", selectedGame);
+    } else {
+      startServiceGameSession(selectedGame, "solo");
+    }
+  };
+
+  const handlePartnerJoinedNow = () => {
+    writeOutgoingGameInviteV2(null);
+    setOutgoingInvite(null);
+    if (selectedGame === "would_you_rather" || selectedGame === "this_or_that") {
+      startWouldYouRatherSession("match", selectedGame);
+    } else {
+      startServiceGameSession(selectedGame, "match");
+    }
+  };
+
+  const activeQuickPickDeck =
+    selectedGame === "this_or_that"
+      ? THIS_OR_THAT_QUESTIONS_V2
+      : WOULD_YOU_RATHER_QUESTIONS_V2;
+  const activeQuickPickLabel =
+    selectedGame === "this_or_that" ? "THIS OR THAT" : "WOULD YOU RATHER?";
+
+  const currentQuestion =
+    activeQuickPickDeck[wyrIndex] ?? activeQuickPickDeck[0];
+
+  const handleLockInWyrAnswer = () => {
+    if (!wyrSelection) return;
+    const chosenOption =
+      wyrSelection === "A"
+        ? currentQuestion.optionA
+        : currentQuestion.optionB;
+    const partnerOption =
+      currentQuestion.partnerPick === "A"
+        ? currentQuestion.optionA
+        : currentQuestion.optionB;
+
+    const entry = {
+      question: currentQuestion.prompt,
+      yourPick: chosenOption.title,
+      partnerPick: partnerOption.title,
+      matched: wyrSelection === currentQuestion.partnerPick,
+    };
+
+    const updatedAnswers = [...wyrAnswers, entry];
+    setWyrAnswers(updatedAnswers);
+
+    if (playMode === "match") {
+      setStage("waiting_turn");
+      return;
+    }
+
+    advanceWyrRound(updatedAnswers);
+  };
+
+  const advanceWyrRound = (
+    answersList: {
+      question: string;
+      yourPick: string;
+      partnerPick: string;
+      matched: boolean;
+    }[]
+  ) => {
+    const nextIdx = wyrIndex + 1;
+    if (nextIdx < activeQuickPickDeck.length) {
+      setWyrIndex(nextIdx);
+      setWyrSelection(null);
+      setStage("playing_wyr");
+      return;
+    }
+
+    const total = answersList.length;
+    const score = answersList.filter((a) => a.matched).length;
+    const partnerLabel =
+      playMode === "solo" ? "Solo mode" : activePartner.name;
+    const summaryText =
+      playMode === "solo"
+        ? `You completed ${total} quick picks.`
+        : `You agreed on ${score} of ${total} answers.`;
+
+    const record: GameRoundSummaryV2 = {
+      id: `round-${Date.now()}`,
+      gameId: selectedGame === "this_or_that" ? "this_or_that" : "would_you_rather",
+      gameTitle:
+        selectedGame === "this_or_that" ? "This or That" : "Would You Rather?",
+      partnerId: activePartner.id,
+      partnerName: partnerLabel,
+      mode: playMode,
+      score,
+      total,
+      summaryText,
+      items: answersList,
+      completedAt: new Date().toISOString(),
+    };
+
+    addGameSummaryV2(record);
+    setSummaries(readGameSummariesV2());
+    setLastCompletedSummary(record);
+
+    if (playMode === "match") {
+      postMockGameResultToChat(activePartner.convId, {
+        gameId: "compatibility_quiz",
+        gameName: "Would You Rather?",
+        scoreLabel: `${score} of ${total} in sync`,
+        summary: `${score} out of ${total}. In sync with ${activePartner.name}.`,
+      });
+    }
+
+    setStage("scorecard");
+  };
+
+  // Page 39: Invite Sent
+  if (stage === "invite_sent") {
+    const partnerName = outgoingInvite?.partnerName ?? activePartner.name;
+    const partnerInit = partnerName.slice(0, 1).toUpperCase();
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow={activeGameMeta.title.toUpperCase()}
+          title="Invite sent"
+          subtitle={`${partnerName} can accept the invite from your chat.`}
+          onBack={() => setStage("setup")}
+        >
+          <div className="mx-auto max-w-lg space-y-6">
+            <div className="rounded-[24px] border border-[#B8DDF0] bg-white p-6">
+              <div className="flex items-center gap-4">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EE78A4] text-lg font-semibold text-[#1C2134]">
+                  {partnerInit}
+                </div>
+                <div>
+                  <p className="text-base font-semibold text-[#1C2134]">
+                    Waiting for {partnerName}
+                  </p>
+                  <p className="mt-1 text-sm text-[#505A78]">
+                    You can leave this screen while you wait.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={handlePartnerJoinedNow}
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              >
+                {partnerName} accepted · Start Round 1
+              </button>
+
+              <Link
+                href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
+                className="v2-btn-primary w-full"
+              >
+                Open chat
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => {
+                  writeOutgoingGameInviteV2(null);
+                  setOutgoingInvite(null);
+                  setStage("setup");
+                }}
+                className="v2-btn-secondary w-full"
+              >
+                Cancel invite
+              </button>
+            </div>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Page 55: Incoming Game Invite ("Maya’s game invite")
+  if (stage === "incoming_invite") {
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow="ICEBREAKERS"
+          title={`${activePartner.name}’s game invite`}
+          subtitle="Five quick questions to see where you agree."
+          onBack={() => setStage("hub")}
+        >
+          <div className="mx-auto max-w-lg space-y-6">
+            <div className="rounded-[24px] border border-[#1C2134] bg-[#EE78A4]/85 p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+                    INVITED BY {activePartner.name.toUpperCase()}
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold text-[#1C2134]">
+                    Would You Rather?
+                  </h2>
+                  <p className="mt-1.5 text-sm text-[#1C2134]/85">
+                    Play together in the same session.
+                  </p>
+                </div>
+                <Gamepad2 className="h-6 w-6 shrink-0 text-[#1C2134]" />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => startWouldYouRatherSession("match")}
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              >
+                Accept invite
+              </button>
+              <button
+                type="button"
+                onClick={() => setStage("hub")}
+                className="v2-btn-secondary w-full"
+              >
+                Decline
+              </button>
+            </div>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Page 25: Active Question Round (Would You Rather? / This or That)
+  if (stage === "playing_wyr") {
+    const progressText = `${activeQuickPickLabel} · ${wyrIndex + 1} OF ${activeQuickPickDeck.length}`;
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow={progressText}
+          title={currentQuestion.prompt}
+          subtitle={
+            playMode === "match"
+              ? `${activePartner.name} has answered. It’s your turn.`
+              : "Pick what feels right."
+          }
+          onBack={() => setStage("setup")}
+        >
+          <div className="mx-auto max-w-lg space-y-5">
+            <div className="space-y-3">
+              {[currentQuestion.optionA, currentQuestion.optionB].map((opt) => {
+                const selected = wyrSelection === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setWyrSelection(opt.id)}
+                    className={`flex min-h-[84px] w-full items-center justify-between gap-4 rounded-[16px] border p-5 text-left transition-all ${
+                      selected
+                        ? "border-[#1C2134] bg-[#D6EEF8] shadow-[0_3px_0_0_#1C2134]"
+                        : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                    }`}
+                  >
+                    <div>
+                      <p className="text-base font-semibold text-[#1C2134]">
+                        {opt.title}
+                      </p>
+                      <p className="mt-0.5 text-sm text-[#505A78]">
+                        {opt.subtitle}
+                      </p>
+                    </div>
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
+                        selected
+                          ? "border-[#1C2134] bg-[#1C2134] text-white"
+                          : "border-[#B8DDF0] bg-white"
+                      }`}
+                    >
+                      {selected && <Check className="h-3.5 w-3.5" />}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {playMode === "match" && (
+              <div className="rounded-[16px] bg-[#E8F4F8] p-4">
+                <p className="text-sm font-semibold text-[#1C2134]">
+                  Answers reveal together
+                </p>
+                <p className="mt-0.5 text-xs text-[#505A78]">
+                  You’ll see {activePartner.name}’s pick after you submit.
+                </p>
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={!wyrSelection}
+              onClick={handleLockInWyrAnswer}
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58] disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Lock in answer
+            </button>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Page 56: Turn-Based Waiting Screen ("Over to Maya.")
+  if (stage === "waiting_turn") {
+    const latestEntry = wyrAnswers[wyrAnswers.length - 1];
+    const progressText = `${activeQuickPickLabel} · ${wyrIndex + 1} OF ${activeQuickPickDeck.length}`;
+    const isLast = wyrIndex + 1 >= activeQuickPickDeck.length;
+
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow={progressText}
+          title={`Over to ${activePartner.name}.`}
+          subtitle="Your answer is locked in."
+          onBack={() => setStage("hub")}
+        >
+          <div className="mx-auto max-w-lg space-y-5">
+            <div className="rounded-[24px] border border-[#1C2134] bg-[#C6A0FF]/35 p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                YOUR PICK
+              </p>
+              <p className="mt-2 text-xl font-semibold text-[#1C2134]">
+                {latestEntry?.yourPick}
+              </p>
+              <p className="mt-2 text-sm text-[#505A78]">
+                You’ll see {activePartner.name}’s choice once she answers.
+              </p>
+            </div>
+
+            {latestEntry && (
+              <div className="rounded-[16px] border border-[#B8DDF0] bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                  LIVE REVEAL READY
+                </p>
+                <p className="mt-1 text-sm text-[#1C2134]">
+                  {activePartner.name} picked{" "}
+                  <span className="font-semibold">
+                    {latestEntry.partnerPick}
+                  </span>{" "}
+                  —{" "}
+                  {latestEntry.matched
+                    ? "you two agreed!"
+                    : "fun contrast to talk about."}
+                </p>
+              </div>
+            )}
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => advanceWyrRound(wyrAnswers)}
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              >
+                {isLast ? "View final scorecard" : "Next question"}
+              </button>
+
+              <Link
+                href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
+                className="v2-btn-secondary w-full"
+              >
+                Back to chat
+              </Link>
+            </div>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Playable 2 Truths & a Lie / Compatibility Trivia Wrapper
+  if (stage === "playing_service") {
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow={activeGameMeta.title.toUpperCase()}
+          title={activeGameMeta.title}
+          subtitle={
+            playMode === "solo"
+              ? "Solo practice round"
+              : `Playing with ${activePartner.name}`
+          }
+          onBack={() => {
+            connectionRef.current?.close();
+            setStage("setup");
+          }}
+        >
+          <div className="mx-auto max-w-2xl space-y-6">
+            {!serviceSession ? (
+              <div className="rounded-[24px] border border-[#B8DDF0] bg-white p-8 text-center">
+                <p className="text-sm font-semibold text-[#505A78]">
+                  Connecting your {activeGameMeta.title} session...
+                </p>
+              </div>
+            ) : serviceSession.completed && serviceSession.finalResult ? (
+              <div className="space-y-5">
+                <div className="rounded-[24px] border border-[#1C2134] bg-[#7DE8E8]/85 p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                    GAME COMPLETE
+                  </p>
+                  <h2 className="mt-1.5 text-2xl font-semibold text-[#1C2134]">
+                    {serviceSession.finalResult.scoreLabel}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#1C2134]/85">
+                    {serviceSession.finalResult.summary}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <Link
+                    href={`/chats?id=${encodeURIComponent(
+                      activePartner.convId
+                    )}`}
+                    className="v2-btn-primary w-full"
+                  >
+                    Open scorecard in chat
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => setStage("run_it_back")}
+                    className="v2-btn-secondary w-full"
+                  >
+                    Play again
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="rounded-[24px] border border-[#B8DDF0] bg-white p-6">
+                {selectedGame === "two_truths_lie" ? (
+                  <TwoTruthsLieGame
+                    session={serviceSession}
+                    onSubmitRound={(statements, lieIndex) =>
+                      connectionRef.current?.submitTwoTruthsRound(
+                        statements,
+                        lieIndex
+                      )
+                    }
+                    onSubmitGuess={(idx) =>
+                      connectionRef.current?.submitTwoTruthsGuess(idx)
+                    }
+                    onNextStep={() => connectionRef.current?.requestNextStep()}
+                  />
+                ) : (
+                  <TriviaGame
+                    session={serviceSession}
+                    onSubmitAnswer={(qId, optId) =>
+                      connectionRef.current?.submitTriviaAnswer(qId, optId)
+                    }
+                  />
+                )}
+              </div>
+            )}
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Page 26: Game Complete Scorecard
+  if (stage === "scorecard" && lastCompletedSummary) {
+    const { score, total, items } = lastCompletedSummary;
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow="GAME COMPLETE"
+          title={
+            playMode === "match"
+              ? `${score} out of ${total}. In sync.`
+              : `Completed ${total} of ${total}.`
+          }
+          subtitle={
+            playMode === "match"
+              ? `You and ${activePartner.name} agreed on ${score} answers.`
+              : "Your answers are saved. Ready to invite a match next?"
+          }
+          onBack={() => setStage("hub")}
+        >
+          <div className="mx-auto max-w-lg space-y-5">
+            <div className="flex flex-col items-center gap-4 rounded-[24px] border border-[#DDD5FA] bg-[#ECE7FC] p-6 text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#4F39CE] bg-white text-2xl font-bold text-[#4F39CE] shadow-sm">
+                {score}/{total}
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                  {lastCompletedSummary.gameTitle.toUpperCase()}
+                </p>
+                <p className="mt-1 text-xl font-semibold text-[#1C2134]">
+                  {score} of {total} matched
+                </p>
+                <p className="mt-0.5 text-sm text-[#505A78]">
+                  Great opener waiting in your chat thread.
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-2.5">
+              {items.map((item, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-white p-4"
+                >
+                  <div>
+                    <p className="text-sm font-semibold text-[#1C2134]">
+                      {item.question}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#505A78]">
+                      You: {item.yourPick}
+                      {playMode === "match"
+                        ? ` · ${activePartner.name}: ${item.partnerPick}`
+                        : ""}
+                    </p>
+                  </div>
+                  <span
+                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                      item.matched
+                        ? "bg-[#DDF56B] text-[#1C2134]"
+                        : "bg-[#E8F4F8] text-[#505A78]"
+                    }`}
+                  >
+                    {item.matched ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <ArrowLeftRight className="h-4 w-4" />
+                    )}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <div className="space-y-3">
+              <Link
+                href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              >
+                Open scorecard in chat
+              </Link>
+              <button
+                type="button"
+                onClick={() => setStage("run_it_back")}
+                className="v2-btn-secondary w-full"
+              >
+                Play again
+              </button>
+            </div>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Page 58: Run It Back?
+  if (stage === "run_it_back") {
+    const score = lastCompletedSummary?.score ?? latestSummary?.score ?? 4;
+    const total = lastCompletedSummary?.total ?? latestSummary?.total ?? 5;
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow="ICEBREAKERS"
+          title="Run it back?"
+          subtitle={`Send a new round to ${activePartner.name}.`}
+          onBack={() => setStage("hub")}
+        >
+          <div className="mx-auto max-w-lg space-y-6">
+            <div className="rounded-[24px] border border-[#1C2134] bg-[#DDF56B] p-6">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                    LAST SCORE · {score} OF {total}
+                  </p>
+                  <h2 className="mt-2 text-2xl font-semibold text-[#1C2134]">
+                    New questions.
+                  </h2>
+                  <p className="mt-1 text-sm text-[#505A78]">
+                    Try another round of {activeGameMeta.title}?
+                  </p>
+                </div>
+                <Sparkles className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setPlayMode("match");
+                  handlePartnerJoinedNow();
+                }}
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              >
+                Invite {activePartner.name} again
+              </button>
+              <button
+                type="button"
+                onClick={() => setStage("hub")}
+                className="v2-btn-secondary w-full"
+              >
+                Choose another game
+              </button>
+            </div>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Page 24: Game Setup
+  if (stage === "setup") {
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="home"
+          eyebrow="GAME SETUP"
+          title={activeGameMeta.title}
+          subtitle="Five quick questions. Pick what feels right."
+          onBack={() => setStage("hub")}
+        >
+          <div className="mx-auto max-w-lg space-y-6">
+            {/* Mode Toggle: Play solo vs Play with a match */}
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setPlayMode("solo")}
+                className={`flex min-h-[84px] flex-col justify-between rounded-[16px] border p-4 text-left transition-all ${
+                  playMode === "solo"
+                    ? "border-[#1C2134] bg-[#D6EEF8] shadow-[0_3px_0_0_#1C2134]"
+                    : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                }`}
+              >
+                <UserCheck className="h-5 w-5 text-[#1C2134]" />
+                <div>
+                  <p className="text-sm font-semibold text-[#1C2134]">
+                    Play solo
+                  </p>
+                  <p className="text-xs text-[#505A78]">
+                    Try a warm-up round first
+                  </p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setPlayMode("match")}
+                className={`flex min-h-[84px] flex-col justify-between rounded-[16px] border p-4 text-left transition-all ${
+                  playMode === "match"
+                    ? "border-[#1C2134] bg-[#D6EEF8] shadow-[0_3px_0_0_#1C2134]"
+                    : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                }`}
+              >
+                <Users className="h-5 w-5 text-[#1C2134]" />
+                <div>
+                  <p className="text-sm font-semibold text-[#1C2134]">
+                    Play with a match
+                  </p>
+                  <p className="text-xs text-[#505A78]">
+                    Compare picks together
+                  </p>
+                </div>
+              </button>
+            </div>
+
+            {playMode === "match" && (
+              <div className="space-y-2.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                  CHOOSE A MATCH
+                </p>
+                {(conversations.length > 0
+                  ? conversations
+                  : [
+                      {
+                        id: "conv-maya",
+                        participant: {
+                          id: "cand-3",
+                          name: "Maya",
+                          age: 25,
+                          location: "Indiranagar",
+                        },
+                      } as ChatConversation,
+                    ]
+                ).map((conv) => {
+                  const selected = conv.id === activePartner.convId;
+                  const init = conv.participant.name.slice(0, 1).toUpperCase();
+                  return (
+                    <button
+                      key={conv.id}
+                      type="button"
+                      onClick={() => setSelectedConvId(conv.id)}
+                      className={`flex min-h-[68px] w-full items-center justify-between rounded-[16px] border px-4 py-3 text-left transition-all ${
+                        selected
+                          ? "border-[#1C2134] bg-[#E8F4F8]"
+                          : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]/50"
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EE78A4] text-sm font-semibold text-[#1C2134]">
+                          {init}
+                        </div>
+                        <div>
+                          <p className="text-sm font-semibold text-[#1C2134]">
+                            {conv.participant.name}
+                          </p>
+                          <p className="text-xs text-[#505A78]">Online now</p>
+                        </div>
+                      </div>
+                      {selected && (
+                        <Check className="h-5 w-5 text-[#4F39CE]" />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={handleLaunchFromSetup}
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+            >
+              {playMode === "match" ? "Send game invite" : "Start solo game"}
+            </button>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Pages 7 & 23: Icebreakers Hub ("Break the ice.")
+  return (
+    <OnboardingGuard requiredStage="completed">
+      <AppShellV2
+        activeNav="home"
+        eyebrow="ICEBREAKERS"
+        title="Break the ice."
+        subtitle="Play solo or invite one of your matches."
+        backHref="/home"
+      >
+        <div className="mx-auto max-w-2xl space-y-5">
+          {/* Page 55 Incoming Invite Entry */}
+          <button
+            type="button"
+            onClick={() => setStage("incoming_invite")}
+            className="flex w-full items-center justify-between gap-4 rounded-[20px] border border-[#1C2134] bg-[#EE78A4]/80 p-5 text-left transition-all hover:bg-[#EE78A4]/90"
+          >
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+                INVITED BY {activePartner.name.toUpperCase()}
+              </p>
+              <p className="mt-1 text-base font-semibold text-[#1C2134]">
+                {activePartner.name} sent a Would You Rather? invite
+              </p>
+              <p className="mt-0.5 text-xs text-[#1C2134]/80">
+                Five quick questions to see where you agree.
+              </p>
+            </div>
+            <ChevronRight className="h-5 w-5 shrink-0 text-[#1C2134]" />
+          </button>
+
+          {/* 3 Game Cards (Pages 7 & 23) */}
+          <div className="space-y-3">
+            {GAME_OPTIONS.map((game) => {
+              const selected = selectedGame === game.id;
+              return (
+                <button
+                  key={game.id}
+                  type="button"
+                  onClick={() => setSelectedGame(game.id)}
+                  className={`flex min-h-[82px] w-full items-center justify-between gap-4 rounded-[18px] border p-5 text-left transition-all ${game.accentBg} ${
+                    selected
+                      ? "border-[#1C2134] shadow-[0_3px_0_0_#1C2134]"
+                      : "border-[#EAE7DF] hover:border-[#1C2134]"
+                  }`}
+                >
+                  <div>
+                    <p className="text-base font-semibold text-[#1C2134]">
+                      {game.title}
+                    </p>
+                    <p className="mt-0.5 text-sm text-[#505A78]">
+                      {game.subtitle}
+                    </p>
+                  </div>
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Last Played Summary Card */}
+          {latestSummary && (
+            <div className="flex flex-col gap-3 rounded-[18px] border border-[#DDD5FA] bg-[#ECE7FC] p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                  LAST PLAYED WITH {latestSummary.partnerName.toUpperCase()}
+                </p>
+                <p className="mt-1 text-sm font-semibold text-[#1C2134]">
+                  {latestSummary.summaryText}
+                </p>
+              </div>
+              <Link
+                href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
+                className="v2-btn-secondary shrink-0 border border-[#4F39CE]/20 bg-white"
+              >
+                <MessageCircle className="h-4 w-4" />
+                <span>Open in chat</span>
+              </Link>
+            </div>
+          )}
+
+          {/* Primary Start CTA */}
+          <button
+            type="button"
+            onClick={() => setStage("setup")}
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+          >
+            Start a game
+          </button>
+        </div>
+      </AppShellV2>
+    </OnboardingGuard>
+  );
+}
