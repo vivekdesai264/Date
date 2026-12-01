@@ -2,7 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
+import { CreditCard } from "lucide-react";
 import { ClientRouteGuard } from "@/components/v2/guards/ClientRouteGuard";
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import { Logo } from "@/components/v2/ui/Logo";
 
 export type V2Tab = "home" | "explore" | "likes" | "chats" | "profile";
@@ -32,6 +34,7 @@ export function AppShellV2({
   wide = false,
   children,
 }: AppShellV2Props) {
+  const { summaryLabel } = useBillingStatus();
   return (
     <ClientRouteGuard requirement="app">
       <div
@@ -81,6 +84,29 @@ export function AppShellV2({
               })}
             </nav>
           </div>
+
+          <Link
+            href="/plans"
+            style={{
+              minHeight: "var(--touch-min)",
+              backgroundColor: "var(--mist)",
+              borderColor: "var(--sky-border)",
+              color: "var(--ink)",
+              borderRadius: "var(--radius-control)",
+            }}
+            className="flex items-center gap-2.5 border px-3.5 py-2 text-[0.8125rem] font-semibold transition-colors hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sky-border)]"
+          >
+            <CreditCard className="h-4 w-4 shrink-0" />
+            <div className="min-w-0">
+              <p className="truncate">Subscription &amp; Billing</p>
+              <p
+                className="truncate text-[0.75rem] font-normal"
+                style={{ color: "var(--slate)" }}
+              >
+                {summaryLabel}
+              </p>
+            </div>
+          </Link>
         </aside>
 
         {/* Main Content Area
@@ -126,6 +152,18 @@ export function AppShellV2({
               </Link>
             );
           })}
+          <Link
+            href="/plans"
+            style={{
+              minWidth: "var(--touch-min)",
+              minHeight: "var(--touch-min)",
+              color: "var(--ink)",
+            }}
+            className="inline-flex items-center justify-center gap-1 px-2 text-[0.875rem] font-semibold leading-[1.25rem] transition-colors hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sky-border)]"
+          >
+            <CreditCard className="h-3.5 w-3.5" />
+            <span>Plans</span>
+          </Link>
         </nav>
       </div>
     </ClientRouteGuard>

@@ -15,7 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
+import { getTierLimits } from "@/config/plans";
 import {
   readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
@@ -24,7 +25,6 @@ import {
   writeLastPassedCandidateV2,
   type DiscoveryPreferencesV2,
 } from "@/lib/v2/date2V2State";
-import { readCachedSubscription } from "@/services/billing";
 import {
   matchService,
   type CandidateProfile,
@@ -46,7 +46,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
   const [paused, setPaused] = useState(false);
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
   const [showUndoScreen, setShowUndoScreen] = useState(false);
-  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
+  const { tierId, activeTierName } = useBillingStatus();
   const [undoCountToday, setUndoCountToday] = useState(0);
   const [undoLimitMessage, setUndoLimitMessage] = useState<string | null>(null);
   const [matchedResult, setMatchedResult] = useState<{
@@ -61,12 +61,6 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
       setPrefs(currentPrefs);
       setPaused(readDiscoveryPausedV2());
       setLastPassed(readLastPassedCandidateV2());
-      const sub = readCachedSubscription();
-      setTierId(
-        sub.status === "active" || sub.status === "past_due"
-          ? sub.tierId
-          : "free"
-      );
       if (typeof window !== "undefined") {
         const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
         const count = Number(window.localStorage.getItem(key) ?? "0");
@@ -124,10 +118,12 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
 
   const handleUndoPass = () => {
     if (!lastPassed) return;
-    const dailyLimit = getTierConfig(tierId).limits.dailyUndoPasses;
+    const dailyLimit = getTierLimits(tierId).dailyUndoPasses;
     if (dailyLimit !== -1 && undoCountToday >= dailyLimit) {
       setUndoLimitMessage(
-        `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${getTierConfig(tierId).name}). Upgrade via Account → Subscription & Billing for more.`
+        activeTierName
+          ? `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${activeTierName}). Upgrade to Premium (₹100/mo) for unlimited passes.`
+          : "Undo Passes unlock with Plus (₹50/mo) or Premium (₹100/mo)."
       );
       return;
     }
@@ -155,11 +151,11 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     const userInitial = (username?.trim().slice(0, 1) || "S").toUpperCase();
     const sharedText =
       matchedResult.candidate.sharedInterests &&
-      matchedResult.candidate.sharedInterests.length > 0
+        matchedResult.candidate.sharedInterests.length > 0
         ? matchedResult.candidate.sharedInterests
-            .slice(0, 2)
-            .join(" and ")
-            .toLowerCase()
+          .slice(0, 2)
+          .join(" and ")
+          .toLowerCase()
         : "coffee and live music";
 
     return (
@@ -257,8 +253,14 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           </div>
 
           {undoLimitMessage && (
-            <div className="rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]">
-              {undoLimitMessage}
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]">
+              <span>{undoLimitMessage}</span>
+              <Link
+                href="/plans"
+                className="inline-flex min-h-[36px] items-center rounded-[10px] bg-[#1C2134] px-3 text-xs font-semibold text-white hover:bg-[#2A304A]"
+              >
+                View Plans
+              </Link>
             </div>
           )}
 
@@ -469,11 +471,10 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                     return (
                       <span
                         key={interest}
-                        className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${
-                          isShared
-                            ? "bg-[#D6EEF8] text-[#1C2134]"
-                            : "bg-[#F6F6F3] text-[#505A78]"
-                        }`}
+                        className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${isShared
+                          ? "bg-[#D6EEF8] text-[#1C2134]"
+                          : "bg-[#F6F6F3] text-[#505A78]"
+                          }`}
                       >
                         {interest}
                       </span>

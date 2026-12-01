@@ -31,7 +31,7 @@ const DESKTOP_NAV = [
   { href: "/chats", label: "Chat", icon: MessageCircle },
   { href: "/home?tab=companions", label: "Companions", icon: Users },
   { href: "/home?tab=planner", label: "AI Date Planner", icon: CalendarHeart },
-  { href: "/home?tab=billing", label: "Plans", icon: CreditCard },
+  { href: "/plans", label: "Plans", icon: CreditCard },
   { href: "/profile/settings", label: "Privacy Shield", icon: Lock },
   { href: "/profile", label: "Profile", icon: User },
 ] as const;

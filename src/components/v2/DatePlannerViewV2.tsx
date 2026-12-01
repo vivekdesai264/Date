@@ -1,20 +1,19 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, CreditCard } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
+import { getTierLimits } from "@/config/plans";
 import {
   readDatePlansV2,
   writeDatePlanV2,
   type DatePlanRecordV2,
 } from "@/lib/v2/date2V2State";
-import {
-  consumeDatePlanCredit,
-  readCachedSubscription,
-} from "@/services/billing";
+import { consumeDatePlanCredit } from "@/services/billing";
 import { chatService, type ChatConversation } from "@/services/chat/chatService";
 
 type PlannerStep = "builder" | "preview" | "refine" | "confirmed" | "rain-check";
@@ -81,8 +80,12 @@ export function DatePlannerViewV2() {
   const [rainCheckNote, setRainCheckNote] = useState("");
 
   const [plan, setPlan] = useState<DatePlanRecordV2 | null>(null);
-  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
-  const [datePlanCredits, setDatePlanCredits] = useState(0);
+  const { tierId, datePlanCredits: syncedCredits, summaryLabel } =
+    useBillingStatus();
+  const [creditsUsedOverride, setCreditsUsedOverride] = useState<number | null>(
+    null
+  );
+  const datePlanCredits = creditsUsedOverride ?? syncedCredits;
   const [existingPlanCount, setExistingPlanCount] = useState(0);
   const [quotaError, setQuotaError] = useState<string | null>(null);
 
@@ -110,12 +113,6 @@ export function DatePlannerViewV2() {
       setVibe(saved.vibe);
       setDateTimeLabel(saved.dateTimeLabel);
     }
-
-    const sub = readCachedSubscription();
-    setTierId(
-      sub.status === "active" || sub.status === "past_due" ? sub.tierId : "free"
-    );
-    setDatePlanCredits(sub.datePlanCredits);
 
     return () => controller.abort();
   }, [requestedConvId]);
@@ -203,14 +200,14 @@ export function DatePlannerViewV2() {
   };
 
   const handleGeneratePlan = () => {
-    const weeklyLimit = getTierConfig(tierId).limits.weeklyAiDatePlans;
+    const weeklyLimit = getTierLimits(tierId).weeklyAiDatePlans;
     if (weeklyLimit !== -1 && existingPlanCount >= weeklyLimit) {
       if (datePlanCredits > 0) {
         const updatedSub = consumeDatePlanCredit();
-        setDatePlanCredits(updatedSub.datePlanCredits);
+        setCreditsUsedOverride(updatedSub.datePlanCredits);
       } else {
         setQuotaError(
-          `Free tier includes ${weeklyLimit} AI Date Plan/week. Upgrade to Plus (₹50/mo) or purchase a ₹29/₹49 Single Date Plan pass via Account → Subscription & Billing.`
+          "AI Date Planner unlocks with Plus (₹50/mo), Premium (₹100/mo), or a ₹29/₹49 Single Date Plan pass."
         );
         return;
       }
@@ -806,11 +803,25 @@ export function DatePlannerViewV2() {
           {quotaError && (
             <div
               role="alert"
-              className="rounded-[16px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]"
+              className="flex flex-wrap items-center justify-between gap-2.5 rounded-[16px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]"
             >
-              {quotaError}
+              <span>{quotaError}</span>
+              <Link
+                href="/plans"
+                className="inline-flex min-h-[36px] items-center rounded-[10px] bg-[#1C2134] px-3 text-xs font-semibold text-white hover:bg-[#2A304A]"
+              >
+                View Plans
+              </Link>
             </div>
           )}
+
+          <Link
+            href="/plans"
+            className="flex items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8] px-4 py-3 text-xs font-semibold text-[#1C2134] hover:bg-[#D6EEF8]"
+          >
+            <span>Subscription &amp; Billing · {summaryLabel}</span>
+            <CreditCard className="h-4 w-4 text-[#4F39CE]" />
+          </Link>
 
           <div className="pt-2">
             <button

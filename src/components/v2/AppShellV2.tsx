@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
   Compass,
+  CreditCard,
   Gamepad2,
   Heart,
   Home,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
+import { SubscriptionLinkPill } from "@/components/v2/SubscriptionLinkPill";
 import { readDiscoveryPausedV2 } from "@/lib/v2/date2V2State";
 
 export type PrimaryNavKey = "home" | "explore" | "likes" | "chats" | "profile";
@@ -51,6 +53,7 @@ const SECONDARY_SHORTCUTS = [
   { label: "Icebreakers", href: "/icebreakers", icon: Gamepad2 },
   { label: "Video Call", href: "/video-call", icon: Video },
   { label: "Privacy", href: "/privacy", icon: ShieldCheck },
+  { label: "Subscription & Billing", href: "/plans", icon: CreditCard },
 ] as const;
 
 function resolveActiveNav(
@@ -69,11 +72,7 @@ function resolveActiveNav(
   ) {
     return "chats";
   }
-  if (
-    pathname.startsWith("/profile") ||
-    pathname.startsWith("/privacy") ||
-    pathname.startsWith("/plans")
-  ) {
+  if (pathname.startsWith("/profile") || pathname.startsWith("/privacy")) {
     return "profile";
   }
   return "home";
@@ -319,6 +318,11 @@ export function AppShellV2({
 
               <div className="flex items-center gap-2.5">
                 {rightSlot}
+                {!pathname.startsWith("/plans") && (
+                  <SubscriptionLinkPill
+                    variant={darkSurface ? "dark" : "compact"}
+                  />
+                )}
                 <div className="lg:hidden">
                   <ProfileAccountMenu theme="date2" />
                 </div>

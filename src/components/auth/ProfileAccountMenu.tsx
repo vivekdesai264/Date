@@ -177,18 +177,6 @@ export function ProfileAccountMenu({
 
             <div className="py-1">
               <Link
-                href="/plans"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
-                }`}
-              >
-                Subscription &amp; Billing
-              </Link>
-              <Link
                 href="/privacy"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}

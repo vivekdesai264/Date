@@ -1,4 +1,4 @@
-export type SubscriptionTierId = "free" | "plus" | "premium";
+export type SubscriptionTierId = "plus" | "premium";
 export type DatePlanPackId = "date_plan_29" | "date_plan_49";
 export type CheckoutTargetId = SubscriptionTierId | DatePlanPackId;
 
@@ -35,32 +35,21 @@ export interface DatePlanPackConfig {
 }
 
 /**
- * Single editable source of truth for DaTe² subscription tiers and pay-per-plan
- * date itinerary purchases.
+ * Gated defaults applied when no paid plan is selected in UI preview state.
+ */
+export const DEFAULT_NO_PLAN_LIMITS: SubscriptionTierLimits = {
+  canSeeAllLikes: false,
+  dailyUndoPasses: 0,
+  weeklyAiDatePlans: 0,
+  incognitoAccess: false,
+  customChatThemes: false,
+};
+
+/**
+ * Single editable source of truth for DaTe² paid subscription tiers and
+ * pay-per-plan date itinerary passes.
  */
 export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
-  {
-    id: "free",
-    name: "Free",
-    priceInr: 0,
-    priceLabel: "₹0",
-    cadence: "Always free",
-    autopay: false,
-    description: "Core verified matching, chats, and icebreakers.",
-    features: [
-      "Verified discovery & mutual matches",
-      "Standard chats, Vanish Mode & mini-games",
-      "1 Undo Pass per day",
-      "1 AI Date Plan per week",
-    ],
-    limits: {
-      canSeeAllLikes: false,
-      dailyUndoPasses: 1,
-      weeklyAiDatePlans: 1,
-      incognitoAccess: false,
-      customChatThemes: false,
-    },
-  },
   {
     id: "plus",
     name: "Plus",
@@ -132,6 +121,13 @@ export function getTierConfig(tierId: SubscriptionTierId): SubscriptionTierConfi
   return (
     SUBSCRIPTION_TIERS.find((t) => t.id === tierId) ?? SUBSCRIPTION_TIERS[0]
   );
+}
+
+export function getTierLimits(
+  tierId: SubscriptionTierId | null | undefined
+): SubscriptionTierLimits {
+  if (!tierId) return DEFAULT_NO_PLAN_LIMITS;
+  return getTierConfig(tierId).limits;
 }
 
 export function getDatePlanPackConfig(
