@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { WelcomeScreen } from "@/components/auth/WelcomeScreen";
+import { HeroMeadowLanding } from "@/components/auth/HeroMeadowLanding";
 
 export const metadata: Metadata = {
-  title: "Welcome",
+  title: "DaTe² — Talk to real souls!",
   description:
-    "Meet someone who gets you. Real connections, memorable dates, and safe companionship on Date².",
+    "Talk to real souls! Verified profiles, AI Date Planner, Voice Bios, and Vanish Chat on Date².",
 };
 
 export default function WelcomePage() {
-  return <WelcomeScreen />;
+  return <HeroMeadowLanding />;
 }

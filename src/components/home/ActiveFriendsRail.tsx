@@ -147,11 +147,10 @@ export function ActiveFriendsRail({
       </div>
 
       <div
-        className={`flex items-center gap-3.5 overflow-x-auto rounded-[20px] border px-4 py-3 ${
-          isDark
-            ? "border-[#2A304A] bg-[#16182A]"
-            : "border-[#B8DDF0] bg-[#E8F4F8]/70"
-        }`}
+        className={`flex items-center gap-3.5 overflow-x-auto rounded-[20px] border px-4 py-3 ${isDark
+          ? "border-[#2A304A] bg-[#16182A]"
+          : "border-[#B8DDF0] bg-[#E8F4F8]/70"
+          }`}
       >
         {/* Your Story Ring */}
         <div className="flex shrink-0 flex-col items-center gap-1 text-center">
@@ -210,9 +209,8 @@ export function ActiveFriendsRail({
               className="group flex shrink-0 flex-col items-center gap-1 text-center focus:outline-none"
             >
               <span
-                className={`relative inline-flex rounded-full p-[2px] ring-2 ${
-                  idx === 0 ? "ring-[#EE78A4]" : "ring-[#2ED8C8]"
-                }`}
+                className={`relative inline-flex rounded-full p-[2px] ring-2 ${idx === 0 ? "ring-[#EE78A4]" : "ring-[#2ED8C8]"
+                  }`}
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -226,25 +224,22 @@ export function ActiveFriendsRail({
                   </span>
                 ) : (
                   <span
-                    className={`absolute bottom-0 right-0 h-3 w-3 rounded-full ring-2 ${
-                      isDark ? "ring-[#16182A]" : "ring-[#E8F4F8]"
-                    } ${statusBadgeColor(friend.status)}`}
+                    className={`absolute bottom-0 right-0 h-3 w-3 rounded-full ring-2 ${isDark ? "ring-[#16182A]" : "ring-[#E8F4F8]"
+                      } ${statusBadgeColor(friend.status)}`}
                   />
                 )}
               </span>
               <span
-                className={`max-w-[60px] truncate text-[11px] font-semibold ${
-                  isDark ? "text-white" : "text-[#1C2134]"
-                }`}
+                className={`max-w-[60px] truncate text-[11px] font-semibold ${isDark ? "text-white" : "text-[#1C2134]"
+                  }`}
               >
                 {friend.name}
               </span>
               <span
-                className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium ${
-                  isDark
-                    ? "bg-[#22283F] text-[#7DE8E8]"
-                    : "bg-white text-[#1C2134]"
-                }`}
+                className={`rounded-full px-1.5 py-0.5 text-[9px] font-medium ${isDark
+                  ? "bg-[#22283F] text-[#7DE8E8]"
+                  : "bg-white text-[#1C2134]"
+                  }`}
               >
                 {friend.status}
               </span>
@@ -255,11 +250,10 @@ export function ActiveFriendsRail({
 
       {waveFeedback && (
         <div
-          className={`mt-2 rounded-xl border px-3 py-2 text-xs font-semibold ${
-            isDark
-              ? "border-[#2ED8C8]/40 bg-[#16182A] text-[#7DE8E8]"
-              : "border-[#B8DDF0] bg-[#E5FAFA] text-[#063838]"
-          }`}
+          className={`mt-2 rounded-xl border px-3 py-2 text-xs font-semibold ${isDark
+            ? "border-[#2ED8C8]/40 bg-[#16182A] text-[#7DE8E8]"
+            : "border-[#B8DDF0] bg-[#E5FAFA] text-[#063838]"
+            }`}
         >
           {waveFeedback}
         </div>
@@ -426,11 +420,10 @@ export function ActiveFriendsRail({
           className="fixed inset-0 z-50 flex items-end justify-center bg-[#0E1018]/55 p-4 backdrop-blur-sm sm:items-center"
         >
           <div
-            className={`w-full max-w-sm rounded-3xl border p-5 shadow-2xl ${
-              isDark
-                ? "border-[#2A304A] bg-[#16182A] text-white"
-                : "border-[#B8DDF0] bg-white text-[#1C2134]"
-            }`}
+            className={`w-full max-w-sm rounded-3xl border p-5 shadow-2xl ${isDark
+              ? "border-[#2A304A] bg-[#16182A] text-white"
+              : "border-[#B8DDF0] bg-white text-[#1C2134]"
+              }`}
           >
             <div className="flex items-center justify-between gap-3 pb-4">
               <div className="flex items-center gap-3">
@@ -443,9 +436,8 @@ export function ActiveFriendsRail({
                 <div>
                   <h3 className="text-base font-bold">{selectedFriend.name}</h3>
                   <p
-                    className={`text-xs ${
-                      isDark ? "text-[#7DE8E8]" : "text-[#102A38]"
-                    }`}
+                    className={`text-xs ${isDark ? "text-[#7DE8E8]" : "text-[#102A38]"
+                      }`}
                   >
                     {selectedFriend.status}
                   </p>
@@ -456,9 +448,8 @@ export function ActiveFriendsRail({
                 type="button"
                 onClick={() => setSelectedFriend(null)}
                 aria-label="Close quick action sheet"
-                className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${
-                  isDark ? "hover:bg-[#22283F]" : "hover:bg-[#F2F9FC]"
-                }`}
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-full ${isDark ? "hover:bg-[#22283F]" : "hover:bg-[#F2F9FC]"
+                  }`}
               >
                 <X className="h-4 w-4" />
               </button>
@@ -471,11 +462,10 @@ export function ActiveFriendsRail({
                   setWaveFeedback(`Sent a friendly wave to ${selectedFriend.name}!`);
                   setSelectedFriend(null);
                 }}
-                className={`flex min-h-[44px] w-full items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-colors ${
-                  isDark
-                    ? "border-[#2A304A] bg-[#22283F] text-white hover:border-[#2ED8C8]"
-                    : "border-[#B8DDF0] bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
-                }`}
+                className={`flex min-h-[44px] w-full items-center gap-3 rounded-2xl border px-4 py-2.5 text-sm font-semibold transition-colors ${isDark
+                  ? "border-[#2A304A] bg-[#22283F] text-white hover:border-[#2ED8C8]"
+                  : "border-[#B8DDF0] bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                  }`}
               >
                 <Hand className="h-4 w-4 text-[#2ED8C8]" />
                 <span>Send Wave 👋</span>
