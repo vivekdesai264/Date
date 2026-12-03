@@ -432,7 +432,9 @@ export const mockChatService: ChatService = {
           conversation.lastMessage =
             type === "date_plan" && datePlan
               ? `Shared date plan: ${datePlan.planTitle}`
-              : content;
+              : type === "voice"
+                ? `Voice message (${voiceDurationSec ?? 1}s)`
+                : content;
           conversation.lastMessageAt = now;
         }
         persistConversationStore();
@@ -481,7 +483,9 @@ export const mockChatService: ChatService = {
               ? "Got your temporary Vanish message! (Simulated reply)"
               : type === "date_plan"
                 ? "That itinerary looks awesome — let's do it! (Simulated reply)"
-                : "Thanks for messaging! (Simulated reply in local test mode)",
+                : type === "voice"
+                  ? "Loved hearing your voice note! (Simulated reply)"
+                  : "Thanks for messaging! (Simulated reply in local test mode)",
             type: "text",
             isEphemeral: Boolean(isEphemeral),
             createdAt: replyTime,

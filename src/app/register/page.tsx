@@ -12,14 +12,14 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Create Your Account"
-      subtitle="Begin your verified, affirming journey on Date²."
+      subtitle="Begin your verified, affirming journey on date²."
       backHref="/welcome"
       footer={
         <p>
           Already have an account?{" "}
           <Link
             href="/login"
-            className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+            className="font-bold text-[var(--blue)] transition-colors hover:underline"
           >
             Log In
           </Link>

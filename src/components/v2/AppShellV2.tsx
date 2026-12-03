@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
   Compass,
+  CreditCard,
   Gamepad2,
   Heart,
   Home,
@@ -17,6 +18,7 @@ import {
 } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
+import { SubscriptionLinkPill } from "@/components/v2/SubscriptionFlowSelector";
 import { readDiscoveryPausedV2 } from "@/lib/v2/date2V2State";
 
 export type PrimaryNavKey = "home" | "explore" | "likes" | "chats" | "profile";
@@ -51,6 +53,7 @@ const SECONDARY_SHORTCUTS = [
   { label: "Icebreakers", href: "/icebreakers", icon: Gamepad2 },
   { label: "Video Call", href: "/video-call", icon: Video },
   { label: "Privacy", href: "/privacy", icon: ShieldCheck },
+  { label: "Subscription & Billing", href: "/plans", icon: CreditCard },
 ] as const;
 
 function resolveActiveNav(
@@ -71,8 +74,7 @@ function resolveActiveNav(
   }
   if (
     pathname.startsWith("/profile") ||
-    pathname.startsWith("/privacy") ||
-    pathname.startsWith("/plans")
+    pathname.startsWith("/privacy")
   ) {
     return "profile";
   }
@@ -133,24 +135,13 @@ export function AppShellV2({
           }`}
         >
           <div className="space-y-4">
-            <div className="flex items-center justify-between px-2">
+            <div className="flex items-center px-2">
               <Link
                 href="/home"
                 className="inline-flex min-h-[48px] items-center rounded-[12px] px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
               >
                 <Date2Logo height={24} inverted={darkSurface} />
               </Link>
-              <span
-                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                  discoveryPaused
-                    ? "bg-[var(--magenta)] text-[var(--white)]"
-                    : darkSurface
-                      ? "bg-[var(--ink-hover)] text-[var(--lime)]"
-                      : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
-                }`}
-              >
-                {discoveryPaused ? "Paused" : "Active"}
-              </span>
             </div>
 
             <nav className="space-y-1">
@@ -311,6 +302,11 @@ export function AppShellV2({
 
               <div className="flex items-center gap-2.5">
                 {rightSlot}
+                {!pathname.startsWith("/plans") && (
+                  <SubscriptionLinkPill
+                    variant={darkSurface ? "dark" : "compact"}
+                  />
+                )}
                 <div className="lg:hidden">
                   <ProfileAccountMenu theme="date2" isDark={darkSurface} />
                 </div>

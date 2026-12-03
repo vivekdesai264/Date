@@ -210,10 +210,10 @@ export function RegisterForm() {
 
     if (availability.status === "checking") {
       return (
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-date2-slate">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted)]">
           <span
             aria-hidden="true"
-            className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-date2-indigo border-t-transparent"
+            className="h-2.5 w-2.5 animate-spin rounded-full border-2 border-[var(--blue)] border-t-transparent"
           />
           Checking availability...
         </span>
@@ -222,7 +222,7 @@ export function RegisterForm() {
 
     if (availability.status === "available") {
       return (
-        <span className="rounded-full bg-date2-lavenderMist px-2.5 py-0.5 text-xs font-bold text-date2-deepIndigo">
+        <span className="rounded-full bg-[var(--lime-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink)]">
           ✓ Username available
         </span>
       );
@@ -230,7 +230,7 @@ export function RegisterForm() {
 
     if (availability.status === "taken") {
       return (
-        <span className="text-xs font-bold text-rose-600">Already taken</span>
+        <span className="text-xs font-bold text-[var(--danger)]">Already taken</span>
       );
     }
 
@@ -239,7 +239,7 @@ export function RegisterForm() {
         <button
           type="button"
           onClick={() => void runAvailabilityCheck(username)}
-          className="text-xs font-bold text-date2-deepIndigo underline hover:text-date2-violet"
+          className="text-xs font-bold text-[var(--blue)] underline hover:opacity-80"
         >
           Retry
         </button>
@@ -311,15 +311,15 @@ export function RegisterForm() {
           }
           className={`date2-input-base ${
             usernameErrorText
-              ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+              ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
               : availability.status === "available"
-                ? "border-date2-indigo"
+                ? "border-[var(--ink)]"
                 : ""
           }`}
         />
 
         {showNormalizedPreview && !usernameErrorText && (
-          <p className="pt-1 text-xs font-bold text-date2-deepIndigo">
+          <p className="pt-1 text-xs font-bold text-[var(--blue)]">
             Normalized: @{normalized}
           </p>
         )}
@@ -327,7 +327,7 @@ export function RegisterForm() {
 
       <FormField
         id="register-email"
-        label="Email Address"
+        label="Email"
         required
         error={errors.email}
       >
@@ -359,7 +359,7 @@ export function RegisterForm() {
           }
           className={`date2-input-base ${
             errors.email
-              ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+              ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
               : ""
           }`}
         />
@@ -442,7 +442,7 @@ export function RegisterForm() {
 
       {/* Terms Acceptance Checkbox matching Flutter */}
       <div className="space-y-1 pt-1">
-        <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-date2-border bg-date2-canvas px-3.5 py-3 text-xs leading-relaxed text-date2-charcoal">
+        <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-3 text-xs leading-relaxed text-[var(--ink)]">
           <input
             type="checkbox"
             checked={acceptedTerms}
@@ -454,12 +454,12 @@ export function RegisterForm() {
                 setErrors((prev) => ({ ...prev, terms: null }));
               }
             }}
-            className="mt-0.5 h-4 w-4 rounded border-date2-softBorder text-date2-midnight focus:ring-date2-violet"
+            className="mt-0.5 h-4 w-4 rounded border-[var(--line)] accent-[var(--ink)] focus:ring-[var(--blue)]"
           />
           <span>I accept the Terms of Service &amp; Affirming Guidelines.</span>
         </label>
         {errors.terms && (
-          <p role="alert" className="text-xs font-bold text-rose-600">
+          <p role="alert" className="text-xs font-bold text-[var(--danger)]">
             {errors.terms}
           </p>
         )}

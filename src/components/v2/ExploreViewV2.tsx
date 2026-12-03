@@ -15,7 +15,11 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
+import {
+  SubscriptionLinkPill,
+  useBillingSync,
+} from "@/components/v2/SubscriptionFlowSelector";
+import { getEffectiveLimits, getTierConfig } from "@/config/plans";
 import {
   readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
@@ -24,7 +28,6 @@ import {
   writeLastPassedCandidateV2,
   type DiscoveryPreferencesV2,
 } from "@/lib/v2/date2V2State";
-import { readCachedSubscription } from "@/services/billing";
 import {
   matchService,
   type CandidateProfile,
@@ -46,7 +49,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
   const [paused, setPaused] = useState(false);
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
   const [showUndoScreen, setShowUndoScreen] = useState(false);
-  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
+  const { tierId } = useBillingSync();
   const [undoCountToday, setUndoCountToday] = useState(0);
   const [undoLimitMessage, setUndoLimitMessage] = useState<string | null>(null);
   const [matchedResult, setMatchedResult] = useState<{
@@ -61,12 +64,6 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
       setPrefs(currentPrefs);
       setPaused(readDiscoveryPausedV2());
       setLastPassed(readLastPassedCandidateV2());
-      const sub = readCachedSubscription();
-      setTierId(
-        sub.status === "active" || sub.status === "past_due"
-          ? sub.tierId
-          : "free"
-      );
       if (typeof window !== "undefined") {
         const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
         const count = Number(window.localStorage.getItem(key) ?? "0");
@@ -124,10 +121,11 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
 
   const handleUndoPass = () => {
     if (!lastPassed) return;
-    const dailyLimit = getTierConfig(tierId).limits.dailyUndoPasses;
+    const dailyLimit = getEffectiveLimits(tierId).dailyUndoPasses;
     if (dailyLimit !== -1 && undoCountToday >= dailyLimit) {
+      const planLabel = tierId ? getTierConfig(tierId).name : "your current";
       setUndoLimitMessage(
-        `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${getTierConfig(tierId).name}). Upgrade via Account → Subscription & Billing for more.`
+        `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${planLabel} plan). Select Plus (₹50/mo) or Premium (₹100/mo) via Subscription & Billing for more.`
       );
       return;
     }
@@ -257,8 +255,9 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           </div>
 
           {undoLimitMessage && (
-            <div className="rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
-              {undoLimitMessage}
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
+              <span>{undoLimitMessage}</span>
+              <SubscriptionLinkPill variant="light" />
             </div>
           )}
 

@@ -1,4 +1,4 @@
-export type SubscriptionTierId = "free" | "plus" | "premium";
+export type SubscriptionTierId = "plus" | "premium";
 export type DatePlanPackId = "date_plan_29" | "date_plan_49";
 export type CheckoutTargetId = SubscriptionTierId | DatePlanPackId;
 
@@ -35,32 +35,20 @@ export interface DatePlanPackConfig {
 }
 
 /**
- * Single editable source of truth for DaTe² subscription tiers and pay-per-plan
- * date itinerary purchases.
+ * Baseline feature limits when no paid subscription tier is selected yet.
+ */
+export const DEFAULT_UNSUBSCRIBED_LIMITS: SubscriptionTierLimits = {
+  canSeeAllLikes: false,
+  dailyUndoPasses: 1,
+  weeklyAiDatePlans: 1,
+  incognitoAccess: false,
+  customChatThemes: false,
+};
+
+/**
+ * Paid-only Date² subscription tiers and pay-per-plan date itinerary passes.
  */
 export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
-  {
-    id: "free",
-    name: "Free",
-    priceInr: 0,
-    priceLabel: "₹0",
-    cadence: "Always free",
-    autopay: false,
-    description: "Core verified matching, chats, and icebreakers.",
-    features: [
-      "Verified discovery & mutual matches",
-      "Standard chats, Vanish Mode & mini-games",
-      "1 Undo Pass per day",
-      "1 AI Date Plan per week",
-    ],
-    limits: {
-      canSeeAllLikes: false,
-      dailyUndoPasses: 1,
-      weeklyAiDatePlans: 1,
-      incognitoAccess: false,
-      customChatThemes: false,
-    },
-  },
   {
     id: "plus",
     name: "Plus",
@@ -69,7 +57,7 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
     cadence: "/ month · UPI AutoPay",
     autopay: true,
     badge: "Popular",
-    description: "Unlock Likes visibility and unlimited AI Date Plans.",
+    description: "Unlock Likes visibility, more undo passes, and unlimited AI Date Plans.",
     features: [
       "See everyone who liked your profile",
       "Unlimited AI Date Planner itineraries",
@@ -92,7 +80,7 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
     cadence: "/ month · UPI AutoPay",
     autopay: true,
     badge: "Best Value",
-    description: "Full privacy controls, unlimited passes, and boosts.",
+    description: "Full privacy shields, unlimited passes, boosts, and custom chat themes.",
     features: [
       "Everything in Plus",
       "Unlimited Undo Passes + Incognito Shield",
@@ -128,10 +116,20 @@ export const PAY_PER_PLAN_OPTIONS: readonly DatePlanPackConfig[] = [
   },
 ] as const;
 
-export function getTierConfig(tierId: SubscriptionTierId): SubscriptionTierConfig {
+export function getTierConfig(
+  tierId?: SubscriptionTierId | null
+): SubscriptionTierConfig {
+  if (!tierId) return SUBSCRIPTION_TIERS[0];
   return (
     SUBSCRIPTION_TIERS.find((t) => t.id === tierId) ?? SUBSCRIPTION_TIERS[0]
   );
+}
+
+export function getEffectiveLimits(
+  tierId?: SubscriptionTierId | null
+): SubscriptionTierLimits {
+  if (!tierId) return DEFAULT_UNSUBSCRIBED_LIMITS;
+  return getTierConfig(tierId).limits;
 }
 
 export function getDatePlanPackConfig(

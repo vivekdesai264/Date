@@ -14,6 +14,7 @@
     --ink: #111111;
     --ink-hover: #242424;
     --white: #FFFFFF;
+    --warm-canvas: #FAF8F4;
     --sage: #F1F1E8;
     --line: #E4E4DB;
     --muted: #6B6B66;
@@ -128,7 +129,7 @@
   }
 
   .date2-auth-backdrop {
-    background-color: var(--white);
+    background-color: var(--warm-canvas);
   }
 
   .v2-control {

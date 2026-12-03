@@ -45,7 +45,7 @@ export function PasswordInput({
         aria-describedby={describedBy}
         className={`date2-input-base min-h-[48px] pr-12 ${
           hasError
-            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+            ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
             : ""
         }`}
       />
@@ -56,7 +56,7 @@ export function PasswordInput({
         disabled={disabled}
         aria-label={visible ? "Hide password" : "Show password"}
         aria-pressed={visible}
-        className="absolute inset-y-0 right-0 flex min-w-[48px] items-center justify-center rounded-r-[14px] px-3 text-date2-muted transition-colors hover:text-date2-deepIndigo focus:outline-none focus-visible:ring-2 focus-visible:ring-date2-violet disabled:pointer-events-none disabled:opacity-50"
+        className="absolute inset-y-0 right-0 flex min-w-[48px] items-center justify-center rounded-r-[12px] px-3 text-[var(--muted)] transition-colors hover:text-[var(--blue)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] disabled:pointer-events-none disabled:opacity-50"
       >
         {visible ? (
           <svg

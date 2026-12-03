@@ -26,11 +26,11 @@ export function FormField({
       <div className="flex items-center justify-between gap-2">
         <label
           htmlFor={id}
-          className="block text-[11px] font-bold uppercase tracking-[0.11em] text-date2-charcoal"
+          className="block text-[11px] font-bold uppercase tracking-[0.11em] text-[var(--ink)]"
         >
           {label}
           {required && (
-            <span aria-hidden="true" className="ml-0.5 text-rose-600">
+            <span aria-hidden="true" className="ml-0.5 text-[var(--danger)]">
               *
             </span>
           )}
@@ -44,7 +44,7 @@ export function FormField({
         <p
           id={`${id}-error`}
           role="alert"
-          className="flex items-start gap-1.5 text-xs font-bold text-rose-600"
+          className="flex items-start gap-1.5 text-xs font-bold text-[var(--danger)]"
         >
           <svg
             aria-hidden="true"
@@ -61,7 +61,7 @@ export function FormField({
           <span>{error}</span>
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="text-xs text-date2-muted">
+        <p id={`${id}-hint`} className="text-xs text-[var(--muted)]">
           {hint}
         </p>
       ) : null}

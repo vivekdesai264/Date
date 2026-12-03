@@ -1,7 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
+import { Date2InfoModal, type InfoModalKey } from "./Date2InfoModal";
 import { Date2Logo } from "./Date2Logo";
 
 interface AuthLayoutProps {
@@ -9,7 +10,7 @@ interface AuthLayoutProps {
   subtitle: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  /** Optional back destination matching mobile AppBar back button. */
+  /** Optional back destination matching AppBar back button. */
   backHref?: string;
 }
 
@@ -20,143 +21,216 @@ export function AuthLayout({
   footer,
   backHref = "/welcome",
 }: AuthLayoutProps) {
-  return (
-    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden px-6 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] font-helvetica text-date2-ink sm:py-8 lg:px-10">
-      {/* Top Bar */}
-      <header className="flex w-full items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          {backHref && (
-            <Link
-              href={backHref}
-              aria-label="Go back"
-              className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-date2-border bg-date2-white text-date2-charcoal shadow-sm transition-colors hover:bg-date2-lavenderMist hover:text-date2-midnight focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
-            >
-              <svg
-                aria-hidden="true"
-                viewBox="0 0 24 24"
-                fill="none"
-                className="h-5 w-5"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M15 18l-6-6 6-6" />
-              </svg>
-            </Link>
-          )}
+  const [activeModal, setActiveModal] = useState<InfoModalKey>(null);
 
-          <Link
-            href="/welcome"
-            className="inline-flex min-h-[48px] items-center gap-3 rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+  return (
+    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-[max(2rem,env(safe-area-inset-bottom))] font-helvetica text-[var(--ink)]">
+      {/* Top Header */}
+      <header className="w-full border-b border-[var(--line)] bg-[var(--warm-canvas)] px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-8 sm:py-4 lg:px-12">
+        <div className="flex w-full items-center justify-between gap-4">
+          {/* Far Left: Back button + date² logo + ample space + blue tagline */}
+          <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
+            {backHref && (
+              <Link
+                href={backHref}
+                aria-label="Go back"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] sm:h-11 sm:w-11"
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-5 w-5"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M15 18l-6-6 6-6" />
+                </svg>
+              </Link>
+            )}
+
+            <div className="flex min-w-0 items-center gap-4 sm:gap-8 lg:gap-12">
+              <Link
+                href="/welcome"
+                className="inline-flex min-h-[40px] shrink-0 items-center rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+              >
+                <Date2Logo height={26} />
+              </Link>
+
+              <span className="hidden truncate font-sans text-[11px] font-bold uppercase tracking-[0.09em] text-[var(--blue)] md:inline sm:text-xs">
+                DATE SMART • CONNECT MEANINGFULLY
+              </span>
+            </div>
+          </div>
+
+          {/* Far Right: About, Features, Help + rounded outlined Login button */}
+          <nav
+            aria-label="Top navigation"
+            className="flex shrink-0 items-center gap-3 font-sans text-xs font-medium text-[var(--muted)] sm:gap-6 sm:text-sm lg:gap-8"
           >
-            <Date2Logo height={24} showContainer={false} />
-            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-date2-deepIndigo sm:text-xs">
-              Date Smart • Connect Meaningfully
-            </span>
-          </Link>
+            <button
+              type="button"
+              onClick={() => setActiveModal("about")}
+              className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-lg px-1 text-[var(--muted)] transition-colors hover:text-[var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+            >
+              About
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveModal("features")}
+              className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-lg px-1 text-[var(--muted)] transition-colors hover:text-[var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+            >
+              Features
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveModal("help")}
+              className="min-h-[40px] cursor-pointer whitespace-nowrap rounded-lg px-1 text-[var(--muted)] transition-colors hover:text-[var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+            >
+              Help
+            </button>
+            <Link
+              href="/login"
+              className="inline-flex min-h-[38px] items-center justify-center whitespace-nowrap rounded-full border border-[var(--muted)] bg-transparent px-4 py-1.5 font-sans text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--white)] hover:text-[var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] sm:px-5 sm:text-sm"
+            >
+              Login
+            </Link>
+          </nav>
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto my-6 flex w-full max-w-5xl flex-1 min-w-0 items-center justify-center sm:my-8">
-        <div className="grid w-full min-w-0 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-          {/* Brand Panel (Left column on desktop, stacks cleanly below on mobile/tablet) */}
-          <aside className="order-2 flex min-w-0 flex-col lg:order-1 lg:col-span-5">
-            <div className="overflow-hidden rounded-[24px] border border-date2-border bg-date2-white p-8 shadow-indigoCard">
-              <div className="rounded-2xl bg-date2-midnight p-6 text-date2-white shadow-indigoSoft">
-                <Date2Logo height={34} inverted className="mb-4" />
-                <p className="text-xs font-bold uppercase tracking-[0.12em] text-date2-lightPeriwinkle">
-                  Authentic Dating &amp; Verified Companionship
-                </p>
-                <h2 className="mt-2 font-helvetica text-[26px] font-bold leading-tight tracking-tight text-date2-white">
-                  Meet someone who gets you.
-                </h2>
-                <p className="mt-2.5 text-sm leading-relaxed text-date2-paleLavender">
-                  Real connections. Memorable dates. Safe companionship. All on
-                  your terms.
-                </p>
-                <div className="mt-4 overflow-hidden rounded-xl border border-white/15">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=800&q=80"
-                    alt="Happy couple enjoying a meaningful date together"
-                    className="h-44 w-full object-cover"
-                  />
+      {/* Main Responsive Two-Column Workspace */}
+      <main className="mx-auto my-6 flex w-full max-w-6xl flex-1 min-w-0 items-center justify-center px-5 sm:my-8 sm:px-8 lg:px-12">
+        <div className="grid w-full min-w-0 items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Left Column: Sunlit Meadow Visual Card + Two White Feature Cards */}
+          <aside className="order-2 flex min-w-0 flex-col gap-3.5 lg:order-1 lg:col-span-5">
+            {/* Rounded Vertical Visual Meadow Card */}
+            <div className="relative overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--sage)] shadow-sm aspect-[4/4.35] min-h-[360px] sm:min-h-[410px]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/auth-meadow-showcase.jpg"
+                alt="Couple running together across a sunlit green meadow"
+                className="absolute inset-0 h-full w-full select-none object-cover object-[center_58%]"
+              />
+
+              {/* Subtle sky contrast veil at very top edge while keeping meadow vivid */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/20 via-transparent to-transparent"
+              />
+
+              {/* Overlaid Logo + Sticker Grid in Upper Sky */}
+              <div className="relative z-10 flex flex-col items-center px-5 pt-6 text-center sm:pt-7">
+                <Date2Logo height={48} className="mb-2.5 drop-shadow-sm" />
+
+                <div
+                  aria-label="Talk to real souls!"
+                  className="inline-grid grid-cols-[auto_auto] gap-1.5"
+                >
+                  <span
+                    style={{ background: "var(--landing-tile-gradient)" }}
+                    className="flex items-center justify-center rounded-[10px] px-3.5 py-1 text-[19px] font-bold leading-[1.15] tracking-tight text-[var(--ink)] shadow-sm sm:px-4 sm:py-1.5 sm:text-[22px]"
+                  >
+                    Talk to
+                  </span>
+
+                  <span className="flex items-center justify-center rounded-[10px] bg-[var(--landing-tile-offwhite)] px-3.5 py-1 text-[19px] font-medium leading-[1.15] tracking-tight text-[var(--ink)] shadow-sm sm:px-4 sm:py-1.5 sm:text-[22px]">
+                    real
+                  </span>
+
+                  <span className="flex items-center justify-center rounded-[10px] bg-[var(--landing-tile-blue)] px-3.5 py-1 text-[19px] font-bold leading-[1.15] tracking-tight text-[var(--white)] shadow-sm sm:px-4 sm:py-1.5 sm:text-[22px]">
+                    souls!
+                  </span>
+
+                  <span
+                    aria-hidden="true"
+                    className="flex items-center justify-center gap-1 rounded-[10px] bg-[var(--landing-tile-pink)] px-3.5 py-1 text-[18px] leading-[1.15] shadow-sm sm:px-4 sm:py-1.5 sm:text-[21px]"
+                  >
+                    <span>💌</span>
+                    <span>🫶</span>
+                  </span>
                 </div>
               </div>
+            </div>
 
-              <div className="mt-6 space-y-3.5">
-                <div className="flex items-start gap-3 rounded-2xl border border-date2-border bg-date2-canvas p-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-date2-lavenderMist text-date2-violet">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className="h-4 w-4"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M12 21s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 11c0 5.5-7 10-7 10Z" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-date2-ink">
-                      Meaningful Connections
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-date2-slate">
-                      Discover people who appreciate who you are with authentic
-                      affirmation.
-                    </p>
-                  </div>
-                </div>
+            {/* Feature Card 1: Meaningful Connections */}
+            <div className="flex items-start gap-3.5 rounded-[18px] border border-[var(--line)] bg-[var(--white)] p-4 shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--magenta-soft)] text-[var(--magenta)]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-4 w-4"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 21s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 11c0 5.5-7 10-7 10Z" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[var(--ink)]">
+                  Meaningful Connections
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
+                  Discover people who appreciate who you are with authentic
+                  affirmation.
+                </p>
+              </div>
+            </div>
 
-                <div className="flex items-start gap-3 rounded-2xl border border-date2-border bg-date2-canvas p-3.5">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-date2-lavenderMist text-date2-deepIndigo">
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      className="h-4 w-4"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z" />
-                      <path d="m9.5 12 2 2 3.5-4" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="text-sm font-bold text-date2-ink">
-                      Verified &amp; Safer Experiences
-                    </p>
-                    <p className="mt-0.5 text-xs leading-relaxed text-date2-slate">
-                      Live biometric verification, mutual video consent, and
-                      privacy shields.
-                    </p>
-                  </div>
-                </div>
+            {/* Feature Card 2: Verified & Safer Experiences */}
+            <div className="flex items-start gap-3.5 rounded-[18px] border border-[var(--line)] bg-[var(--white)] p-4 shadow-sm">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--blue-soft)] text-[var(--blue)]">
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  className="h-4 w-4"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M12 3l7 3v5c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-3Z" />
+                  <path d="m9.5 12 2 2 3.5-4" />
+                </svg>
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-bold text-[var(--ink)]">
+                  Verified &amp; Safer Experiences
+                </p>
+                <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
+                  Live biometric verification, mutual video consent, and privacy
+                  shields.
+                </p>
               </div>
             </div>
           </aside>
 
-          {/* Primary Auth Card */}
+          {/* Right Column: Clean White Auth Card */}
           <section
             aria-labelledby="auth-page-title"
             className="order-1 mx-auto w-full max-w-lg lg:order-2 lg:col-span-7"
           >
-            <div className="rounded-[24px] border border-date2-border bg-date2-white p-6 shadow-indigoCard sm:p-8">
+            <div className="rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 shadow-sm sm:p-9">
               <h1
                 id="auth-page-title"
-                className="font-helvetica text-2xl font-bold tracking-tight text-date2-ink sm:text-[28px]"
+                className="font-helvetica text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-[28px]"
               >
                 {title}
               </h1>
-              <p className="mt-1.5 font-helvetica text-sm font-normal leading-relaxed text-date2-slate">
+              <p className="mt-1.5 font-helvetica text-sm font-normal leading-relaxed text-[var(--muted)]">
                 {subtitle}
               </p>
 
               <div className="mt-6">{children}</div>
 
               {footer && (
-                <div className="mt-6 border-t border-date2-border pt-5 text-center font-helvetica text-sm text-date2-slate">
+                <div className="mt-6 border-t border-[var(--line)] pt-5 text-center font-helvetica text-sm text-[var(--muted)]">
                   {footer}
                 </div>
               )}
@@ -164,6 +238,11 @@ export function AuthLayout({
           </section>
         </div>
       </main>
+
+      <Date2InfoModal
+        activeModal={activeModal}
+        onClose={() => setActiveModal(null)}
+      />
     </div>
   );
 }

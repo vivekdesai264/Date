@@ -6,19 +6,22 @@ import { useRouter } from "next/navigation";
 import { Check, Heart, Lock, MapPin, ShieldCheck, Sparkles, X } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
+import {
+  SubscriptionLinkPill,
+  useBillingSync,
+} from "@/components/v2/SubscriptionFlowSelector";
+import { getEffectiveLimits } from "@/config/plans";
 import {
   readIncomingLikesV2,
   writeIncomingLikesV2,
   type IncomingLikeProfileV2,
 } from "@/lib/v2/date2V2State";
-import { readCachedSubscription } from "@/services/billing";
 import { addMockConversationFromMatch } from "@/services/chat/mockChatService";
 
 export function LikesViewV2() {
   const router = useRouter();
   const [likes, setLikes] = useState<IncomingLikeProfileV2[]>([]);
-  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
+  const { tierId } = useBillingSync();
   const [matchedProfile, setMatchedProfile] = useState<{
     profile: IncomingLikeProfileV2;
     conversationId: string;
@@ -26,13 +29,9 @@ export function LikesViewV2() {
 
   useEffect(() => {
     setLikes(readIncomingLikesV2());
-    const sub = readCachedSubscription();
-    setTierId(
-      sub.status === "active" || sub.status === "past_due" ? sub.tierId : "free"
-    );
   }, []);
 
-  const canSeeAllLikes = getTierConfig(tierId).limits.canSeeAllLikes;
+  const canSeeAllLikes = getEffectiveLimits(tierId).canSeeAllLikes;
 
   const handleLikeBack = (item: IncomingLikeProfileV2) => {
     const conv = addMockConversationFromMatch({
@@ -139,15 +138,16 @@ export function LikesViewV2() {
         ) : (
           <div className="space-y-4">
             {!canSeeAllLikes && likes.length > 1 && (
-              <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-3 text-xs text-[var(--ink)]">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-3 text-xs text-[var(--ink)]">
                 <div className="flex items-center gap-2.5">
                   <Lock className="h-4 w-4 shrink-0 text-[var(--blue)]" />
                   <span>
-                    Free tier shows 1 incoming like. Upgrade to{" "}
-                    <strong>Plus (₹50/mo)</strong> via Account → Subscription &amp;
+                    Select <strong>Plus (₹50/mo)</strong> or{" "}
+                    <strong>Premium (₹100/mo)</strong> in Subscription &amp;
                     Billing to reveal all {likes.length} likes.
                   </span>
                 </div>
+                <SubscriptionLinkPill variant="light" />
               </div>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -203,8 +203,9 @@ export function LikesViewV2() {
                     </div>
 
                     {locked ? (
-                      <div className="mt-4 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-2.5 text-center text-xs font-semibold text-[var(--ink)]">
-                        Locked on Free tier · Unlock with Plus (₹50/mo)
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink)]">
+                        <span>Unlock with Plus (₹50/mo)</span>
+                        <SubscriptionLinkPill variant="compact" />
                       </div>
                     ) : (
                       <div className="mt-5 grid grid-cols-2 gap-2.5">

@@ -106,7 +106,7 @@ export function ProfileAccountMenu({
             isDark
               ? "inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--ink)] py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]"
               : theme === "date2"
-                ? "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+                ? "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] py-1 pl-1 pr-2 min-[400px]:pr-3 font-helvetica text-xs font-bold text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                 : "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] py-1 pl-1 pr-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           }`}
         >
@@ -176,18 +176,6 @@ export function ProfileAccountMenu({
             )}
 
             <div className="py-1">
-              <Link
-                href="/plans"
-                role="menuitem"
-                onClick={() => setMenuOpen(false)}
-                className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
-                  isDark
-                    ? "text-white hover:bg-[var(--ink-hover)]"
-                    : "text-[var(--ink)] hover:bg-[var(--sage)]"
-                }`}
-              >
-                Subscription &amp; Billing
-              </Link>
               <Link
                 href="/privacy"
                 role="menuitem"

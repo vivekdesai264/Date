@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
+import { SubscriptionLinkPill } from "@/components/v2/SubscriptionFlowSelector";
 
 interface OnboardingLayoutProps {
   currentStep: 1 | 2 | 3 | 4;
@@ -23,32 +24,32 @@ export function OnboardingLayout({
   children,
 }: OnboardingLayoutProps) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-[var(--white)] px-6 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[var(--ink)] sm:py-8 lg:px-10">
-      <header className="mx-auto flex w-full max-w-6xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-[var(--warm-canvas)] px-5 py-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[var(--ink)] sm:px-8 sm:py-6 lg:px-12">
+      <header className="mx-auto flex w-full max-w-7xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+        <div className="flex shrink-0 items-center gap-3.5">
           <Link
             href="/security-check"
             aria-label="Back to Security Check"
-            className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
             <ChevronLeft className="h-5 w-5" />
           </Link>
           <Link
             href="/home"
-            className="inline-flex min-h-[48px] items-center rounded-[12px] px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+            className="inline-flex min-h-[44px] items-center rounded-[12px] px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
-            <Date2Logo height={24} />
+            <Date2Logo height={26} />
           </Link>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-[var(--blue)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end sm:gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="whitespace-nowrap text-xs font-bold tabular-nums text-[var(--blue)]">
               0{currentStep} / 04
             </span>
             <ol
               aria-label="Profile onboarding progress"
-              className="flex flex-wrap items-center gap-1.5 rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-1.5"
+              className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--white)] p-1.5 shadow-sm"
             >
               {ONBOARDING_STEPS.map((item) => {
                 const isActive = item.step === currentStep;
@@ -57,7 +58,7 @@ export function OnboardingLayout({
                   <li
                     key={item.step}
                     aria-current={isActive ? "step" : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
                       isActive
                         ? "bg-[var(--lime)] text-[var(--ink)]"
                         : isDone
@@ -84,16 +85,20 @@ export function OnboardingLayout({
             </ol>
           </div>
 
+          <SubscriptionLinkPill
+            variant="compact"
+            showFullPlansLink={false}
+          />
           <ProfileAccountMenu theme="date2" />
         </div>
       </header>
 
       {/* Segmented Blue Progress Bar */}
-      <div className="mx-auto mt-4 grid w-full max-w-6xl grid-cols-4 gap-1.5">
+      <div className="mx-auto mt-4 grid w-full max-w-7xl grid-cols-4 gap-2">
         {ONBOARDING_STEPS.map((item) => (
           <div
             key={item.step}
-            className={`h-1.5 rounded-full transition-colors ${
+            className={`h-1.5 rounded-full shadow-sm transition-colors ${
               item.step <= currentStep ? "bg-[var(--blue)]" : "bg-[var(--line)]"
             }`}
           />

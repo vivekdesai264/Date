@@ -151,7 +151,7 @@ export function LoginForm({
                       )}`
                     : verifyEmailHref
                 }
-                className="inline-flex text-xs font-bold text-rose-900 underline underline-offset-2 hover:text-rose-700"
+                className="inline-flex text-xs font-bold text-[var(--danger)] underline underline-offset-2 hover:opacity-80"
               >
                 Verify your email →
               </Link>
@@ -162,7 +162,7 @@ export function LoginForm({
 
       <FormField
         id="login-identifier"
-        label="Username or Email"
+        label="Email"
         required
         error={errors.identifier}
       >
@@ -170,8 +170,8 @@ export function LoginForm({
           id="login-identifier"
           name="identifier"
           type="text"
-          autoComplete="username"
-          placeholder="e.g. ananya_24 or name@example.com"
+          autoComplete="email"
+          placeholder="you@example.com"
           value={identifier}
           disabled={isSubmitting}
           aria-invalid={Boolean(errors.identifier)}
@@ -196,7 +196,7 @@ export function LoginForm({
           }
           className={`date2-input-base ${
             errors.identifier
-              ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+              ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
               : ""
           }`}
         />
@@ -210,9 +210,9 @@ export function LoginForm({
         rightAccessory={
           <Link
             href="/forgot-password"
-            className="text-xs font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-date2-violet"
+            className="text-xs font-bold text-[var(--blue)] transition-colors hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
-            Forgot Password?
+            Forgot password?
           </Link>
         }
       >
@@ -244,7 +244,7 @@ export function LoginForm({
       </FormField>
 
       <SubmitButton isLoading={isSubmitting} loadingText="Authenticating...">
-        Log In
+        Log in
       </SubmitButton>
     </form>
   );

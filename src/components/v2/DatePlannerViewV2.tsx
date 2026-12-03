@@ -5,16 +5,17 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
+import {
+  SubscriptionLinkPill,
+  useBillingSync,
+} from "@/components/v2/SubscriptionFlowSelector";
+import { getEffectiveLimits } from "@/config/plans";
 import {
   readDatePlansV2,
   writeDatePlanV2,
   type DatePlanRecordV2,
 } from "@/lib/v2/date2V2State";
-import {
-  consumeDatePlanCredit,
-  readCachedSubscription,
-} from "@/services/billing";
+import { consumeDatePlanCredit } from "@/services/billing";
 import { chatService, type ChatConversation } from "@/services/chat/chatService";
 
 type PlannerStep = "builder" | "preview" | "refine" | "confirmed" | "rain-check";
@@ -81,8 +82,7 @@ export function DatePlannerViewV2() {
   const [rainCheckNote, setRainCheckNote] = useState("");
 
   const [plan, setPlan] = useState<DatePlanRecordV2 | null>(null);
-  const [tierId, setTierId] = useState<SubscriptionTierId>("free");
-  const [datePlanCredits, setDatePlanCredits] = useState(0);
+  const { tierId, datePlanCredits } = useBillingSync();
   const [existingPlanCount, setExistingPlanCount] = useState(0);
   const [quotaError, setQuotaError] = useState<string | null>(null);
 
@@ -110,12 +110,6 @@ export function DatePlannerViewV2() {
       setVibe(saved.vibe);
       setDateTimeLabel(saved.dateTimeLabel);
     }
-
-    const sub = readCachedSubscription();
-    setTierId(
-      sub.status === "active" || sub.status === "past_due" ? sub.tierId : "free"
-    );
-    setDatePlanCredits(sub.datePlanCredits);
 
     return () => controller.abort();
   }, [requestedConvId]);
@@ -203,14 +197,13 @@ export function DatePlannerViewV2() {
   };
 
   const handleGeneratePlan = () => {
-    const weeklyLimit = getTierConfig(tierId).limits.weeklyAiDatePlans;
+    const weeklyLimit = getEffectiveLimits(tierId).weeklyAiDatePlans;
     if (weeklyLimit !== -1 && existingPlanCount >= weeklyLimit) {
       if (datePlanCredits > 0) {
-        const updatedSub = consumeDatePlanCredit();
-        setDatePlanCredits(updatedSub.datePlanCredits);
+        consumeDatePlanCredit();
       } else {
         setQuotaError(
-          `Free tier includes ${weeklyLimit} AI Date Plan/week. Upgrade to Plus (₹50/mo) or purchase a ₹29/₹49 Single Date Plan pass via Account → Subscription & Billing.`
+          `Weekly limit of ${weeklyLimit} AI Date Plan reached. Select Plus (₹50/mo) or add a ₹29/₹49 Single Date Plan pass via Subscription & Billing.`
         );
         return;
       }
@@ -806,9 +799,10 @@ export function DatePlannerViewV2() {
           {quotaError && (
             <div
               role="alert"
-              className="rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]"
             >
-              {quotaError}
+              <span>{quotaError}</span>
+              <SubscriptionLinkPill variant="light" />
             </div>
           )}
 

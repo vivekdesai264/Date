@@ -13,7 +13,9 @@ import {
   ChevronRight,
   EyeOff,
   Heart,
+  Mic,
   Music,
+  Phone,
   Plus,
   ShieldBan,
   Trash2,
@@ -22,7 +24,13 @@ import {
   Wrench,
 } from "lucide-react";
 import { AiCoachPanel } from "@/components/chat/AiCoachPanel";
+import {
+  VoiceMessageBubble,
+  formatVoiceDuration,
+} from "@/components/chat/VoiceMessageBubble";
+import { useVoiceRecorder } from "@/components/chat/useVoiceRecorder";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
+import { AudioCallOverlay } from "@/components/home/workspace/AudioCallOverlay";
 import { ChatThemeDrawer } from "@/components/home/workspace/ChatThemeDrawer";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import {
@@ -112,7 +120,16 @@ export function ChatsViewV2() {
   const [screenshotDetected, setScreenshotDetected] = useState(false);
   const [copyBlockedNotice, setCopyBlockedNotice] = useState(false);
   const [vanishMessages, setVanishMessages] = useState<
-    { id: string; fromSelf: boolean; text: string; createdAt: string }[]
+    {
+      id: string;
+      fromSelf: boolean;
+      text: string;
+      createdAt: string;
+      type?: "text" | "voice";
+      voiceUrl?: string;
+      voiceDurationSec?: number;
+      voiceBars?: number[];
+    }[]
   >([]);
 
   const [simulateOffline, setSimulateOffline] = useState(false);
@@ -123,6 +140,15 @@ export function ChatsViewV2() {
   const [datePlan, setDatePlan] = useState<DatePlanRecordV2 | null>(null);
   const [latestGame, setLatestGame] = useState<GameRoundSummaryV2 | null>(null);
   const [showAllGameAnswers, setShowAllGameAnswers] = useState(false);
+  const [voiceCallOpen, setVoiceCallOpen] = useState(false);
+  const {
+    isRecording,
+    elapsedSec: recordingSec,
+    isSimulated: isSimulatedMic,
+    startRecording,
+    cancelRecording,
+    finishRecording,
+  } = useVoiceRecorder();
   const streamRef = useRef<ChatSocketConnection | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
@@ -278,10 +304,11 @@ export function ChatsViewV2() {
     setLatestGame(games[0] ?? null);
   }, [selectedConvId]);
 
-  // Clear Vanish Mode messages whenever switching threads
+  // Clear Vanish Mode messages and active recording whenever switching threads
   useEffect(() => {
     exitVanishMode();
-  }, [selectedConvId, exitVanishMode]);
+    cancelRecording();
+  }, [selectedConvId, exitVanishMode, cancelRecording]);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === selectedConvId) ?? null,
@@ -293,17 +320,24 @@ export function ChatsViewV2() {
     [expiredList, selectedExpiredId]
   );
 
-  // Keep message list anchored to bottom on new messages or conversation switch
+  const activeFailedCount = activeConversation
+    ? (failedMessages[activeConversation.id] ?? []).length
+    : 0;
+
+  // Keep message list smoothly scrolled to latest message
   useEffect(() => {
     const el = messageScrollRef.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
   }, [
     selectedConvId,
     activeConversation?.messages?.length,
     vanishMessages.length,
     vanishOn,
     datePlan?.id,
+    latestGame?.id,
+    activeFailedCount,
+    showAllGameAnswers,
   ]);
 
   // Best-effort client-side deterrence for PrintScreen when Vanish Mode is active.
@@ -393,6 +427,100 @@ export function ChatsViewV2() {
       content: text,
       clientMessageId,
       type: "text",
+    });
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: (c.messages ?? []).map((m) =>
+                m.id === clientMessageId
+                  ? { ...m, status: dispatched ? "sent" : "sending" }
+                  : m
+              ),
+            }
+          : c
+      )
+    );
+  };
+
+  const handleSendVoiceNote = async () => {
+    const recorded = await finishRecording();
+    if (!recorded || !activeConversation || isBlocked) return;
+
+    const now = new Date().toISOString();
+    const voiceLabel = `Voice message (${recorded.voiceDurationSec}s)`;
+
+    if (vanishOn) {
+      setVanishExpired(false);
+      setVanishMessages((prev) => [
+        ...prev,
+        {
+          id: `vm-voice-${Date.now()}`,
+          fromSelf: true,
+          text: voiceLabel,
+          createdAt: now,
+          type: "voice",
+          voiceUrl: recorded.voiceUrl,
+          voiceDurationSec: recorded.voiceDurationSec,
+          voiceBars: recorded.voiceBars,
+        },
+      ]);
+      return;
+    }
+
+    if (simulateOffline) {
+      const failedId = `fail-${Date.now()}`;
+      setFailedMessages((prev) => ({
+        ...prev,
+        [activeConversation.id]: [
+          ...(prev[activeConversation.id] ?? []),
+          { id: failedId, text: voiceLabel },
+        ],
+      }));
+      return;
+    }
+
+    setFirstMoveOpen(false);
+    removeClearedChatIdV2(activeConversation.id);
+
+    const clientMessageId = `cli-voice-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: clientMessageId,
+      clientMessageId,
+      conversationId: activeConversation.id,
+      senderId: "current-user",
+      content: voiceLabel,
+      type: "voice",
+      voiceUrl: recorded.voiceUrl,
+      voiceDurationSec: recorded.voiceDurationSec,
+      voiceBars: recorded.voiceBars,
+      createdAt: now,
+      status: "sending",
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: [...(c.messages ?? []), optimistic],
+              lastMessage: voiceLabel,
+              lastMessageAt: now,
+            }
+          : c
+      )
+    );
+
+    const dispatched = streamRef.current?.sendMessage({
+      conversationId: activeConversation.id,
+      content: voiceLabel,
+      clientMessageId,
+      type: "voice",
+      voiceUrl: recorded.voiceUrl,
+      voiceDurationSec: recorded.voiceDurationSec,
+      voiceBars: recorded.voiceBars,
     });
 
     setConversations((prev) =>
@@ -954,6 +1082,25 @@ export function ChatsViewV2() {
                     <button
                       type="button"
                       disabled={isBlocked}
+                      onClick={() => setVoiceCallOpen(true)}
+                      aria-label={`Voice call ${partner.name}`}
+                      title={
+                        isBlocked
+                          ? "Unblock user to start calls"
+                          : "Voice call"
+                      }
+                      className={`inline-flex h-12 w-12 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                        vanishOn
+                          ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                          : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                      }`}
+                    >
+                      <Phone className="h-4 w-4" />
+                    </button>
+
+                    <button
+                      type="button"
+                      disabled={isBlocked}
                       onClick={() =>
                         router.push(
                           `/video-call?convId=${encodeURIComponent(
@@ -1123,7 +1270,16 @@ export function ChatsViewV2() {
                                       : "bg-[var(--thread-bubble-other)] text-[var(--thread-bubble-other-text)]"
                                   }`}
                                 >
-                                  {vm.text}
+                                  {vm.type === "voice" ? (
+                                    <VoiceMessageBubble
+                                      voiceUrl={vm.voiceUrl}
+                                      durationSec={vm.voiceDurationSec}
+                                      bars={vm.voiceBars}
+                                      isLightBubbleText={!vm.fromSelf}
+                                    />
+                                  ) : (
+                                    vm.text
+                                  )}
                                 </div>
                               </div>
                             );
@@ -1162,7 +1318,7 @@ export function ChatsViewV2() {
                         )}
                       </div>
 
-                      {standardMessages.length === 0 ? (
+                      {standardMessages.length === 0 && !latestGame ? (
                         <div className="rounded-[16px] border border-dashed border-[var(--line)] bg-[var(--white)] p-6 text-center">
                           <p className="text-sm font-semibold text-[var(--ink)]">
                             No messages yet
@@ -1172,51 +1328,219 @@ export function ChatsViewV2() {
                           </p>
                         </div>
                       ) : (
-                        <div>
-                          {standardMessages.map((msg, index) => {
-                            const isSelf = msg.senderId === "current-user";
-                            const prev = standardMessages[index - 1];
-                            const next = standardMessages[index + 1];
-                            const isGroupStart =
-                              !prev ||
-                              (prev.senderId === "current-user") !== isSelf;
-                            const isGroupEnd =
-                              !next ||
-                              (next.senderId === "current-user") !== isSelf;
+                        (() => {
+                          type TimelineEntry =
+                            | { kind: "message"; msg: ChatMessage; ts: number }
+                            | { kind: "game"; game: GameRoundSummaryV2; ts: number };
 
-                            return (
-                              <div
-                                key={msg.id}
-                                className={`flex flex-col ${
-                                  isSelf ? "items-end" : "items-start"
-                                } ${isGroupStart ? "mt-4 first:mt-0" : "mt-1.5"}`}
-                              >
-                                {isGroupStart && (
-                                  <span className="mb-1 px-1 text-[11px] font-semibold text-[var(--muted)]">
-                                    {isSelf ? "You" : partner.name}
-                                  </span>
-                                )}
-                                <div
-                                  className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
-                                    isSelf
-                                      ? "bg-[var(--lime)] text-[var(--ink)]"
-                                      : "bg-[var(--sage)] text-[var(--ink)]"
-                                  }`}
-                                >
-                                  {msg.content}
-                                </div>
-                                {isGroupEnd && (
-                                  <span className="mt-1 px-1 text-[11px] text-[var(--muted)]">
-                                    {formatMessageTime(msg.createdAt)}
-                                    {isSelf && msg.status
-                                      ? ` · ${msg.status}`
-                                      : ""}
-                                  </span>
-                                )}
+                          const entries: TimelineEntry[] = standardMessages.map(
+                            (msg) => ({
+                              kind: "message" as const,
+                              msg,
+                              ts: msg.createdAt
+                                ? new Date(msg.createdAt).getTime() || 0
+                                : 0,
+                            })
+                          );
+
+                          if (latestGame) {
+                            entries.push({
+                              kind: "game" as const,
+                              game: latestGame,
+                              ts: latestGame.completedAt
+                                ? new Date(latestGame.completedAt).getTime() || 0
+                                : 0,
+                            });
+                          }
+
+                          entries.sort((a, b) => a.ts - b.ts);
+
+                          const sentUsesLightText =
+                            activeSavedTheme.id === "love_hearts" ||
+                            activeSavedTheme.id === "cute_cats" ||
+                            activeSavedTheme.id === "mint_breeze" ||
+                            activeSavedTheme.id === "sunset_peach";
+
+                          return (
+                            <div className="space-y-4">
+                              <div>
+                                {entries.map((entry, index) => {
+                                  if (entry.kind === "game") {
+                                    const g = entry.game;
+                                    return (
+                                      <div
+                                        key={`game-${g.id}`}
+                                        className="my-5 space-y-3 border-y border-[var(--line)] py-4 first:mt-0 last:mb-0"
+                                      >
+                                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                                          GAME RESULT
+                                        </p>
+                                        <div className="rounded-[20px] border border-[var(--ink)] bg-[var(--lime)] p-5">
+                                          <div className="flex items-start justify-between gap-3">
+                                            <div>
+                                              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
+                                                {g.gameTitle.toUpperCase()}
+                                              </p>
+                                              <h3 className="mt-1 text-xl font-semibold text-[var(--ink)]">
+                                                {g.score} out of {g.total}. In
+                                                sync.
+                                              </h3>
+                                              <p className="mt-1 text-xs text-[var(--muted)]">
+                                                You both picked coffee and a
+                                                bookstore.
+                                              </p>
+                                            </div>
+                                            <Check className="h-5 w-5 text-[var(--blue)]" />
+                                          </div>
+                                        </div>
+
+                                        <button
+                                          type="button"
+                                          onClick={() =>
+                                            setShowAllGameAnswers(
+                                              (prev) => !prev
+                                            )
+                                          }
+                                          className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                                        >
+                                          <div>
+                                            <p className="text-sm font-semibold text-[var(--ink)]">
+                                              View all answers
+                                            </p>
+                                            <p className="text-xs text-[var(--muted)]">
+                                              Your {g.total} picks with{" "}
+                                              {partner.name}
+                                            </p>
+                                          </div>
+                                          <ChevronRight
+                                            className={`h-5 w-5 text-[var(--blue)] transition-transform ${
+                                              showAllGameAnswers
+                                                ? "rotate-90"
+                                                : ""
+                                            }`}
+                                          />
+                                        </button>
+
+                                        {showAllGameAnswers && (
+                                          <div className="space-y-2 rounded-[16px] bg-[var(--sage)] p-4 text-xs">
+                                            {g.items.map((item, idx) => (
+                                              <div
+                                                key={idx}
+                                                className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-2 last:border-none last:pb-0"
+                                              >
+                                                <div>
+                                                  <p className="font-semibold text-[var(--ink)]">
+                                                    {item.question}
+                                                  </p>
+                                                  <p className="text-[var(--muted)]">
+                                                    You: {item.yourPick} ·{" "}
+                                                    {partner.name}:{" "}
+                                                    {item.partnerPick}
+                                                  </p>
+                                                </div>
+                                                <span className="font-semibold text-[var(--ink)]">
+                                                  {item.matched ? "✓" : "↔"}
+                                                </span>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        )}
+
+                                        <Link
+                                          href={`/icebreakers?convId=${encodeURIComponent(
+                                            activeConversation.id
+                                          )}`}
+                                          className="v2-btn-secondary w-full"
+                                        >
+                                          Play another icebreaker
+                                        </Link>
+                                      </div>
+                                    );
+                                  }
+
+                                  const msg = entry.msg;
+                                  const isSelf =
+                                    msg.senderId === "current-user";
+                                  const prev = entries[index - 1];
+                                  const next = entries[index + 1];
+                                  const isGroupStart =
+                                    !prev ||
+                                    prev.kind !== "message" ||
+                                    (prev.msg.senderId === "current-user") !==
+                                      isSelf;
+                                  const isGroupEnd =
+                                    !next ||
+                                    next.kind !== "message" ||
+                                    (next.msg.senderId === "current-user") !==
+                                      isSelf;
+
+                                  return (
+                                    <div
+                                      key={msg.id}
+                                      className={`flex flex-col ${
+                                        isSelf ? "items-end" : "items-start"
+                                      } ${
+                                        isGroupStart ? "mt-4 first:mt-0" : "mt-1.5"
+                                      }`}
+                                    >
+                                      {isGroupStart && (
+                                        <span
+                                          className={`mb-1 px-1 text-[11px] font-semibold ${activePreset.timestampClass}`}
+                                        >
+                                          {isSelf ? "You" : partner.name}
+                                        </span>
+                                      )}
+                                      <div
+                                        className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
+                                          isSelf
+                                            ? activePreset.sentBubbleClass
+                                            : activePreset.receivedBubbleClass
+                                        }`}
+                                      >
+                                        {msg.type === "voice" ? (
+                                          <VoiceMessageBubble
+                                            voiceUrl={msg.voiceUrl}
+                                            durationSec={msg.voiceDurationSec}
+                                            bars={msg.voiceBars}
+                                            isLightBubbleText={
+                                              isSelf
+                                                ? sentUsesLightText
+                                                : Boolean(activePreset.isDark)
+                                            }
+                                          />
+                                        ) : (
+                                          msg.content
+                                        )}
+                                      </div>
+                                      {isGroupEnd && (
+                                        <span
+                                          className={`mt-1 inline-flex items-center gap-1 px-1 text-[11px] ${activePreset.timestampClass}`}
+                                        >
+                                          <span>
+                                            {formatMessageTime(msg.createdAt)}
+                                          </span>
+                                          {isSelf && msg.status && (
+                                            <span className="inline-flex items-center gap-0.5">
+                                              <span>·</span>
+                                              {msg.status === "sent" ? (
+                                                <Check
+                                                  aria-label="Sent"
+                                                  className="h-3 w-3 text-[var(--blue)]"
+                                                />
+                                              ) : (
+                                                <span>{msg.status}</span>
+                                              )}
+                                            </span>
+                                          )}
+                                        </span>
+                                      )}
+                                    </div>
+                                  );
+                                })}
                               </div>
-                            );
-                          })}
-                        </div>
+                            </div>
+                          );
+                        })()
                       )}
 
                       {activeFailed.map((f) => (
@@ -1335,88 +1659,6 @@ export function ChatsViewV2() {
                           </div>
                         </div>
                       )}
-
-                      {/* In-Chat Game Result Card */}
-                      {latestGame && (
-                        <div className="space-y-3 border-t border-[var(--line)] pt-4">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                            GAME RESULT
-                          </p>
-                          <div className="rounded-[20px] border border-[var(--ink)] bg-[var(--lime)] p-5">
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
-                                  {latestGame.gameTitle.toUpperCase()}
-                                </p>
-                                <h3 className="mt-1 text-xl font-semibold text-[var(--ink)]">
-                                  {latestGame.score} out of {latestGame.total}. In
-                                  sync.
-                                </h3>
-                                <p className="mt-1 text-xs text-[var(--muted)]">
-                                  You both picked coffee and a bookstore.
-                                </p>
-                              </div>
-                              <Check className="h-5 w-5 text-[var(--blue)]" />
-                            </div>
-                          </div>
-
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setShowAllGameAnswers((prev) => !prev)
-                            }
-                            className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
-                          >
-                            <div>
-                              <p className="text-sm font-semibold text-[var(--ink)]">
-                                View all answers
-                              </p>
-                              <p className="text-xs text-[var(--muted)]">
-                                Your {latestGame.total} picks with{" "}
-                                {partner.name}
-                              </p>
-                            </div>
-                            <ChevronRight
-                              className={`h-5 w-5 text-[var(--blue)] transition-transform ${
-                                showAllGameAnswers ? "rotate-90" : ""
-                              }`}
-                            />
-                          </button>
-
-                          {showAllGameAnswers && (
-                            <div className="space-y-2 rounded-[16px] bg-[var(--sage)] p-4 text-xs">
-                              {latestGame.items.map((item, idx) => (
-                                <div
-                                  key={idx}
-                                  className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-2 last:border-none last:pb-0"
-                                >
-                                  <div>
-                                    <p className="font-semibold text-[var(--ink)]">
-                                      {item.question}
-                                    </p>
-                                    <p className="text-[var(--muted)]">
-                                      You: {item.yourPick} · {partner.name}:{" "}
-                                      {item.partnerPick}
-                                    </p>
-                                  </div>
-                                  <span className="font-semibold text-[var(--ink)]">
-                                    {item.matched ? "✓" : "↔"}
-                                  </span>
-                                </div>
-                              ))}
-                            </div>
-                          )}
-
-                          <Link
-                            href={`/icebreakers?convId=${encodeURIComponent(
-                              activeConversation.id
-                            )}`}
-                            className="v2-btn-secondary w-full"
-                          >
-                            Play another icebreaker
-                          </Link>
-                        </div>
-                      )}
                     </div>
                   )}
                   <div ref={messagesEndRef} />
@@ -1446,6 +1688,46 @@ export function ChatsViewV2() {
                         Unblock
                       </button>
                     </div>
+                  ) : isRecording ? (
+                    <div
+                      className={`flex items-center justify-between gap-2 rounded-[16px] border p-1.5 ${
+                        vanishOn
+                          ? "border-[var(--ink-hover)] bg-[var(--thread-input-bg)]"
+                          : "border-[var(--ink)] bg-[var(--lime-soft)]"
+                      }`}
+                    >
+                      <div className="flex min-h-[48px] flex-1 items-center gap-2.5 px-3">
+                        <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-[var(--danger)]" />
+                        <span
+                          className={`text-sm font-semibold tabular-nums ${
+                            vanishOn ? "text-[var(--white)]" : "text-[var(--ink)]"
+                          }`}
+                        >
+                          Recording {formatVoiceDuration(recordingSec)}
+                        </span>
+                        {isSimulatedMic && (
+                          <span className="rounded-full bg-[var(--white)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                            Demo mic
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={cancelRecording}
+                        aria-label="Cancel voice recording"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--white)] text-[var(--danger)] hover:bg-[var(--danger-soft)]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleSendVoiceNote()}
+                        aria-label="Send voice message"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--lime)] text-[var(--ink)] border border-[var(--ink)] hover:bg-[var(--lime-hover)]"
+                      >
+                        <ArrowUp className="h-5 w-5" />
+                      </button>
+                    </div>
                   ) : (
                     <form
                       onSubmit={(e) => {
@@ -1467,12 +1749,25 @@ export function ChatsViewV2() {
                             ? `Message ${partner.name} (Vanish Mode)…`
                             : "Write a message…"
                         }
-                        className={`min-h-[48px] flex-1 bg-transparent px-3 text-[15px] sm:text-base focus:outline-none ${
+                        className={`min-h-[48px] min-w-0 flex-1 bg-transparent px-3 text-[15px] sm:text-base focus:outline-none ${
                           vanishOn
                             ? "text-white placeholder:text-white/75"
                             : "text-[var(--ink)] placeholder:text-[var(--muted)]"
                         }`}
                       />
+                      <button
+                        type="button"
+                        onClick={() => void startRecording()}
+                        aria-label="Record voice message"
+                        title="Record voice message"
+                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                          vanishOn
+                            ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                            : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                        }`}
+                      >
+                        <Mic className="h-4 w-4" />
+                      </button>
                       <button
                         type="submit"
                         aria-label="Send message"
@@ -1874,6 +2169,15 @@ export function ChatsViewV2() {
                       )}
                     </div>
                   </div>
+                )}
+
+                {voiceCallOpen && (
+                  <AudioCallOverlay
+                    partnerName={partner.name}
+                    partnerPhotoUrl={partner.photoUrl}
+                    conversationId={activeConversation.id}
+                    onEndCall={() => setVoiceCallOpen(false)}
+                  />
                 )}
               </>
             )}
