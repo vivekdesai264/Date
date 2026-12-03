@@ -29,20 +29,17 @@ export default function AdminLoginChooserPage() {
                 className="flex flex-col justify-between rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] p-4 transition-colors hover:bg-[var(--p-mist)]"
               >
                 <div>
-                  <span
-                    style={{ backgroundColor: meta.accentHex }}
-                    className="inline-block rounded-[8px] border border-[var(--p-ink-border)] px-2.5 py-0.5 text-xs font-bold text-[var(--p-ink)]"
-                  >
+                  <span className="inline-block rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--white)]">
                     {role}
                   </span>
-                  <h2 className="mt-2 text-base font-bold text-[var(--p-ink)]">
+                  <h2 className="mt-2 text-base font-bold text-[var(--ink)]">
                     {meta.label}
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--p-slate)]">
+                  <p className="mt-1 text-sm text-[var(--muted)]">
                     {meta.tagline}
                   </p>
                 </div>
-                <span className="mt-3 text-xs font-bold text-[var(--p-ink)] underline">
+                <span className="mt-3 text-xs font-bold text-[var(--blue)] underline">
                   Sign in at {meta.loginPath} →
                 </span>
               </Link>

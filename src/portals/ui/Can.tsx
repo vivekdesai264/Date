@@ -38,7 +38,7 @@ export function Can({ permission, mode = "disable", children }: CanProps) {
         title: label,
       })}
       {isReadOnlySession(session) && (
-        <span className="rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-mist)] px-2 py-0.5 text-xs font-semibold text-[var(--p-ink)]">
+        <span className="rounded-full bg-[var(--blue)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--white)]">
           Read-only
         </span>
       )}

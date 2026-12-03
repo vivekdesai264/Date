@@ -135,12 +135,12 @@ export function KycPortalView() {
               <span
                 className={`rounded-[8px] px-2.5 py-1 text-xs font-bold uppercase ${
                   r.status === "flagged"
-                    ? "bg-[var(--p-pink)] text-[var(--p-ink)]"
+                    ? "bg-[var(--warning-soft)] text-[var(--warning)]"
                     : r.status === "approved"
-                      ? "bg-[var(--p-teal)] text-[var(--p-ink)]"
+                      ? "bg-[var(--success-soft)] text-[var(--success)]"
                       : r.status === "rejected"
-                        ? "bg-[var(--p-peach)] text-[var(--p-ink)]"
-                        : "bg-[var(--p-sky)] text-[var(--p-ink)]"
+                        ? "bg-[var(--danger-soft)] text-[var(--danger)]"
+                        : "bg-[var(--sage)] text-[var(--ink)]"
                 }`}
               >
                 {r.status}
@@ -158,7 +158,7 @@ export function KycPortalView() {
                     onClick={() =>
                       setDecisionTarget({ item: r, decision: "approved" })
                     }
-                    className="min-h-[48px] rounded-[8px] bg-[var(--p-teal)] px-3 text-xs font-bold text-[var(--p-ink)]"
+                    className="min-h-[48px] rounded-[12px] bg-[var(--lime)] px-3 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
                   >
                     Approve
                   </button>
@@ -169,7 +169,7 @@ export function KycPortalView() {
                     onClick={() =>
                       setDecisionTarget({ item: r, decision: "rejected" })
                     }
-                    className="min-h-[48px] rounded-[8px] bg-[var(--p-pink)] px-3 text-xs font-bold text-[var(--p-ink)]"
+                    className="min-h-[48px] rounded-[12px] bg-[var(--danger)] px-3 text-xs font-bold text-[var(--white)] hover:opacity-90"
                   >
                     Reject
                   </button>

@@ -31,11 +31,11 @@ export function DataTable<T>({
     <div className="w-full overflow-x-auto rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)]">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-[var(--p-sky-border)] bg-[var(--p-paper)]">
+          <tr className="border-b border-[var(--line)] bg-[var(--sage)]">
             {columns.map((col) => (
               <th
                 key={col.key}
-                className="px-4 py-3 text-xs font-bold uppercase tracking-[0.06em] text-[var(--p-slate)]"
+                className="px-4 py-3 text-xs font-bold uppercase tracking-[0.06em] text-[var(--ink)]"
               >
                 {col.header}
               </th>

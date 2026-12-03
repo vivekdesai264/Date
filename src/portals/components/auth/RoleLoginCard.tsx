@@ -65,9 +65,9 @@ export function RoleLoginCard({ role }: { role: Role }) {
       <div className="w-full max-w-md space-y-5 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-6 sm:p-8">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-lg font-extrabold tracking-tight text-[var(--p-ink)]">
+            <p className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
               date<sup className="text-xs font-bold">2</sup>{" "}
-              <span className="ml-1 rounded-[8px] bg-[var(--p-mist)] px-2 py-0.5 text-xs font-bold uppercase text-[var(--p-ink)]">
+              <span className="ml-1 rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--white)]">
                 {meta.portal}
               </span>
             </p>
@@ -76,10 +76,7 @@ export function RoleLoginCard({ role }: { role: Role }) {
             </h1>
             <p className="mt-1 text-sm text-[var(--p-slate)]">{meta.tagline}</p>
           </div>
-          <div
-            style={{ backgroundColor: meta.accentHex }}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[8px] border border-[var(--p-ink-border)]"
-          >
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--lime)]">
             <RoleIcon role={role} />
           </div>
         </div>
@@ -131,7 +128,7 @@ export function RoleLoginCard({ role }: { role: Role }) {
           {error && (
             <div
               role="alert"
-              className="rounded-[8px] bg-[var(--p-pink)] px-3 py-2 text-sm font-semibold text-[var(--p-ink)]"
+              className="rounded-[12px] border border-[var(--danger)] bg-[var(--danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--danger)]"
             >
               {error}
             </div>
@@ -140,7 +137,7 @@ export function RoleLoginCard({ role }: { role: Role }) {
           <button
             type="submit"
             disabled={submitting}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-bold text-[var(--p-white)] hover:opacity-90 disabled:opacity-50"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
           >
             <Lock className="h-4 w-4" />
             <span>

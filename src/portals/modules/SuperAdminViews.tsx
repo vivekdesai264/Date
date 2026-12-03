@@ -123,7 +123,7 @@ export function SuperOverviewView() {
           <DonutGauge
             percent={91}
             label="KYC Verified Share"
-            color="#C6A0FF"
+            color="var(--blue)"
           />
         </div>
       </div>
@@ -458,7 +458,7 @@ export function SuperClientDataView() {
             Active Profiles by City (Client Adapter Aggregate)
           </h2>
           <BarChart
-            barColor="#7DE8E8"
+            barColor="var(--lime)"
             data={stats.cityBreakdown.map((c) => ({
               label: c.city,
               value: c.activeUsers,

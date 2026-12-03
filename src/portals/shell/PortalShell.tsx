@@ -193,7 +193,7 @@ export function PortalShell({
       {mobileNavOpen && (
         <div
           onClick={() => setMobileNavOpen(false)}
-          className="fixed inset-0 z-40 bg-[#1C2134]/50 lg:hidden"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden"
         />
       )}
 
@@ -213,7 +213,7 @@ export function PortalShell({
                 date<sup className="text-xs font-bold">2</sup>
               </span>
               {!collapsed && (
-                <span className="rounded-[8px] bg-[var(--p-sky)] px-2 py-0.5 text-xs font-bold text-[var(--p-ink)]">
+                <span className="rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--white)]">
                   {roleMeta.shortLabel}
                 </span>
               )}
@@ -252,10 +252,10 @@ export function PortalShell({
                   href={item.path}
                   onClick={() => setMobileNavOpen(false)}
                   title={item.label}
-                  className={`flex min-h-[48px] items-center gap-3 rounded-[8px] px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--p-lilac)] ${
+                  className={`flex min-h-[48px] items-center gap-3 rounded-full px-3 text-sm font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                     active
-                      ? "bg-[var(--p-ink)] text-[var(--p-white)]"
-                      : "text-[var(--p-slate)] hover:bg-[var(--p-mist)] hover:text-[var(--p-ink)]"
+                      ? "bg-[var(--lime)] font-bold text-[var(--ink)]"
+                      : "text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                   }`}
                 >
                   <NavIcon iconKey={item.iconKey} />
@@ -284,7 +284,7 @@ export function PortalShell({
         {session.actingAs && (
           <div
             role="status"
-            className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--p-ink-border)] bg-[var(--p-lilac)] px-4 py-2 text-sm font-bold text-[var(--p-ink)]"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--blue)] px-4 py-2 text-sm font-bold text-[var(--white)]"
           >
             <span>
               Acting as {ROLE_META[session.actingAs].label} · Actions logged
@@ -296,7 +296,7 @@ export function PortalShell({
                 setSwitchTarget("SUPER_ADMIN");
                 setSwitchOpen(true);
               }}
-              className="min-h-[36px] rounded-[8px] bg-[var(--p-ink)] px-3 text-xs font-bold text-[var(--p-white)]"
+              className="min-h-[36px] rounded-[12px] bg-[var(--lime)] px-3 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Return to Super Admin
             </button>
@@ -304,7 +304,7 @@ export function PortalShell({
         )}
 
         {/* Top Utility Bar */}
-        <header className="sticky top-0 z-30 border-b border-[var(--p-sky-border)] bg-[var(--p-white)]/95 backdrop-blur-sm">
+        <header className="sticky top-0 z-30 border-b border-[var(--p-sky-border)] bg-[var(--p-white)]">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
             <div className="flex items-center gap-2.5">
               <button
@@ -376,7 +376,7 @@ export function PortalShell({
                   className="relative inline-flex h-12 w-12 items-center justify-center rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] text-[var(--p-ink)] hover:bg-[var(--p-mist)]"
                 >
                   <Bell className="h-4 w-4" />
-                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[var(--p-pink)]" />
+                  <span className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[var(--magenta)]" />
                 </button>
                 {notifOpen && (
                   <div className="absolute right-0 top-14 z-40 w-72 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4 text-sm shadow-sm">
@@ -454,7 +454,7 @@ export function PortalShell({
               )}
             </div>
             {effectiveRole === "SUPER_ADMIN" && (
-              <span className="rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-lilac)] px-3 py-1.5 text-xs font-bold text-[var(--p-ink)]">
+              <span className="rounded-full bg-[var(--magenta)] px-3 py-1.5 text-xs font-bold text-[var(--white)]">
                 READ-ONLY GOVERNANCE MODE
               </span>
             )}
@@ -470,7 +470,7 @@ export function PortalShell({
           role="dialog"
           aria-modal="true"
           aria-label="Switch role"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C2134]/60 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
         >
           <form
             onSubmit={(e) => void handleSubmitSwitch(e)}
@@ -526,7 +526,7 @@ export function PortalShell({
             </div>
 
             {switchError && (
-              <p className="rounded-[8px] bg-[var(--p-pink)] px-3 py-2 text-sm font-semibold text-[var(--p-ink)]">
+              <p className="rounded-[12px] bg-[var(--danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--danger)]">
                 {switchError}
               </p>
             )}
@@ -539,14 +539,14 @@ export function PortalShell({
                   setSwitchPassword("");
                   setSwitchError(null);
                 }}
-                className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-4 text-sm font-semibold text-[var(--p-ink)]"
+                className="min-h-[48px] rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-4 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={switching}
-                className="min-h-[48px] rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-semibold text-[var(--p-white)] disabled:opacity-50"
+                className="min-h-[48px] rounded-[12px] bg-[var(--lime)] px-4 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
               >
                 {switching ? "Verifying..." : "Verify & Switch"}
               </button>

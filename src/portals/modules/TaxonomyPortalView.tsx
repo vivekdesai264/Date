@@ -145,7 +145,7 @@ export function TaxonomyPortalView() {
       {issues.length > 0 && (
         <div
           role="alert"
-          className="rounded-[16px] border border-[var(--p-ink-border)] bg-[var(--p-pink)] p-4 text-sm text-[var(--p-ink)]"
+          className="rounded-[16px] border border-[var(--danger)] bg-[var(--danger-soft)] p-4 text-sm text-[var(--danger)]"
         >
           <p className="font-bold">Publish blocked by schema integrity checks:</p>
           <ul className="mt-1 list-disc pl-5">

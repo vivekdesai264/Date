@@ -89,7 +89,7 @@ export function ModerationPortalView() {
             Incidents by City
           </h2>
           <BarChart
-            barColor="#EE78A4"
+            barColor="var(--magenta)"
             data={(["Bengaluru", "Mumbai", "Pune", "Delhi NCR"] as CityName[]).map(
               (c) => ({
                 label: c,
@@ -102,7 +102,7 @@ export function ModerationPortalView() {
           <DonutGauge
             percent={94}
             label="Classifier Precision"
-            color="#2ED8C8"
+            color="var(--blue)"
           />
         </div>
       </div>
@@ -288,7 +288,7 @@ export function ModerationPortalView() {
               <button
                 type="button"
                 onClick={() => setPendingDecision("upheld")}
-                className="min-h-[48px] w-full rounded-[8px] bg-[var(--p-pink)] px-4 text-sm font-bold text-[var(--p-ink)]"
+                className="min-h-[48px] w-full rounded-[12px] bg-[var(--danger)] px-4 text-sm font-bold text-[var(--white)]"
               >
                 Uphold Ban (Permanent Biometric Blacklist)
               </button>
@@ -297,7 +297,7 @@ export function ModerationPortalView() {
               <button
                 type="button"
                 onClick={() => setPendingDecision("reinstated")}
-                className="min-h-[48px] w-full rounded-[8px] bg-[var(--p-teal)] px-4 text-sm font-bold text-[var(--p-ink)]"
+                className="min-h-[48px] w-full rounded-[12px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)]"
               >
                 Reinstate Account (False Positive)
               </button>

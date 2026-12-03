@@ -31,9 +31,9 @@ export function ReasonCodeModal({
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C2134]/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md space-y-4 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-6">
+      <div className="w-full max-w-md space-y-4 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6">
         <div>
           <h3 className="text-lg font-bold text-[var(--p-ink)]">{title}</h3>
           <p className="mt-1 text-sm text-[var(--p-slate)]">{description}</p>

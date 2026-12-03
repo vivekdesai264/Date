@@ -110,7 +110,7 @@ export function SosPortalView() {
       </div>
 
       {/* High-Priority SOS Banner + Audio Opt-In */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--p-ink-border)] bg-[var(--p-pink)] p-4 text-[var(--p-ink)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--danger)] bg-[var(--danger-soft)] p-4 text-[var(--ink)]">
         <div>
           <p className="text-sm font-bold">
             {highSos.length > 0
@@ -134,9 +134,9 @@ export function SosPortalView() {
           className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-bold text-[var(--p-white)]"
         >
           {alertsEnabled ? (
-            <Volume2 className="h-4 w-4 text-[var(--p-aqua)]" />
+            <Volume2 className="h-4 w-4 text-[var(--lime)]" />
           ) : (
-            <VolumeX className="h-4 w-4 text-[var(--p-peach)]" />
+            <VolumeX className="h-4 w-4 text-[var(--danger)]" />
           )}
           <span>{alertsEnabled ? "Alerts Enabled (Beep On)" : "Enable alerts"}</span>
         </button>
@@ -205,7 +205,7 @@ export function SosPortalView() {
                     y1={0}
                     x2={x}
                     y2={260}
-                    stroke="#B8DDF0"
+                    stroke="var(--line)"
                     strokeWidth="1"
                   />
                 ))}
@@ -216,7 +216,7 @@ export function SosPortalView() {
                     y1={y}
                     x2={400}
                     y2={y}
-                    stroke="#B8DDF0"
+                    stroke="var(--line)"
                     strokeWidth="1"
                   />
                 ))}
@@ -235,17 +235,17 @@ export function SosPortalView() {
                         cx={cx}
                         cy={cy}
                         r={selected ? 22 : 16}
-                        fill={isHigh ? "#EE78A4" : "#D6EEF8"}
-                        fillOpacity="0.65"
-                        stroke="#1C2134"
+                        fill={isHigh ? "var(--danger-soft)" : "var(--lime-soft)"}
+                        fillOpacity="0.8"
+                        stroke="var(--ink)"
                         strokeDasharray="3 2"
                       />
                       <circle
                         cx={cx}
                         cy={cy}
                         r={8}
-                        fill={isHigh ? "#EE78A4" : "#2ED8C8"}
-                        stroke="#1C2134"
+                        fill={isHigh ? "var(--danger)" : "var(--lime)"}
+                        stroke="var(--ink)"
                         strokeWidth="2"
                       />
                       <text
@@ -254,7 +254,7 @@ export function SosPortalView() {
                         textAnchor="middle"
                         fontSize="9"
                         fontWeight="700"
-                        fill="#1C2134"
+                        fill="var(--ink)"
                       >
                         {b.bookingId}
                       </text>
@@ -283,10 +283,10 @@ export function SosPortalView() {
                   </p>
                 </div>
                 <span
-                  className={`rounded-[8px] px-2.5 py-1 text-xs font-bold ${
+                  className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                     activeBooking.sosPriority === "high"
-                      ? "bg-[var(--p-pink)] text-[var(--p-ink)]"
-                      : "bg-[var(--p-teal)] text-[var(--p-ink)]"
+                      ? "bg-[var(--danger)] text-[var(--white)]"
+                      : "bg-[var(--success-soft)] text-[var(--success)]"
                   }`}
                 >
                   {activeBooking.checkInStatus}
@@ -308,7 +308,7 @@ export function SosPortalView() {
                 <svg viewBox="0 0 220 46" className="mt-1 w-full h-auto">
                   <polyline
                     fill="none"
-                    stroke="#1C2134"
+                    stroke="var(--ink)"
                     strokeWidth="2.5"
                     points={activeBooking.gpsTrail
                       .map((pt, i) => `${16 + i * 80},${32 - (i % 2) * 14}`)
@@ -320,8 +320,8 @@ export function SosPortalView() {
                       cx={16 + i * 80}
                       cy={32 - (i % 2) * 14}
                       r="4"
-                      fill="#2ED8C8"
-                      stroke="#1C2134"
+                      fill="var(--blue)"
+                      stroke="var(--ink)"
                     />
                   ))}
                 </svg>
@@ -337,7 +337,7 @@ export function SosPortalView() {
                   <button
                     type="button"
                     onClick={() => handleSimulateSos(activeBooking.bookingId)}
-                    className="min-h-[48px] w-full rounded-[8px] bg-[var(--p-pink)] px-4 text-sm font-bold text-[var(--p-ink)]"
+                    className="min-h-[48px] w-full rounded-[12px] bg-[var(--danger)] px-4 text-sm font-bold text-[var(--white)]"
                   >
                     Simulate SOS Trigger (POST /sos)
                   </button>
@@ -356,7 +356,7 @@ export function SosPortalView() {
                         `Safety check cleared on ${activeBooking.bookingId}.`
                       );
                     }}
-                    className="min-h-[48px] w-full rounded-[8px] bg-[var(--p-teal)] px-4 text-sm font-bold text-[var(--p-ink)]"
+                    className="min-h-[48px] w-full rounded-[12px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
                   >
                     Acknowledge &amp; Clear Alert
                   </button>

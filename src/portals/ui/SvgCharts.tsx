@@ -9,8 +9,8 @@ export interface ChartDatum {
 
 export function AreaLineChart({
   data,
-  strokeColor = "#2ED8C8",
-  fillColor = "#D6EEF8",
+  strokeColor = "var(--blue)",
+  fillColor = "var(--lime-soft)",
   height = 160,
 }: {
   data: readonly ChartDatum[];
@@ -50,7 +50,7 @@ export function AreaLineChart({
         aria-label="Trend area chart"
         className="w-full h-auto"
       >
-        <path d={areaPath} fill={fillColor} fillOpacity="0.65" />
+        <path d={areaPath} fill={fillColor} fillOpacity="0.8" />
         <path
           d={linePath}
           fill="none"
@@ -65,8 +65,8 @@ export function AreaLineChart({
               cx={p.x}
               cy={p.y}
               r="4.5"
-              fill="#1C2134"
-              stroke="#FFFFFF"
+              fill="var(--ink)"
+              stroke="var(--white)"
               strokeWidth="2"
             />
             <text
@@ -74,7 +74,7 @@ export function AreaLineChart({
               y={height + 10}
               textAnchor="middle"
               fontSize="11"
-              fill="#505A78"
+              fill="var(--muted)"
               fontWeight="600"
             >
               {p.label}
@@ -88,7 +88,7 @@ export function AreaLineChart({
 
 export function BarChart({
   data,
-  barColor = "#C6A0FF",
+  barColor = "var(--lime)",
   height = 150,
 }: {
   data: readonly ChartDatum[];
@@ -125,7 +125,7 @@ export function BarChart({
                 height={barH}
                 rx="6"
                 fill={barColor}
-                stroke="#1C2134"
+                stroke="var(--ink)"
                 strokeWidth="1"
               />
               <text
@@ -134,7 +134,7 @@ export function BarChart({
                 textAnchor="middle"
                 fontSize="10"
                 fontWeight="700"
-                fill="#1C2134"
+                fill="var(--ink)"
               >
                 {d.value}
               </text>
@@ -144,7 +144,7 @@ export function BarChart({
                 textAnchor="middle"
                 fontSize="10"
                 fontWeight="600"
-                fill="#505A78"
+                fill="var(--muted)"
               >
                 {d.label}
               </text>
@@ -159,7 +159,7 @@ export function BarChart({
 export function DonutGauge({
   percent,
   label,
-  color = "#2ED8C8",
+  color = "var(--blue)",
 }: {
   percent: number;
   label: string;
@@ -184,7 +184,7 @@ export function DonutGauge({
           cy="52"
           r={r}
           fill="none"
-          stroke="#E8F4F8"
+          stroke="var(--sage)"
           strokeWidth="12"
         />
         <circle
@@ -204,7 +204,7 @@ export function DonutGauge({
           textAnchor="middle"
           fontSize="16"
           fontWeight="700"
-          fill="#1C2134"
+          fill="var(--ink)"
         >
           {clamped}%
         </text>

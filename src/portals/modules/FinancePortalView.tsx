@@ -166,7 +166,7 @@ export function FinancePortalView() {
             Micro-subscriptions, single date passes & companion escrow
           </p>
           <BarChart
-            barColor="#7DE8E8"
+            barColor="var(--lime)"
             data={[
               {
                 label: "₹50/100",
@@ -305,14 +305,14 @@ export function FinancePortalView() {
             header: "Razorpay / Mandate",
             render: (r) => (
               <span
-                className={`inline-block rounded-[8px] px-2.5 py-1 text-xs font-bold ${
+                className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
                   r.settlementStatus === "settled"
-                    ? "bg-[var(--p-teal)] text-[var(--p-ink)]"
+                    ? "bg-[var(--success-soft)] text-[var(--success)]"
                     : r.settlementStatus === "grace_period"
-                      ? "bg-[var(--p-pink)] text-[var(--p-ink)]"
+                      ? "bg-[var(--danger-soft)] text-[var(--danger)]"
                       : r.settlementStatus === "refunded"
-                        ? "bg-[var(--p-lilac)] text-[var(--p-ink)]"
-                        : "bg-[var(--p-peach)] text-[var(--p-ink)]"
+                        ? "bg-[var(--magenta)] text-[var(--white)]"
+                        : "bg-[var(--warning-soft)] text-[var(--ink)]"
                 }`}
               >
                 {r.settlementStatus} ({r.mandateState})
