@@ -72,7 +72,7 @@ export function PartnerDashboardView() {
           href="/partner/validator"
           className="rounded-[16px] border border-[var(--p-ink-border)] bg-[var(--p-ink)] p-5 text-[var(--p-white)]"
         >
-          <p className="text-xs font-bold uppercase text-[var(--p-aqua)]">
+          <p className="text-xs font-bold uppercase text-[var(--lime)]">
             FRONT-OF-HOUSE CHECK-IN
           </p>
           <h2 className="mt-1 text-lg font-bold">
@@ -302,7 +302,7 @@ export function PartnerVenueStudioView() {
           </label>
 
           {coordError && (
-            <p className="rounded-[8px] bg-[var(--p-pink)] px-3 py-2 text-sm font-semibold text-[var(--p-ink)]">
+            <p className="rounded-[12px] bg-[var(--danger-soft)] px-3 py-2 text-sm font-semibold text-[var(--danger)]">
               {coordError}
             </p>
           )}
@@ -339,17 +339,17 @@ export function PartnerVenueStudioView() {
               className="mt-3 w-full cursor-crosshair rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-mist)]"
             >
               {[40, 80, 120, 160, 200, 240, 280].map((x) => (
-                <line key={x} x1={x} y1={0} x2={x} y2={180} stroke="#B8DDF0" />
+                <line key={x} x1={x} y1={0} x2={x} y2={180} stroke="var(--line)" />
               ))}
               {[40, 80, 120, 160].map((y) => (
-                <line key={y} x1={0} y1={y} x2={320} y2={y} stroke="#B8DDF0" />
+                <line key={y} x1={0} y1={y} x2={320} y2={y} stroke="var(--line)" />
               ))}
               <circle
                 cx={160}
                 cy={90}
                 r={10}
-                fill="#F8A46A"
-                stroke="#1C2134"
+                fill="var(--magenta)"
+                stroke="var(--ink)"
                 strokeWidth="2.5"
               />
             </svg>
@@ -582,8 +582,8 @@ export function PartnerValidatorView() {
             role="status"
             className={`flex items-start gap-3 rounded-[16px] border p-4 ${
               result.ok
-                ? "border-[var(--p-ink-border)] bg-[var(--p-teal)] text-[var(--p-ink)]"
-                : "border-[var(--p-ink-border)] bg-[var(--p-pink)] text-[var(--p-ink)]"
+                ? "border-[var(--success)] bg-[var(--success-soft)] text-[var(--ink)]"
+                : "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]"
             }`}
           >
             {result.ok ? (
@@ -788,13 +788,13 @@ export function PartnerAnalyticsView() {
           <h2 className="text-base font-bold text-[var(--p-ink)]">
             Monthly Diner Footfall Trend
           </h2>
-          <AreaLineChart data={metrics.monthlyTrend} strokeColor="#F8A46A" />
+          <AreaLineChart data={metrics.monthlyTrend} strokeColor="var(--blue)" />
         </div>
         <div className="flex items-center rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
           <DonutGauge
             percent={metrics.repeatDateReturnPct}
             label="Repeat Couple Visits"
-            color="#2ED8C8"
+            color="var(--magenta)"
           />
         </div>
       </div>
@@ -804,7 +804,7 @@ export function PartnerAnalyticsView() {
           Commission vs. Net Revenue Retained (₹ Thousands)
         </h2>
         <BarChart
-          barColor="#7DE8E8"
+          barColor="var(--lime)"
           data={[
             { label: "Gross Spend", value: 237 },
             { label: "10% Discount", value: 26 },
