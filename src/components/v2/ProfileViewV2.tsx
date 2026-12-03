@@ -210,32 +210,35 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         onSubmit={(e) => void handleSaveProfile(e)}
         className="mx-auto max-w-2xl space-y-5"
       >
-        {/* Profile Header Preview */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[24px] border border-[#B8DDF0] bg-white p-5">
+        {/* Profile Hero Card (Lime fill with Ink text) */}
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[var(--line)] bg-[var(--lime)] p-5">
           <div className="flex items-center gap-4">
             {photos[0] ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={photos[0]}
                 alt={headingName}
-                className="h-16 w-16 rounded-full border-2 border-[#1C2134] object-cover"
+                className="h-16 w-16 rounded-full border-2 border-[var(--white)] object-cover"
               />
             ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-[#1C2134] bg-[#D6EEF8] text-xl font-semibold text-[#1C2134]">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-[var(--white)] bg-[var(--white)] text-xl font-semibold text-[var(--ink)]">
                 {headingName.slice(0, 1).toUpperCase()}
               </div>
             )}
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-semibold text-[#1C2134]">
+                <span className="rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--white)]">
+                  THIS IS YOU
+                </span>
+                <h2 className="text-lg font-semibold text-[var(--ink)]">
                   {headingName}
                 </h2>
-                <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#E8F4F8] px-2.5 py-0.5 text-xs font-semibold text-[#1C2134]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[#4F39CE]" />
+                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--white)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--blue)]" />
                   <span>Verified</span>
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-[#505A78]">
+              <p className="mt-1 text-xs text-[var(--ink)]">
                 {pronouns} · {orientation} · {connectionIntent}
               </p>
             </div>
@@ -244,34 +247,34 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex min-h-[48px] items-center gap-2 rounded-[14px] bg-[#1C2134] px-5 text-xs font-semibold text-white hover:bg-[#2A304A] disabled:opacity-50"
+            className="inline-flex min-h-[48px] items-center gap-2 rounded-[12px] bg-[var(--white)] px-5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] disabled:opacity-50"
           >
-            <Save className="h-4 w-4 text-[#7DE8E8]" />
+            <Save className="h-4 w-4 text-[var(--ink)]" />
             <span>{saving ? "Saving..." : "Save Profile"}</span>
           </button>
         </div>
 
         {saveMessage && (
-          <div className="rounded-[16px] border border-[#2ED8C8] bg-[#E8F4F8] px-4 py-3 text-xs font-semibold text-[#1C2134]">
+          <div className="rounded-[16px] border border-[var(--blue)] bg-[var(--sage)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
             {saveMessage}
           </div>
         )}
         {saveError && (
           <div
             role="alert"
-            className="rounded-[16px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#9E2A45]"
+            className="rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--danger)]"
           >
             {saveError}
           </div>
         )}
 
         {/* Photos */}
-        <section className="rounded-[24px] border border-[#B8DDF0] bg-white p-5 space-y-3">
+        <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
           <div>
-            <h3 className="text-base font-semibold text-[#1C2134]">
+            <h3 className="text-base font-semibold text-[var(--ink)]">
               Profile Photos
             </h3>
-            <p className="text-xs text-[#505A78]">
+            <p className="text-xs text-[var(--muted)]">
               Upload, reorder, crop, or remove photos shown on your profile.
             </p>
           </div>
@@ -285,8 +288,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         </section>
 
         {/* Name, Bio & Personal Info */}
-        <section className="rounded-[24px] border border-[#B8DDF0] bg-white p-5 space-y-4">
-          <h3 className="text-base font-semibold text-[#1C2134]">
+        <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-4">
+          <h3 className="text-base font-semibold text-[var(--ink)]">
             Name, Bio &amp; Personal Info
           </h3>
 
@@ -294,7 +297,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             <div>
               <label
                 htmlFor="profile-name"
-                className="mb-1 block text-xs font-semibold text-[#1C2134]"
+                className="mb-1 block text-xs font-semibold text-[var(--ink)]"
               >
                 Display Name
               </label>
@@ -311,7 +314,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             <div>
               <label
                 htmlFor="profile-dob"
-                className="mb-1 block text-xs font-semibold text-[#1C2134]"
+                className="mb-1 block text-xs font-semibold text-[var(--ink)]"
               >
                 Date of Birth
               </label>
@@ -328,7 +331,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           <div>
             <label
               htmlFor="profile-bio"
-              className="mb-1 block text-xs font-semibold text-[#1C2134]"
+              className="mb-1 block text-xs font-semibold text-[var(--ink)]"
             >
               Bio
             </label>
@@ -347,7 +350,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             <div>
               <label
                 htmlFor="profile-pronouns"
-                className="mb-1 block text-xs font-semibold text-[#1C2134]"
+                className="mb-1 block text-xs font-semibold text-[var(--ink)]"
               >
                 Pronouns
               </label>
@@ -367,7 +370,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             <div>
               <label
                 htmlFor="profile-orientation"
-                className="mb-1 block text-xs font-semibold text-[#1C2134]"
+                className="mb-1 block text-xs font-semibold text-[var(--ink)]"
               >
                 Orientation
               </label>
@@ -391,7 +394,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             <div>
               <label
                 htmlFor="profile-intent"
-                className="mb-1 block text-xs font-semibold text-[#1C2134]"
+                className="mb-1 block text-xs font-semibold text-[var(--ink)]"
               >
                 Looking For
               </label>
@@ -412,10 +415,10 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         </section>
 
         {/* Sex Selector (strictly Male, Female, Trans, Others) */}
-        <section className="rounded-[24px] border border-[#B8DDF0] bg-white p-5 space-y-3">
+        <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
           <div>
-            <h3 className="text-base font-semibold text-[#1C2134]">Sex</h3>
-            <p className="text-xs text-[#505A78]">
+            <h3 className="text-base font-semibold text-[var(--ink)]">Sex</h3>
+            <p className="text-xs text-[var(--muted)]">
               Select one option for your profile.
             </p>
           </div>
@@ -435,12 +438,12 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                   onClick={() => setSex(opt.id)}
                   className={`flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border px-3 text-sm font-semibold transition-colors ${
                     selected
-                      ? "border-[#1C2134] bg-[#D6EEF8] text-[#1C2134]"
-                      : "border-[#B8DDF0] bg-[#FBFBFB] text-[#505A78] hover:bg-[#E8F4F8]"
+                      ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                      : "border-[var(--line)] bg-[var(--white)] text-[var(--muted)] hover:bg-[var(--sage)]"
                   }`}
                 >
                   <span>{opt.label}</span>
-                  {selected && <Check className="h-4 w-4 text-[#4F39CE]" />}
+                  {selected && <Check className="h-4 w-4 text-[var(--blue)]" />}
                 </button>
               );
             })}
@@ -448,12 +451,12 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         </section>
 
         {/* Interested In Checkboxes */}
-        <section className="rounded-[24px] border border-[#B8DDF0] bg-white p-5 space-y-3">
+        <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
           <div>
-            <h3 className="text-base font-semibold text-[#1C2134]">
+            <h3 className="text-base font-semibold text-[var(--ink)]">
               Interested In
             </h3>
-            <p className="text-xs text-[#505A78]">
+            <p className="text-xs text-[var(--muted)]">
               Choose one or more groups you’d like to connect with.
             </p>
           </div>
@@ -465,21 +468,21 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                   key={opt.id}
                   className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-[14px] border px-4 py-2.5 text-sm font-semibold transition-colors ${
                     checked
-                      ? "border-[#1C2134] bg-[#E8F4F8] text-[#1C2134]"
-                      : "border-[#B8DDF0] bg-white text-[#505A78] hover:bg-[#FBFBFB]"
+                      ? "border-[var(--ink)] bg-[var(--sage)] text-[var(--ink)]"
+                      : "border-[var(--line)] bg-white text-[var(--muted)] hover:bg-[var(--white)]"
                   }`}
                 >
                   <input
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleInterestedIn(opt.id)}
-                    className="h-4 w-4 accent-[#1C2134]"
+                    className="h-4 w-4 accent-[var(--ink)]"
                   />
                   <div>
-                    <p className="text-sm font-semibold text-[#1C2134]">
+                    <p className="text-sm font-semibold text-[var(--ink)]">
                       {opt.label}
                     </p>
-                    <p className="text-[11px] font-normal text-[#505A78]">
+                    <p className="text-[11px] font-normal text-[var(--muted)]">
                       {opt.description}
                     </p>
                   </div>
@@ -490,8 +493,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         </section>
 
         {/* Profile Visibility */}
-        <section className="rounded-[24px] border border-[#B8DDF0] bg-white p-5 space-y-3">
-          <h3 className="text-base font-semibold text-[#1C2134]">
+        <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
+          <h3 className="text-base font-semibold text-[var(--ink)]">
             Profile Visibility
           </h3>
           <div className="space-y-2.5">
@@ -509,19 +512,19 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                       [opt.key]: !prev[opt.key],
                     }))
                   }
-                  className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[14px] border border-[#B8DDF0] bg-[#FBFBFB] px-4 py-3 text-left hover:bg-[#E8F4F8]"
+                  className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--white)] px-4 py-3 text-left hover:bg-[var(--sage)]"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#1C2134]">
+                    <p className="text-sm font-semibold text-[var(--ink)]">
                       {opt.label}
                     </p>
-                    <p className="text-xs text-[#505A78]">{opt.description}</p>
+                    <p className="text-xs text-[var(--muted)]">{opt.description}</p>
                   </div>
                   <span
                     className={`shrink-0 rounded-[8px] px-3 py-1 text-xs font-semibold ${
                       enabled
-                        ? "bg-[#2ED8C8]/25 text-[#1C2134]"
-                        : "bg-white text-[#6B6D80] border border-[#B8DDF0]"
+                        ? "bg-[var(--blue-soft)] text-[var(--ink)]"
+                        : "bg-white text-[var(--muted)] border border-[var(--line)]"
                     }`}
                   >
                     {enabled ? "On" : "Off"}
@@ -534,23 +537,23 @@ function ProfileContent({ user }: { user?: AuthUser }) {
 
         {/* Active Profile Prompt Preview */}
         {prompt && (
-          <section className="rounded-[24px] border border-[#1C2134] bg-[#DDF56B] p-5">
+          <section className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-5">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                   {prompt.question.toUpperCase()} ·{" "}
                   {prompt.showOnProfile ? "VISIBLE" : "HIDDEN"}
                 </p>
-                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[#1C2134]">
+                <p className="mt-1.5 text-base font-semibold leading-relaxed text-[var(--ink)]">
                   “{prompt.answer}”
                 </p>
               </div>
-              <Sparkles className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+              <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
             </div>
             <div className="mt-3">
               <Link
                 href="/profile/prompts"
-                className="inline-flex min-h-[48px] items-center gap-2 rounded-[10px] border border-[#1C2134] bg-white px-4 py-2 text-xs font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+                className="inline-flex min-h-[48px] items-center gap-2 rounded-[10px] border border-[var(--ink)] bg-white px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
               >
                 <PencilLine className="h-4 w-4" />
                 <span>Edit profile prompt</span>
@@ -560,7 +563,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         )}
 
         {/* Searchable, Categorized, Reorderable Interest Tags */}
-        <section className="rounded-[24px] border border-[#B8DDF0] bg-white p-5">
+        <section className="rounded-[24px] border border-[var(--line)] bg-white p-5">
           <InterestSelectionSection
             categories={categories}
             loading={loadingInterests}
@@ -574,7 +577,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         <button
           type="submit"
           disabled={saving}
-          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58] disabled:opacity-50"
+          className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
         >
           <Save className="h-4 w-4" />
           <span>{saving ? "Saving changes..." : "Save Profile Changes"}</span>

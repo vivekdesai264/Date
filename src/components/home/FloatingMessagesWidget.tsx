@@ -55,8 +55,8 @@ export function FloatingMessagesWidget({
         aria-expanded={false}
         className={`fixed bottom-4 right-4 z-40 hidden lg:flex items-center gap-3 rounded-full border px-4 py-2.5 shadow-lg transition ${
           isDark
-            ? "border-white/15 bg-[#141416] text-white hover:bg-[#1E1E22]"
-            : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
+            ? "border-white/15 bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+            : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
         }`}
       >
         <span className="inline-flex items-center gap-2">
@@ -79,7 +79,7 @@ export function FloatingMessagesWidget({
               className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
                 isDark
                   ? "bg-white text-black"
-                  : "bg-[#1E2246] text-white"
+                  : "bg-[var(--ink)] text-white"
               }`}
             >
               {totalUnread}
@@ -98,7 +98,7 @@ export function FloatingMessagesWidget({
                   src={conv.participant.photoUrl}
                   alt={conv.participant.name}
                   className={`h-6 w-6 rounded-full object-cover ring-2 ${
-                    isDark ? "ring-[#141416]" : "ring-white"
+                    isDark ? "ring-[var(--ink)]" : "ring-white"
                   }`}
                 />
               ) : (
@@ -106,8 +106,8 @@ export function FloatingMessagesWidget({
                   key={conv.id}
                   className={`flex h-6 w-6 items-center justify-center rounded-full text-[10px] font-bold ring-2 ${
                     isDark
-                      ? "bg-[#27272A] text-white ring-[#141416]"
-                      : "bg-[#EEF0FA] text-[#1E2246] ring-white"
+                      ? "bg-[var(--ink-hover)] text-white ring-[var(--ink)]"
+                      : "bg-[var(--lime-soft)] text-[var(--ink)] ring-white"
                   }`}
                 >
                   {initial}
@@ -125,14 +125,14 @@ export function FloatingMessagesWidget({
       aria-label="Chat"
       className={`fixed bottom-4 right-4 z-50 hidden lg:flex max-h-[430px] w-[350px] flex-col overflow-hidden rounded-2xl border shadow-2xl ${
         isDark
-          ? "border-white/15 bg-[#121214] text-white"
-          : "border-[#E5E4DF] bg-white text-[#18191B]"
+          ? "border-white/15 bg-[var(--ink)] text-white"
+          : "border-[var(--line)] bg-white text-[var(--ink)]"
       }`}
     >
       {/* Header Row */}
       <div
         className={`flex items-center justify-between border-b px-4 py-3 ${
-          isDark ? "border-white/15" : "border-[#E5E4DF]"
+          isDark ? "border-white/15" : "border-[var(--line)]"
         }`}
       >
         <div className="flex items-center gap-2">
@@ -140,7 +140,7 @@ export function FloatingMessagesWidget({
           {totalUnread > 0 && (
             <span
               className={`inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold ${
-                isDark ? "bg-white text-black" : "bg-[#1E2246] text-white"
+                isDark ? "bg-white text-black" : "bg-[var(--ink)] text-white"
               }`}
             >
               {totalUnread}
@@ -160,7 +160,7 @@ export function FloatingMessagesWidget({
             className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
               isDark
                 ? "text-white/80 hover:bg-white/10 hover:text-white"
-                : "text-[#5C6066] hover:bg-[#F5F4F0] hover:text-[#18191B]"
+                : "text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
             }`}
           >
             <svg
@@ -188,7 +188,7 @@ export function FloatingMessagesWidget({
             className={`inline-flex h-8 w-8 items-center justify-center rounded-full transition-colors ${
               isDark
                 ? "text-white/80 hover:bg-white/10 hover:text-white"
-                : "text-[#5C6066] hover:bg-[#F5F4F0] hover:text-[#18191B]"
+                : "text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
             }`}
           >
             <svg
@@ -222,7 +222,7 @@ export function FloatingMessagesWidget({
               className={`rounded-xl px-4 py-2 text-xs font-semibold transition-colors ${
                 isDark
                   ? "bg-white text-black hover:bg-white/90"
-                  : "bg-[#1E2246] text-white hover:bg-[#151833]"
+                  : "bg-[var(--ink)] text-white hover:bg-[var(--ink)]"
               }`}
             >
               Discover Matches
@@ -235,8 +235,8 @@ export function FloatingMessagesWidget({
               }}
               className={`rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
                 isDark
-                  ? "border-white/15 bg-[#1C1C1F] text-white hover:bg-white/10"
-                  : "border-[#E5E4DF] bg-[#F5F4F0] text-[#18191B] hover:bg-[#EAE8E1]"
+                  ? "border-white/15 bg-[var(--ink-hover)] text-white hover:bg-white/10"
+                  : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--line)]"
               }`}
             >
               Open Chat
@@ -246,7 +246,7 @@ export function FloatingMessagesWidget({
       ) : (
         <div
           className={`flex-1 overflow-y-auto divide-y ${
-            isDark ? "divide-white/10" : "divide-[#E5E4DF]/60"
+            isDark ? "divide-white/10" : "divide-[var(--line)]"
           }`}
         >
           {conversations.map((conv) => {
@@ -264,7 +264,7 @@ export function FloatingMessagesWidget({
                   onOpenConversation(conv.id);
                 }}
                 className={`flex w-full items-center gap-3 px-4 py-3 text-left transition-colors ${
-                  isDark ? "hover:bg-white/5" : "hover:bg-[#F5F4F0]"
+                  isDark ? "hover:bg-white/5" : "hover:bg-[var(--sage)]"
                 }`}
               >
                 {conv.participant.photoUrl ? (
@@ -278,8 +278,8 @@ export function FloatingMessagesWidget({
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
                       isDark
-                        ? "bg-[#27272A] text-white"
-                        : "bg-[#EEF0FA] text-[#1E2246]"
+                        ? "bg-[var(--ink-hover)] text-white"
+                        : "bg-[var(--lime-soft)] text-[var(--ink)]"
                     }`}
                   >
                     {initial}
@@ -306,7 +306,7 @@ export function FloatingMessagesWidget({
                   <span
                     aria-label={`${conv.unreadCount} unread messages`}
                     className={`h-2.5 w-2.5 shrink-0 rounded-full ${
-                      isDark ? "bg-white" : "bg-[#1E2246]"
+                      isDark ? "bg-white" : "bg-[var(--ink)]"
                     }`}
                   />
                 )}

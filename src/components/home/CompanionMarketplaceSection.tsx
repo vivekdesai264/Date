@@ -182,18 +182,18 @@ export function CompanionMarketplaceSection({
         <div
           className={`flex flex-col gap-3 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between ${
             isDark
-              ? "border-[#2ED8C8]/50 bg-[#16182A] text-white"
-              : "border-[#2ED8C8] bg-[#E5FAFA] text-[#063838]"
+              ? "border-[var(--line)] bg-[var(--ink)] text-white"
+              : "border-[var(--blue)] bg-[var(--lime-soft)] text-[var(--ink)]"
           }`}
         >
           <div className="flex items-start gap-3">
-            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#2ED8C8]" />
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--blue)]" />
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-sm font-bold">
                   Active Escrow Session with {activeSession.companionName}
                 </p>
-                <span className="rounded-full bg-[#1C2134] px-2.5 py-0.5 text-[11px] font-bold text-[#7DE8E8]">
+                <span className="rounded-full bg-[var(--ink)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--lime)]">
                   Check-In OTP: {activeSession.otpCode}
                 </span>
               </div>
@@ -212,7 +212,7 @@ export function CompanionMarketplaceSection({
                 setSosDispatched(false);
                 setSosOpen(true);
               }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[#EF4444] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#dc2626]"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--danger)] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:bg-[var(--danger)]"
             >
               <ShieldAlert className="h-4 w-4" />
               <span>Emergency SOS</span>
@@ -225,8 +225,8 @@ export function CompanionMarketplaceSection({
               }}
               className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
                 isDark
-                  ? "border-[#2A304A] bg-[#22283F] text-white"
-                  : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                  ? "border-[var(--ink-hover)] bg-[var(--ink-hover)] text-white"
+                  : "border-[var(--line)] bg-white text-[var(--ink)]"
               }`}
             >
               Complete
@@ -239,8 +239,8 @@ export function CompanionMarketplaceSection({
       <div
         className={`rounded-3xl border p-5 ${
           isDark
-            ? "border-[#2A304A] bg-[#16182A] text-white"
-            : "border-[#B8DDF0] bg-[#F2F9FC] text-[#1C2134]"
+            ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+            : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
         }`}
       >
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -250,7 +250,7 @@ export function CompanionMarketplaceSection({
             </h1>
             <p
               className={`mt-0.5 text-xs ${
-                isDark ? "text-white/70" : "text-[#545A67]"
+                isDark ? "text-white/70" : "text-[var(--muted)]"
               }`}
             >
               Escrow-protected bookings, KYC-verified companions, and live QR/OTP check-in.
@@ -258,7 +258,7 @@ export function CompanionMarketplaceSection({
           </div>
 
           <div className="relative w-full sm:w-64">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#545A67]" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted)]" />
             <input
               type="search"
               value={search}
@@ -266,8 +266,8 @@ export function CompanionMarketplaceSection({
               placeholder="Search city or activity..."
               className={`w-full rounded-xl border py-2 pl-9 pr-3 text-xs focus:outline-none ${
                 isDark
-                  ? "border-[#2A304A] bg-[#0E1018] text-white placeholder:text-white/45"
-                  : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                  ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white placeholder:text-white/45"
+                  : "border-[var(--line)] bg-white text-[var(--ink)]"
               }`}
             />
           </div>
@@ -283,10 +283,10 @@ export function CompanionMarketplaceSection({
                   onClick={() => setActivityFilter(act)}
                   className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                     activityFilter === act
-                      ? "bg-[#1C2134] text-white"
+                      ? "bg-[var(--ink)] text-white"
                       : isDark
-                        ? "border border-[#2A304A] bg-[#22283F] text-white/80"
-                        : "border border-[#B8DDF0] bg-white text-[#102A38]"
+                        ? "border border-[var(--ink-hover)] bg-[var(--ink-hover)] text-white/80"
+                        : "border border-[var(--line)] bg-white text-[var(--ink)]"
                   }`}
                 >
                   {act}
@@ -304,7 +304,7 @@ export function CompanionMarketplaceSection({
               step={150}
               value={maxRate}
               onChange={(e) => setMaxRate(Number(e.target.value))}
-              className="accent-[#2ED8C8]"
+              className="accent-[var(--blue)]"
             />
           </label>
 
@@ -317,7 +317,7 @@ export function CompanionMarketplaceSection({
               step={1}
               value={maxDistance}
               onChange={(e) => setMaxDistance(Number(e.target.value))}
-              className="accent-[#2ED8C8]"
+              className="accent-[var(--blue)]"
             />
           </label>
         </div>
@@ -330,8 +330,8 @@ export function CompanionMarketplaceSection({
             key={comp.id}
             className={`flex flex-col justify-between rounded-3xl border p-5 transition-shadow hover:shadow-card ${
               isDark
-                ? "border-[#2A304A] bg-[#16182A] text-white"
-                : "border-[#E2E5EF] bg-white text-[#1C2134]"
+                ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)]"
             }`}
           >
             <div className="flex gap-4">
@@ -344,20 +344,20 @@ export function CompanionMarketplaceSection({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="text-base font-bold">{comp.name}</h2>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E5FAFA] px-2.5 py-0.5 text-[11px] font-bold text-[#063838]">
-                    <Star className="h-3 w-3 fill-[#2ED8C8] text-[#2ED8C8]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--lime-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink)]">
+                    <Star className="h-3 w-3 fill-[var(--blue)] text-[var(--blue)]" />
                     {comp.rating} ({comp.reviewsCount})
                   </span>
                 </div>
 
                 <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[#E8F4F8] px-2 py-0.5 font-semibold text-[#102A38]">
-                    <ShieldCheck className="h-3 w-3 text-[#2ED8C8]" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--sage)] px-2 py-0.5 font-semibold text-[var(--ink)]">
+                    <ShieldCheck className="h-3 w-3 text-[var(--blue)]" />
                     {comp.kycTier}
                   </span>
                   <span
                     className={`inline-flex items-center gap-1 ${
-                      isDark ? "text-white/70" : "text-[#545A67]"
+                      isDark ? "text-white/70" : "text-[var(--muted)]"
                     }`}
                   >
                     <MapPin className="h-3 w-3" />
@@ -367,7 +367,7 @@ export function CompanionMarketplaceSection({
 
                 <p
                   className={`mt-2 text-xs leading-relaxed ${
-                    isDark ? "text-white/80" : "text-[#545A67]"
+                    isDark ? "text-white/80" : "text-[var(--muted)]"
                   }`}
                 >
                   {comp.bio}
@@ -375,7 +375,7 @@ export function CompanionMarketplaceSection({
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t border-[#E2E5EF]/50 pt-3">
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3">
               <div>
                 <span className="text-lg font-extrabold">₹{comp.hourlyRate}</span>
                 <span className="text-xs opacity-70"> / hr</span>
@@ -389,8 +389,8 @@ export function CompanionMarketplaceSection({
                 }}
                 className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold transition-colors ${
                   isDark
-                    ? "bg-[#2ED8C8] text-[#0E1018] hover:bg-[#7DE8E8]"
-                    : "bg-[#1C2134] text-white hover:bg-[#22283F]"
+                    ? "bg-[var(--lime)] text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+                    : "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
                 }`}
               >
                 <Lock className="h-3.5 w-3.5" />
@@ -407,13 +407,13 @@ export function CompanionMarketplaceSection({
           role="dialog"
           aria-modal="true"
           aria-label={`Book ${bookingTarget.name}`}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1018]/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
         >
           <div
             className={`w-full max-w-md space-y-4 rounded-3xl border p-6 shadow-2xl ${
               isDark
-                ? "border-[#2A304A] bg-[#16182A] text-white"
-                : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)]"
             }`}
           >
             <div className="flex items-center justify-between">
@@ -485,8 +485,8 @@ export function CompanionMarketplaceSection({
             <div
               className={`space-y-1.5 rounded-2xl border p-3.5 text-xs ${
                 isDark
-                  ? "border-[#2A304A] bg-[#22283F]"
-                  : "border-[#B8DDF0] bg-[#F2F9FC]"
+                  ? "border-[var(--ink-hover)] bg-[var(--ink-hover)]"
+                  : "border-[var(--line)] bg-[var(--sage)]"
               }`}
             >
               <div className="flex justify-between">
@@ -510,9 +510,9 @@ export function CompanionMarketplaceSection({
             <button
               type="button"
               onClick={handleConfirmEscrowBooking}
-              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[#1C2134] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#22283F]"
+              className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--ink-hover)]"
             >
-              <QrCode className="h-4 w-4 text-[#7DE8E8]" />
+              <QrCode className="h-4 w-4 text-[var(--lime)]" />
               <span>Lock Funds &amp; Generate Check-In OTP</span>
             </button>
           </div>
@@ -525,14 +525,14 @@ export function CompanionMarketplaceSection({
           role="dialog"
           aria-modal="true"
           aria-label="Emergency SOS"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1018]/75 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim-heavy)] p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-sm space-y-4 rounded-3xl border border-rose-300 bg-white p-6 text-[#1C2134] shadow-2xl">
-            <div className="flex items-center gap-2.5 text-[#EF4444]">
+          <div className="w-full max-w-sm space-y-4 rounded-3xl border border-rose-300 bg-white p-6 text-[var(--ink)] shadow-2xl">
+            <div className="flex items-center gap-2.5 text-[var(--danger)]">
               <AlertTriangle className="h-6 w-6" />
               <h3 className="text-lg font-extrabold">Emergency Safety SOS</h3>
             </div>
-            <p className="text-xs leading-relaxed text-[#545A67]">
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
               If you feel unsafe during your meetup, dial national emergency{" "}
               <strong>112</strong> immediately or dispatch a live GPS alert to
               DaTe² Safety Desk &amp; your emergency contact.
@@ -546,7 +546,7 @@ export function CompanionMarketplaceSection({
               <button
                 type="button"
                 onClick={() => setSosDispatched(true)}
-                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-[#EF4444] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#dc2626]"
+                className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-[var(--danger)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--danger)]"
               >
                 <PhoneCall className="h-4 w-4" />
                 <span>Dispatch SOS Alert (112)</span>
@@ -555,7 +555,7 @@ export function CompanionMarketplaceSection({
             <button
               type="button"
               onClick={() => setSosOpen(false)}
-              className="w-full rounded-xl py-2 text-xs font-semibold text-[#545A67] hover:bg-[#F4F3F0]"
+              className="w-full rounded-xl py-2 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)]"
             >
               Close
             </button>

@@ -63,25 +63,25 @@ const GAME_OPTIONS: GameCatalogOption[] = [
     id: "two_truths_lie",
     title: "2 Truths & a Lie",
     subtitle: "Spot the story that doesn’t add up.",
-    accentBg: "bg-[#ECE7FC]",
+    accentBg: "bg-[var(--sage)]",
   },
   {
     id: "compatibility_trivia",
     title: "Compatibility Trivia",
     subtitle: "Guess each other’s answers.",
-    accentBg: "bg-[#FCE7F1]",
+    accentBg: "bg-[var(--lime)]",
   },
   {
     id: "would_you_rather",
     title: "Would You Rather?",
     subtitle: "Make quick picks and compare.",
-    accentBg: "bg-[#D6EEF8]",
+    accentBg: "bg-[var(--sage)]",
   },
   {
     id: "this_or_that",
     title: "This or That",
     subtitle: "Hidden picks revealed together.",
-    accentBg: "bg-[#F8A46A]/25",
+    accentBg: "bg-[var(--lime)]",
   },
 ];
 
@@ -404,16 +404,16 @@ export function IcebreakersViewV2() {
           onBack={() => setStage("setup")}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="rounded-[24px] border border-[#B8DDF0] bg-white p-6">
+            <div className="rounded-[24px] border border-[var(--line)] bg-white p-6">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#EE78A4] text-lg font-semibold text-[#1C2134]">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-lg font-semibold text-[var(--ink)]">
                   {partnerInit}
                 </div>
                 <div>
-                  <p className="text-base font-semibold text-[#1C2134]">
+                  <p className="text-base font-semibold text-[var(--ink)]">
                     Waiting for {partnerName}
                   </p>
-                  <p className="mt-1 text-sm text-[#505A78]">
+                  <p className="mt-1 text-sm text-[var(--muted)]">
                     You can leave this screen while you wait.
                   </p>
                 </div>
@@ -424,7 +424,7 @@ export function IcebreakersViewV2() {
               <button
                 type="button"
                 onClick={handlePartnerJoinedNow}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 {partnerName} accepted · Start Round 1
               </button>
@@ -466,20 +466,20 @@ export function IcebreakersViewV2() {
           onBack={() => setStage("hub")}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="rounded-[24px] border border-[#1C2134] bg-[#EE78A4]/85 p-6">
+            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]">
                     INVITED BY {activePartner.name.toUpperCase()}
                   </p>
-                  <h2 className="mt-2 text-2xl font-semibold text-[#1C2134]">
+                  <h2 className="mt-2 text-2xl font-semibold text-[var(--ink)]">
                     Would You Rather?
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#1C2134]/85">
+                  <p className="mt-1.5 text-sm text-[var(--ink)]">
                     Play together in the same session.
                   </p>
                 </div>
-                <Gamepad2 className="h-6 w-6 shrink-0 text-[#1C2134]" />
+                <Gamepad2 className="h-6 w-6 shrink-0 text-[var(--ink)]" />
               </div>
             </div>
 
@@ -487,7 +487,7 @@ export function IcebreakersViewV2() {
               <button
                 type="button"
                 onClick={() => startWouldYouRatherSession("match")}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Accept invite
               </button>
@@ -532,23 +532,23 @@ export function IcebreakersViewV2() {
                     onClick={() => setWyrSelection(opt.id)}
                     className={`flex min-h-[84px] w-full items-center justify-between gap-4 rounded-[16px] border p-5 text-left transition-all ${
                       selected
-                        ? "border-[#1C2134] bg-[#D6EEF8] shadow-[0_3px_0_0_#1C2134]"
-                        : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                        ? "border-[var(--ink)] bg-[var(--lime-soft)] shadow-[0_3px_0_0_var(--ink)]"
+                        : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                     }`}
                   >
                     <div>
-                      <p className="text-base font-semibold text-[#1C2134]">
+                      <p className="text-base font-semibold text-[var(--ink)]">
                         {opt.title}
                       </p>
-                      <p className="mt-0.5 text-sm text-[#505A78]">
+                      <p className="mt-0.5 text-sm text-[var(--muted)]">
                         {opt.subtitle}
                       </p>
                     </div>
                     <span
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
                         selected
-                          ? "border-[#1C2134] bg-[#1C2134] text-white"
-                          : "border-[#B8DDF0] bg-white"
+                          ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                          : "border-[var(--line)] bg-white"
                       }`}
                     >
                       {selected && <Check className="h-3.5 w-3.5" />}
@@ -559,11 +559,11 @@ export function IcebreakersViewV2() {
             </div>
 
             {playMode === "match" && (
-              <div className="rounded-[16px] bg-[#E8F4F8] p-4">
-                <p className="text-sm font-semibold text-[#1C2134]">
+              <div className="rounded-[16px] bg-[var(--sage)] p-4">
+                <p className="text-sm font-semibold text-[var(--ink)]">
                   Answers reveal together
                 </p>
-                <p className="mt-0.5 text-xs text-[#505A78]">
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   You’ll see {activePartner.name}’s pick after you submit.
                 </p>
               </div>
@@ -573,7 +573,7 @@ export function IcebreakersViewV2() {
               type="button"
               disabled={!wyrSelection}
               onClick={handleLockInWyrAnswer}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Lock in answer
             </button>
@@ -599,24 +599,24 @@ export function IcebreakersViewV2() {
           onBack={() => setStage("hub")}
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="rounded-[24px] border border-[#1C2134] bg-[#C6A0FF]/35 p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime-soft)] p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                 YOUR PICK
               </p>
-              <p className="mt-2 text-xl font-semibold text-[#1C2134]">
+              <p className="mt-2 text-xl font-semibold text-[var(--ink)]">
                 {latestEntry?.yourPick}
               </p>
-              <p className="mt-2 text-sm text-[#505A78]">
+              <p className="mt-2 text-sm text-[var(--muted)]">
                 You’ll see {activePartner.name}’s choice once she answers.
               </p>
             </div>
 
             {latestEntry && (
-              <div className="rounded-[16px] border border-[#B8DDF0] bg-white p-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+              <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   LIVE REVEAL READY
                 </p>
-                <p className="mt-1 text-sm text-[#1C2134]">
+                <p className="mt-1 text-sm text-[var(--ink)]">
                   {activePartner.name} picked{" "}
                   <span className="font-semibold">
                     {latestEntry.partnerPick}
@@ -633,7 +633,7 @@ export function IcebreakersViewV2() {
               <button
                 type="button"
                 onClick={() => advanceWyrRound(wyrAnswers)}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 {isLast ? "View final scorecard" : "Next question"}
               </button>
@@ -671,21 +671,21 @@ export function IcebreakersViewV2() {
         >
           <div className="mx-auto max-w-2xl space-y-6">
             {!serviceSession ? (
-              <div className="rounded-[24px] border border-[#B8DDF0] bg-white p-8 text-center">
-                <p className="text-sm font-semibold text-[#505A78]">
+              <div className="rounded-[24px] border border-[var(--line)] bg-white p-8 text-center">
+                <p className="text-sm font-semibold text-[var(--muted)]">
                   Connecting your {activeGameMeta.title} session...
                 </p>
               </div>
             ) : serviceSession.completed && serviceSession.finalResult ? (
               <div className="space-y-5">
-                <div className="rounded-[24px] border border-[#1C2134] bg-[#7DE8E8]/85 p-6">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                     GAME COMPLETE
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-semibold text-[#1C2134]">
+                  <h2 className="mt-1.5 text-2xl font-semibold text-[var(--ink)]">
                     {serviceSession.finalResult.scoreLabel}
                   </h2>
-                  <p className="mt-1 text-sm text-[#1C2134]/85">
+                  <p className="mt-1 text-sm text-[var(--muted)]">
                     {serviceSession.finalResult.summary}
                   </p>
                 </div>
@@ -709,7 +709,7 @@ export function IcebreakersViewV2() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-[24px] border border-[#B8DDF0] bg-white p-6">
+              <div className="rounded-[24px] border border-[var(--line)] bg-white p-6">
                 {selectedGame === "two_truths_lie" ? (
                   <TwoTruthsLieGame
                     session={serviceSession}
@@ -761,18 +761,18 @@ export function IcebreakersViewV2() {
           onBack={() => setStage("hub")}
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="flex flex-col items-center gap-4 rounded-[24px] border border-[#DDD5FA] bg-[#ECE7FC] p-6 text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[#4F39CE] bg-white text-2xl font-bold text-[#4F39CE] shadow-sm">
+            <div className="flex flex-col items-center gap-4 rounded-[24px] border border-[var(--lime-soft)] bg-[var(--lime-soft)] p-6 text-center">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[var(--blue)] bg-white text-2xl font-bold text-[var(--blue)] shadow-sm">
                 {score}/{total}
               </div>
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                   {lastCompletedSummary.gameTitle.toUpperCase()}
                 </p>
-                <p className="mt-1 text-xl font-semibold text-[#1C2134]">
+                <p className="mt-1 text-xl font-semibold text-[var(--ink)]">
                   {score} of {total} matched
                 </p>
-                <p className="mt-0.5 text-sm text-[#505A78]">
+                <p className="mt-0.5 text-sm text-[var(--muted)]">
                   Great opener waiting in your chat thread.
                 </p>
               </div>
@@ -782,13 +782,13 @@ export function IcebreakersViewV2() {
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-white p-4"
+                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#1C2134]">
+                    <p className="text-sm font-semibold text-[var(--ink)]">
                       {item.question}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#505A78]">
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
                       You: {item.yourPick}
                       {playMode === "match"
                         ? ` · ${activePartner.name}: ${item.partnerPick}`
@@ -798,8 +798,8 @@ export function IcebreakersViewV2() {
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
                       item.matched
-                        ? "bg-[#DDF56B] text-[#1C2134]"
-                        : "bg-[#E8F4F8] text-[#505A78]"
+                        ? "bg-[var(--lime)] text-[var(--ink)]"
+                        : "bg-[var(--sage)] text-[var(--muted)]"
                     }`}
                   >
                     {item.matched ? (
@@ -815,7 +815,7 @@ export function IcebreakersViewV2() {
             <div className="space-y-3">
               <Link
                 href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Open scorecard in chat
               </Link>
@@ -847,20 +847,20 @@ export function IcebreakersViewV2() {
           onBack={() => setStage("hub")}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="rounded-[24px] border border-[#1C2134] bg-[#DDF56B] p-6">
+            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                     LAST SCORE · {score} OF {total}
                   </p>
-                  <h2 className="mt-2 text-2xl font-semibold text-[#1C2134]">
+                  <h2 className="mt-2 text-2xl font-semibold text-[var(--ink)]">
                     New questions.
                   </h2>
-                  <p className="mt-1 text-sm text-[#505A78]">
+                  <p className="mt-1 text-sm text-[var(--muted)]">
                     Try another round of {activeGameMeta.title}?
                   </p>
                 </div>
-                <Sparkles className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+                <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
               </div>
             </div>
 
@@ -871,7 +871,7 @@ export function IcebreakersViewV2() {
                   setPlayMode("match");
                   handlePartnerJoinedNow();
                 }}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Invite {activePartner.name} again
               </button>
@@ -908,16 +908,16 @@ export function IcebreakersViewV2() {
                 onClick={() => setPlayMode("solo")}
                 className={`flex min-h-[84px] flex-col justify-between rounded-[16px] border p-4 text-left transition-all ${
                   playMode === "solo"
-                    ? "border-[#1C2134] bg-[#D6EEF8] shadow-[0_3px_0_0_#1C2134]"
-                    : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                    ? "border-[var(--ink)] bg-[var(--lime-soft)] shadow-[0_3px_0_0_var(--ink)]"
+                    : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                 }`}
               >
-                <UserCheck className="h-5 w-5 text-[#1C2134]" />
+                <UserCheck className="h-5 w-5 text-[var(--ink)]" />
                 <div>
-                  <p className="text-sm font-semibold text-[#1C2134]">
+                  <p className="text-sm font-semibold text-[var(--ink)]">
                     Play solo
                   </p>
-                  <p className="text-xs text-[#505A78]">
+                  <p className="text-xs text-[var(--muted)]">
                     Try a warm-up round first
                   </p>
                 </div>
@@ -928,16 +928,16 @@ export function IcebreakersViewV2() {
                 onClick={() => setPlayMode("match")}
                 className={`flex min-h-[84px] flex-col justify-between rounded-[16px] border p-4 text-left transition-all ${
                   playMode === "match"
-                    ? "border-[#1C2134] bg-[#D6EEF8] shadow-[0_3px_0_0_#1C2134]"
-                    : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                    ? "border-[var(--ink)] bg-[var(--lime-soft)] shadow-[0_3px_0_0_var(--ink)]"
+                    : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                 }`}
               >
-                <Users className="h-5 w-5 text-[#1C2134]" />
+                <Users className="h-5 w-5 text-[var(--ink)]" />
                 <div>
-                  <p className="text-sm font-semibold text-[#1C2134]">
+                  <p className="text-sm font-semibold text-[var(--ink)]">
                     Play with a match
                   </p>
-                  <p className="text-xs text-[#505A78]">
+                  <p className="text-xs text-[var(--muted)]">
                     Compare picks together
                   </p>
                 </div>
@@ -946,7 +946,7 @@ export function IcebreakersViewV2() {
 
             {playMode === "match" && (
               <div className="space-y-2.5">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   CHOOSE A MATCH
                 </p>
                 {(conversations.length > 0
@@ -972,23 +972,23 @@ export function IcebreakersViewV2() {
                       onClick={() => setSelectedConvId(conv.id)}
                       className={`flex min-h-[68px] w-full items-center justify-between rounded-[16px] border px-4 py-3 text-left transition-all ${
                         selected
-                          ? "border-[#1C2134] bg-[#E8F4F8]"
-                          : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]/50"
+                          ? "border-[var(--ink)] bg-[var(--sage)]"
+                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#EE78A4] text-sm font-semibold text-[#1C2134]">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-sm font-semibold text-[var(--ink)]">
                           {init}
                         </div>
                         <div>
-                          <p className="text-sm font-semibold text-[#1C2134]">
+                          <p className="text-sm font-semibold text-[var(--ink)]">
                             {conv.participant.name}
                           </p>
-                          <p className="text-xs text-[#505A78]">Online now</p>
+                          <p className="text-xs text-[var(--muted)]">Online now</p>
                         </div>
                       </div>
                       {selected && (
-                        <Check className="h-5 w-5 text-[#4F39CE]" />
+                        <Check className="h-5 w-5 text-[var(--blue)]" />
                       )}
                     </button>
                   );
@@ -999,7 +999,7 @@ export function IcebreakersViewV2() {
             <button
               type="button"
               onClick={handleLaunchFromSetup}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               {playMode === "match" ? "Send game invite" : "Start solo game"}
             </button>
@@ -1024,20 +1024,20 @@ export function IcebreakersViewV2() {
           <button
             type="button"
             onClick={() => setStage("incoming_invite")}
-            className="flex w-full items-center justify-between gap-4 rounded-[20px] border border-[#1C2134] bg-[#EE78A4]/80 p-5 text-left transition-all hover:bg-[#EE78A4]/90"
+            className="flex w-full items-center justify-between gap-4 rounded-[20px] border border-[var(--ink)] bg-[var(--lime)] p-5 text-left transition-all hover:bg-[var(--lime-hover)]"
           >
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]">
                 INVITED BY {activePartner.name.toUpperCase()}
               </p>
-              <p className="mt-1 text-base font-semibold text-[#1C2134]">
+              <p className="mt-1 text-base font-semibold text-[var(--ink)]">
                 {activePartner.name} sent a Would You Rather? invite
               </p>
-              <p className="mt-0.5 text-xs text-[#1C2134]/80">
+              <p className="mt-0.5 text-xs text-[var(--ink)]">
                 Five quick questions to see where you agree.
               </p>
             </div>
-            <ChevronRight className="h-5 w-5 shrink-0 text-[#1C2134]" />
+            <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
           </button>
 
           {/* 3 Game Cards (Pages 7 & 23) */}
@@ -1051,19 +1051,19 @@ export function IcebreakersViewV2() {
                   onClick={() => setSelectedGame(game.id)}
                   className={`flex min-h-[82px] w-full items-center justify-between gap-4 rounded-[18px] border p-5 text-left transition-all ${game.accentBg} ${
                     selected
-                      ? "border-[#1C2134] shadow-[0_3px_0_0_#1C2134]"
-                      : "border-[#EAE7DF] hover:border-[#1C2134]"
+                      ? "border-[var(--ink)] shadow-[0_3px_0_0_var(--ink)]"
+                      : "border-[var(--line)] hover:border-[var(--ink)]"
                   }`}
                 >
                   <div>
-                    <p className="text-base font-semibold text-[#1C2134]">
+                    <p className="text-base font-semibold text-[var(--ink)]">
                       {game.title}
                     </p>
-                    <p className="mt-0.5 text-sm text-[#505A78]">
+                    <p className="mt-0.5 text-sm text-[var(--muted)]">
                       {game.subtitle}
                     </p>
                   </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+                  <ChevronRight className="h-5 w-5 shrink-0 text-[var(--blue)]" />
                 </button>
               );
             })}
@@ -1071,18 +1071,18 @@ export function IcebreakersViewV2() {
 
           {/* Last Played Summary Card */}
           {latestSummary && (
-            <div className="flex flex-col gap-3 rounded-[18px] border border-[#DDD5FA] bg-[#ECE7FC] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--lime-soft)] bg-[var(--lime-soft)] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                   LAST PLAYED WITH {latestSummary.partnerName.toUpperCase()}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-[#1C2134]">
+                <p className="mt-1 text-sm font-semibold text-[var(--ink)]">
                   {latestSummary.summaryText}
                 </p>
               </div>
               <Link
                 href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
-                className="v2-btn-secondary shrink-0 border border-[#4F39CE]/20 bg-white"
+                className="v2-btn-secondary shrink-0 border border-[var(--line)] bg-white"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Open in chat</span>
@@ -1094,7 +1094,7 @@ export function IcebreakersViewV2() {
           <button
             type="button"
             onClick={() => setStage("setup")}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
           >
             Start a game
           </button>

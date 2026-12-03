@@ -503,20 +503,20 @@ export function ChatsViewV2() {
           onBack={() => setSelectedExpiredId(null)}
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="rounded-[24px] border border-[#1C2134] bg-[#C6A0FF]/30 p-6">
+            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime-soft)] p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                     REMATCH REQUEST
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-semibold text-[#1C2134]">
+                  <h2 className="mt-1.5 text-2xl font-semibold text-[var(--ink)]">
                     Say hi again.
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#505A78]">
+                  <p className="mt-1.5 text-sm text-[var(--muted)]">
                     A new chat opens if {activeExpired.partnerName} accepts.
                   </p>
                 </div>
-                <ArrowUpRight className="h-6 w-6 shrink-0 text-[#4F39CE]" />
+                <ArrowUpRight className="h-6 w-6 shrink-0 text-[var(--blue)]" />
               </div>
             </div>
 
@@ -524,7 +524,7 @@ export function ChatsViewV2() {
               <button
                 type="button"
                 onClick={() => handleRequestRematch(activeExpired)}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Request rematch
               </button>
@@ -558,20 +558,20 @@ export function ChatsViewV2() {
           onBack={() => setFirstMoveOpen(false)}
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="rounded-[24px] border border-[#1C2134] bg-[#EE78A4]/80 p-6">
+            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]">
                     SHARED INTEREST
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-semibold text-[#1C2134]">
+                  <h2 className="mt-1.5 text-2xl font-semibold text-[var(--ink)]">
                     Start with a gig.
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#1C2134]/80">
+                  <p className="mt-1.5 text-sm text-[var(--ink)]">
                     Ask about the last show they went to.
                   </p>
                 </div>
-                <Music className="h-5 w-5 shrink-0 text-[#1C2134]" />
+                <Music className="h-5 w-5 shrink-0 text-[var(--ink)]" />
               </div>
             </div>
 
@@ -584,17 +584,17 @@ export function ChatsViewV2() {
                   key={starter}
                   type="button"
                   onClick={() => setDraft(starter)}
-                  className="flex min-h-[72px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-5 py-4 text-left hover:bg-[#E8F4F8]"
+                  className="flex min-h-[72px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-5 py-4 text-left hover:bg-[var(--sage)]"
                 >
                   <div>
-                    <p className="text-sm font-semibold text-[#1C2134]">
+                    <p className="text-sm font-semibold text-[var(--ink)]">
                       {starter}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#505A78]">
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
                       Tap to add to your message.
                     </p>
                   </div>
-                  <Plus className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+                  <Plus className="h-5 w-5 shrink-0 text-[var(--blue)]" />
                 </button>
               ))}
             </div>
@@ -604,19 +604,19 @@ export function ChatsViewV2() {
                 e.preventDefault();
                 void handleSend();
               }}
-              className="flex items-center gap-2 rounded-[16px] border border-[#B8DDF0] bg-white p-2"
+              className="flex items-center gap-2 rounded-[16px] border border-[var(--line)] bg-white p-2"
             >
               <input
                 type="text"
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder="Write a message…"
-                className="min-h-[48px] flex-1 bg-transparent px-3 text-base text-[#1C2134] placeholder:text-[#6B6D80] focus:outline-none"
+                className="min-h-[48px] flex-1 bg-transparent px-3 text-base text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
               />
               <button
                 type="submit"
                 aria-label="Send message"
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1C2134] text-white hover:bg-[#2A304A]"
+                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
               >
                 <ArrowUp className="h-5 w-5" />
               </button>
@@ -637,26 +637,26 @@ export function ChatsViewV2() {
           subtitle="New matches and conversations live here."
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="rounded-[24px] border border-[#1C2134] bg-[#DDF56B] p-6">
+            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                     MATCH FIRST
                   </p>
-                  <h2 className="mt-1.5 text-2xl font-semibold text-[#1C2134]">
+                  <h2 className="mt-1.5 text-2xl font-semibold text-[var(--ink)]">
                     Start with Explore.
                   </h2>
-                  <p className="mt-1.5 text-sm text-[#505A78]">
+                  <p className="mt-1.5 text-sm text-[var(--muted)]">
                     When you both like each other, you’ll be able to message.
                   </p>
                 </div>
-                <Heart className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+                <Heart className="h-5 w-5 shrink-0 text-[var(--blue)]" />
               </div>
             </div>
 
             <Link
               href="/explore"
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Explore profiles
             </Link>
@@ -698,8 +698,8 @@ export function ChatsViewV2() {
                 title="Toggle simulated connection drop"
                 className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] px-3 text-xs font-semibold ${
                   simulateOffline
-                    ? "bg-[#EE78A4] text-[#1C2134]"
-                    : "border border-[#B8DDF0] bg-white text-[#505A78] hover:bg-[#E8F4F8]"
+                    ? "bg-[var(--danger)] text-white"
+                    : "border border-[var(--line)] bg-white text-[var(--muted)] hover:bg-[var(--sage)]"
                 }`}
               >
                 <WifiOff className="h-4 w-4" />
@@ -713,7 +713,7 @@ export function ChatsViewV2() {
                   setSheetMode((m) => (m === "tools" ? "none" : "tools"))
                 }
                 aria-label="Open chat tools"
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] bg-[#1C2134] px-3.5 text-xs font-semibold text-white hover:bg-[#2A304A]"
+                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] bg-[var(--ink)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--ink-hover)]"
               >
                 <Wrench className="h-4 w-4" />
                 <span>Tools</span>
@@ -727,18 +727,18 @@ export function ChatsViewV2() {
           <aside
             className={`${
               mobileShowThread ? "hidden lg:flex" : "flex"
-            } h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-[#B8DDF0] bg-white p-3.5 lg:col-span-4`}
+            } h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-[var(--line)] bg-white p-3.5 lg:col-span-4`}
           >
             <div className="shrink-0 space-y-2.5 pb-3">
               <div className="flex items-center justify-between">
-                <h1 className="text-lg font-semibold text-[#1C2134]">
+                <h1 className="text-lg font-semibold text-[var(--ink)]">
                   Conversations
                 </h1>
                 {activeConversation && (
                   <button
                     type="button"
                     onClick={() => setFirstMoveOpen(true)}
-                    className="min-h-[40px] rounded-[8px] px-2 text-xs font-semibold text-[#4F39CE] hover:bg-[#E8F4F8]"
+                    className="min-h-[40px] rounded-[8px] px-2 text-xs font-semibold text-[var(--blue)] hover:bg-[var(--sage)]"
                   >
                     First move
                   </button>
@@ -751,12 +751,12 @@ export function ChatsViewV2() {
                 onChange={(e) => setChatSearch(e.target.value)}
                 placeholder="Search matches & messages..."
                 aria-label="Search conversations"
-                className="min-h-[48px] w-full rounded-[12px] border border-[#B8DDF0] bg-[#FBFBFB] px-3.5 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:border-[#1C2134] focus:outline-none"
+                className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-3.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
               />
 
               {conversations.length > 0 && (
                 <div className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#6B6D80]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                     New Matches
                   </p>
                   <div className="flex items-center gap-2.5 overflow-x-auto pb-1">
@@ -771,10 +771,10 @@ export function ChatsViewV2() {
                         }}
                         className="flex min-h-[48px] shrink-0 flex-col items-center gap-1"
                       >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#D6EEF8] text-xs font-bold text-[#1C2134] ring-2 ring-[#2ED8C8]">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--lime-soft)] text-xs font-bold text-[var(--ink)] ring-2 ring-[var(--blue)]">
                           {conv.participant.name.slice(0, 1).toUpperCase()}
                         </span>
-                        <span className="max-w-[56px] truncate text-[10px] font-semibold text-[#1C2134]">
+                        <span className="max-w-[56px] truncate text-[10px] font-semibold text-[var(--ink)]">
                           {conv.participant.name}
                         </span>
                       </button>
@@ -816,42 +816,42 @@ export function ChatsViewV2() {
                       }}
                       className={`flex min-h-[68px] w-full items-center gap-3 rounded-[16px] border p-3 text-left transition-all ${
                         selected
-                          ? "border-[#1C2134] bg-[#E8F4F8]"
-                          : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]/50"
+                          ? "border-[var(--ink)] bg-[var(--sage)]"
+                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                       }`}
                     >
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EE78A4] text-sm font-semibold text-[#1C2134]">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-sm font-semibold text-[var(--ink)]">
                         {initial}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-sm font-semibold text-[#1C2134]">
+                          <p className="truncate text-sm font-semibold text-[var(--ink)]">
                             {conv.participant.name}
                           </p>
                           <div className="flex items-center gap-1.5">
                             {convMuted && (
                               <BellOff
                                 aria-label="Muted"
-                                className="h-3.5 w-3.5 text-[#6B6D80]"
+                                className="h-3.5 w-3.5 text-[var(--muted)]"
                               />
                             )}
                             {convBlocked && (
                               <ShieldBan
                                 aria-label="Blocked"
-                                className="h-3.5 w-3.5 text-[#EE78A4]"
+                                className="h-3.5 w-3.5 text-[var(--magenta)]"
                               />
                             )}
                             {!convMuted && conv.unreadCount > 0 && (
                               <span
                                 aria-label={`${conv.unreadCount} unread messages`}
-                                className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#4F39CE] px-1.5 text-[10px] font-bold text-white"
+                                className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[var(--blue)] px-1.5 text-[10px] font-bold text-white"
                               >
                                 {conv.unreadCount}
                               </span>
                             )}
                           </div>
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-[#505A78]">
+                        <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
                           {conv.lastMessage ?? "Say hello"}
                         </p>
                       </div>
@@ -864,7 +864,7 @@ export function ChatsViewV2() {
                   key={exp.id}
                   type="button"
                   onClick={() => setSelectedExpiredId(exp.id)}
-                  className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-[16px] border border-[#C6A0FF]/60 bg-[#C6A0FF]/15 p-3 text-left text-[#1C2134] transition-all hover:bg-[#C6A0FF]/25"
+                  className="flex min-h-[68px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] p-3 text-left text-[var(--ink)] transition-all hover:bg-[var(--lime-soft)]"
                 >
                   <div className="min-w-0">
                     <p className="text-sm font-semibold">
@@ -887,8 +887,8 @@ export function ChatsViewV2() {
               mobileShowThread ? "flex" : "hidden lg:flex"
             } h-full min-h-0 flex-col overflow-hidden rounded-[24px] border transition-colors duration-200 lg:col-span-8 ${
               vanishOn
-                ? "border-[#2A304A] bg-[var(--thread-bg)] text-[var(--thread-text)]"
-                : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                ? "border-[var(--ink-hover)] bg-[var(--thread-bg)] text-[var(--thread-text)]"
+                : "border-[var(--line)] bg-white text-[var(--ink)]"
             }`}
           >
             {activeConversation && partner && (
@@ -897,8 +897,8 @@ export function ChatsViewV2() {
                 <div
                   className={`shrink-0 flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 sm:px-4 ${
                     vanishOn
-                      ? "border-[#2A304A] bg-[var(--thread-surface)]"
-                      : "border-[#E8F4F8] bg-white"
+                      ? "border-[var(--ink-hover)] bg-[var(--thread-surface)]"
+                      : "border-[var(--sage)] bg-white"
                   }`}
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
@@ -908,38 +908,38 @@ export function ChatsViewV2() {
                       aria-label="Back to conversations"
                       className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full lg:hidden ${
                         vanishOn
-                          ? "bg-[#1C2134] text-white hover:bg-[#22283F]"
-                          : "bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                          ? "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+                          : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                       }`}
                     >
                       <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EE78A4] text-sm font-semibold text-[#1C2134]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-sm font-semibold text-[var(--ink)]">
                       {partnerInitial}
                     </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5">
                         <p
                           className={`truncate text-base font-semibold ${
-                            vanishOn ? "text-white" : "text-[#1C2134]"
+                            vanishOn ? "text-white" : "text-[var(--ink)]"
                           }`}
                         >
                           {partner.name}
                         </p>
                         {isMuted && (
-                          <span className="rounded-full bg-[#E8F4F8] px-2 py-0.5 text-[10px] font-semibold text-[#505A78]">
+                          <span className="rounded-full bg-[var(--sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
                             Muted
                           </span>
                         )}
                         {isBlocked && (
-                          <span className="rounded-full bg-[#EE78A4]/25 px-2 py-0.5 text-[10px] font-semibold text-[#1C2134]">
+                          <span className="rounded-full bg-[var(--magenta-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink)]">
                             Blocked
                           </span>
                         )}
                       </div>
                       <p
                         className={`truncate text-xs ${
-                          vanishOn ? "text-[#E8EAFO]/85" : "text-[#505A78]"
+                          vanishOn ? "text-white/75" : "text-[var(--muted)]"
                         }`}
                       >
                         {vanishOn
@@ -971,8 +971,8 @@ export function ChatsViewV2() {
                       }
                       className={`inline-flex h-12 w-12 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
                         vanishOn
-                          ? "bg-[#1C2134] text-[#7DE8E8] hover:bg-[#22283F]"
-                          : "bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                          ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                          : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                       }`}
                     >
                       <Video className="h-4 w-4" />
@@ -989,8 +989,8 @@ export function ChatsViewV2() {
                       }
                       className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] px-3 text-xs font-semibold transition-colors ${
                         vanishOn
-                          ? "bg-[#1C2134] text-[#7DE8E8] hover:bg-[#22283F]"
-                          : "bg-[#F8A46A]/25 text-[#1C2134] hover:bg-[#F8A46A]/40"
+                          ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                          : "bg-[var(--warning-soft)] text-[var(--ink)] hover:bg-[var(--warning-soft)]"
                       }`}
                     >
                       <CalendarHeart className="h-4 w-4" />
@@ -1008,8 +1008,8 @@ export function ChatsViewV2() {
                       }}
                       className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] px-3 text-xs font-semibold transition-colors ${
                         vanishOn
-                          ? "bg-[#2ED8C8] text-[#1C2134]"
-                          : "bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                          ? "bg-[var(--blue)] text-white"
+                          : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                       }`}
                     >
                       <EyeOff className="h-4 w-4" />
@@ -1020,22 +1020,22 @@ export function ChatsViewV2() {
 
                 {/* Scoped Vanish Banner */}
                 {vanishOn && (
-                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[#2A304A] bg-[#22283F] px-4 py-2 text-xs text-white">
-                    <span className="font-semibold text-[#7DE8E8]">
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink-hover)] bg-[var(--ink-hover)] px-4 py-2 text-xs text-white">
+                    <span className="font-semibold text-[var(--lime)]">
                       Vanish Mode is on · Ephemeral messages clear on exit
                     </span>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
                         onClick={() => setScreenshotDetected(true)}
-                        className="font-semibold text-[#EE78A4] hover:underline"
+                        className="font-semibold text-[var(--danger-soft)] hover:underline"
                       >
                         Simulate screenshot
                       </button>
                       <button
                         type="button"
                         onClick={() => setVanishExpired(true)}
-                        className="font-semibold text-[#7DE8E8] hover:underline"
+                        className="font-semibold text-[var(--lime)] hover:underline"
                       >
                         Expire messages
                       </button>
@@ -1064,7 +1064,7 @@ export function ChatsViewV2() {
                       ? activeSavedTheme.id === "custom" &&
                         activeSavedTheme.customWallpaperDataUrl
                         ? {
-                            backgroundImage: `linear-gradient(rgba(251,251,251,0.84), rgba(251,251,251,0.9)), url(${activeSavedTheme.customWallpaperDataUrl})`,
+                            backgroundImage: `var(--chat-wallpaper-scrim), url(${activeSavedTheme.customWallpaperDataUrl})`,
                             backgroundSize: "cover",
                             backgroundPosition: "center",
                           }
@@ -1082,7 +1082,7 @@ export function ChatsViewV2() {
                   {vanishOn ? (
                     <div className="space-y-2.5">
                       {copyBlockedNotice && (
-                        <div className="rounded-[12px] border border-[#EE78A4]/50 bg-[#EE78A4]/15 px-3.5 py-2 text-xs font-semibold text-[#EE78A4]">
+                        <div className="rounded-[12px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-3.5 py-2 text-xs font-semibold text-[var(--magenta)]">
                           Copy and context menu are restricted inside Vanish Mode
                           (best-effort deterrence).
                         </div>
@@ -1093,7 +1093,7 @@ export function ChatsViewV2() {
                           <p className="text-base font-semibold text-white">
                             Messages expired
                           </p>
-                          <p className="mt-1 text-xs text-[#E8EAFO]/75">
+                          <p className="mt-1 text-xs text-white/75">
                             You can send a new disappearing message.
                           </p>
                         </div>
@@ -1111,7 +1111,7 @@ export function ChatsViewV2() {
                                 } ${isGroupStart ? "mt-3.5" : "mt-1"}`}
                               >
                                 {isGroupStart && (
-                                  <span className="mb-1 px-1 text-[11px] font-semibold text-[#E8EAFO]/70">
+                                  <span className="mb-1 px-1 text-[11px] font-semibold text-white/75">
                                     {vm.fromSelf ? "You" : partner.name} ·{" "}
                                     {formatMessageTime(vm.createdAt)}
                                   </span>
@@ -1131,10 +1131,10 @@ export function ChatsViewV2() {
 
                           {screenshotDetected && (
                             <div className="pt-4 text-center">
-                              <p className="text-xs font-semibold text-[#EE78A4]">
+                              <p className="text-xs font-semibold text-[var(--magenta)]">
                                 Screenshot / copy detected
                               </p>
-                              <p className="mt-1 text-xs text-[#E8EAFO]/80">
+                              <p className="mt-1 text-xs text-white/75">
                                 Viewed messages disappear when you leave this
                                 thread or turn Vanish Mode off.
                               </p>
@@ -1146,7 +1146,7 @@ export function ChatsViewV2() {
                   ) : (
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                           TODAY {isMuted ? "· MUTED" : ""}
                         </p>
                         {isBlocked && (
@@ -1155,7 +1155,7 @@ export function ChatsViewV2() {
                             onClick={() =>
                               setBlockedUsers(unblockUserV2(partner.id))
                             }
-                            className="min-h-[36px] rounded-full bg-[#EE78A4]/20 px-3 py-1 text-[11px] font-semibold text-[#1C2134] hover:bg-[#EE78A4]/30"
+                            className="min-h-[36px] rounded-full bg-[var(--magenta-soft)] px-3 py-1 text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--magenta)] hover:text-white"
                           >
                             Blocked · Tap to unblock
                           </button>
@@ -1163,11 +1163,11 @@ export function ChatsViewV2() {
                       </div>
 
                       {standardMessages.length === 0 ? (
-                        <div className="rounded-[16px] border border-dashed border-[#B8DDF0] bg-[#FBFBFB] p-6 text-center">
-                          <p className="text-sm font-semibold text-[#1C2134]">
+                        <div className="rounded-[16px] border border-dashed border-[var(--line)] bg-[var(--white)] p-6 text-center">
+                          <p className="text-sm font-semibold text-[var(--ink)]">
                             No messages yet
                           </p>
-                          <p className="mt-1 text-xs text-[#505A78]">
+                          <p className="mt-1 text-xs text-[var(--muted)]">
                             Say hello or open Tools for AI Coach suggestions.
                           </p>
                         </div>
@@ -1192,21 +1192,21 @@ export function ChatsViewV2() {
                                 } ${isGroupStart ? "mt-4 first:mt-0" : "mt-1.5"}`}
                               >
                                 {isGroupStart && (
-                                  <span className="mb-1 px-1 text-[11px] font-semibold text-[#6B6D80]">
+                                  <span className="mb-1 px-1 text-[11px] font-semibold text-[var(--muted)]">
                                     {isSelf ? "You" : partner.name}
                                   </span>
                                 )}
                                 <div
                                   className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
                                     isSelf
-                                      ? "bg-[#4F39CE] text-white"
-                                      : "bg-[#E8F4F8] text-[#1C2134]"
+                                      ? "bg-[var(--lime)] text-[var(--ink)]"
+                                      : "bg-[var(--sage)] text-[var(--ink)]"
                                   }`}
                                 >
                                   {msg.content}
                                 </div>
                                 {isGroupEnd && (
-                                  <span className="mt-1 px-1 text-[11px] text-[#6B6D80]">
+                                  <span className="mt-1 px-1 text-[11px] text-[var(--muted)]">
                                     {formatMessageTime(msg.createdAt)}
                                     {isSelf && msg.status
                                       ? ` · ${msg.status}`
@@ -1222,23 +1222,23 @@ export function ChatsViewV2() {
                       {activeFailed.map((f) => (
                         <div key={f.id} className="space-y-3">
                           <div className="flex flex-col items-end gap-1">
-                            <div className="max-w-[85%] sm:max-w-[78%] rounded-[18px] bg-[#4F39CE] px-4 py-3 text-[15px] sm:text-base leading-[1.55] text-white">
+                            <div className="max-w-[85%] sm:max-w-[78%] rounded-[18px] bg-[var(--lime)] px-4 py-3 text-[15px] sm:text-base leading-[1.55] text-[var(--ink)]">
                               {f.text}
                             </div>
                             <button
                               type="button"
                               onClick={() => void handleRetryFailed(f.id, f.text)}
-                              className="text-xs font-semibold text-[#9E2A45] hover:underline"
+                              className="text-xs font-semibold text-[var(--danger)] hover:underline"
                             >
                               Couldn’t send · Retry
                             </button>
                           </div>
 
-                          <div className="rounded-[16px] bg-[#C6A0FF]/25 p-4">
-                            <p className="text-sm font-semibold text-[#1C2134]">
+                          <div className="rounded-[16px] bg-[var(--lime-soft)] p-4">
+                            <p className="text-sm font-semibold text-[var(--ink)]">
                               Connection dropped
                             </p>
-                            <p className="mt-0.5 text-xs text-[#505A78]">
+                            <p className="mt-0.5 text-xs text-[var(--muted)]">
                               Your message is still here. Retry when you’re back
                               online.
                             </p>
@@ -1248,19 +1248,19 @@ export function ChatsViewV2() {
 
                       {/* Inline Date Plan Card with Voting */}
                       {datePlan && (
-                        <div className="space-y-3 border-t border-[#E8F4F8] pt-4">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                        <div className="space-y-3 border-t border-[var(--sage)] pt-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                             DATE PLAN ·{" "}
                             {datePlan.status === "accepted"
                               ? "CONFIRMED"
                               : `AWAITING ${partner.name.toUpperCase()}`}
                           </p>
 
-                          <div className="rounded-[16px] bg-[#C6A0FF]/25 p-4">
-                            <p className="text-sm font-semibold text-[#1C2134]">
+                          <div className="rounded-[16px] bg-[var(--lime-soft)] p-4">
+                            <p className="text-sm font-semibold text-[var(--ink)]">
                               {datePlan.title}
                             </p>
-                            <p className="mt-0.5 text-xs text-[#505A78]">
+                            <p className="mt-0.5 text-xs text-[var(--muted)]">
                               {datePlan.dateTimeLabel} ·{" "}
                               {datePlan.neighborhood.split(",")[0]} · Estimated ₹
                               {datePlan.estimatedTotalEach} per person
@@ -1271,13 +1271,13 @@ export function ChatsViewV2() {
                             {datePlan.stops.map((stop) => (
                               <div
                                 key={stop.id}
-                                className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-white p-3.5"
+                                className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-3.5"
                               >
                                 <div>
-                                  <p className="text-sm font-semibold text-[#1C2134]">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
                                     {stop.title} · {stop.time}
                                   </p>
-                                  <p className="text-xs text-[#505A78]">
+                                  <p className="text-xs text-[var(--muted)]">
                                     {stop.votes.length === 0
                                       ? "No votes yet"
                                       : `${stop.votes.length} vote · ${
@@ -1290,7 +1290,7 @@ export function ChatsViewV2() {
                                 <button
                                   type="button"
                                   onClick={() => handleVoteStop(stop.id)}
-                                  className="min-h-[48px] rounded-[8px] px-3 text-xs font-semibold text-[#4F39CE] hover:bg-[#E8F4F8]"
+                                  className="min-h-[48px] rounded-[8px] px-3 text-xs font-semibold text-[var(--blue)] hover:bg-[var(--sage)]"
                                 >
                                   {stop.votes.includes("you") ? "Voted" : "Vote"}
                                 </button>
@@ -1302,7 +1302,7 @@ export function ChatsViewV2() {
                             <button
                               type="button"
                               onClick={handleAcceptPlan}
-                              className="flex min-h-[48px] items-center justify-center rounded-[12px] bg-[#1C2134] px-4 text-xs font-semibold text-white hover:bg-[#2A304A]"
+                              className="flex min-h-[48px] items-center justify-center rounded-[12px] bg-[var(--ink)] px-4 text-xs font-semibold text-white hover:bg-[var(--ink-hover)]"
                             >
                               Accept plan
                             </button>
@@ -1315,7 +1315,7 @@ export function ChatsViewV2() {
                                   )}&mode=refine`
                                 )
                               }
-                              className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[#B8DDF0] bg-[#E8F4F8] px-4 text-xs font-semibold text-[#1C2134] hover:bg-[#D6EEF8]"
+                              className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                             >
                               Refine
                             </button>
@@ -1328,7 +1328,7 @@ export function ChatsViewV2() {
                                   )}&mode=rain-check`
                                 )
                               }
-                              className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[#B8DDF0] bg-white px-4 text-xs font-semibold text-[#1C2134] hover:bg-[#F6F6F3]"
+                              className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[var(--line)] bg-white px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
                             >
                               Rain check
                             </button>
@@ -1338,25 +1338,25 @@ export function ChatsViewV2() {
 
                       {/* In-Chat Game Result Card */}
                       {latestGame && (
-                        <div className="space-y-3 border-t border-[#EAE7DF] pt-4">
-                          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                        <div className="space-y-3 border-t border-[var(--line)] pt-4">
+                          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                             GAME RESULT
                           </p>
-                          <div className="rounded-[20px] border border-[#1C2134] bg-[#E9FBA8] p-5">
+                          <div className="rounded-[20px] border border-[var(--ink)] bg-[var(--lime)] p-5">
                             <div className="flex items-start justify-between gap-3">
                               <div>
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                                   {latestGame.gameTitle.toUpperCase()}
                                 </p>
-                                <h3 className="mt-1 text-xl font-semibold text-[#1C2134]">
+                                <h3 className="mt-1 text-xl font-semibold text-[var(--ink)]">
                                   {latestGame.score} out of {latestGame.total}. In
                                   sync.
                                 </h3>
-                                <p className="mt-1 text-xs text-[#1C2134]/80">
+                                <p className="mt-1 text-xs text-[var(--muted)]">
                                   You both picked coffee and a bookstore.
                                 </p>
                               </div>
-                              <Check className="h-5 w-5 text-[#4F39CE]" />
+                              <Check className="h-5 w-5 text-[var(--blue)]" />
                             </div>
                           </div>
 
@@ -1365,41 +1365,41 @@ export function ChatsViewV2() {
                             onClick={() =>
                               setShowAllGameAnswers((prev) => !prev)
                             }
-                            className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-4 py-3 text-left hover:bg-[#E8F4F8]"
+                            className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
                           >
                             <div>
-                              <p className="text-sm font-semibold text-[#1C2134]">
+                              <p className="text-sm font-semibold text-[var(--ink)]">
                                 View all answers
                               </p>
-                              <p className="text-xs text-[#505A78]">
+                              <p className="text-xs text-[var(--muted)]">
                                 Your {latestGame.total} picks with{" "}
                                 {partner.name}
                               </p>
                             </div>
                             <ChevronRight
-                              className={`h-5 w-5 text-[#4F39CE] transition-transform ${
+                              className={`h-5 w-5 text-[var(--blue)] transition-transform ${
                                 showAllGameAnswers ? "rotate-90" : ""
                               }`}
                             />
                           </button>
 
                           {showAllGameAnswers && (
-                            <div className="space-y-2 rounded-[16px] bg-[#E8F4F8]/70 p-4 text-xs">
+                            <div className="space-y-2 rounded-[16px] bg-[var(--sage)] p-4 text-xs">
                               {latestGame.items.map((item, idx) => (
                                 <div
                                   key={idx}
-                                  className="flex items-center justify-between gap-3 border-b border-[#B8DDF0]/60 pb-2 last:border-none last:pb-0"
+                                  className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-2 last:border-none last:pb-0"
                                 >
                                   <div>
-                                    <p className="font-semibold text-[#1C2134]">
+                                    <p className="font-semibold text-[var(--ink)]">
                                       {item.question}
                                     </p>
-                                    <p className="text-[#505A78]">
+                                    <p className="text-[var(--muted)]">
                                       You: {item.yourPick} · {partner.name}:{" "}
                                       {item.partnerPick}
                                     </p>
                                   </div>
-                                  <span className="font-semibold text-[#1C2134]">
+                                  <span className="font-semibold text-[var(--ink)]">
                                     {item.matched ? "✓" : "↔"}
                                   </span>
                                 </div>
@@ -1426,12 +1426,12 @@ export function ChatsViewV2() {
                 <div
                   className={`shrink-0 border-t px-3.5 py-2.5 sm:px-4 ${
                     vanishOn
-                      ? "border-[#2A304A] bg-[var(--thread-surface)]"
-                      : "border-[#E8F4F8] bg-white"
+                      ? "border-[var(--ink-hover)] bg-[var(--thread-surface)]"
+                      : "border-[var(--sage)] bg-white"
                   }`}
                 >
                   {isBlocked ? (
-                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#EE78A4]/60 bg-[#EE78A4]/15 px-4 py-2.5 text-xs font-semibold text-[#1C2134]">
+                    <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)]">
                       <span>
                         You blocked {partner.name}. Messages and calls are
                         disabled.
@@ -1441,7 +1441,7 @@ export function ChatsViewV2() {
                         onClick={() =>
                           setBlockedUsers(unblockUserV2(partner.id))
                         }
-                        className="min-h-[48px] rounded-[10px] bg-[#1C2134] px-4 text-xs font-semibold text-white"
+                        className="min-h-[48px] rounded-[10px] bg-[var(--ink)] px-4 text-xs font-semibold text-white"
                       >
                         Unblock
                       </button>
@@ -1454,8 +1454,8 @@ export function ChatsViewV2() {
                       }}
                       className={`flex items-center gap-2 rounded-[16px] border p-1.5 ${
                         vanishOn
-                          ? "border-[#2A304A] bg-[var(--thread-input-bg)]"
-                          : "border-[#B8DDF0] bg-[#FBFBFB]"
+                          ? "border-[var(--ink-hover)] bg-[var(--thread-input-bg)]"
+                          : "border-[var(--line)] bg-[var(--white)]"
                       }`}
                     >
                       <input
@@ -1469,14 +1469,14 @@ export function ChatsViewV2() {
                         }
                         className={`min-h-[48px] flex-1 bg-transparent px-3 text-[15px] sm:text-base focus:outline-none ${
                           vanishOn
-                            ? "text-white placeholder:text-[#E8EAFO]/60"
-                            : "text-[#1C2134] placeholder:text-[#6B6D80]"
+                            ? "text-white placeholder:text-white/75"
+                            : "text-[var(--ink)] placeholder:text-[var(--muted)]"
                         }`}
                       />
                       <button
                         type="submit"
                         aria-label="Send message"
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1C2134] text-white hover:bg-[#2A304A]"
+                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
                       >
                         <ArrowUp className="h-5 w-5" />
                       </button>
@@ -1491,22 +1491,22 @@ export function ChatsViewV2() {
                     aria-modal="true"
                     aria-label="Chat tools"
                     onClick={() => setSheetMode("none")}
-                    className="fixed inset-0 z-50 flex items-end justify-center bg-[#0E1018]/55 p-4 backdrop-blur-sm sm:items-center"
+                    className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm sm:items-center"
                   >
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[24px] border border-[#B8DDF0] bg-white text-[#1C2134] shadow-2xl"
+                      className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[24px] border border-[var(--line)] bg-white text-[var(--ink)] shadow-2xl"
                     >
                       {sheetMode === "tools" && (
                         <div className="space-y-3 p-6">
                           <div className="flex items-center justify-between">
-                            <h2 className="text-xl font-semibold text-[#1C2134]">
+                            <h2 className="text-xl font-semibold text-[var(--ink)]">
                               Tools
                             </h2>
                             <button
                               type="button"
                               onClick={() => setSheetMode("none")}
-                              className="min-h-[40px] px-2 text-xs font-semibold text-[#505A78] hover:underline"
+                              className="min-h-[40px] px-2 text-xs font-semibold text-[var(--muted)] hover:underline"
                             >
                               Close
                             </button>
@@ -1516,18 +1516,18 @@ export function ChatsViewV2() {
                             <button
                               type="button"
                               onClick={() => setSheetMode("ai_coach")}
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-4 py-3 text-left hover:bg-[#E8F4F8]"
+                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
                               <div>
-                                <p className="text-sm font-semibold text-[#1C2134]">
+                                <p className="text-sm font-semibold text-[var(--ink)]">
                                   AI Coach
                                 </p>
-                                <p className="text-xs text-[#505A78]">
+                                <p className="text-xs text-[var(--muted)]">
                                   Private reply ideas &amp; coaching for this
                                   chat.
                                 </p>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[#4F39CE]" />
+                              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
                             </button>
 
                             <button
@@ -1539,17 +1539,17 @@ export function ChatsViewV2() {
                                   )}`
                                 )
                               }
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-4 py-3 text-left hover:bg-[#E8F4F8]"
+                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
                               <div>
-                                <p className="text-sm font-semibold text-[#1C2134]">
+                                <p className="text-sm font-semibold text-[var(--ink)]">
                                   Date Planner
                                 </p>
-                                <p className="text-xs text-[#505A78]">
+                                <p className="text-xs text-[var(--muted)]">
                                   Build a shared itinerary together.
                                 </p>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[#4F39CE]" />
+                              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
                             </button>
 
                             <button
@@ -1564,14 +1564,14 @@ export function ChatsViewV2() {
                               }}
                               className={`flex min-h-[64px] w-full items-center justify-between rounded-[16px] border px-4 py-3 text-left ${
                                 vanishOn
-                                  ? "border-[#1C2134] bg-[#1C2134] text-white"
-                                  : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                                  ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                                  : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                               }`}
                             >
                               <div>
                                 <p
                                   className={`text-sm font-semibold ${
-                                    vanishOn ? "text-white" : "text-[#1C2134]"
+                                    vanishOn ? "text-white" : "text-[var(--ink)]"
                                   }`}
                                 >
                                   {vanishOn ? "Vanish Mode (On)" : "Vanish Mode"}
@@ -1579,8 +1579,8 @@ export function ChatsViewV2() {
                                 <p
                                   className={`text-xs ${
                                     vanishOn
-                                      ? "text-[#7DE8E8]"
-                                      : "text-[#505A78]"
+                                      ? "text-[var(--lime)]"
+                                      : "text-[var(--muted)]"
                                   }`}
                                 >
                                   {vanishOn
@@ -1590,7 +1590,7 @@ export function ChatsViewV2() {
                               </div>
                               <ChevronRight
                                 className={`h-5 w-5 ${
-                                  vanishOn ? "text-[#7DE8E8]" : "text-[#1C2134]"
+                                  vanishOn ? "text-[var(--lime)]" : "text-[var(--ink)]"
                                 }`}
                               />
                             </button>
@@ -1607,35 +1607,35 @@ export function ChatsViewV2() {
                                   )}&stage=requested`
                                 )
                               }
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-4 py-3 text-left hover:bg-[#E8F4F8] disabled:cursor-not-allowed disabled:opacity-50"
+                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               <div>
-                                <p className="text-sm font-semibold text-[#1C2134]">
+                                <p className="text-sm font-semibold text-[var(--ink)]">
                                   Video call
                                 </p>
-                                <p className="text-xs text-[#505A78]">
+                                <p className="text-xs text-[var(--muted)]">
                                   {isBlocked
                                     ? `Calls disabled while ${partner.name} is blocked.`
                                     : `Send a call request to ${partner.name}.`}
                                 </p>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[#1C2134]" />
+                              <ChevronRight className="h-5 w-5 text-[var(--ink)]" />
                             </button>
 
                             <button
                               type="button"
                               onClick={() => setSheetMode("theme")}
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-4 py-3 text-left hover:bg-[#E8F4F8]"
+                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
                               <div>
-                                <p className="text-sm font-semibold text-[#1C2134]">
+                                <p className="text-sm font-semibold text-[var(--ink)]">
                                   Chat Theme &amp; Wallpaper
                                 </p>
-                                <p className="text-xs text-[#505A78]">
+                                <p className="text-xs text-[var(--muted)]">
                                   Choose a preset or upload a custom background.
                                 </p>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[#2ED8C8]" />
+                              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
                             </button>
 
                             <div className="grid grid-cols-2 gap-2.5 pt-1">
@@ -1653,8 +1653,8 @@ export function ChatsViewV2() {
                                 }}
                                 className={`flex min-h-[48px] items-center justify-center gap-1.5 rounded-[14px] border px-3 text-xs font-semibold transition-colors ${
                                   isMuted
-                                    ? "border-[#1C2134] bg-[#D6EEF8] text-[#1C2134]"
-                                    : "border-[#B8DDF0] bg-[#F6F6F3] text-[#1C2134] hover:bg-[#E8F4F8]"
+                                    ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                                    : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--sage)]"
                                 }`}
                               >
                                 <BellOff className="h-3.5 w-3.5" />
@@ -1670,7 +1670,7 @@ export function ChatsViewV2() {
                                     setSheetMode("block_confirm");
                                   }
                                 }}
-                                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-3 text-xs font-semibold text-[#1C2134] hover:bg-[#EE78A4]/25"
+                                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-3 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--magenta-soft)]"
                               >
                                 <ShieldBan className="h-3.5 w-3.5" />
                                 <span>
@@ -1682,7 +1682,7 @@ export function ChatsViewV2() {
                             <button
                               type="button"
                               onClick={() => setSheetMode("clear_confirm")}
-                              className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-[14px] border border-[#B8DDF0] bg-[#F6F6F3] px-4 text-xs font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+                              className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Clear Chat</span>
@@ -1728,10 +1728,10 @@ export function ChatsViewV2() {
 
                       {sheetMode === "vanish_confirm" && (
                         <div className="space-y-4 p-6">
-                          <h2 className="text-xl font-semibold text-[#1C2134]">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
                             Turn on Vanish Mode?
                           </h2>
-                          <p className="text-sm leading-relaxed text-[#505A78]">
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
                             Viewed messages disappear when you leave this chat or
                             turn Vanish Mode off. Only this thread switches to
                             ephemeral mode.
@@ -1743,7 +1743,7 @@ export function ChatsViewV2() {
                                 enterVanishMode();
                                 setSheetMode("none");
                               }}
-                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[#1C2134] px-5 text-sm font-semibold text-white hover:bg-[#2A304A]"
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--ink)] px-5 text-sm font-semibold text-white hover:bg-[var(--ink-hover)]"
                             >
                               Turn on Vanish Mode
                             </button>
@@ -1760,10 +1760,10 @@ export function ChatsViewV2() {
 
                       {sheetMode === "mute_confirm" && (
                         <div className="space-y-4 p-6">
-                          <h2 className="text-xl font-semibold text-[#1C2134]">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
                             Mute {partner.name}?
                           </h2>
-                          <p className="text-sm leading-relaxed text-[#505A78]">
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
                             Unread badges and notifications for this
                             conversation will be suppressed until you unmute it.
                           </p>
@@ -1776,7 +1776,7 @@ export function ChatsViewV2() {
                                 );
                                 setSheetMode("none");
                               }}
-                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[#1C2134] px-5 text-sm font-semibold text-white hover:bg-[#2A304A]"
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--ink)] px-5 text-sm font-semibold text-white hover:bg-[var(--ink-hover)]"
                             >
                               Mute conversation
                             </button>
@@ -1793,10 +1793,10 @@ export function ChatsViewV2() {
 
                       {sheetMode === "clear_confirm" && (
                         <div className="space-y-4 p-6">
-                          <h2 className="text-xl font-semibold text-[#1C2134]">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
                             Clear chat?
                           </h2>
-                          <p className="text-sm leading-relaxed text-[#505A78]">
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
                             This permanently clears messages and vanish history
                             in your thread with {partner.name}.
                           </p>
@@ -1824,7 +1824,7 @@ export function ChatsViewV2() {
                                 }));
                                 setSheetMode("none");
                               }}
-                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[#EE78A4] px-5 text-sm font-semibold text-[#1C2134] hover:opacity-90"
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--danger)] px-5 text-sm font-semibold text-white hover:opacity-90"
                             >
                               Clear messages
                             </button>
@@ -1841,10 +1841,10 @@ export function ChatsViewV2() {
 
                       {sheetMode === "block_confirm" && (
                         <div className="space-y-4 p-6">
-                          <h2 className="text-xl font-semibold text-[#1C2134]">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
                             Block {partner.name}?
                           </h2>
-                          <p className="text-sm leading-relaxed text-[#505A78]">
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
                             {partner.name} won’t be able to message you or join
                             calls, and your composer will be disabled until you
                             unblock them.
@@ -1858,7 +1858,7 @@ export function ChatsViewV2() {
                                 );
                                 setSheetMode("none");
                               }}
-                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[#EE78A4] px-5 text-sm font-semibold text-[#1C2134] hover:opacity-90"
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--danger)] px-5 text-sm font-semibold text-white hover:opacity-90"
                             >
                               Block {partner.name}
                             </button>

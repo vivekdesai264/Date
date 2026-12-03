@@ -67,7 +67,7 @@ export function DiscoveryPreferencesViewV2() {
       >
         <div className="mx-auto max-w-lg space-y-5">
           {/* Distance Row */}
-          <div className="rounded-[16px] border border-[#B8DDF0] bg-white">
+          <div className="rounded-[16px] border border-[var(--line)] bg-white">
             <button
               type="button"
               onClick={() =>
@@ -76,20 +76,20 @@ export function DiscoveryPreferencesViewV2() {
               className="flex min-h-[72px] w-full items-center justify-between px-5 py-4 text-left"
             >
               <div>
-                <p className="text-sm font-semibold text-[#1C2134]">Distance</p>
-                <p className="mt-0.5 text-xs text-[#505A78]">
+                <p className="text-sm font-semibold text-[var(--ink)]">Distance</p>
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   Within {prefs.distanceKm} km
                 </p>
               </div>
               <ChevronRight
-                className={`h-5 w-5 text-[#4F39CE] transition-transform ${
+                className={`h-5 w-5 text-[var(--blue)] transition-transform ${
                   activePanel === "distance" ? "rotate-90" : ""
                 }`}
               />
             </button>
 
             {activePanel === "distance" && (
-              <div className="border-t border-[#E8F4F8] px-5 py-4 space-y-3">
+              <div className="border-t border-[var(--sage)] px-5 py-4 space-y-3">
                 <input
                   type="range"
                   min={2}
@@ -101,7 +101,7 @@ export function DiscoveryPreferencesViewV2() {
                       distanceKm: Number(e.target.value),
                     }))
                   }
-                  className="w-full accent-[#1C2134]"
+                  className="w-full accent-[var(--ink)]"
                 />
                 <div className="flex flex-wrap gap-2">
                   {DISTANCE_PRESETS.map((km) => (
@@ -113,8 +113,8 @@ export function DiscoveryPreferencesViewV2() {
                       }
                       className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
                         prefs.distanceKm === km
-                          ? "border-[#C6A0FF] bg-[#C6A0FF]/30 text-[#4F39CE]"
-                          : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                          ? "border-[var(--lime-soft)] bg-[var(--lime-soft)] text-[var(--blue)]"
+                          : "border-[var(--line)] bg-white text-[var(--ink)]"
                       }`}
                     >
                       {km} km
@@ -126,31 +126,31 @@ export function DiscoveryPreferencesViewV2() {
           </div>
 
           {/* Age Range Row */}
-          <div className="rounded-[16px] border border-[#B8DDF0] bg-white">
+          <div className="rounded-[16px] border border-[var(--line)] bg-white">
             <button
               type="button"
               onClick={() => setActivePanel((p) => (p === "age" ? null : "age"))}
               className="flex min-h-[72px] w-full items-center justify-between px-5 py-4 text-left"
             >
               <div>
-                <p className="text-sm font-semibold text-[#1C2134]">
+                <p className="text-sm font-semibold text-[var(--ink)]">
                   Age range
                 </p>
-                <p className="mt-0.5 text-xs text-[#505A78]">
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   {prefs.ageMin}–{prefs.ageMax}
                 </p>
               </div>
               <ChevronRight
-                className={`h-5 w-5 text-[#4F39CE] transition-transform ${
+                className={`h-5 w-5 text-[var(--blue)] transition-transform ${
                   activePanel === "age" ? "rotate-90" : ""
                 }`}
               />
             </button>
 
             {activePanel === "age" && (
-              <div className="grid grid-cols-2 gap-4 border-t border-[#E8F4F8] px-5 py-4">
+              <div className="grid grid-cols-2 gap-4 border-t border-[var(--sage)] px-5 py-4">
                 <div>
-                  <label className="block text-xs font-semibold text-[#505A78]">
+                  <label className="block text-xs font-semibold text-[var(--muted)]">
                     Min age
                   </label>
                   <input
@@ -167,11 +167,11 @@ export function DiscoveryPreferencesViewV2() {
                         ),
                       }))
                     }
-                    className="mt-1 w-full min-h-[48px] rounded-[8px] border border-[#B8DDF0] bg-white px-3 text-sm font-semibold text-[#1C2134]"
+                    className="mt-1 w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-3 text-sm font-semibold text-[var(--ink)]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-[#505A78]">
+                  <label className="block text-xs font-semibold text-[var(--muted)]">
                     Max age
                   </label>
                   <input
@@ -188,7 +188,7 @@ export function DiscoveryPreferencesViewV2() {
                         ),
                       }))
                     }
-                    className="mt-1 w-full min-h-[48px] rounded-[8px] border border-[#B8DDF0] bg-white px-3 text-sm font-semibold text-[#1C2134]"
+                    className="mt-1 w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-3 text-sm font-semibold text-[var(--ink)]"
                   />
                 </div>
               </div>
@@ -197,7 +197,7 @@ export function DiscoveryPreferencesViewV2() {
 
           {/* Date Intention Chips */}
           <div className="space-y-2.5 pt-1">
-            <p className="text-xs font-semibold text-[#1C2134]">
+            <p className="text-xs font-semibold text-[var(--ink)]">
               Date intention
             </p>
             <div className="flex flex-wrap gap-2.5">
@@ -214,8 +214,8 @@ export function DiscoveryPreferencesViewV2() {
                     }
                     className={`min-h-[44px] rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
                       selected
-                        ? "border-[#C6A0FF] bg-[#C6A0FF]/30 text-[#4F39CE]"
-                        : "border-[#B8DDF0] bg-white text-[#1C2134] hover:bg-[#E8F4F8]"
+                        ? "border-[var(--lime-soft)] bg-[var(--lime-soft)] text-[var(--blue)]"
+                        : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
                     }`}
                   >
                     {option}
@@ -226,7 +226,7 @@ export function DiscoveryPreferencesViewV2() {
           </div>
 
           {/* Shared Interests Row */}
-          <div className="rounded-[16px] border border-[#B8DDF0] bg-white">
+          <div className="rounded-[16px] border border-[var(--line)] bg-white">
             <button
               type="button"
               onClick={() =>
@@ -235,10 +235,10 @@ export function DiscoveryPreferencesViewV2() {
               className="flex min-h-[72px] w-full items-center justify-between px-5 py-4 text-left"
             >
               <div>
-                <p className="text-sm font-semibold text-[#1C2134]">
+                <p className="text-sm font-semibold text-[var(--ink)]">
                   Shared interests
                 </p>
-                <p className="mt-0.5 text-xs text-[#505A78]">
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   {prefs.sharedInterests.length > 0
                     ? `${prefs.sharedInterests.slice(0, 2).join(", ")}${
                         prefs.sharedInterests.length > 2 ? ", and more" : ""
@@ -247,14 +247,14 @@ export function DiscoveryPreferencesViewV2() {
                 </p>
               </div>
               <ChevronRight
-                className={`h-5 w-5 text-[#4F39CE] transition-transform ${
+                className={`h-5 w-5 text-[var(--blue)] transition-transform ${
                   activePanel === "interests" ? "rotate-90" : ""
                 }`}
               />
             </button>
 
             {activePanel === "interests" && (
-              <div className="flex flex-wrap gap-2 border-t border-[#E8F4F8] px-5 py-4">
+              <div className="flex flex-wrap gap-2 border-t border-[var(--sage)] px-5 py-4">
                 {INTEREST_CHOICES.map((label) => {
                   const selected = prefs.sharedInterests.includes(label);
                   return (
@@ -264,8 +264,8 @@ export function DiscoveryPreferencesViewV2() {
                       onClick={() => toggleInterest(label)}
                       className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
                         selected
-                          ? "border-[#C6A0FF] bg-[#C6A0FF]/30 text-[#4F39CE]"
-                          : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                          ? "border-[var(--lime-soft)] bg-[var(--lime-soft)] text-[var(--blue)]"
+                          : "border-[var(--line)] bg-white text-[var(--ink)]"
                       }`}
                     >
                       {label}
@@ -280,7 +280,7 @@ export function DiscoveryPreferencesViewV2() {
             <button
               type="button"
               onClick={handleApply}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Apply filters
             </button>

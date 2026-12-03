@@ -171,32 +171,32 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
         onBack={() => setMatchedResult(null)}
       >
         <div className="mx-auto max-w-lg space-y-6">
-          {/* Overlapping Initials Graphic matching Pages 6 & 21 */}
-          <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[24px] bg-[#C6A0FF]/45 p-8">
+          {/* Overlapping Initials Graphic on Lime Match Backdrop */}
+          <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-8">
             <Sparkles
               aria-hidden="true"
-              className="absolute left-8 top-8 h-5 w-5 text-[#1C2134]"
+              className="absolute left-8 top-8 h-5 w-5 text-[var(--ink)]"
             />
             <Sparkles
               aria-hidden="true"
-              className="absolute bottom-8 right-8 h-5 w-5 text-[#1C2134]"
+              className="absolute bottom-8 right-8 h-5 w-5 text-[var(--ink)]"
             />
             <div className="flex items-center justify-center">
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#EE78A4] text-3xl font-semibold text-[#1C2134] shadow-sm">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--white)] text-3xl font-semibold text-[var(--ink)]">
                 {userInitial}
               </div>
-              <div className="-ml-5 flex h-28 w-28 items-center justify-center rounded-full border-4 border-white bg-[#E8F4F8] text-3xl font-semibold text-[#1C2134] shadow-sm">
+              <div className="-ml-5 flex h-28 w-28 items-center justify-center rounded-full border-4 border-[var(--white)] bg-[var(--sage)] text-3xl font-semibold text-[var(--ink)]">
                 {matchInitial}
               </div>
             </div>
           </div>
 
           {/* Shared Interest Icebreaker */}
-          <div className="rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/80 p-5">
-            <p className="text-sm font-semibold text-[#1C2134]">
+          <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-5">
+            <p className="text-sm font-semibold text-[var(--ink)]">
               You both like {sharedText}
             </p>
-            <p className="mt-1 text-sm text-[#505A78]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               “Found any good live gigs lately?”
             </p>
           </div>
@@ -210,7 +210,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                   `/chats?id=${encodeURIComponent(convId)}&firstMove=1`
                 );
               }}
-              className="v2-btn-sky w-full"
+              className="v2-btn-primary w-full"
             >
               Start chat
             </button>
@@ -238,26 +238,26 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
         onBack={() => setShowUndoScreen(false)}
       >
         <div className="mx-auto max-w-lg space-y-6">
-          <div className="rounded-[24px] border border-[#1C2134] bg-[#EE78A4]/25 p-6">
+          <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--magenta-soft)] p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                   LAST PROFILE
                 </p>
-                <h2 className="mt-1.5 text-2xl font-semibold text-[#1C2134]">
+                <h2 className="mt-1.5 text-2xl font-semibold text-[var(--ink)]">
                   Back to {lastPassed.name}?
                 </h2>
-                <p className="mt-1.5 text-sm text-[#505A78]">
+                <p className="mt-1.5 text-sm text-[var(--muted)]">
                   {lastPassed.age} · {lastPassed.distanceKm ?? 4} km away · Face
                   scan verified
                 </p>
               </div>
-              <RotateCcw className="h-6 w-6 shrink-0 text-[#4F39CE]" />
+              <RotateCcw className="h-6 w-6 shrink-0 text-[var(--blue)]" />
             </div>
           </div>
 
           {undoLimitMessage && (
-            <div className="rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]">
+            <div className="rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
               {undoLimitMessage}
             </div>
           )}
@@ -266,7 +266,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
             <button
               type="button"
               onClick={handleUndoPass}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Undo pass
             </button>
@@ -293,14 +293,14 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
         subtitle="You’re taking a breather right now."
       >
         <div className="mx-auto max-w-lg space-y-6">
-          <div className="rounded-[24px] border border-[#C6A0FF] bg-[#C6A0FF]/20 p-6">
+          <div className="rounded-[24px] border border-[var(--lime-soft)] bg-[var(--lime-soft)] p-6">
             <div className="flex items-center gap-3">
-              <PauseCircle className="h-6 w-6 text-[#1C2134]" />
-              <p className="text-base font-semibold text-[#1C2134]">
+              <PauseCircle className="h-6 w-6 text-[var(--ink)]" />
+              <p className="text-base font-semibold text-[var(--ink)]">
                 While you’re paused
               </p>
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-[#505A78]">
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
               New people won’t see your profile. You can still chat with
               existing matches or resume discovery whenever you’re ready.
             </p>
@@ -342,7 +342,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
             <button
               type="button"
               onClick={() => setShowUndoScreen(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#B8DDF0] bg-white px-3 py-2 text-xs font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-white px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
             >
               <RotateCcw className="h-4 w-4" />
               <span className="hidden sm:inline">Undo pass</span>
@@ -350,7 +350,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           )}
           <Link
             href="/discovery-preferences"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[#B8DDF0] bg-[#E8F4F8] px-3 py-2 text-xs font-semibold text-[#1C2134] hover:bg-[#D6EEF8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-[var(--sage)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
           >
             <SlidersHorizontal className="h-4 w-4" />
             <span>Filters</span>
@@ -359,9 +359,9 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
       }
     >
       {loading ? (
-        <div className="mx-auto max-w-lg rounded-[24px] border border-[#B8DDF0] bg-white p-10 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#D6EEF8] border-t-[#1C2134]" />
-          <p className="mt-3 text-sm font-semibold text-[#505A78]">
+        <div className="mx-auto max-w-lg rounded-[24px] border border-[var(--line)] bg-white p-10 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[var(--lime-soft)] border-t-[var(--ink)]" />
+          <p className="mt-3 text-sm font-semibold text-[var(--muted)]">
             Finding people nearby...
           </p>
         </div>
@@ -369,23 +369,23 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
         /* Page 22: "That's everyone nearby." Empty State */
         <div className="mx-auto max-w-lg space-y-6 py-4">
           <div>
-            <h2 className="text-[28px] font-semibold leading-9 text-[#1C2134]">
+            <h2 className="text-[28px] font-semibold leading-9 text-[var(--ink)]">
               That’s everyone nearby.
             </h2>
-            <p className="mt-1 text-sm text-[#505A78]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Check back for new people near you.
             </p>
           </div>
 
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#C6A0FF]/30 text-[#4F39CE]">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--blue)]">
             <Heart className="h-8 w-8" />
           </div>
 
-          <div className="rounded-[16px] bg-[#C6A0FF]/25 p-5">
-            <p className="text-sm font-semibold text-[#1C2134]">
+          <div className="rounded-[16px] bg-[var(--lime-soft)] p-5">
+            <p className="text-sm font-semibold text-[var(--ink)]">
               Want to see more people?
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#505A78]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
               You can update your distance and discovery preferences at any
               time.
             </p>
@@ -394,7 +394,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           <div className="space-y-3">
             <Link
               href="/discovery-preferences"
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Discovery preferences
             </Link>
@@ -413,8 +413,8 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
       ) : (
         <div className="mx-auto max-w-xl space-y-5">
           {/* Profile Card */}
-          <article className="overflow-hidden rounded-[24px] border border-[#B8DDF0] bg-white shadow-card">
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#E8F4F8] sm:aspect-[16/11]">
+          <article className="overflow-hidden rounded-[24px] border border-[var(--line)] bg-white shadow-card">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sage)] sm:aspect-[16/11]">
               {current.photoUrl ? (
                 <img
                   src={current.photoUrl}
@@ -422,24 +422,24 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                   className="h-full w-full object-cover"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center text-5xl font-semibold text-[#1C2134]">
+                <div className="flex h-full w-full items-center justify-center text-5xl font-semibold text-[var(--ink)]">
                   {current.name.slice(0, 1)}
                 </div>
               )}
 
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#1C2134]/90 via-[#1C2134]/45 to-transparent p-6 text-white">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-6 text-white">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-2xl font-semibold text-white">
                     {current.name}, {current.age}
                   </h2>
                   {current.verified && (
-                    <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#7DE8E8] px-2.5 py-1 text-[11px] font-semibold text-[#1C2134]">
+                    <span className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--lime)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       Face scan verified
                     </span>
                   )}
                 </div>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-[#E8EAFO]">
+                <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--line)]">
                   <MapPin className="h-4 w-4" />
                   <span>
                     {current.location} · {current.distanceKm ?? 2.4} km away
@@ -450,14 +450,14 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
 
             <div className="space-y-4 p-6">
               {current.occupation && (
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   {current.occupation}
                   {current.pronouns ? ` · ${current.pronouns}` : ""}
                 </p>
               )}
 
               {current.bio && (
-                <p className="text-base leading-6 text-[#1C2134]">
+                <p className="text-base leading-6 text-[var(--ink)]">
                   {current.bio}
                 </p>
               )}
@@ -471,8 +471,8 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                         key={interest}
                         className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${
                           isShared
-                            ? "bg-[#D6EEF8] text-[#1C2134]"
-                            : "bg-[#F6F6F3] text-[#505A78]"
+                            ? "bg-[var(--lime-soft)] text-[var(--ink)]"
+                            : "bg-[var(--sage)] text-[var(--muted)]"
                         }`}
                       >
                         {interest}
@@ -488,7 +488,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void handleAction("DISLIKE")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[#B8DDF0] bg-[#E8F4F8] px-4 text-sm font-semibold text-[#1C2134] transition-colors hover:bg-[#D6EEF8] disabled:opacity-50"
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
                 >
                   <X className="h-5 w-5" />
                   <span>Pass</span>
@@ -498,7 +498,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void handleAction("SUPER_LIKE")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[#C6A0FF] bg-[#C6A0FF]/30 px-4 text-sm font-semibold text-[#1C2134] transition-colors hover:bg-[#C6A0FF]/45 disabled:opacity-50"
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
                 >
                   <Sparkles className="h-4 w-4" />
                   <span>Priority</span>
@@ -508,9 +508,9 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                   type="button"
                   disabled={busy}
                   onClick={() => void handleAction("LIKE")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] bg-[#1C2134] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#2A304A] disabled:opacity-50"
+                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] bg-[var(--ink)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--ink-hover)] disabled:opacity-50"
                 >
-                  <Check className="h-5 w-5 text-[#7DE8E8]" />
+                  <Check className="h-5 w-5 text-[var(--lime)]" />
                   <span>Like</span>
                 </button>
               </div>

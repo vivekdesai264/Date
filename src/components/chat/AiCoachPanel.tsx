@@ -134,20 +134,20 @@ export function AiCoachPanel({
       <div className="space-y-4 p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
               AI COACH · PRIVATE
             </p>
-            <h2 className="mt-1 text-xl font-semibold text-[#1C2134]">
+            <h2 className="mt-1 text-xl font-semibold text-[var(--ink)]">
               AI Coach
             </h2>
-            <p className="mt-0.5 text-xs text-[#505A78]">
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
               Only visible to you. Pick any suggestion to insert into chat.
             </p>
           </div>
           <button
             type="button"
             onClick={() => setMode("suggestions")}
-            className="min-h-[40px] rounded-[10px] px-2.5 text-xs font-semibold text-[#4F39CE] hover:bg-[#E8F4F8]"
+            className="min-h-[40px] rounded-[10px] px-2.5 text-xs font-semibold text-[var(--blue)] hover:bg-[var(--sage)]"
           >
             Quick picks
           </button>
@@ -157,7 +157,7 @@ export function AiCoachPanel({
           {messages.map((m) =>
             m.role === "user" ? (
               <div key={m.id} className="flex justify-end">
-                <div className="max-w-[85%] rounded-[16px] bg-[#4F39CE] px-3.5 py-2.5 text-sm text-white">
+                <div className="max-w-[85%] rounded-[16px] bg-[var(--blue)] px-3.5 py-2.5 text-sm text-white">
                   {m.body}
                 </div>
               </div>
@@ -170,16 +170,16 @@ export function AiCoachPanel({
                 }}
                 className={`w-full rounded-[16px] p-3.5 text-left transition-all ${
                   activeSuggestion === m.suggestionText
-                    ? "border border-[#4F39CE] bg-[#C6A0FF]/30"
-                    : "border border-[#B8DDF0] bg-[#E8F4F8]/70 hover:bg-[#E8F4F8]"
+                    ? "border border-[var(--blue)] bg-[var(--lime-soft)]"
+                    : "border border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--sage)]"
                 }`}
               >
                 {m.title && (
-                  <p className="text-xs font-semibold text-[#1C2134]">
+                  <p className="text-xs font-semibold text-[var(--ink)]">
                     {m.title}
                   </p>
                 )}
-                <p className="mt-1 text-sm text-[#505A78]">{m.body}</p>
+                <p className="mt-1 text-sm text-[var(--muted)]">{m.body}</p>
               </button>
             )
           )}
@@ -187,20 +187,20 @@ export function AiCoachPanel({
 
         <form
           onSubmit={(e) => void handleAskCoach(e)}
-          className="flex items-center gap-2 rounded-[14px] border border-[#B8DDF0] bg-white p-1.5"
+          className="flex items-center gap-2 rounded-[14px] border border-[var(--line)] bg-white p-1.5"
         >
           <input
             type="text"
             value={promptDraft}
             onChange={(e) => setPromptDraft(e.target.value)}
             placeholder="Ask AI Coach for a reply idea..."
-            className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:outline-none"
+            className="min-h-[44px] flex-1 bg-transparent px-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
           />
           <button
             type="submit"
             disabled={loadingSuggestion}
             aria-label="Ask AI Coach"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#1C2134] text-white hover:bg-[#2A304A] disabled:opacity-50"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)] disabled:opacity-50"
           >
             <ArrowUp className="h-4 w-4" />
           </button>
@@ -210,7 +210,7 @@ export function AiCoachPanel({
           <button
             type="button"
             onClick={() => onInsertReply(activeSuggestion)}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-5 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134]"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)]"
           >
             Use selected reply in chat
           </button>
@@ -230,14 +230,14 @@ export function AiCoachPanel({
     <div className="space-y-4 p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+          <p className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
             <Sparkles className="h-3.5 w-3.5" />
             <span>AI COACH</span>
           </p>
-          <h2 className="mt-1 text-xl font-semibold text-[#1C2134]">
+          <h2 className="mt-1 text-xl font-semibold text-[var(--ink)]">
             AI Coach
           </h2>
-          <p className="mt-1 text-xs text-[#505A78]">
+          <p className="mt-1 text-xs text-[var(--muted)]">
             Suggestions are private until you send one.
           </p>
         </div>
@@ -249,12 +249,12 @@ export function AiCoachPanel({
           onClick={() => setSelectedPreset("icebreaker")}
           className={`w-full rounded-[16px] p-4 text-left transition-all ${
             selectedPreset === "icebreaker"
-              ? "border border-[#4F39CE] bg-[#C6A0FF]/30"
-              : "bg-[#C6A0FF]/20 hover:bg-[#C6A0FF]/25"
+              ? "border border-[var(--blue)] bg-[var(--lime-soft)]"
+              : "bg-[var(--lime-soft)] hover:bg-[var(--lime-soft)]"
           }`}
         >
-          <p className="text-xs font-semibold text-[#1C2134]">Icebreaker</p>
-          <p className="mt-1 text-sm text-[#505A78]">“{icebreakerText}”</p>
+          <p className="text-xs font-semibold text-[var(--ink)]">Icebreaker</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">“{icebreakerText}”</p>
         </button>
 
         <button
@@ -262,14 +262,14 @@ export function AiCoachPanel({
           onClick={() => setSelectedPreset("reply")}
           className={`w-full rounded-[16px] p-4 text-left transition-all ${
             selectedPreset === "reply"
-              ? "border border-[#4F39CE] bg-[#C6A0FF]/30"
-              : "bg-[#C6A0FF]/20 hover:bg-[#C6A0FF]/25"
+              ? "border border-[var(--blue)] bg-[var(--lime-soft)]"
+              : "bg-[var(--lime-soft)] hover:bg-[var(--lime-soft)]"
           }`}
         >
-          <p className="text-xs font-semibold text-[#1C2134]">
+          <p className="text-xs font-semibold text-[var(--ink)]">
             Reply suggestion
           </p>
-          <p className="mt-1 text-sm text-[#505A78]">“{replyText}”</p>
+          <p className="mt-1 text-sm text-[var(--muted)]">“{replyText}”</p>
         </button>
       </div>
 
@@ -281,7 +281,7 @@ export function AiCoachPanel({
               selectedPreset === "icebreaker" ? icebreakerText : replyText
             )
           }
-          className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-5 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134]"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)]"
         >
           Insert selected reply
         </button>
@@ -289,7 +289,7 @@ export function AiCoachPanel({
         <button
           type="button"
           onClick={() => setMode("coach")}
-          className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[#B8DDF0] bg-[#E8F4F8] px-5 text-sm font-semibold text-[#1C2134] hover:bg-[#D6EEF8]"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
         >
           Ask AI Coach for custom advice
         </button>

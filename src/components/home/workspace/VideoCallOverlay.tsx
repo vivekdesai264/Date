@@ -336,7 +336,7 @@ export function VideoCallOverlay({
       role="dialog"
       aria-modal="true"
       aria-label={`Video call with ${call.partnerName}`}
-      className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-[#0F2A27] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col bg-[var(--ink)] pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] text-white"
     >
       {/* Top Status Bar */}
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 sm:px-6">

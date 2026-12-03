@@ -78,8 +78,8 @@ export function CoupleMiniGames({
             }}
             className={`min-h-[44px] flex-1 rounded-xl px-4 text-sm font-bold transition-colors ${
               todType === "truth"
-                ? "bg-[#1E2246] text-white"
-                : "border border-[#E5E4DF] bg-[#F5F4F0] text-[#18191B]"
+                ? "bg-[var(--ink)] text-white"
+                : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
             }`}
           >
             Truth
@@ -93,8 +93,8 @@ export function CoupleMiniGames({
             }}
             className={`min-h-[44px] flex-1 rounded-xl px-4 text-sm font-bold transition-colors ${
               todType === "dare"
-                ? "bg-[#1E2246] text-white"
-                : "border border-[#E5E4DF] bg-[#F5F4F0] text-[#18191B]"
+                ? "bg-[var(--ink)] text-white"
+                : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
             }`}
           >
             Dare
@@ -107,17 +107,17 @@ export function CoupleMiniGames({
               setTodIndex((prev) => prev + 1);
               setTodCompleted(false);
             }}
-            className="min-h-[44px] rounded-xl border border-[#E5E4DF] bg-[#E5F0F8] px-4 text-xs font-bold text-[#18191B] hover:bg-[#CFE5F7]"
+            className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--sage)] px-4 text-xs font-bold text-[var(--ink)] hover:bg-[var(--line)]"
           >
             Random Spin
           </button>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E4DF] bg-[#F8F9FC] p-5">
-          <span className="inline-block rounded-full bg-[#CFE5F7] px-3 py-1 text-[11px] font-bold uppercase text-[#18191B]">
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5">
+          <span className="inline-block rounded-full bg-[var(--line)] px-3 py-1 text-[11px] font-bold uppercase text-[var(--ink)]">
             {todType}
           </span>
-          <p className="mt-3 text-base font-bold leading-relaxed text-[#18191B]">
+          <p className="mt-3 text-base font-bold leading-relaxed text-[var(--ink)]">
             {promptText}
           </p>
         </div>
@@ -126,7 +126,7 @@ export function CoupleMiniGames({
           <button
             type="button"
             onClick={() => setTodCompleted(true)}
-            className="min-h-[44px] flex-1 rounded-xl border border-[#E5E4DF] bg-white px-4 text-sm font-bold text-[#18191B] hover:bg-[#F5F4F0]"
+            className="min-h-[44px] flex-1 rounded-xl border border-[var(--line)] bg-white px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--sage)]"
           >
             {todCompleted ? "Marked Answered ✓" : "Mark Completed"}
           </button>
@@ -138,7 +138,7 @@ export function CoupleMiniGames({
                 `${todType.toUpperCase()}: "${promptText}" (${todCompleted ? "Completed!" : "Your turn!"})`
               )
             }
-            className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833]"
+            className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)]"
           >
             Post Turn to Chat
           </button>
@@ -173,8 +173,8 @@ export function CoupleMiniGames({
           </button>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E4DF] bg-[#F8F9FC] p-5">
-          <p className="text-base font-bold text-[#18191B]">{item.prompt}</p>
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5">
+          <p className="text-base font-bold text-[var(--ink)]">{item.prompt}</p>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -183,8 +183,8 @@ export function CoupleMiniGames({
             onClick={() => setMlPicks((prev) => ({ ...prev, [item.id]: "me" }))}
             className={`min-h-[48px] rounded-2xl border p-4 text-sm font-bold transition-colors ${
               myPick === "me"
-                ? "border-[#1E2246] bg-[#1E2246] text-white"
-                : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
+                ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
             }`}
           >
             Definitely Me
@@ -196,8 +196,8 @@ export function CoupleMiniGames({
             }
             className={`min-h-[48px] rounded-2xl border p-4 text-sm font-bold transition-colors ${
               myPick === "match"
-                ? "border-[#1E2246] bg-[#1E2246] text-white"
-                : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
+                ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
             }`}
           >
             {matchName}
@@ -205,7 +205,7 @@ export function CoupleMiniGames({
         </div>
 
         {myPick && (
-          <div className="rounded-2xl border border-[#E5E4DF] bg-[#E5F0F8] px-4 py-3 text-xs font-bold text-[#18191B]">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs font-bold text-[var(--ink)]">
             {matched
               ? `Exact match! Both you and ${matchName} agreed on this one.`
               : `Plot twist! ${matchName} picked ${
@@ -220,7 +220,7 @@ export function CoupleMiniGames({
               type="button"
               disabled={!myPick}
               onClick={() => setMlIndex((prev) => prev + 1)}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833] disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)] disabled:opacity-50"
             >
               Next Prompt →
             </button>
@@ -233,7 +233,7 @@ export function CoupleMiniGames({
                   `Matched on ${totalMatches}/${MOST_LIKELY_PROMPTS.length} "Most Likely To" prompts with ${matchName}!`
                 )
               }
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833]"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)]"
             >
               Share Result to Chat
             </button>
@@ -277,8 +277,8 @@ export function CoupleMiniGames({
             onClick={() => setWyrPicks((prev) => ({ ...prev, [item.id]: "A" }))}
             className={`min-h-[72px] rounded-2xl border p-4 text-left text-sm font-bold transition-colors ${
               myPick === "A"
-                ? "border-[#1E2246] bg-[#1E2246] text-white"
-                : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
+                ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
             }`}
           >
             {item.optionA}
@@ -288,8 +288,8 @@ export function CoupleMiniGames({
             onClick={() => setWyrPicks((prev) => ({ ...prev, [item.id]: "B" }))}
             className={`min-h-[72px] rounded-2xl border p-4 text-left text-sm font-bold transition-colors ${
               myPick === "B"
-                ? "border-[#1E2246] bg-[#1E2246] text-white"
-                : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
+                ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
             }`}
           >
             {item.optionB}
@@ -297,7 +297,7 @@ export function CoupleMiniGames({
         </div>
 
         {myPick && (
-          <div className="rounded-2xl border border-[#E5E4DF] bg-[#E5F0F8] px-4 py-3 text-xs font-bold text-[#18191B]">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs font-bold text-[var(--ink)]">
             {matched
               ? `Same vibe! ${matchName} also chose "${
                   item.partnerChoice === "A" ? item.optionA : item.optionB
@@ -314,7 +314,7 @@ export function CoupleMiniGames({
               type="button"
               disabled={!myPick}
               onClick={() => setWyrIndex((prev) => prev + 1)}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833] disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)] disabled:opacity-50"
             >
               Next Choice →
             </button>
@@ -327,7 +327,7 @@ export function CoupleMiniGames({
                   `We matched on ${totalMatches}/${WOULD_YOU_RATHER_PROMPTS.length} couple date choices!`
                 )
               }
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833]"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)]"
             >
               Share Comparison to Chat
             </button>
@@ -361,8 +361,8 @@ export function CoupleMiniGames({
           </button>
         </div>
 
-        <div className="rounded-2xl border border-[#E5E4DF] bg-[#F8F9FC] p-5">
-          <p className="text-base font-bold text-[#18191B]">{q.question}</p>
+        <div className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5">
+          <p className="text-base font-bold text-[var(--ink)]">{q.question}</p>
         </div>
 
         <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -373,8 +373,8 @@ export function CoupleMiniGames({
               onClick={() => setLlAnswers((prev) => ({ ...prev, [q.id]: opt }))}
               className={`min-h-[48px] rounded-2xl border p-4 text-left text-sm font-bold transition-colors ${
                 selected === opt
-                  ? "border-[#1E2246] bg-[#1E2246] text-white"
-                  : "border-[#E5E4DF] bg-white text-[#18191B] hover:bg-[#F5F4F0]"
+                  ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                  : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
               }`}
             >
               {opt}
@@ -388,7 +388,7 @@ export function CoupleMiniGames({
               type="button"
               disabled={!selected}
               onClick={() => setLlIndex((prev) => prev + 1)}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833] disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)] disabled:opacity-50"
             >
               Next Question →
             </button>
@@ -402,7 +402,7 @@ export function CoupleMiniGames({
                   `My top vibe check picks: ${Object.values(llAnswers).join(" • ")}`
                 )
               }
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833] disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)] disabled:opacity-50"
             >
               Share Vibe Check to Chat
             </button>
@@ -447,8 +447,8 @@ export function CoupleMiniGames({
             }}
             className={`min-h-[40px] rounded-full px-4 text-xs font-bold transition-colors ${
               mood === m
-                ? "bg-[#1E2246] text-white"
-                : "border border-[#E5E4DF] bg-[#F5F4F0] text-[#18191B] hover:bg-[#E5F0F8]"
+                ? "bg-[var(--ink)] text-white"
+                : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--sage)]"
             }`}
           >
             {m}
@@ -456,18 +456,18 @@ export function CoupleMiniGames({
         ))}
       </div>
 
-      <div className="rounded-2xl border border-[#E5E4DF] bg-[#F8F9FC] p-5">
-        <span className="inline-block rounded-full bg-[#CFE5F7] px-3 py-1 text-[11px] font-bold text-[#18191B]">
+      <div className="rounded-2xl border border-[var(--line)] bg-[var(--white)] p-5">
+        <span className="inline-block rounded-full bg-[var(--line)] px-3 py-1 text-[11px] font-bold text-[var(--ink)]">
           {mood} Idea
         </span>
-        <p className="mt-3 text-base font-bold text-[#18191B]">{currentIdea}</p>
+        <p className="mt-3 text-base font-bold text-[var(--ink)]">{currentIdea}</p>
       </div>
 
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <button
           type="button"
           onClick={() => setIdeaIndex((prev) => prev + 1)}
-          className="min-h-[44px] flex-1 rounded-xl border border-[#E5E4DF] bg-white px-4 text-sm font-bold text-[#18191B] hover:bg-[#F5F4F0]"
+          className="min-h-[44px] flex-1 rounded-xl border border-[var(--line)] bg-white px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--sage)]"
         >
           Spin Another Idea
         </button>
@@ -479,7 +479,7 @@ export function CoupleMiniGames({
               `${mood} date idea with ${matchName}: ${currentIdea}`
             )
           }
-          className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 text-sm font-bold text-white hover:bg-[#151833]"
+          className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 text-sm font-bold text-white hover:bg-[var(--ink)]"
         >
           Send Idea to Chat
         </button>

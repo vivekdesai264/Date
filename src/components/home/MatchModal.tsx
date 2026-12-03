@@ -37,15 +37,15 @@ export function MatchModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="mutual-match-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-date2-ink/60 p-4 font-helvetica backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 font-helvetica backdrop-blur-sm"
     >
-      <div className="w-full max-w-md rounded-[26px] border border-date2-softPeriwinkle/40 bg-gradient-to-br from-date2-midnight via-date2-deepIndigo to-date2-violet p-6 text-center text-date2-white shadow-indigoCard sm:p-8">
-        <span className="inline-flex items-center gap-1.5 rounded-lg bg-date2-limeMark px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-date2-midnight">
-          It&apos;s a Mutual Match
+      <div className="w-full max-w-md rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6 text-center text-[var(--ink)] sm:p-8">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--magenta)] px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--white)]">
+          ✦ New Match
         </span>
 
         <div className="my-6 flex items-center justify-center gap-4">
-          <div className="rounded-full ring-2 ring-date2-paleLavender">
+          <div className="rounded-full ring-2 ring-[var(--white)]">
             <ProfileAvatar
               name={currentUserName}
               photoUrl={match.currentUserPhotoUrl}
@@ -54,13 +54,13 @@ export function MatchModal({
           </div>
           <span
             aria-hidden="true"
-            className="flex h-11 w-11 items-center justify-center rounded-full border border-date2-limeMark/70 bg-date2-midnight text-date2-limeMark shadow-indigoSoft"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-[var(--white)] text-[var(--magenta)]"
           >
             <svg viewBox="0 0 24 24" fill="currentColor" className="h-5 w-5">
               <path d="M12 21s-7-4.5-7-10a4.2 4.2 0 0 1 7-3.1A4.2 4.2 0 0 1 19 11c0 5.5-7 10-7 10Z" />
             </svg>
           </span>
-          <div className="rounded-full ring-2 ring-date2-limeMark">
+          <div className="rounded-full ring-2 ring-[var(--white)]">
             <ProfileAvatar
               name={partnerName}
               photoUrl={match.matchedUser?.photoUrl}
@@ -71,11 +71,11 @@ export function MatchModal({
 
         <h2
           id="mutual-match-title"
-          className="text-xl font-bold tracking-tight text-date2-white sm:text-2xl"
+          className="text-xl font-bold tracking-tight text-[var(--ink)] sm:text-2xl"
         >
           You and {partnerName} liked each other
         </h2>
-        <p className="mt-1.5 text-sm text-date2-paleLavender">
+        <p className="mt-1.5 text-sm text-[var(--ink)]">
           {match.message ??
             "Start a conversation or continue discovering compatible matches on Date²."}
         </p>
@@ -84,14 +84,14 @@ export function MatchModal({
           <button
             type="button"
             onClick={() => onStartChat(match.conversationId)}
-            className="inline-flex h-[50px] w-full items-center justify-center gap-2 rounded-[14px] bg-date2-limeMark px-5 text-sm font-bold text-date2-midnight shadow-indigoSoft transition-colors hover:bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="inline-flex h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--ink)] px-5 text-sm font-bold text-[var(--white)] transition-colors hover:bg-[var(--ink-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
             <span>Send a Message</span>
           </button>
           <button
             type="button"
             onClick={onContinue}
-            className="inline-flex h-[48px] w-full items-center justify-center rounded-[14px] border border-date2-paleLavender/40 bg-date2-white/10 px-5 text-sm font-bold text-date2-white transition-colors hover:bg-date2-white/20 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="inline-flex h-[48px] w-full items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
             Keep Swiping
           </button>

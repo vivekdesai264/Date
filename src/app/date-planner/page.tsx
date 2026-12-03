@@ -11,7 +11,7 @@ export default function DatePlannerPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-[#FBFBFB] text-sm font-semibold text-[#505A78]">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--white)] text-sm font-semibold text-[var(--muted)]">
           Loading date planner...
         </div>
       }

@@ -29,7 +29,7 @@ export function ProfileAvatar({
       <img
         src={photoUrl}
         alt={trimmedName || "Profile photo"}
-        className={`${SIZE_CLASSES[size]} shrink-0 rounded-full border border-[#B8DDF0] bg-[#E8F4F8] object-cover dark:border-[#2A304A] dark:bg-[#22283F]`}
+        className={`${SIZE_CLASSES[size]} shrink-0 rounded-full border border-[var(--line)] bg-[var(--sage)] object-cover dark:border-[var(--ink-hover)] dark:bg-[var(--ink-hover)]`}
       />
     );
   }
@@ -37,7 +37,7 @@ export function ProfileAvatar({
   return (
     <span
       aria-hidden="true"
-      className={`${SIZE_CLASSES[size]} inline-flex shrink-0 items-center justify-center rounded-full border border-[#B8DDF0] bg-[#E8F4F8] font-sans font-bold text-[#1C2134] dark:border-[#2A304A] dark:bg-[#22283F] dark:text-[#7DE8E8]`}
+      className={`${SIZE_CLASSES[size]} inline-flex shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--sage)] font-sans font-bold text-[var(--ink)] dark:border-[var(--ink-hover)] dark:bg-[var(--ink-hover)] dark:text-[var(--lime)]`}
     >
       {initial || <User className="h-4 w-4" />}
     </span>

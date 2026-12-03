@@ -65,25 +65,25 @@ export function LikesViewV2() {
         onBack={() => setMatchedProfile(null)}
       >
         <div className="mx-auto max-w-lg space-y-6">
-          <div className="relative flex min-h-[200px] items-center justify-center rounded-[24px] bg-[#C6A0FF]/45 p-8">
-            <Sparkles className="absolute left-8 top-8 h-5 w-5 text-[#1C2134]" />
-            <Sparkles className="absolute bottom-8 right-8 h-5 w-5 text-[#1C2134]" />
+          <div className="relative flex min-h-[200px] items-center justify-center rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-8">
+            <Sparkles className="absolute left-8 top-8 h-5 w-5 text-[var(--ink)]" />
+            <Sparkles className="absolute bottom-8 right-8 h-5 w-5 text-[var(--ink)]" />
             <div className="flex items-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#EE78A4] text-3xl font-semibold text-[#1C2134]">
+              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--white)] text-3xl font-semibold text-[var(--ink)]">
                 S
               </div>
-              <div className="-ml-4 flex h-24 w-24 items-center justify-center rounded-full border-4 border-white bg-[#E8F4F8] text-3xl font-semibold text-[#1C2134]">
+              <div className="-ml-4 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[var(--white)] bg-[var(--sage)] text-3xl font-semibold text-[var(--ink)]">
                 {profile.initial}
               </div>
             </div>
           </div>
 
-          <div className="rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/80 p-5">
-            <p className="text-sm font-semibold text-[#1C2134]">
+          <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-5">
+            <p className="text-sm font-semibold text-[var(--ink)]">
               You both like{" "}
               {profile.sharedInterests.slice(0, 2).join(" and ").toLowerCase()}
             </p>
-            <p className="mt-1 text-sm text-[#505A78]">“{profile.icebreaker}”</p>
+            <p className="mt-1 text-sm text-[var(--muted)]">“{profile.icebreaker}”</p>
           </div>
 
           <div className="space-y-3">
@@ -94,7 +94,7 @@ export function LikesViewV2() {
                   `/chats?id=${encodeURIComponent(conversationId)}&firstMove=1`
                 )
               }
-              className="v2-btn-sky w-full"
+              className="v2-btn-primary w-full"
             >
               Start chat
             </button>
@@ -121,14 +121,14 @@ export function LikesViewV2() {
       >
         {likes.length === 0 ? (
           <div className="mx-auto max-w-lg space-y-6 py-4">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#EE78A4]/25 text-[#1C2134]">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-[var(--ink)]">
               <Heart className="h-8 w-8" />
             </div>
-            <div className="rounded-[16px] bg-[#E8F4F8] p-5 text-center">
-              <p className="text-base font-semibold text-[#1C2134]">
+            <div className="rounded-[16px] bg-[var(--sage)] p-5 text-center">
+              <p className="text-base font-semibold text-[var(--ink)]">
                 All caught up on Likes
               </p>
-              <p className="mt-1 text-sm text-[#505A78]">
+              <p className="mt-1 text-sm text-[var(--muted)]">
                 Head to Explore to discover more verified people nearby.
               </p>
             </div>
@@ -139,9 +139,9 @@ export function LikesViewV2() {
         ) : (
           <div className="space-y-4">
             {!canSeeAllLikes && likes.length > 1 && (
-              <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[#C6A0FF] bg-[#C6A0FF]/15 px-4 py-3 text-xs text-[#1C2134]">
+              <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-3 text-xs text-[var(--ink)]">
                 <div className="flex items-center gap-2.5">
-                  <Lock className="h-4 w-4 shrink-0 text-[#4F39CE]" />
+                  <Lock className="h-4 w-4 shrink-0 text-[var(--blue)]" />
                   <span>
                     Free tier shows 1 incoming like. Upgrade to{" "}
                     <strong>Plus (₹50/mo)</strong> via Account → Subscription &amp;
@@ -156,37 +156,37 @@ export function LikesViewV2() {
                 return (
                   <article
                     key={item.id}
-                    className="relative flex flex-col justify-between overflow-hidden rounded-[16px] border border-[#B8DDF0] bg-white p-5 shadow-sm"
+                    className="relative flex flex-col justify-between overflow-hidden rounded-[16px] border border-[var(--line)] bg-white p-5 shadow-sm"
                   >
                     <div className={`space-y-3 ${locked ? "blur-sm select-none pointer-events-none" : ""}`}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3">
-                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#EE78A4]/80 text-base font-semibold text-[#1C2134]">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-base font-semibold text-[var(--ink)]">
                             {item.initial}
                           </div>
                           <div>
-                            <h2 className="text-base font-semibold text-[#1C2134]">
+                            <h2 className="text-base font-semibold text-[var(--ink)]">
                               {item.name}, {item.age}
                             </h2>
-                            <p className="flex items-center gap-1 text-xs text-[#505A78]">
+                            <p className="flex items-center gap-1 text-xs text-[var(--muted)]">
                               <MapPin className="h-3.5 w-3.5" />
                               <span>{item.distanceKm} km away</span>
                             </p>
                           </div>
                         </div>
                         {item.verified && (
-                          <span className="inline-flex items-center gap-1 rounded-[8px] bg-[#E8F4F8] px-2.5 py-1 text-[11px] font-semibold text-[#1C2134]">
-                            <ShieldCheck className="h-3.5 w-3.5 text-[#2ED8C8]" />
+                          <span className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--sage)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                            <ShieldCheck className="h-3.5 w-3.5 text-[var(--blue)]" />
                             Verified
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs font-semibold text-[#505A78]">
+                      <p className="text-xs font-semibold text-[var(--muted)]">
                         {item.likedAtLabel}
                       </p>
 
-                      <div className="rounded-[12px] bg-[#E8F4F8]/70 p-3 text-xs text-[#1C2134]">
+                      <div className="rounded-[12px] bg-[var(--sage)] p-3 text-xs text-[var(--ink)]">
                         “{item.icebreaker}”
                       </div>
 
@@ -194,7 +194,7 @@ export function LikesViewV2() {
                         {item.sharedInterests.map((tag) => (
                           <span
                             key={tag}
-                            className="rounded-[8px] bg-[#D6EEF8] px-2.5 py-1 text-[11px] font-semibold text-[#1C2134]"
+                            className="rounded-[8px] bg-[var(--lime-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]"
                           >
                             {tag}
                           </span>
@@ -203,7 +203,7 @@ export function LikesViewV2() {
                     </div>
 
                     {locked ? (
-                      <div className="mt-4 rounded-[12px] border border-[#B8DDF0] bg-[#E8F4F8] px-3.5 py-2.5 text-center text-xs font-semibold text-[#1C2134]">
+                      <div className="mt-4 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-2.5 text-center text-xs font-semibold text-[var(--ink)]">
                         Locked on Free tier · Unlock with Plus (₹50/mo)
                       </div>
                     ) : (
@@ -221,7 +221,7 @@ export function LikesViewV2() {
                           onClick={() => handleLikeBack(item)}
                           className="v2-btn-primary"
                         >
-                          <Check className="h-4 w-4 text-[#7DE8E8]" />
+                          <Check className="h-4 w-4 text-[var(--ink)]" />
                           <span>Like back</span>
                         </button>
                       </div>

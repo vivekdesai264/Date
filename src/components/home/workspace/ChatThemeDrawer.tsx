@@ -51,12 +51,12 @@ export function ChatThemeDrawer({
   };
 
   return (
-    <div className="flex h-full w-full flex-col bg-white font-helvetica text-[#18191B]">
+    <div className="flex h-full w-full flex-col bg-white font-helvetica text-[var(--ink)]">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2 border-b border-[#E5E4DF] px-4 py-3.5">
+      <div className="flex items-start justify-between gap-2 border-b border-[var(--line)] px-4 py-3.5">
         <div className="min-w-0">
-          <h3 className="text-base font-bold text-[#18191B]">Chat Theme</h3>
-          <p className="mt-0.5 text-xs text-[#5C6066]">
+          <h3 className="text-base font-bold text-[var(--ink)]">Chat Theme</h3>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
             Customize background &amp; bubbles with {matchName}
           </p>
         </div>
@@ -64,7 +64,7 @@ export function ChatThemeDrawer({
           type="button"
           onClick={onClose}
           aria-label="Close Chat Theme"
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[#E5E4DF] text-sm font-bold text-[#5C6066] transition-colors hover:bg-[#F5F4F0] hover:text-[#18191B]"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-[var(--line)] text-sm font-bold text-[var(--muted)] transition-colors hover:bg-[var(--sage)] hover:text-[var(--ink)]"
         >
           ×
         </button>
@@ -73,7 +73,7 @@ export function ChatThemeDrawer({
       {/* Scrollable Body */}
       <div className="flex-1 space-y-5 overflow-y-auto p-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#5C6066]">
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
             Preset Themes
           </p>
           <div className="mt-2.5 grid grid-cols-2 gap-2.5">
@@ -86,12 +86,12 @@ export function ChatThemeDrawer({
                   onClick={() => handleSelectPreset(preset.id)}
                   className={`flex flex-col overflow-hidden rounded-2xl border text-left transition-all ${
                     isActive
-                      ? "border-[#1E2246] ring-2 ring-[#1E2246]/25"
-                      : "border-[#E5E4DF] hover:border-[#1E2246]/40"
+                      ? "border-[var(--ink)] ring-2 ring-[var(--ink)]"
+                      : "border-[var(--line)] hover:border-[var(--ink)]"
                   }`}
                 >
                   <div
-                    className="relative h-14 w-full border-b border-[#E5E4DF]"
+                    className="relative h-14 w-full border-b border-[var(--line)]"
                     style={{
                       backgroundColor: preset.canvasBgColor,
                       backgroundImage: preset.patternDataUri,
@@ -103,16 +103,16 @@ export function ChatThemeDrawer({
                       style={{ backgroundColor: preset.swatchColor }}
                     />
                     {isActive && (
-                      <span className="absolute left-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#1E2246] text-[10px] font-bold text-white">
+                      <span className="absolute left-2 top-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-[var(--ink)] text-[10px] font-bold text-white">
                         ✓
                       </span>
                     )}
                   </div>
                   <div className="bg-white p-2.5">
-                    <p className="text-xs font-bold text-[#18191B]">
+                    <p className="text-xs font-bold text-[var(--ink)]">
                       {preset.name}
                     </p>
-                    <p className="text-[11px] text-[#5C6066]">
+                    <p className="text-[11px] text-[var(--muted)]">
                       {preset.subtitle}
                     </p>
                   </div>
@@ -123,10 +123,10 @@ export function ChatThemeDrawer({
         </div>
 
         {/* Custom Wallpaper Upload */}
-        <div className="space-y-3 rounded-2xl border border-[#E5E4DF] bg-[#F8F9FC] p-4">
+        <div className="space-y-3 rounded-2xl border border-[var(--line)] bg-[var(--white)] p-4">
           <div>
-            <p className="text-xs font-bold text-[#18191B]">Custom Wallpaper</p>
-            <p className="mt-0.5 text-[11px] text-[#5C6066]">
+            <p className="text-xs font-bold text-[var(--ink)]">Custom Wallpaper</p>
+            <p className="mt-0.5 text-[11px] text-[var(--muted)]">
               Pick any JPG, PNG, WebP, or GIF (≤ 4 MB) from your device.
             </p>
           </div>
@@ -155,14 +155,14 @@ export function ChatThemeDrawer({
             type="button"
             disabled={uploading}
             onClick={() => fileInputRef.current?.click()}
-            className="min-h-[40px] w-full rounded-xl bg-[#1E2246] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[#151833] disabled:opacity-50"
+            className="min-h-[40px] w-full rounded-xl bg-[var(--ink)] px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-[var(--ink)] disabled:opacity-50"
           >
             {uploading ? "Applying Wallpaper..." : "Upload from System"}
           </button>
 
           {currentTheme.id === "custom" && currentTheme.customWallpaperDataUrl && (
             <div className="space-y-2.5 pt-1">
-              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs font-medium text-[#18191B]">
+              <label className="flex cursor-pointer items-center justify-between gap-2 text-xs font-medium text-[var(--ink)]">
                 <span>Subtle readability scrim</span>
                 <input
                   type="checkbox"
@@ -173,7 +173,7 @@ export function ChatThemeDrawer({
                       dimOverlay: e.target.checked,
                     })
                   }
-                  className="h-4 w-4 accent-[#1E2246]"
+                  className="h-4 w-4 accent-[var(--ink)]"
                 />
               </label>
 

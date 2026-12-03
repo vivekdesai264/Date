@@ -126,7 +126,7 @@ export function VideoCallViewV2() {
         >
           {reportSubmitted ? (
             <div className="mx-auto max-w-lg space-y-6">
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#C6A0FF]/30 text-[#4F39CE]">
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--blue)]">
                 <Check className="h-8 w-8" />
               </div>
               <button
@@ -166,23 +166,23 @@ export function VideoCallViewV2() {
                       onClick={() => setReportCategory(item.value)}
                       className={`flex min-h-[68px] w-full items-center justify-between rounded-[16px] border px-5 py-3.5 text-left transition-all ${
                         selected
-                          ? "border-[#C6A0FF] bg-[#C6A0FF]/25"
-                          : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                          ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                       }`}
                     >
                       <div>
-                        <p className="text-sm font-semibold text-[#1C2134]">
+                        <p className="text-sm font-semibold text-[var(--ink)]">
                           {item.value}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#505A78]">
+                        <p className="mt-0.5 text-xs text-[var(--muted)]">
                           {item.desc}
                         </p>
                       </div>
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
                           selected
-                            ? "border-[#4F39CE] bg-[#4F39CE]"
-                            : "border-[#505A78] bg-white"
+                            ? "border-[var(--blue)] bg-[var(--blue)]"
+                            : "border-[var(--muted)] bg-white"
                         }`}
                       >
                         {selected && (
@@ -199,7 +199,7 @@ export function VideoCallViewV2() {
                 value={reportDetails}
                 onChange={(e) => setReportDetails(e.target.value)}
                 placeholder="Add details (optional)"
-                className="w-full rounded-[16px] border border-[#B8DDF0] bg-white p-4 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:border-[#1C2134] focus:outline-none"
+                className="w-full rounded-[16px] border border-[var(--line)] bg-white p-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
               />
 
               <button
@@ -214,7 +214,7 @@ export function VideoCallViewV2() {
                   });
                   setReportSubmitted(true);
                 }}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Submit report
               </button>
@@ -241,13 +241,13 @@ export function VideoCallViewV2() {
           }
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[24px] border border-[#2A304A] bg-[#3E354D] sm:aspect-[4/3]">
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[#EE78A4] text-4xl font-semibold text-[#1C2134]">
+            <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[24px] border border-[var(--ink-hover)] bg-[var(--ink-hover)] sm:aspect-[4/3]">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--lime)] text-4xl font-semibold text-[var(--ink)]">
                 {partnerInitial}
               </div>
 
               {/* Self PIP */}
-              <div className="absolute bottom-4 right-4 flex h-28 w-24 items-center justify-center overflow-hidden rounded-[16px] border border-white/25 bg-[#CFCAD8] text-sm font-semibold text-[#1C2134] shadow-md">
+              <div className="absolute bottom-4 right-4 flex h-28 w-24 items-center justify-center overflow-hidden rounded-[16px] border border-white/25 bg-[var(--sage)] text-sm font-semibold text-[var(--ink)]">
                 <video
                   ref={selfVideoRef}
                   playsInline
@@ -256,7 +256,7 @@ export function VideoCallViewV2() {
                     flipped ? "scale-x-[-1]" : ""
                   }`}
                 />
-                <span className="relative z-10 rounded-[6px] bg-white/75 px-2 py-0.5 text-xs font-semibold text-[#1C2134]">
+                <span className="relative z-10 rounded-[8px] bg-[var(--white)] px-2 py-0.5 text-xs font-semibold text-[var(--ink)]">
                   You
                 </span>
               </div>
@@ -271,12 +271,12 @@ export function VideoCallViewV2() {
               >
                 <span
                   className={`flex h-12 w-12 items-center justify-center rounded-full ${
-                    muted ? "bg-[#EE78A4] text-[#1C2134]" : "bg-[#2A304A] text-white"
+                    muted ? "bg-[var(--lime)] text-[var(--ink)]" : "bg-[var(--sage)] text-[var(--ink)]"
                   }`}
                 >
                   {muted ? <MicOff className="h-5 w-5" /> : <Mic className="h-5 w-5" />}
                 </span>
-                <span className="text-xs text-[#E8EAFO]">
+                <span className="text-xs text-[var(--line)]">
                   {muted ? "Unmute" : "Mute"}
                 </span>
               </button>
@@ -286,10 +286,10 @@ export function VideoCallViewV2() {
                 onClick={() => setFlipped((f) => !f)}
                 className="flex flex-col items-center gap-1.5"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2A304A] text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)]">
                   <RefreshCw className="h-5 w-5" />
                 </span>
-                <span className="text-xs text-[#E8EAFO]">Flip</span>
+                <span className="text-xs text-[var(--line)]">Flip</span>
               </button>
 
               <button
@@ -300,8 +300,8 @@ export function VideoCallViewV2() {
                 <span
                   className={`flex h-12 w-12 items-center justify-center rounded-full ${
                     speakerOn
-                      ? "bg-[#2A304A] text-white"
-                      : "bg-[#2A304A]/60 text-[#E8EAFO]"
+                      ? "bg-[var(--sage)] text-[var(--ink)]"
+                      : "bg-[var(--ink-hover)] text-[var(--line)]"
                   }`}
                 >
                   {speakerOn ? (
@@ -310,7 +310,7 @@ export function VideoCallViewV2() {
                     <VolumeX className="h-5 w-5" />
                   )}
                 </span>
-                <span className="text-xs text-[#E8EAFO]">Speaker</span>
+                <span className="text-xs text-[var(--line)]">Speaker</span>
               </button>
 
               <button
@@ -318,17 +318,17 @@ export function VideoCallViewV2() {
                 onClick={() => setStage("report")}
                 className="flex flex-col items-center gap-1.5"
               >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[#2A304A] text-white hover:bg-[#EE78A4] hover:text-[#1C2134]">
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--danger)] hover:text-[var(--white)]">
                   <AlertCircle className="h-5 w-5" />
                 </span>
-                <span className="text-xs text-[#E8EAFO]">Report</span>
+                <span className="text-xs text-[var(--line)]">Report</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={() => setStage("ended")}
-              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#C93B54] px-6 text-sm font-semibold text-white hover:bg-[#B23047]"
+              className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--danger)] px-6 text-sm font-semibold text-[var(--white)] hover:opacity-90"
             >
               <PhoneOff className="h-4 w-4" />
               <span>End call</span>
@@ -351,30 +351,30 @@ export function VideoCallViewV2() {
           onBack={returnToChat}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#C6A0FF]/30 text-[#4F39CE]">
+            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--blue)]">
               <Check className="h-8 w-8" />
             </div>
 
             <button
               type="button"
               onClick={() => setStage("report")}
-              className="flex min-h-[72px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-5 py-4 text-left hover:bg-[#E8F4F8]"
+              className="flex min-h-[72px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-5 py-4 text-left hover:bg-[var(--sage)]"
             >
               <div>
-                <p className="text-sm font-semibold text-[#1C2134]">
+                <p className="text-sm font-semibold text-[var(--ink)]">
                   Report a concern
                 </p>
-                <p className="mt-0.5 text-xs text-[#505A78]">
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   Tell us what happened during the call.
                 </p>
               </div>
-              <ChevronRight className="h-5 w-5 text-[#4F39CE]" />
+              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
             </button>
 
             <button
               type="button"
               onClick={returnToChat}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Back to chat
             </button>
@@ -396,15 +396,15 @@ export function VideoCallViewV2() {
           onBack={returnToChat}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[#EE78A4]/85 text-3xl font-semibold text-[#1C2134]">
+            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-3xl font-semibold text-[var(--ink)]">
               {partnerInitial}
             </div>
 
-            <div className="rounded-[16px] bg-[#C6A0FF]/25 p-5">
-              <p className="text-sm font-semibold text-[#1C2134]">
+            <div className="rounded-[16px] bg-[var(--lime-soft)] p-5">
+              <p className="text-sm font-semibold text-[var(--ink)]">
                 Keep the conversation going
               </p>
-              <p className="mt-1 text-xs text-[#505A78]">
+              <p className="mt-1 text-xs text-[var(--muted)]">
                 You can still send {partnerName} a message.
               </p>
             </div>
@@ -412,7 +412,7 @@ export function VideoCallViewV2() {
             <button
               type="button"
               onClick={returnToChat}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Back to chat
             </button>
@@ -435,7 +435,7 @@ export function VideoCallViewV2() {
         >
           <div className="mx-auto max-w-lg space-y-6">
             <div className="flex justify-center py-8">
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#EE78A4]/85 text-3xl font-semibold text-[#1C2134]">
+              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-3xl font-semibold text-[var(--ink)]">
                 {partnerInitial}
               </div>
             </div>
@@ -447,7 +447,7 @@ export function VideoCallViewV2() {
                   setElapsedSec(0);
                   setStage("active");
                 }}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Accept video call
               </button>
@@ -477,16 +477,16 @@ export function VideoCallViewV2() {
       >
         <div className="mx-auto max-w-lg space-y-6">
           <div className="flex flex-col items-center justify-center gap-4 py-8">
-            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[#EE78A4]/85 text-3xl font-semibold text-[#1C2134]">
+            <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-3xl font-semibold text-[var(--ink)]">
               {partnerInitial}
             </div>
-            <p className="text-base font-semibold text-[#1C2134]">
+            <p className="text-base font-semibold text-[var(--ink)]">
               Waiting for {partnerName}…
             </p>
           </div>
 
-          <div className="rounded-[16px] border border-[#B8DDF0] bg-white p-4">
-            <p className="text-xs font-semibold text-[#505A78]">
+          <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
+            <p className="text-xs font-semibold text-[var(--muted)]">
               Preview response
             </p>
             <div className="mt-2.5 flex flex-wrap gap-2">

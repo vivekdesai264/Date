@@ -113,24 +113,24 @@ export function BillingSubscriptionSection({
       <div
         className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs ${
           isDark
-            ? "border-amber-400/35 bg-[#16182A] text-amber-200"
+            ? "border-amber-400/35 bg-[var(--ink)] text-amber-200"
             : "border-amber-300 bg-amber-50 text-amber-900"
         }`}
       >
         <span className="inline-flex items-center gap-2 font-semibold">
-          <AlertCircle className="h-4 w-4 text-[#F59E0B]" />
+          <AlertCircle className="h-4 w-4 text-[var(--warning)]" />
           <span>
             7-Day Grace Period Notice: You will be notified 7 days before any
             AutoPay renewal. Cancel anytime in 1 click.
           </span>
         </span>
-        <span className="rounded-full bg-[#1C2134] px-3 py-1 font-bold text-[#7DE8E8]">
+        <span className="rounded-full bg-[var(--ink)] px-3 py-1 font-bold text-[var(--lime)]">
           Current Tier: {billing.currentPlan}
         </span>
       </div>
 
       {lastInvoiceId && (
-        <div className="flex items-center justify-between rounded-2xl border border-[#2ED8C8] bg-[#E5FAFA] px-4 py-3 text-xs font-bold text-[#063838]">
+        <div className="flex items-center justify-between rounded-2xl border border-[var(--blue)] bg-[var(--lime-soft)] px-4 py-3 text-xs font-bold text-[var(--ink)]">
           <span>
             Payment confirmed! Invoice Reference ID:{" "}
             <code className="font-mono">{lastInvoiceId}</code>
@@ -175,12 +175,12 @@ export function BillingSubscriptionSection({
               key={tier.name}
               className={`flex flex-col justify-between rounded-3xl border p-5 ${
                 isCurrent
-                  ? "border-[#2ED8C8] ring-2 ring-[#2ED8C8]/25"
+                  ? "border-[var(--blue)] ring-2 ring-[var(--blue)]"
                   : isDark
-                    ? "border-[#2A304A]"
-                    : "border-[#E2E5EF]"
+                    ? "border-[var(--ink-hover)]"
+                    : "border-[var(--line)]"
               } ${
-                isDark ? "bg-[#16182A] text-white" : "bg-white text-[#1C2134]"
+                isDark ? "bg-[var(--ink)] text-white" : "bg-white text-[var(--ink)]"
               }`}
             >
               <div>
@@ -192,7 +192,7 @@ export function BillingSubscriptionSection({
                 <ul className="mt-4 space-y-2 text-xs">
                   {tier.features.map((f) => (
                     <li key={f} className="flex items-center gap-2">
-                      <Check className="h-3.5 w-3.5 text-[#2ED8C8]" />
+                      <Check className="h-3.5 w-3.5 text-[var(--blue)]" />
                       <span>{f}</span>
                     </li>
                   ))}
@@ -212,8 +212,8 @@ export function BillingSubscriptionSection({
                 }
                 className={`mt-5 min-h-[42px] w-full rounded-xl px-4 py-2 text-xs font-bold transition-colors disabled:opacity-50 ${
                   isCurrent
-                    ? "bg-[#E8F4F8] text-[#102A38]"
-                    : "bg-[#1C2134] text-white hover:bg-[#22283F]"
+                    ? "bg-[var(--sage)] text-[var(--ink)]"
+                    : "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
                 }`}
               >
                 {isCurrent ? "Active Plan" : `Upgrade to ${tier.name}`}
@@ -228,13 +228,13 @@ export function BillingSubscriptionSection({
         <div
           className={`flex items-center justify-between rounded-2xl border p-4 ${
             isDark
-              ? "border-[#2A304A] bg-[#16182A] text-white"
-              : "border-[#B8DDF0] bg-[#F2F9FC] text-[#1C2134]"
+              ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+              : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
           }`}
         >
           <div>
             <p className="flex items-center gap-1.5 text-sm font-bold">
-              <Sparkles className="h-4 w-4 text-[#2ED8C8]" />
+              <Sparkles className="h-4 w-4 text-[var(--blue)]" />
               <span>Date Plan Unlock</span>
             </p>
             <p className="text-xs opacity-75">
@@ -246,7 +246,7 @@ export function BillingSubscriptionSection({
             onClick={() =>
               setCheckoutItem({ name: "Date Plan Unlock", amount: 29 })
             }
-            className="rounded-xl bg-[#2ED8C8] px-4 py-2 text-xs font-bold text-[#0E1018] hover:bg-[#7DE8E8]"
+            className="rounded-xl bg-[var(--lime)] px-4 py-2 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
           >
             ₹29 Unlock
           </button>
@@ -255,13 +255,13 @@ export function BillingSubscriptionSection({
         <div
           className={`flex items-center justify-between rounded-2xl border p-4 ${
             isDark
-              ? "border-[#2A304A] bg-[#16182A] text-white"
-              : "border-[#B8DDF0] bg-[#F2F9FC] text-[#1C2134]"
+              ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+              : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
           }`}
         >
           <div>
             <p className="flex items-center gap-1.5 text-sm font-bold">
-              <Zap className="h-4 w-4 text-[#2ED8C8]" />
+              <Zap className="h-4 w-4 text-[var(--blue)]" />
               <span>Profile Boost (24h)</span>
             </p>
             <p className="text-xs opacity-75">
@@ -273,7 +273,7 @@ export function BillingSubscriptionSection({
             onClick={() =>
               setCheckoutItem({ name: "Profile Boost (24h)", amount: 49 })
             }
-            className="rounded-xl bg-[#1C2134] px-4 py-2 text-xs font-bold text-white hover:bg-[#22283F]"
+            className="rounded-xl bg-[var(--ink)] px-4 py-2 text-xs font-bold text-white hover:bg-[var(--ink-hover)]"
           >
             ₹49 Boost
           </button>
@@ -284,11 +284,11 @@ export function BillingSubscriptionSection({
       <div
         className={`rounded-3xl border p-5 ${
           isDark
-            ? "border-[#2A304A] bg-[#16182A] text-white"
-            : "border-[#E2E5EF] bg-white text-[#1C2134]"
+            ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+            : "border-[var(--line)] bg-white text-[var(--ink)]"
         }`}
       >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E2E5EF]/50 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-4">
           <div>
             <h3 className="text-sm font-bold">AutoPay Mandate &amp; Billing Ledger</h3>
             <p className="text-xs opacity-70">
@@ -306,7 +306,7 @@ export function BillingSubscriptionSection({
             }
             className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
               billing.autoPayEnabled
-                ? "bg-[#E5FAFA] text-[#063838]"
+                ? "bg-[var(--lime-soft)] text-[var(--ink)]"
                 : "bg-rose-100 text-rose-800"
             }`}
           >
@@ -317,7 +317,7 @@ export function BillingSubscriptionSection({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E2E5EF]/50 opacity-70">
+              <tr className="border-b border-[var(--line)] opacity-70">
                 <th className="py-2 pr-3">Invoice</th>
                 <th className="py-2 pr-3">Date</th>
                 <th className="py-2 pr-3">Service</th>
@@ -326,7 +326,7 @@ export function BillingSubscriptionSection({
                 <th className="py-2 text-right">Receipt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E2E5EF]/40">
+            <tbody className="divide-y divide-[var(--line)]">
               {billing.ledger.map((row) => (
                 <tr key={row.id}>
                   <td className="py-2.5 pr-3 font-mono font-semibold">{row.id}</td>
@@ -338,7 +338,7 @@ export function BillingSubscriptionSection({
                     <button
                       type="button"
                       onClick={() => handleDownloadInvoice(row)}
-                      className="inline-flex items-center gap-1 font-semibold text-[#2ED8C8] hover:underline"
+                      className="inline-flex items-center gap-1 font-semibold text-[var(--blue)] hover:underline"
                     >
                       <Download className="h-3.5 w-3.5" />
                       <span>Download</span>
@@ -357,17 +357,17 @@ export function BillingSubscriptionSection({
           role="dialog"
           aria-modal="true"
           aria-label="Checkout"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0E1018]/65 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
         >
           <div
             className={`w-full max-w-sm space-y-4 rounded-3xl border p-6 shadow-2xl ${
               isDark
-                ? "border-[#2A304A] bg-[#16182A] text-white"
-                : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                ? "border-[var(--ink-hover)] bg-[var(--ink)] text-white"
+                : "border-[var(--line)] bg-white text-[var(--ink)]"
             }`}
           >
             <h3 className="flex items-center gap-2 text-base font-extrabold">
-              <CreditCard className="h-4 w-4 text-[#2ED8C8]" />
+              <CreditCard className="h-4 w-4 text-[var(--blue)]" />
               <span>Checkout • {checkoutItem.name}</span>
             </h3>
             <p className="text-2xl font-extrabold">₹{checkoutItem.amount}</p>
@@ -385,14 +385,14 @@ export function BillingSubscriptionSection({
                   onClick={() => setPaymentMethod(m)}
                   className={`flex w-full items-center justify-between rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
                     paymentMethod === m
-                      ? "border-[#2ED8C8] bg-[#E5FAFA] text-[#063838]"
+                      ? "border-[var(--blue)] bg-[var(--lime-soft)] text-[var(--ink)]"
                       : isDark
-                        ? "border-[#2A304A] bg-[#22283F]"
-                        : "border-[#E2E5EF]"
+                        ? "border-[var(--ink-hover)] bg-[var(--ink-hover)]"
+                        : "border-[var(--line)]"
                   }`}
                 >
                   <span>{m}</span>
-                  {paymentMethod === m && <Check className="h-4 w-4 text-[#2ED8C8]" />}
+                  {paymentMethod === m && <Check className="h-4 w-4 text-[var(--blue)]" />}
                 </button>
               ))}
             </div>
@@ -400,14 +400,14 @@ export function BillingSubscriptionSection({
               <button
                 type="button"
                 onClick={() => setCheckoutItem(null)}
-                className="flex-1 rounded-xl border border-[#E2E5EF] py-2.5 text-xs font-semibold"
+                className="flex-1 rounded-xl border border-[var(--line)] py-2.5 text-xs font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={handleConfirmPayment}
-                className="flex-1 rounded-xl bg-[#1C2134] py-2.5 text-xs font-bold text-white hover:bg-[#22283F]"
+                className="flex-1 rounded-xl bg-[var(--ink)] py-2.5 text-xs font-bold text-white hover:bg-[var(--ink-hover)]"
               >
                 Pay ₹{checkoutItem.amount}
               </button>

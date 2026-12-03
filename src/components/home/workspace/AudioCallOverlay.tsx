@@ -36,17 +36,17 @@ export function AudioCallOverlay({
       role="dialog"
       aria-modal="true"
       aria-label={`Audio call with ${partnerName}`}
-      className="fixed inset-0 z-50 flex h-[100dvh] flex-col items-center justify-between bg-[#12151C] px-6 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] font-helvetica text-white"
+      className="fixed inset-0 z-50 flex h-[100dvh] flex-col items-center justify-between bg-[var(--ink)] px-6 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] pb-[max(2.5rem,env(safe-area-inset-bottom))] font-helvetica text-white"
     >
       <div className="text-center">
-        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[#D9EEF6]">
+        <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-semibold text-[var(--lime-soft)]">
           <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
           <span>Voice Call</span>
         </span>
       </div>
 
       <div className="flex flex-col items-center gap-4 text-center">
-        <div className="rounded-full border-4 border-[#D9EEF6]/30 p-2">
+        <div className="rounded-full border-4 border-white/25 p-2">
           <ProfileAvatar
             name={partnerName}
             photoUrl={partnerPhotoUrl}
@@ -55,7 +55,7 @@ export function AudioCallOverlay({
         </div>
         <div>
           <h2 className="text-2xl font-bold">{partnerName}</h2>
-          <p className="mt-1 text-sm font-medium text-[#D9EEF6]">
+          <p className="mt-1 text-sm font-medium text-[var(--lime-soft)]">
             {seconds < 2 ? "Ringing..." : formatCallDuration(seconds)}
           </p>
         </div>
@@ -81,7 +81,7 @@ export function AudioCallOverlay({
           aria-pressed={speakerOn}
           className={`min-h-[48px] rounded-2xl border px-5 py-3 text-xs font-bold transition-colors ${
             speakerOn
-              ? "border-[#D9EEF6]/40 bg-[#D9EEF6]/20 text-white"
+              ? "border-[var(--lime)] bg-[var(--lime)] text-[var(--ink)]"
               : "border-white/20 bg-white/10 text-white hover:bg-white/20"
           }`}
         >

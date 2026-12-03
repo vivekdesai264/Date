@@ -74,7 +74,7 @@ export function ProfilePromptsViewV2() {
           onBack={() => setStep("pick")}
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="rounded-[20px] border border-[#B8DDF0] bg-white p-5">
+            <div className="rounded-[20px] border border-[var(--line)] bg-white p-5">
               <label htmlFor="profile-prompt-answer" className="sr-only">
                 {selectedMeta.question}
               </label>
@@ -88,10 +88,10 @@ export function ProfilePromptsViewV2() {
                   setSavedNotice(false);
                 }}
                 placeholder={selectedMeta.placeholder}
-                className="w-full resize-none bg-transparent text-base leading-relaxed text-[#1C2134] placeholder:text-[#6B6D80] focus:outline-none"
+                className="w-full resize-none bg-transparent text-base leading-relaxed text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
               />
-              <div className="mt-3 flex justify-end border-t border-[#E8F4F8] pt-3">
-                <span className="text-xs font-semibold text-[#505A78]">
+              <div className="mt-3 flex justify-end border-t border-[var(--sage)] pt-3">
+                <span className="text-xs font-semibold text-[var(--muted)]">
                   {answer.length} / {MAX_PROMPT_LENGTH}
                 </span>
               </div>
@@ -100,19 +100,19 @@ export function ProfilePromptsViewV2() {
             <button
               type="button"
               onClick={() => setShowOnProfile((v) => !v)}
-              className="flex min-h-[76px] w-full items-center justify-between gap-4 rounded-[16px] border border-[#B8DDF0] bg-white px-5 py-4 text-left hover:bg-[#E8F4F8]/50"
+              className="flex min-h-[76px] w-full items-center justify-between gap-4 rounded-[16px] border border-[var(--line)] bg-white px-5 py-4 text-left hover:bg-[var(--sage)]"
             >
               <div>
-                <p className="text-sm font-semibold text-[#1C2134]">
+                <p className="text-sm font-semibold text-[var(--ink)]">
                   Show it on my profile
                 </p>
-                <p className="mt-0.5 text-xs text-[#505A78]">
+                <p className="mt-0.5 text-xs text-[var(--muted)]">
                   You can swap this prompt any time.
                 </p>
               </div>
               <span
                 className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-                  showOnProfile ? "bg-[#4F39CE]" : "bg-[#B8DDF0]"
+                  showOnProfile ? "bg-[var(--blue)]" : "bg-[var(--line)]"
                 }`}
               >
                 <span
@@ -124,7 +124,7 @@ export function ProfilePromptsViewV2() {
             </button>
 
             {savedNotice && (
-              <p className="text-xs font-semibold text-[#4F39CE]">
+              <p className="text-xs font-semibold text-[var(--blue)]">
                 Prompt saved!
               </p>
             )}
@@ -133,7 +133,7 @@ export function ProfilePromptsViewV2() {
               type="button"
               disabled={answer.trim().length === 0}
               onClick={handleSavePrompt}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)] disabled:cursor-not-allowed disabled:opacity-50"
             >
               Save prompt
             </button>
@@ -154,20 +154,20 @@ export function ProfilePromptsViewV2() {
         backHref="/profile"
       >
         <div className="mx-auto max-w-lg space-y-5">
-          <div className="rounded-[24px] border border-[#1C2134] bg-[#DDF56B] p-6">
+          <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                   GOOD FIRST IMPRESSIONS
                 </p>
-                <h2 className="mt-1.5 text-xl font-semibold text-[#1C2134]">
+                <h2 className="mt-1.5 text-xl font-semibold text-[var(--ink)]">
                   Give them an opener.
                 </h2>
-                <p className="mt-1 text-sm text-[#505A78]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   Choose a question you’d like to answer.
                 </p>
               </div>
-              <Sparkles className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+              <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
             </div>
           </div>
 
@@ -181,23 +181,23 @@ export function ProfilePromptsViewV2() {
                   onClick={() => handleSelectPrompt(item.id)}
                   className={`flex min-h-[80px] w-full items-center justify-between gap-4 rounded-[16px] border p-5 text-left transition-all ${
                     selected
-                      ? "border-[#1C2134] bg-[#E8F4F8] shadow-[0_3px_0_0_#1C2134]"
-                      : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]/50"
+                      ? "border-[var(--ink)] bg-[var(--sage)] shadow-[0_3px_0_0_var(--ink)]"
+                      : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                   }`}
                 >
                   <div>
-                    <p className="text-base font-semibold text-[#1C2134]">
+                    <p className="text-base font-semibold text-[var(--ink)]">
                       {item.question}
                     </p>
-                    <p className="mt-0.5 text-xs text-[#505A78]">
+                    <p className="mt-0.5 text-xs text-[var(--muted)]">
                       {item.category}
                     </p>
                   </div>
                   <span
                     className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
                       selected
-                        ? "border-[#1C2134] bg-[#1C2134] text-white"
-                        : "border-[#B8DDF0] bg-white"
+                        ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                        : "border-[var(--line)] bg-white"
                     }`}
                   >
                     {selected && <Check className="h-3.5 w-3.5" />}
@@ -210,7 +210,7 @@ export function ProfilePromptsViewV2() {
           <button
             type="button"
             onClick={() => setStep("edit")}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] hover:bg-[#D2EC58]"
+            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
           >
             Use selected prompt
           </button>
