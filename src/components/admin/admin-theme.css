@@ -1,0 +1,311 @@
+/*
+ * Glanceable Admin Theme — Strictly scoped under [data-admin-theme].
+ * Imported ONLY by src/app/(portal)/admin layouts so Partner & Client never see these rules.
+ */
+
+[data-portal] [data-admin-theme],
+[data-admin-theme] {
+  /* Glanceable Core Palette */
+  --a-ink: #14232B;
+  --a-ink-hover: #1D323D;
+  --a-on-ink: #FFFFFF;
+  --a-text: #14232B;
+  --a-text-2: #475569;
+  --a-canvas: #F7FAFB;
+  --a-surface: #FFFFFF;
+  --a-tint: #E5F5F7;
+  --a-tint-2: #EBF7F9;
+  --a-line: #E2ECEE;
+  --a-aqua: #36CFC9;
+  --a-aqua-2: #54D8D2;
+  --a-sky: #A8E6E2;
+
+  /* Glanceable Semantic Status Tokens (>= 4.5:1 AA) */
+  --a-pos: #0B6B66;
+  --a-pos-bg: #DDF7F1;
+  --a-neg: #B42318;
+  --a-neg-bg: #FDECEC;
+  --a-warn: #8A5A00;
+  --a-warn-bg: #FEF3D7;
+
+  /* Surfaces, Radii, Shadows & Focus */
+  --a-shadow: 0 1px 2px rgba(20, 35, 43, 0.06);
+  --a-scrim: rgba(20, 35, 43, 0.55);
+  --a-focus-glow: 0 0 0 2px #14232B, 0 0 0 5px rgba(54, 207, 201, 0.35);
+
+  /* Override shared portal tokens inside [data-admin-theme] without editing tokens.css */
+  --p-ink: var(--a-ink);
+  --p-ink-border: var(--a-ink-hover);
+  --p-slate: var(--a-text-2);
+  --p-muted: var(--a-text-2);
+  --p-on-ink-muted: var(--a-line);
+  --p-paper: var(--a-surface);
+  --p-warm-paper: var(--a-canvas);
+  --p-white: var(--a-surface);
+  --p-mist: var(--a-tint-2);
+  --p-sky: var(--a-tint);
+  --p-sky-border: var(--a-line);
+  --p-lilac: var(--a-ink);
+  --p-aqua: var(--a-aqua);
+  --p-pink: var(--a-neg);
+  --p-peach: var(--a-warn);
+  --p-teal: var(--a-aqua);
+  --p-danger: var(--a-neg);
+  --p-danger-soft: var(--a-neg-bg);
+  --p-success: var(--a-pos);
+  --p-success-soft: var(--a-pos-bg);
+  --p-warning: var(--a-warn);
+  --p-warning-soft: var(--a-warn-bg);
+
+  /* Safe overrides for shared components reading generic CSS vars inside Admin */
+  --ink: var(--a-ink);
+  --ink-hover: var(--a-ink-hover);
+  --white: var(--a-on-ink);
+  --sage: var(--a-tint-2);
+  --line: var(--a-line);
+  --muted: var(--a-text-2);
+  --blue: var(--a-ink);
+  --lime: var(--a-tint);
+  --lime-hover: var(--a-sky);
+  --lime-soft: var(--a-tint);
+  --magenta: var(--a-ink);
+  --magenta-soft: var(--a-tint);
+  --danger: var(--a-neg);
+  --danger-soft: var(--a-neg-bg);
+  --success: var(--a-pos);
+  --success-soft: var(--a-pos-bg);
+  --warning: var(--a-warn);
+  --warning-soft: var(--a-warn-bg);
+
+  background-color: var(--a-canvas);
+  color: var(--a-text);
+  min-height: 100dvh;
+}
+
+/* Optional dark mode hook preserved if data-theme="dark" is present */
+[data-portal] [data-admin-theme][data-theme="dark"],
+[data-admin-theme][data-theme="dark"] {
+  --a-ink: #EAF4F5;
+  --a-ink-hover: #D4E8EA;
+  --a-on-ink: #0E1A20;
+  --a-text: #EAF4F5;
+  --a-text-2: #9FB5BE;
+  --a-canvas: #0E1A20;
+  --a-surface: #14232B;
+  --a-tint: #1B2F39;
+  --a-tint-2: #182932;
+  --a-line: #24373F;
+  --a-aqua: #36CFC9;
+  --a-aqua-2: #54D8D2;
+  --a-sky: #214B52;
+  --a-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Accessible Glanceable Focus Ring (2px ink + aqua outer glow) */
+[data-admin-theme] button:focus-visible,
+[data-admin-theme] a:focus-visible,
+[data-admin-theme] input:focus-visible,
+[data-admin-theme] select:focus-visible,
+[data-admin-theme] textarea:focus-visible {
+  outline: none;
+  box-shadow: var(--a-focus-glow);
+}
+
+/* Shared PortalShell restyling under [data-admin-theme] (without editing PortalShell.tsx) */
+[data-admin-theme] aside {
+  background-color: var(--a-surface);
+  border-color: var(--a-line);
+  box-shadow: var(--a-shadow);
+}
+
+[data-admin-theme] .admin-rail {
+  background-color: var(--a-ink);
+  border-color: #24373F;
+  color: var(--a-on-ink);
+}
+
+/* Role pill inside sidebar header */
+[data-admin-theme] aside a > span:nth-child(2) {
+  background-color: var(--a-tint) !important;
+  color: var(--a-ink) !important;
+  border: 1px solid var(--a-line);
+}
+
+/* Sidebar nav links: square 8px radius, tint active + 3px aqua left indicator, tint-2 hover */
+[data-admin-theme] aside nav a {
+  border-radius: 8px !important;
+  color: var(--a-text-2);
+  border-left: 3px solid transparent;
+}
+
+[data-admin-theme] aside nav a:hover {
+  background-color: var(--a-tint-2) !important;
+  color: var(--a-ink) !important;
+}
+
+[data-admin-theme] aside nav a[class*="bg-[var(--lime)]"] {
+  background-color: var(--a-tint) !important;
+  color: var(--a-ink) !important;
+  border-left: 3px solid var(--a-aqua) !important;
+  font-weight: 600 !important;
+}
+
+[data-admin-theme] aside nav a[class*="bg-[var(--lime)]"] svg {
+  color: var(--a-ink);
+  fill: rgba(54, 207, 201, 0.28);
+}
+
+/* SUPER_ADMIN Acting-as banner: ink fill + white text + aqua action button */
+[data-admin-theme] div[role="status"] {
+  background-color: var(--a-ink) !important;
+  color: var(--a-on-ink) !important;
+  border-bottom: 1px solid var(--a-line);
+}
+
+[data-admin-theme] div[role="status"] button {
+  background-color: var(--a-aqua) !important;
+  color: var(--a-ink) !important;
+  border-radius: 8px !important;
+}
+
+[data-admin-theme] div[role="status"] button:hover {
+  background-color: var(--a-aqua-2) !important;
+}
+
+/* Top Bar: tint-2 search input, pill city filter / notifications / role badge */
+[data-admin-theme] header {
+  background-color: var(--a-surface);
+  border-color: var(--a-line);
+  box-shadow: var(--a-shadow);
+}
+
+[data-admin-theme] header input[type="search"] {
+  color: var(--a-text);
+}
+
+[data-admin-theme] header div:has(> input[type="search"]) {
+  background-color: var(--a-tint-2) !important;
+  border-color: var(--a-line) !important;
+  border-radius: 8px;
+}
+
+[data-admin-theme] header select {
+  border-radius: 9999px !important;
+  background-color: var(--a-surface) !important;
+  border-color: var(--a-line) !important;
+  color: var(--a-ink) !important;
+}
+
+[data-admin-theme] header button[aria-label="Portal notifications"] {
+  border-radius: 9999px !important;
+  background-color: var(--a-surface) !important;
+  border-color: var(--a-line) !important;
+}
+
+[data-admin-theme] header button[aria-label="Portal notifications"] span {
+  background-color: var(--a-aqua) !important;
+}
+
+/* Top bar session/role badge pill: tint fill + ink text + line border */
+[data-admin-theme] header button[class*="bg-[var(--p-ink)]"] {
+  border-radius: 9999px !important;
+  background-color: var(--a-tint) !important;
+  border-color: var(--a-line) !important;
+  color: var(--a-ink) !important;
+}
+
+/* Page title typography & READ-ONLY GOVERNANCE MODE banner */
+[data-admin-theme] main h1 {
+  font-size: 1.625rem;
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--a-ink);
+}
+
+[data-admin-theme] main span[class*="bg-[var(--magenta)]"] {
+  background-color: var(--a-ink) !important;
+  color: var(--a-on-ink) !important;
+  border-left: 4px solid var(--a-aqua);
+}
+
+/* Switch role modal submit button under PortalShell */
+[data-admin-theme] [role="dialog"] button[type="submit"] {
+  background-color: var(--a-ink) !important;
+  color: var(--a-on-ink) !important;
+  border-radius: 8px !important;
+}
+
+[data-admin-theme] [role="dialog"] button[type="submit"]:hover {
+  background-color: var(--a-ink-hover) !important;
+}
+
+/* Shared DataTable: tint header with uppercase muted labels, tint-2 hover */
+[data-admin-theme] table thead tr {
+  background-color: var(--a-tint) !important;
+  border-color: var(--a-line) !important;
+}
+
+[data-admin-theme] table thead th {
+  color: var(--a-text-2) !important;
+}
+
+[data-admin-theme] table tbody tr:hover {
+  background-color: var(--a-tint-2) !important;
+}
+
+/* Shared KpiCard & generic card surface depth */
+[data-admin-theme] [class*="rounded-[16px]"][class*="border"] {
+  box-shadow: var(--a-shadow);
+}
+
+/* Shared SvgCharts subtle track adjustment */
+[data-admin-theme] svg circle[stroke="var(--sage)"] {
+  stroke: var(--a-tint);
+}
+
+/* Shared RoleLoginCard embedded inside AdminLoginShell */
+[data-admin-theme] .admin-login-slot > div {
+  min-height: auto !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+}
+
+[data-admin-theme] .admin-login-slot form button[type="submit"] {
+  background-color: var(--a-ink) !important;
+  color: var(--a-on-ink) !important;
+  border-radius: 8px !important;
+}
+
+[data-admin-theme] .admin-login-slot form button[type="submit"]:hover {
+  background-color: var(--a-ink-hover) !important;
+}
+
+[data-admin-theme] .admin-login-slot input {
+  background-color: var(--a-tint-2) !important;
+  border-color: var(--a-line) !important;
+  border-radius: 8px !important;
+  color: var(--a-text) !important;
+}
+
+[data-admin-theme] .admin-login-slot span[class*="bg-[var(--magenta)]"] {
+  background-color: var(--a-tint) !important;
+  color: var(--a-ink) !important;
+  border: 1px solid var(--a-line);
+}
+
+[data-admin-theme] .admin-login-slot div[class*="bg-[var(--lime)]"] {
+  background-color: var(--a-tint) !important;
+  border-color: var(--a-sky) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-admin-theme] *,
+  [data-admin-theme] *::before,
+  [data-admin-theme] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

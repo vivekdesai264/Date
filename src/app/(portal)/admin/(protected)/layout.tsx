@@ -1,4 +1,5 @@
 import React from "react";
+import "@/components/admin/admin-theme.css";
 import { requireServerPortalSession } from "@/portals/auth/sessionServer";
 import { PortalGuard } from "@/portals/guards/PortalGuard";
 import { PortalSessionProvider } from "@/portals/guards/PortalSessionContext";
@@ -13,7 +14,9 @@ export default async function AdminProtectedLayout({
   const session = await requireServerPortalSession("admin");
   return (
     <PortalSessionProvider initialSession={session}>
-      <PortalGuard portal="admin">{children}</PortalGuard>
+      <PortalGuard portal="admin">
+        <div data-admin-theme="">{children}</div>
+      </PortalGuard>
     </PortalSessionProvider>
   );
 }
