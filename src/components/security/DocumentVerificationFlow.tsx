@@ -46,16 +46,16 @@ function createCanvasSnapshotFile(label: string): Promise<File> {
     canvas.height = 600;
     const ctx = canvas.getContext("2d");
     if (ctx) {
-      ctx.fillStyle = "#E8F4F8";
+      ctx.fillStyle = "var(--sage)";
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.fillStyle = "#1C2134";
+      ctx.fillStyle = "var(--ink)";
       ctx.fillRect(48, 48, 864, 504);
-      ctx.fillStyle = "#FBFBFB";
+      ctx.fillStyle = "var(--white)";
       ctx.font = "bold 34px sans-serif";
       ctx.fillText(`DATE2 ID CAPTURE (${label.toUpperCase()})`, 96, 140);
-      ctx.fillStyle = "#7DE8E8";
+      ctx.fillStyle = "var(--lime)";
       ctx.fillRect(96, 190, 180, 220);
-      ctx.fillStyle = "#E8EAFO";
+      ctx.fillStyle = "var(--line)";
       ctx.fillRect(320, 210, 440, 28);
       ctx.fillRect(320, 270, 360, 28);
       ctx.fillRect(320, 330, 290, 28);
@@ -365,32 +365,32 @@ export function DocumentVerificationFlow({
       return (
         <div className="mx-auto max-w-md space-y-6 py-4 text-center">
           <div className="space-y-1.5 text-left">
-            <div className="h-1 w-8 rounded-full bg-[#7C6CE6]" />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+            <div className="h-1 w-8 rounded-full bg-[var(--blue)]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
               SECURITY CHECK
             </p>
-            <h2 className="text-[28px] font-semibold leading-9 text-[#1C2134]">
+            <h2 className="text-[28px] font-semibold leading-9 text-[var(--ink)]">
               You’re verified
             </h2>
-            <p className="text-sm text-[#505A78]">
+            <p className="text-sm text-[var(--muted)]">
               Your account is ready for profile setup.
             </p>
           </div>
 
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-[#1C2134] bg-[#E3FF85] text-[#1C2134] shadow-sm">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-[var(--ink)] bg-[var(--lime)] text-[var(--ink)] shadow-sm">
             <Check className="h-9 w-9 stroke-[2.5]" />
           </div>
 
-          <div className="flex items-center justify-between rounded-[16px] border border-[#EAE7DF] bg-white p-4 text-left">
+          <div className="flex items-center justify-between rounded-[16px] border border-[var(--line)] bg-white p-4 text-left">
             <div>
-              <p className="text-sm font-semibold text-[#1C2134]">
+              <p className="text-sm font-semibold text-[var(--ink)]">
                 Email, face scan and ID
               </p>
-              <p className="mt-0.5 text-xs text-[#505A78]">
+              <p className="mt-0.5 text-xs text-[var(--muted)]">
                 All three checks are complete
               </p>
             </div>
-            <Check className="h-5 w-5 text-[#4F39CE]" />
+            <Check className="h-5 w-5 text-[var(--blue)]" />
           </div>
 
           <button
@@ -415,27 +415,27 @@ export function DocumentVerificationFlow({
       return (
         <div className="mx-auto max-w-md space-y-6 py-4">
           <div className="space-y-1.5">
-            <div className="h-1 w-8 rounded-full bg-[#7C6CE6]" />
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+            <div className="h-1 w-8 rounded-full bg-[var(--blue)]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
               SECURITY CHECK
             </p>
-            <h2 className="text-[28px] font-semibold leading-9 text-[#1C2134]">
+            <h2 className="text-[28px] font-semibold leading-9 text-[var(--ink)]">
               Retake your ID
             </h2>
-            <p className="text-sm text-[#505A78]">
+            <p className="text-sm text-[var(--muted)]">
               Glare on the back made some details hard to read.
             </p>
           </div>
 
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#FCE7F1] text-[#1C2134]">
-            <AlertCircle className="h-8 w-8 text-[#D64579]" />
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--ink)]">
+            <AlertCircle className="h-8 w-8 text-[var(--magenta)]" />
           </div>
 
-          <div className="rounded-[16px] bg-[#ECE7FC] p-5 text-left">
-            <p className="text-sm font-semibold text-[#1C2134]">
+          <div className="rounded-[16px] bg-[var(--lime-soft)] p-5 text-left">
+            <p className="text-sm font-semibold text-[var(--ink)]">
               Get a clearer scan
             </p>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#505A78]">
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--muted)]">
               Use even light and keep the card flat. You only need to retake the
               back.
             </p>
@@ -460,27 +460,27 @@ export function DocumentVerificationFlow({
     return (
       <div className="mx-auto max-w-md space-y-6 py-4">
         <div className="space-y-1.5">
-          <div className="h-1 w-8 rounded-full bg-[#7C6CE6]" />
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+          <div className="h-1 w-8 rounded-full bg-[var(--blue)]" />
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
             SECURITY CHECK
           </p>
-          <h2 className="text-[28px] font-semibold leading-9 text-[#1C2134]">
+          <h2 className="text-[28px] font-semibold leading-9 text-[var(--ink)]">
             Review in progress
           </h2>
-          <p className="text-sm text-[#505A78]">
+          <p className="text-sm text-[var(--muted)]">
             We’ll let you know when your ID is verified.
           </p>
         </div>
 
-        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#ECE7FC] text-[#4F39CE]">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--blue)]">
           <MoreHorizontal className="h-8 w-8" />
         </div>
 
-        <div className="rounded-[16px] bg-[#ECE7FC] p-5 text-left">
-          <p className="text-sm font-semibold text-[#1C2134]">
+        <div className="rounded-[16px] bg-[var(--lime-soft)] p-5 text-left">
+          <p className="text-sm font-semibold text-[var(--ink)]">
             Submitted for review
           </p>
-          <ul className="mt-2.5 space-y-1.5 text-xs text-[#505A78]">
+          <ul className="mt-2.5 space-y-1.5 text-xs text-[var(--muted)]">
             <li>Email verified</li>
             <li>Face scan verified</li>
             <li>Government ID under review</li>
@@ -531,13 +531,13 @@ export function DocumentVerificationFlow({
       {stage === 1 && (
         <div className="space-y-5">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
               STEP 1 OF 4 · COUNTRY
             </p>
-            <h2 className="mt-1 text-xl font-semibold text-[#1C2134]">
+            <h2 className="mt-1 text-xl font-semibold text-[var(--ink)]">
               Select Document Issuing Country
             </h2>
-            <p className="mt-1 text-sm text-[#505A78]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               India is selected by default. Choose your issuing region to load
               eligible official IDs.
             </p>
@@ -554,8 +554,8 @@ export function DocumentVerificationFlow({
                   onClick={() => handleCountryChange(item.code)}
                   className={`flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border p-4 text-left transition-all ${
                     selected
-                      ? "border-[#1C2134] bg-[#D6EEF8]"
-                      : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                      ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                      : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                   }`}
                 >
                   <div className="flex items-center gap-3">
@@ -563,16 +563,16 @@ export function DocumentVerificationFlow({
                       {item.flag}
                     </span>
                     <div>
-                      <p className="text-sm font-semibold text-[#1C2134]">
+                      <p className="text-sm font-semibold text-[var(--ink)]">
                         {item.label}
                       </p>
-                      <p className="text-xs text-[#505A78]">
+                      <p className="text-xs text-[var(--muted)]">
                         {docCount} document types supported
                       </p>
                     </div>
                   </div>
                   {selected && (
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#1C2134] text-xs font-semibold text-white">
+                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[var(--ink)] text-xs font-semibold text-white">
                       ✓
                     </span>
                   )}
@@ -584,7 +584,7 @@ export function DocumentVerificationFlow({
           <div className="space-y-2">
             <label
               htmlFor="doc-country-select"
-              className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#505A78]"
+              className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]"
             >
               Or Search All Supported Countries
             </label>
@@ -619,13 +619,13 @@ export function DocumentVerificationFlow({
           )}
 
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
               STEP 2 OF 4 · DOCUMENT TYPE
             </p>
-            <h2 className="mt-1 text-xl font-semibold text-[#1C2134]">
+            <h2 className="mt-1 text-xl font-semibold text-[var(--ink)]">
               Select Document for {selectedCountryName}
             </h2>
-            <p className="mt-1 text-sm text-[#505A78]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Choose an eligible official ID document.
             </p>
           </div>
@@ -644,7 +644,7 @@ export function DocumentVerificationFlow({
           <div className="space-y-1.5">
             <label
               htmlFor="doc-reference-input"
-              className="block text-xs font-semibold uppercase tracking-[0.08em] text-[#505A78]"
+              className="block text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]"
             >
               {selectedDocConfig?.label ?? "Document"} Reference / Last 4 Digits
               (Optional)
@@ -655,7 +655,7 @@ export function DocumentVerificationFlow({
               value={documentReference}
               onChange={(e) => setDocumentReference(e.target.value)}
               placeholder="Optional reference or last 4 digits"
-              className="w-full min-h-[48px] rounded-[8px] border border-[#B8DDF0] bg-white px-4 py-3 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:border-[#1C2134] focus:outline-none focus:ring-4 focus:ring-[#D6EEF8]"
+              className="w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-4 py-3 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none focus:ring-4 focus:ring-[var(--lime-soft)]"
             />
           </div>
 
@@ -680,7 +680,7 @@ export function DocumentVerificationFlow({
 
       {/* Stage 3: Dark Ink ID Capture (Pages 5, 13 & 38) */}
       {stage === 3 && selectedDocConfig && (
-        <div className="rounded-[24px] border border-[#2A304A] bg-[#1C2134] p-6 text-white shadow-indigoCard sm:p-8">
+        <div className="rounded-[24px] border border-[var(--ink-hover)] bg-[var(--ink)] p-6 text-white shadow-indigoCard sm:p-8">
           <input
             ref={fileInputRef}
             type="file"
@@ -690,7 +690,7 @@ export function DocumentVerificationFlow({
           />
 
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#E8EAFO]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--line)]">
               SECURITY CHECK
             </p>
             <button
@@ -703,7 +703,7 @@ export function DocumentVerificationFlow({
                   setStage(2);
                 }
               }}
-              className="min-h-[40px] rounded-[8px] bg-[#2A304A] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#373E5E]"
+              className="min-h-[40px] rounded-[8px] bg-[var(--ink-hover)] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[var(--ink-hover)]"
             >
               {captureSide === "back" ? "← Front side" : "← Change document"}
             </button>
@@ -713,7 +713,7 @@ export function DocumentVerificationFlow({
             <h2 className="text-[28px] font-semibold leading-9 text-white">
               {captureSide === "front" ? "Scan your ID" : "Scan the back"}
             </h2>
-            <p className="mt-1.5 text-sm text-[#E8EAFO]">
+            <p className="mt-1.5 text-sm text-[var(--line)]">
               {captureSide === "front"
                 ? "Place the front of your ID in the frame. Keep all four corners visible."
                 : "Turn your ID over and keep the camera still."}
@@ -722,7 +722,7 @@ export function DocumentVerificationFlow({
 
           {/* Viewfinder Frame */}
           <div className="mt-6 flex flex-col items-center">
-            <div className="relative flex aspect-[16/10] w-full max-w-md items-center justify-center overflow-hidden rounded-[20px] border-2 border-white/80 bg-[#2A304A]/80 p-6">
+            <div className="relative flex aspect-[16/10] w-full max-w-md items-center justify-center overflow-hidden rounded-[20px] border-2 border-white/80 bg-[var(--ink-hover)] p-6">
               {cameraActive ? (
                 <video
                   ref={videoRef}
@@ -733,12 +733,12 @@ export function DocumentVerificationFlow({
               ) : (
                 <div className="flex h-full w-full items-center gap-6 rounded-[14px] bg-white/10 p-6">
                   {captureSide === "front" && (
-                    <div className="h-14 w-14 shrink-0 rounded-full bg-[#E8EAFO]/30" />
+                    <div className="h-14 w-14 shrink-0 rounded-full bg-white/20" />
                   )}
                   <div className="flex-1 space-y-3">
-                    <div className="h-3 w-full rounded-full bg-[#E8EAFO]/30" />
-                    <div className="h-3 w-4/5 rounded-full bg-[#E8EAFO]/30" />
-                    <div className="h-3 w-3/5 rounded-full bg-[#E8EAFO]/30" />
+                    <div className="h-3 w-full rounded-full bg-white/20" />
+                    <div className="h-3 w-4/5 rounded-full bg-white/20" />
+                    <div className="h-3 w-3/5 rounded-full bg-white/20" />
                   </div>
                 </div>
               )}
@@ -751,12 +751,12 @@ export function DocumentVerificationFlow({
             </p>
 
             {captureSide === "front" && frontFile && (
-              <p className="mt-1 text-xs text-[#7DE8E8]">
+              <p className="mt-1 text-xs text-[var(--lime)]">
                 Front attached: {frontFile.name}
               </p>
             )}
             {captureSide === "back" && backFile && (
-              <p className="mt-1 text-xs text-[#7DE8E8]">
+              <p className="mt-1 text-xs text-[var(--lime)]">
                 Back attached: {backFile.name}
               </p>
             )}
@@ -765,7 +765,7 @@ export function DocumentVerificationFlow({
           {(captureError || cameraError) && (
             <p
               role="alert"
-              className="mt-4 rounded-[12px] bg-[#EE78A4]/20 px-4 py-2.5 text-xs font-semibold text-[#EE78A4]"
+              className="mt-4 rounded-[12px] bg-[var(--danger-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--danger)]"
             >
               {captureError ?? cameraError}
             </p>
@@ -776,7 +776,7 @@ export function DocumentVerificationFlow({
             <button
               type="button"
               onClick={() => void startOrCaptureSide()}
-              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] bg-[#DDF56B] px-5 py-3 text-sm font-semibold text-[#1C2134] transition-all hover:bg-[#D1EB56]"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] bg-[var(--lime)] px-5 py-3 text-sm font-semibold text-[var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
             >
               <Camera className="h-4 w-4" />
               <span>
@@ -794,7 +794,7 @@ export function DocumentVerificationFlow({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] border border-[#2A304A] bg-[#2A304A] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[#353D5E]"
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[8px] border border-[var(--ink-hover)] bg-[var(--ink-hover)] px-5 py-3 text-sm font-semibold text-white transition-all hover:bg-[var(--ink-hover)]"
               >
                 <Upload className="h-4 w-4" />
                 <span>Upload PDF or photo</span>
@@ -804,7 +804,7 @@ export function DocumentVerificationFlow({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[8px] border border-[#2A304A] bg-[#2A304A] px-4 py-3 text-sm font-semibold text-white hover:bg-[#353D5E]"
+                  className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-[8px] border border-[var(--ink-hover)] bg-[var(--ink-hover)] px-4 py-3 text-sm font-semibold text-white hover:bg-[var(--ink-hover)]"
                 >
                   <Upload className="h-4 w-4" />
                   <span>Upload PDF or photo</span>
@@ -815,7 +815,7 @@ export function DocumentVerificationFlow({
                     stopCamera();
                     setCaptureSide("front");
                   }}
-                  className="flex min-h-[48px] flex-1 items-center justify-center rounded-[8px] border border-[#2A304A] bg-[#2A304A]/60 px-4 py-3 text-sm font-semibold text-[#E8EAFO] hover:bg-[#2A304A]"
+                  className="flex min-h-[48px] flex-1 items-center justify-center rounded-[8px] border border-[var(--ink-hover)] bg-[var(--ink-hover)] px-4 py-3 text-sm font-semibold text-[var(--line)] hover:bg-[var(--ink-hover)]"
                 >
                   Retake front
                 </button>
@@ -831,24 +831,24 @@ export function DocumentVerificationFlow({
           {submitError && <StatusBanner variant="error" message={submitError} />}
 
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
               SECURITY CHECK
             </p>
-            <h2 className="mt-1 text-[28px] font-semibold leading-9 text-[#1C2134]">
+            <h2 className="mt-1 text-[28px] font-semibold leading-9 text-[var(--ink)]">
               Review your scans
             </h2>
-            <p className="mt-1 text-sm text-[#505A78]">
+            <p className="mt-1 text-sm text-[var(--muted)]">
               Make sure the text is sharp and readable.
             </p>
           </div>
 
           <div className="space-y-3">
-            <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-white p-4">
+            <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#1C2134]">
+                <p className="text-sm font-semibold text-[var(--ink)]">
                   Front of ID
                 </p>
-                <p className="mt-0.5 truncate text-xs text-[#505A78]">
+                <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
                   {frontFile
                     ? `All corners visible · ${frontFile.name} (${formatFileSize(frontFile.size)})`
                     : "All corners visible"}
@@ -860,19 +860,19 @@ export function DocumentVerificationFlow({
                   setCaptureSide("front");
                   setStage(3);
                 }}
-                className="min-h-[44px] shrink-0 rounded-[8px] px-3 py-2 text-sm font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+                className="min-h-[44px] shrink-0 rounded-[8px] px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
               >
                 Retake
               </button>
             </div>
 
             {selectedDocConfig.requiresBackSide && (
-              <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-white p-4">
+              <div className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4">
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#1C2134]">
+                  <p className="text-sm font-semibold text-[var(--ink)]">
                     Back of ID
                   </p>
-                  <p className="mt-0.5 truncate text-xs text-[#505A78]">
+                  <p className="mt-0.5 truncate text-xs text-[var(--muted)]">
                     {backFile
                       ? `All corners visible · ${backFile.name} (${formatFileSize(backFile.size)})`
                       : "All corners visible"}
@@ -884,7 +884,7 @@ export function DocumentVerificationFlow({
                     setCaptureSide("back");
                     setStage(3);
                   }}
-                  className="min-h-[44px] shrink-0 rounded-[8px] px-3 py-2 text-sm font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+                  className="min-h-[44px] shrink-0 rounded-[8px] px-3 py-2 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
                 >
                   Retake
                 </button>
@@ -893,11 +893,11 @@ export function DocumentVerificationFlow({
           </div>
 
           {/* Page 14 Tip Card */}
-          <div className="rounded-[16px] bg-[#C6A0FF]/25 p-5">
-            <p className="text-sm font-semibold text-[#1C2134]">
+          <div className="rounded-[16px] bg-[var(--lime-soft)] p-5">
+            <p className="text-sm font-semibold text-[var(--ink)]">
               Check for blur or glare
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#505A78]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
               {analyzingQuality
                 ? "Checking readability in volatile memory..."
                 : frontQuality && !frontQuality.isCompliant
@@ -908,13 +908,13 @@ export function DocumentVerificationFlow({
             </p>
           </div>
 
-          <label className="flex cursor-pointer items-start gap-3 rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/60 px-4 py-3.5 text-xs leading-relaxed text-[#1C2134]">
+          <label className="flex cursor-pointer items-start gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3.5 text-xs leading-relaxed text-[var(--ink)]">
             <input
               type="checkbox"
               checked={consentAffirmed}
               disabled={isSubmitting}
               onChange={(e) => setConsentAffirmed(e.target.checked)}
-              className="mt-0.5 h-4 w-4 rounded border-[#B8DDF0] text-[#1C2134]"
+              className="mt-0.5 h-4 w-4 rounded border-[var(--line)] text-[var(--ink)]"
             />
             <span>
               I confirm this {selectedDocConfig.label} ({selectedCountryName})
@@ -924,13 +924,13 @@ export function DocumentVerificationFlow({
 
           {isSubmitting && uploadProgress !== null && (
             <div className="space-y-1.5" aria-live="polite">
-              <div className="flex justify-between text-xs font-semibold text-[#1C2134]">
+              <div className="flex justify-between text-xs font-semibold text-[var(--ink)]">
                 <span>Uploading scans securely...</span>
                 <span>{uploadProgress}%</span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-[#E8F4F8]">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--sage)]">
                 <div
-                  className="h-full rounded-full bg-[#1C2134] transition-all duration-150"
+                  className="h-full rounded-full bg-[var(--ink)] transition-all duration-150"
                   style={{ width: `${uploadProgress}%` }}
                 />
               </div>

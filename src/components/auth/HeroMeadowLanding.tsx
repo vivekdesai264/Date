@@ -115,7 +115,7 @@ function ModalIcon({
 }: {
   name: "shield" | "heart" | "planner" | "mic" | "vanish" | "help";
 }) {
-  const cls = "h-5 w-5 text-[#1C2134] shrink-0";
+  const cls = "h-5 w-5 text-[var(--ink)] shrink-0";
   switch (name) {
     case "shield":
       return <ShieldCheck className={cls} />;
@@ -147,7 +147,7 @@ export function HeroMeadowLanding() {
   const modalData = activeModal ? MODAL_CONTENT[activeModal] : null;
 
   return (
-    <div className="relative h-[100dvh] w-full overflow-hidden bg-[#DDEEF7] text-neutral-950 select-none">
+    <div className="relative h-[100dvh] w-full overflow-hidden bg-[var(--landing-sky)] text-neutral-950 select-none">
       {/* Full-Bleed Sunlit Outdoor Meadow Photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -218,8 +218,7 @@ export function HeroMeadowLanding() {
             {/* Row 1 Left: Orange -> Lime horizontal gradient */}
             <span
               style={{
-                background:
-                  "linear-gradient(90deg, #E86A17 0%, #98C93C 55%, #D9F93D 100%)",
+                background: "var(--landing-tile-gradient)",
               }}
               className="flex items-center justify-center rounded-xl px-4 py-1.5 text-[24px] font-bold leading-[1.15] tracking-tight text-neutral-950 shadow-sm sm:px-6 sm:py-2 sm:text-[36px]"
             >
@@ -227,19 +226,19 @@ export function HeroMeadowLanding() {
             </span>
 
             {/* Row 1 Right: Crisp off-white tile */}
-            <span className="flex items-center justify-center rounded-xl bg-[#F5F5F7] px-4 py-1.5 text-[24px] font-medium leading-[1.15] tracking-tight text-neutral-950 shadow-sm sm:px-6 sm:py-2 sm:text-[36px]">
+            <span className="flex items-center justify-center rounded-xl bg-[var(--landing-tile-offwhite)] px-4 py-1.5 text-[24px] font-medium leading-[1.15] tracking-tight text-neutral-950 shadow-sm sm:px-6 sm:py-2 sm:text-[36px]">
               real
             </span>
 
             {/* Row 2 Left: Vibrant royal blue tile */}
-            <span className="flex items-center justify-center rounded-xl bg-[#0057FF] px-4 py-1.5 text-[24px] font-bold leading-[1.15] tracking-tight text-white shadow-sm sm:px-6 sm:py-2 sm:text-[36px]">
+            <span className="flex items-center justify-center rounded-xl bg-[var(--landing-tile-blue)] px-4 py-1.5 text-[24px] font-bold leading-[1.15] tracking-tight text-white shadow-sm sm:px-6 sm:py-2 sm:text-[36px]">
               souls!
             </span>
 
             {/* Row 2 Right: Hot pink tile with love-letter & heart-hands */}
             <span
               aria-hidden="true"
-              className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FF1493] px-4 py-1.5 text-[24px] leading-[1.15] shadow-sm sm:px-6 sm:py-2 sm:text-[34px]"
+              className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--landing-tile-pink)] px-4 py-1.5 text-[24px] leading-[1.15] shadow-sm sm:px-6 sm:py-2 sm:text-[34px]"
             >
               <span>💌</span>
               <span>🫶</span>
@@ -258,7 +257,10 @@ export function HeroMeadowLanding() {
           <span aria-hidden="true">→</span>
         </Link>
 
-        <p className="text-xs font-medium text-neutral-950 drop-shadow-[0_1px_2px_rgba(255,255,255,0.65)] sm:text-sm">
+        <p
+          className="text-xs font-medium text-neutral-950 sm:text-sm"
+          style={{ textShadow: "var(--landing-text-shadow)" }}
+        >
           Already a user?{" "}
           <Link
             href="/login"
@@ -280,18 +282,18 @@ export function HeroMeadowLanding() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-lg space-y-5 rounded-[24px] border border-[#B8DDF0] bg-[#FBFBFB] p-6 text-[#1C2134] shadow-2xl sm:p-7"
+            className="w-full max-w-lg space-y-5 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 text-[var(--ink)] sm:p-7"
           >
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[#4F39CE]">
+                <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--white)]">
                   <Sparkles className="h-3.5 w-3.5" />
                   <span>{modalData.eyebrow}</span>
                 </p>
-                <h2 className="mt-1 text-xl font-bold text-[#1C2134] sm:text-2xl">
+                <h2 className="mt-2 text-xl font-bold text-[var(--ink)] sm:text-2xl">
                   {modalData.title}
                 </h2>
-                <p className="mt-1 text-sm text-[#505A78]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   {modalData.subtitle}
                 </p>
               </div>
@@ -299,7 +301,7 @@ export function HeroMeadowLanding() {
                 type="button"
                 onClick={() => setActiveModal(null)}
                 aria-label="Close modal"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -309,16 +311,16 @@ export function HeroMeadowLanding() {
               {modalData.items.map((item) => (
                 <div
                   key={item.title}
-                  className="flex items-start gap-3.5 rounded-[16px] border border-[#B8DDF0]/80 bg-white p-4"
+                  className="flex items-start gap-3.5 rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-4"
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E8F4F8]">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] bg-[var(--sage)]">
                     <ModalIcon name={item.icon} />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-[#1C2134]">
+                    <h3 className="text-sm font-bold text-[var(--ink)]">
                       {item.title}
                     </h3>
-                    <p className="mt-0.5 text-xs leading-relaxed text-[#505A78]">
+                    <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
                       {item.body}
                     </p>
                   </div>
@@ -330,13 +332,13 @@ export function HeroMeadowLanding() {
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="min-h-[44px] rounded-full border border-[#B8DDF0] bg-white px-5 text-xs font-semibold text-[#1C2134] hover:bg-[#E8F4F8]"
+                className="min-h-[44px] rounded-full border border-[var(--line)] bg-[var(--white)] px-5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
               >
                 Close
               </button>
               <Link
                 href="/register"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-[#1C2134] px-5 text-xs font-bold text-white hover:bg-[#2A304A]"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--lime)] px-5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
               >
                 Get started →
               </Link>

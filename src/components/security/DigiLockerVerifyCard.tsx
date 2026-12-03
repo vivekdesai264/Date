@@ -119,17 +119,17 @@ export function DigiLockerVerifyCard({
   const verifiedState = isVerified || demoVerified;
 
   return (
-    <div className="rounded-[22px] border border-[#E5E4DF] bg-white p-5 font-helvetica shadow-sm">
+    <div className="rounded-[22px] border border-[var(--line)] bg-white p-5 font-helvetica shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5F0F8] px-3 py-1 text-[11px] font-bold text-[#18191B]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sage)] px-3 py-1 text-[11px] font-bold text-[var(--ink)]">
             <span>🇮🇳</span>
             <span>Official India Verification</span>
           </span>
-          <h3 className="mt-2.5 text-lg font-bold text-[#18191B]">
+          <h3 className="mt-2.5 text-lg font-bold text-[var(--ink)]">
             Verify with DigiLocker (India)
           </h3>
-          <p className="mt-1 text-xs leading-relaxed text-[#5C6066]">
+          <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
             Fast, paperless identity verification via DigiLocker OAuth 2.0 consent.
           </p>
         </div>
@@ -149,14 +149,14 @@ export function DigiLockerVerifyCard({
       )}
 
       {verifiedState ? (
-        <div className="mt-4 rounded-2xl border border-[#E5E4DF] bg-[#F5F4F0] p-4 text-xs text-[#18191B]">
+        <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--ink)]">
           <p className="font-bold">
             Document verified:{" "}
             {DIGILOCKER_DOC_OPTIONS.find((d) => d.id === (verifiedDocType ?? selectedDoc))
               ?.label ?? "DigiLocker ID"}
           </p>
           {verifiedAt && (
-            <p className="mt-1 text-[#5C6066]">
+            <p className="mt-1 text-[var(--muted)]">
               Verified on {new Date(verifiedAt).toLocaleString()}
             </p>
           )}
@@ -174,12 +174,12 @@ export function DigiLockerVerifyCard({
                   onClick={() => setSelectedDoc(opt.id)}
                   className={`rounded-2xl border p-3 text-left transition-colors ${
                     active
-                      ? "border-[#1E2246] bg-[#CFE5F7]/55"
-                      : "border-[#E5E4DF] bg-[#F5F4F0]/70 hover:bg-[#E5F0F8]/60"
+                      ? "border-[var(--ink)] bg-[var(--sage)]"
+                      : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--sage)]"
                   }`}
                 >
-                  <p className="text-xs font-bold text-[#18191B]">{opt.label}</p>
-                  <p className="mt-0.5 text-[11px] text-[#5C6066]">
+                  <p className="text-xs font-bold text-[var(--ink)]">{opt.label}</p>
+                  <p className="mt-0.5 text-[11px] text-[var(--muted)]">
                     {opt.description}
                   </p>
                 </button>
@@ -187,7 +187,7 @@ export function DigiLockerVerifyCard({
             })}
           </div>
 
-          <div className="rounded-2xl border border-[#E5E4DF] bg-[#E5F0F8]/70 px-4 py-3 text-xs leading-relaxed text-[#18191B]">
+          <div className="rounded-2xl border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs leading-relaxed text-[var(--ink)]">
             <strong className="font-bold">Consent Notice:</strong> You will authorize
             sharing only your selected verification document on DigiLocker. Date² never
             receives your DigiLocker password, and you can revoke access anytime.
@@ -198,7 +198,7 @@ export function DigiLockerVerifyCard({
               type="button"
               disabled={busy}
               onClick={() => void handleConnectDigiLocker()}
-              className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#151833] disabled:opacity-50"
+              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--ink)] disabled:opacity-50"
             >
               {busy ? "Connecting..." : "Connect DigiLocker"}
             </button>
@@ -207,7 +207,7 @@ export function DigiLockerVerifyCard({
               type="button"
               disabled={busy}
               onClick={() => void handleDemoSimulate()}
-              className="min-h-[44px] rounded-xl border border-[#E5E4DF] bg-[#F5F4F0] px-4 py-2.5 text-xs font-bold text-[#18191B] transition-colors hover:bg-[#CFE5F7] disabled:opacity-50"
+              className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--sage)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--line)] disabled:opacity-50"
             >
               Local Demo Mode: Simulate DigiLocker Consent
             </button>

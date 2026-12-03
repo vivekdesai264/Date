@@ -69,7 +69,7 @@ export function SplashScreen() {
   }, [router]);
 
   return (
-    <main className="date2-auth-backdrop flex min-h-screen flex-col items-center justify-center px-6 py-12 font-helvetica text-date2-ink">
+    <main className="flex min-h-screen flex-col items-center justify-center bg-[var(--lime)] px-6 py-12 font-helvetica text-[var(--ink)]">
       <div
         className={`flex max-w-md flex-col items-center text-center transition-all duration-1000 ease-out ${
           entered ? "scale-100 opacity-100" : "scale-95 opacity-0"
@@ -77,23 +77,23 @@ export function SplashScreen() {
       >
         <Date2Logo height={64} showContainer={true} />
 
-        <h1 className="mt-7 font-helvetica text-lg font-bold tracking-tight text-date2-midnight sm:text-xl">
+        <h1 className="mt-7 font-helvetica text-lg font-bold tracking-tight text-[var(--ink)] sm:text-xl">
           Date Smart • Connect Meaningfully
         </h1>
 
-        <p className="mt-2 font-helvetica text-sm font-normal text-date2-slate">
+        <p className="mt-2 font-helvetica text-sm font-normal text-[var(--ink)]">
           Inclusive Romance &amp; Verified Companionship
         </p>
 
         <div className="mt-8 flex items-center gap-2.5" aria-label="Loading">
-          <span className="h-2 w-2 animate-pulse rounded-full bg-date2-violet" />
-          <span className="h-2 w-2 animate-pulse rounded-full bg-date2-indigo [animation-delay:180ms]" />
-          <span className="h-2 w-2 animate-pulse rounded-full bg-date2-softPeriwinkle [animation-delay:360ms]" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--ink)]" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--blue)] [animation-delay:180ms]" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-[var(--magenta)] [animation-delay:360ms]" />
         </div>
 
         <Link
           href="/login"
-          className="mt-7 inline-flex min-h-[48px] items-center justify-center rounded-[16px] bg-[#1C2134] px-6 py-2.5 text-sm font-bold text-white shadow-indigoSoft transition-colors hover:bg-[#2A304A] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0]"
+          className="mt-7 inline-flex min-h-[48px] items-center justify-center rounded-full bg-[var(--white)] px-6 py-2.5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
         >
           Continue to Log In
         </Link>

@@ -23,7 +23,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="overflow-x-hidden">
-      <body className="min-h-[100dvh] overflow-x-hidden font-sans text-[#1C2134] antialiased selection:bg-[#D6EEF8] selection:text-[#1C2134]">
+      <body className="min-h-[100dvh] overflow-x-hidden font-sans text-[var(--ink)] antialiased selection:bg-[var(--lime-soft)] selection:text-[var(--ink)]">
         {children}
       </body>
     </html>

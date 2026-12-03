@@ -50,7 +50,7 @@ function renderCroppedDataUrl(crop: CropState): Promise<string> {
         return;
       }
 
-      ctx.fillStyle = "#040515";
+      ctx.fillStyle = "var(--ink)";
       ctx.fillRect(0, 0, size, size);
 
       ctx.save();

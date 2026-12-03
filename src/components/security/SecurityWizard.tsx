@@ -12,16 +12,15 @@ export function SecurityWizard() {
 
   return (
     <div className="space-y-6">
-      {/* Clean Toggle between Date2.pdf ID Scan & Face Scan */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#EAE7DF] bg-[#FBFBF5] px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3">
         <div className="flex items-center gap-2 text-xs font-semibold">
           <button
             type="button"
             onClick={() => setStep("id")}
-            className={`rounded-full px-3.5 py-1.5 transition-colors ${
+            className={`min-h-[40px] rounded-full px-4 py-1.5 transition-colors ${
               step === "id"
-                ? "bg-[#4F39CE] text-white"
-                : "bg-[#E8E2FA] text-[#4F39CE] hover:bg-[#DDD4F7]"
+                ? "bg-[var(--lime)] text-[var(--ink)] font-bold"
+                : "border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
             }`}
           >
             Scan your ID
@@ -29,10 +28,10 @@ export function SecurityWizard() {
           <button
             type="button"
             onClick={() => setStep("face")}
-            className={`rounded-full px-3.5 py-1.5 transition-colors ${
+            className={`min-h-[40px] rounded-full px-4 py-1.5 transition-colors ${
               step === "face"
-                ? "bg-[#4F39CE] text-white"
-                : "bg-[#E8E2FA] text-[#4F39CE] hover:bg-[#DDD4F7]"
+                ? "bg-[var(--lime)] text-[var(--ink)] font-bold"
+                : "border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
             }`}
           >
             Face scan
@@ -41,7 +40,7 @@ export function SecurityWizard() {
 
         <Link
           href="/security-check/status"
-          className="text-xs font-semibold text-[#4F39CE] hover:underline"
+          className="text-xs font-semibold text-[var(--blue)] hover:underline"
         >
           View verification status →
         </Link>

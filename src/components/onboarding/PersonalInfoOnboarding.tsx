@@ -321,7 +321,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     <OnboardingLayout currentStep={layoutStep}>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
         {/* Main Glanceable Card */}
-        <div className="rounded-[24px] border border-[#EAE7DF] bg-white p-6 shadow-card sm:p-8 lg:col-span-7">
+        <div className="rounded-[24px] border border-[var(--line)] bg-white p-6 shadow-card sm:p-8 lg:col-span-7">
           {submitError && (
             <div className="mb-5">
               <StatusBanner variant="error" message={submitError} />
@@ -332,14 +332,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <div className="mb-2 h-1 w-8 rounded-full bg-[#7C6CE6]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                <div className="mb-2 h-1 w-8 rounded-full bg-[var(--blue)]" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   ABOUT YOU · 1 OF 3
                 </p>
-                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[#1C2134] sm:text-[32px]">
+                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[var(--ink)] sm:text-[32px]">
                   How do you identify?
                 </h2>
-                <p className="mt-1 text-sm text-[#505A78]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   Choose one option for your profile.
                 </p>
               </div>
@@ -359,23 +359,23 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                       }}
                       className={`flex min-h-[64px] w-full items-center justify-between rounded-[16px] border px-5 py-3.5 text-left transition-all ${
                         selected
-                          ? "border-[#C6A0FF] bg-[#C6A0FF]/25"
-                          : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                          ? "border-[var(--lime-soft)] bg-[var(--lime-soft)]"
+                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                       }`}
                     >
                       <div>
-                        <p className="text-base font-semibold text-[#1C2134]">
+                        <p className="text-base font-semibold text-[var(--ink)]">
                           {option.label}
                         </p>
-                        <p className="text-xs text-[#505A78]">
+                        <p className="text-xs text-[var(--muted)]">
                           {selected ? "Selected" : "Select option"}
                         </p>
                       </div>
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
                           selected
-                            ? "border-[#4F39CE] bg-[#4F39CE]"
-                            : "border-[#505A78] bg-white"
+                            ? "border-[var(--blue)] bg-[var(--blue)]"
+                            : "border-[var(--muted)] bg-white"
                         }`}
                       >
                         {selected && (
@@ -394,9 +394,9 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               )}
 
               {/* DOB (18+ Check) & Pronouns */}
-              <div className="grid grid-cols-1 gap-4 rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/50 p-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1C2134]">
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
                     Date of Birth (18+)
                   </label>
                   <input
@@ -417,7 +417,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                         );
                       }
                     }}
-                    className="min-h-[48px] w-full rounded-[12px] border border-[#B8DDF0] bg-white px-3 text-sm text-[#1C2134]"
+                    className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-sm text-[var(--ink)]"
                   />
                   {dobError && (
                     <p role="alert" className="mt-1 text-xs font-semibold text-rose-600">
@@ -427,7 +427,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1C2134]">
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
                     Pronouns
                   </label>
                   <div className="flex flex-wrap gap-1.5">
@@ -438,8 +438,8 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                         onClick={() => setPronouns(p)}
                         className={`min-h-[40px] rounded-full border px-3 text-xs font-semibold ${
                           pronouns === p
-                            ? "border-[#1C2134] bg-[#1C2134] text-white"
-                            : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                            ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                            : "border-[var(--line)] bg-white text-[var(--ink)]"
                         }`}
                       >
                         {p}
@@ -458,21 +458,21 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     showSexOnProfile: !prev.showSexOnProfile,
                   }))
                 }
-                className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-white px-5 py-3.5 text-left transition-colors hover:bg-[#E8F4F8]"
+                className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-5 py-3.5 text-left transition-colors hover:bg-[var(--sage)]"
               >
                 <div>
-                  <p className="text-sm font-semibold text-[#1C2134]">
+                  <p className="text-sm font-semibold text-[var(--ink)]">
                     Show on my profile
                   </p>
-                  <p className="text-xs text-[#505A78]">
+                  <p className="text-xs text-[var(--muted)]">
                     You can change this in Settings
                   </p>
                 </div>
                 <span
                   className={`rounded-[8px] px-3 py-1 text-xs font-semibold ${
                     visibility.showSexOnProfile
-                      ? "bg-[#D6EEF8] text-[#1C2134]"
-                      : "bg-[#F6F6F3] text-[#6B6D80]"
+                      ? "bg-[var(--lime-soft)] text-[var(--ink)]"
+                      : "bg-[var(--sage)] text-[var(--muted)]"
                   }`}
                 >
                   {visibility.showSexOnProfile ? "On" : "Off"}
@@ -482,7 +482,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               <button
                 type="button"
                 onClick={handleContinueStep1}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] transition-all hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
               >
                 Continue
               </button>
@@ -496,7 +496,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[#505A78] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -504,14 +504,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               <div>
-                <div className="mb-2 h-1 w-8 rounded-full bg-[#7C6CE6]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                <div className="mb-2 h-1 w-8 rounded-full bg-[var(--blue)]" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   ABOUT YOU · 2 OF 3
                 </p>
-                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[#1C2134] sm:text-[32px]">
+                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[var(--ink)] sm:text-[32px]">
                   Who would you meet?
                 </h2>
-                <p className="mt-1 text-sm text-[#505A78]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   Choose one or more options.
                 </p>
               </div>
@@ -527,22 +527,22 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                       onClick={() => toggleMeetOption(opt.id)}
                       className={`flex min-h-[64px] w-full items-center justify-between rounded-[16px] border px-5 py-3.5 text-left transition-all ${
                         selected
-                          ? "border-[#C6A0FF] bg-[#C6A0FF]/25"
-                          : "border-[#B8DDF0] bg-white hover:bg-[#E8F4F8]"
+                          ? "border-[var(--lime-soft)] bg-[var(--lime-soft)]"
+                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                       }`}
                     >
                       <div>
-                        <p className="text-base font-semibold text-[#1C2134]">
+                        <p className="text-base font-semibold text-[var(--ink)]">
                           {opt.label}
                         </p>
-                        <p className="text-xs text-[#505A78]">
+                        <p className="text-xs text-[var(--muted)]">
                           {selected ? "Selected" : "Select option"}
                         </p>
                       </div>
                       {selected ? (
-                        <Check className="h-5 w-5 text-[#4F39CE]" />
+                        <Check className="h-5 w-5 text-[var(--blue)]" />
                       ) : (
-                        <Plus className="h-5 w-5 text-[#4F39CE]" />
+                        <Plus className="h-5 w-5 text-[var(--blue)]" />
                       )}
                     </button>
                   );
@@ -556,9 +556,9 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               )}
 
               {/* Orientation, Connection Intent & Distance/Age Sliders */}
-              <div className="space-y-4 rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/50 p-4">
+              <div className="space-y-4 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-[#1C2134]">
+                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
                     Orientation
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -570,8 +570,8 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                           onClick={() => setOrientation(opt)}
                           className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
                             orientation === opt
-                              ? "border-[#1C2134] bg-[#1C2134] text-white"
-                              : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                              ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                              : "border-[var(--line)] bg-white text-[var(--ink)]"
                           }`}
                         >
                           {opt}
@@ -582,7 +582,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 </div>
 
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-[#1C2134]">
+                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
                     Connection Intent
                   </p>
                   <div className="flex flex-wrap gap-2">
@@ -594,8 +594,8 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                           onClick={() => setConnectionIntent(intent)}
                           className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
                             connectionIntent === intent
-                              ? "border-[#1C2134] bg-[#D6EEF8] text-[#1C2134]"
-                              : "border-[#B8DDF0] bg-white text-[#1C2134]"
+                              ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                              : "border-[var(--line)] bg-white text-[var(--ink)]"
                           }`}
                         >
                           {intent}
@@ -607,7 +607,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#1C2134]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
                       <span>Max distance</span>
                       <span>{distanceKm} km</span>
                     </div>
@@ -617,11 +617,11 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                       max={100}
                       value={distanceKm}
                       onChange={(e) => setDistanceKm(Number(e.target.value))}
-                      className="mt-1.5 w-full accent-[#1C2134]"
+                      className="mt-1.5 w-full accent-[var(--ink)]"
                     />
                   </div>
                   <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-[#1C2134]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
                       <span>Age range</span>
                       <span>
                         {ageMin}–{ageMax}
@@ -634,7 +634,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                         max={ageMax - 1}
                         value={ageMin}
                         onChange={(e) => setAgeMin(Number(e.target.value))}
-                        className="w-full accent-[#1C2134]"
+                        className="w-full accent-[var(--ink)]"
                       />
                       <input
                         type="range"
@@ -642,7 +642,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                         max={65}
                         value={ageMax}
                         onChange={(e) => setAgeMax(Number(e.target.value))}
-                        className="w-full accent-[#2ED8C8]"
+                        className="w-full accent-[var(--blue)]"
                       />
                     </div>
                   </div>
@@ -652,7 +652,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               <button
                 type="button"
                 onClick={handleContinueStep2}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] transition-all hover:bg-[#D2EC58]"
+                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
               >
                 Continue
               </button>
@@ -666,7 +666,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[#505A78] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>Back</span>
@@ -674,14 +674,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               <div>
-                <div className="mb-2 h-1 w-8 rounded-full bg-[#7C6CE6]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                <div className="mb-2 h-1 w-8 rounded-full bg-[var(--blue)]" />
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   ABOUT YOU · 3 OF 3
                 </p>
-                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[#1C2134] sm:text-[32px]">
+                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[var(--ink)] sm:text-[32px]">
                   What’s your thing?
                 </h2>
-                <p className="mt-1 text-sm text-[#505A78]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   Pick at least 3 interests to get started.
                 </p>
               </div>
@@ -691,7 +691,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 value={interestSearch}
                 onChange={(e) => setInterestSearch(e.target.value)}
                 placeholder="Search interests (e.g. Coffee, Hiking, Pottery)..."
-                className="min-h-[48px] w-full rounded-[12px] border border-[#B8DDF0] bg-white px-4 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:border-[#1C2134] focus:outline-none"
+                className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-white px-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
               />
 
               <div className="space-y-5">
@@ -704,7 +704,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                   if (filteredTags.length === 0) return null;
                   return (
                   <div key={group.name} className="space-y-2.5">
-                    <h3 className="text-xs font-semibold text-[#1C2134]">
+                    <h3 className="text-xs font-semibold text-[var(--ink)]">
                       {group.name}
                     </h3>
                     <div className="flex flex-wrap gap-2.5">
@@ -718,8 +718,8 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                             onClick={() => toggleInterest(tag.id)}
                             className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
                               selected
-                                ? "border-[#C6A0FF] bg-[#C6A0FF]/30 text-[#4F39CE]"
-                                : "border-[#B8DDF0] bg-white text-[#1C2134] hover:bg-[#E8F4F8]"
+                                ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                                : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                             }`}
                           >
                             {tag.label}
@@ -739,14 +739,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               )}
 
               <div className="space-y-3 pt-2">
-                <p className="text-center text-xs font-semibold text-[#4F39CE]">
+                <p className="text-center text-xs font-semibold text-[var(--blue)]">
                   {selectedInterestIds.length} interest
                   {selectedInterestIds.length === 1 ? "" : "s"} selected
                 </p>
                 <button
                   type="button"
                   onClick={handleContinueStep3}
-                  className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[#1C2134] bg-[#DDF56B] px-6 text-sm font-semibold text-[#1C2134] shadow-[0_3px_0_0_#1C2134] transition-all hover:bg-[#D2EC58]"
+                  className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
                 >
                   Continue to photos
                 </button>
@@ -761,7 +761,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 <button
                   type="button"
                   onClick={() => setStep(3)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[#505A78] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                 >
                   <ChevronLeft className="h-4 w-4" />
                   <span>Back to interests</span>
@@ -769,13 +769,13 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#505A78]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   FINAL STEP · PHOTOS & DETAILS
                 </p>
-                <h2 className="mt-1 text-[28px] font-semibold leading-9 text-[#1C2134]">
+                <h2 className="mt-1 text-[28px] font-semibold leading-9 text-[var(--ink)]">
                   Add your photos
                 </h2>
-                <p className="mt-1 text-sm text-[#505A78]">
+                <p className="mt-1 text-sm text-[var(--muted)]">
                   Finish your profile so matches can see what you’re about.
                 </p>
               </div>
@@ -788,7 +788,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1C2134]">
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
                     First Name (Optional)
                   </label>
                   <input
@@ -796,11 +796,11 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     value={firstName}
                     onChange={(e) => setFirstName(e.target.value)}
                     placeholder="Your first name"
-                    className="w-full min-h-[48px] rounded-[8px] border border-[#B8DDF0] bg-white px-4 py-2.5 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:border-[#1C2134] focus:outline-none"
+                    className="w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-semibold text-[#1C2134]">
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
                     Short Bio (Optional)
                   </label>
                   <input
@@ -808,13 +808,13 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     value={shortBio}
                     onChange={(e) => setShortBio(e.target.value)}
                     placeholder="Coffee & live music on weekends"
-                    className="w-full min-h-[48px] rounded-[8px] border border-[#B8DDF0] bg-white px-4 py-2.5 text-sm text-[#1C2134] placeholder:text-[#6B6D80] focus:border-[#1C2134] focus:outline-none"
+                    className="w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div className="rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/60 p-4 text-xs text-[#505A78] space-y-1">
-                <p className="font-semibold text-[#1C2134]">Review Draft</p>
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--muted)] space-y-1">
+                <p className="font-semibold text-[var(--ink)]">Review Draft</p>
                 <p>
                   Identifying as <strong>{sexLabel || "—"}</strong> ({pronouns}) · Orientation:{" "}
                   <strong>{orientation}</strong> · Intent: <strong>{connectionIntent}</strong>

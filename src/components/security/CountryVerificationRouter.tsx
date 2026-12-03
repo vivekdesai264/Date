@@ -141,23 +141,23 @@ export function CountryVerificationRouter({
 
   return (
     <div className="space-y-4 font-helvetica">
-      <div className="rounded-[22px] border border-[#E5E4DF] bg-white p-5 shadow-sm">
+      <div className="rounded-[22px] border border-[var(--line)] bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-md">
-            <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-[#5C6066]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-[var(--muted)]">
               Country-Aware Document Verification
             </p>
-            <h3 className="mt-1 text-base font-bold text-[#18191B]">
+            <h3 className="mt-1 text-base font-bold text-[var(--ink)]">
               Choose your issuing country
             </h3>
-            <p className="mt-0.5 text-xs text-[#5C6066]">
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
               India uses DigiLocker OAuth consent; all other countries use our unified Global ID flow.
             </p>
           </div>
           <div className="w-full sm:w-64">
             <label
               htmlFor="security-country-router"
-              className="mb-1.5 block text-xs font-bold text-[#18191B]"
+              className="mb-1.5 block text-xs font-bold text-[var(--ink)]"
             >
               Issuing Country
             </label>
@@ -187,17 +187,17 @@ export function CountryVerificationRouter({
           onVerifiedSuccess={onVerifiedSuccess}
         />
       ) : (
-        <div className="rounded-[22px] border border-[#E5E4DF] bg-white p-5 shadow-sm">
+        <div className="rounded-[22px] border border-[var(--line)] bg-white p-5 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E5F0F8] px-3 py-1 text-[11px] font-bold text-[#18191B]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--sage)] px-3 py-1 text-[11px] font-bold text-[var(--ink)]">
                 <span>🌍</span>
                 <span>Global ID Verification • {countryName}</span>
               </span>
-              <h3 className="mt-2.5 text-lg font-bold text-[#18191B]">
+              <h3 className="mt-2.5 text-lg font-bold text-[var(--ink)]">
                 Verify with Global ID ({countryName})
               </h3>
-              <p className="mt-1 text-xs leading-relaxed text-[#5C6066]">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
                 Guided identity check supporting international passports, national eIDs, and driver&apos;s licenses.
               </p>
             </div>
@@ -217,7 +217,7 @@ export function CountryVerificationRouter({
           )}
 
           {isGlobalVerified ? (
-            <div className="mt-4 rounded-2xl border border-[#E5E4DF] bg-[#F5F4F0] p-4 text-xs text-[#18191B]">
+            <div className="mt-4 rounded-2xl border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--ink)]">
               <p className="font-bold">
                 Document verified:{" "}
                 {GLOBAL_ID_DOC_OPTIONS.find((d) => d.id === globalDocType)?.label ??
@@ -225,7 +225,7 @@ export function CountryVerificationRouter({
                 ({countryName})
               </p>
               {verifiedAt && (
-                <p className="mt-1 text-[#5C6066]">
+                <p className="mt-1 text-[var(--muted)]">
                   Verified on {new Date(verifiedAt).toLocaleString()}
                 </p>
               )}
@@ -243,14 +243,14 @@ export function CountryVerificationRouter({
                       onClick={() => setGlobalDocType(opt.id)}
                       className={`rounded-2xl border p-3 text-left transition-colors ${
                         active
-                          ? "border-[#1E2246] bg-[#CFE5F7]/55"
-                          : "border-[#E5E4DF] bg-[#F5F4F0]/70 hover:bg-[#E5F0F8]/60"
+                          ? "border-[var(--ink)] bg-[var(--sage)]"
+                          : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--sage)]"
                       }`}
                     >
-                      <p className="text-xs font-bold text-[#18191B]">
+                      <p className="text-xs font-bold text-[var(--ink)]">
                         {opt.label}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-[#5C6066]">
+                      <p className="mt-0.5 text-[11px] text-[var(--muted)]">
                         {opt.description}
                       </p>
                     </button>
@@ -258,7 +258,7 @@ export function CountryVerificationRouter({
                 })}
               </div>
 
-              <div className="rounded-2xl border border-[#E5E4DF] bg-[#E5F0F8]/70 px-4 py-3 text-xs leading-relaxed text-[#18191B]">
+              <div className="rounded-2xl border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs leading-relaxed text-[var(--ink)]">
                 <strong className="font-bold">Regional Digital ID Ready:</strong>{" "}
                 Compatible with hosted Global KYC sessions (Sumsub, Veriff, Persona,
                 Onfido, or Stripe Identity) and regional eIDs in {countryName}.
@@ -269,7 +269,7 @@ export function CountryVerificationRouter({
                   type="button"
                   disabled={busy}
                   onClick={() => void handleStartGlobalId()}
-                  className="min-h-[44px] flex-1 rounded-xl bg-[#1E2246] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#151833] disabled:opacity-50"
+                  className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--ink)] disabled:opacity-50"
                 >
                   {busy ? "Starting..." : "Start Global ID Verification"}
                 </button>
@@ -278,7 +278,7 @@ export function CountryVerificationRouter({
                   type="button"
                   disabled={busy}
                   onClick={() => void handleSimulateGlobalId()}
-                  className="min-h-[44px] rounded-xl border border-[#E5E4DF] bg-[#F5F4F0] px-4 py-2.5 text-xs font-bold text-[#18191B] transition-colors hover:bg-[#CFE5F7] disabled:opacity-50"
+                  className="min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--sage)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--line)] disabled:opacity-50"
                 >
                   Local Demo Mode: Simulate Global ID Check
                 </button>

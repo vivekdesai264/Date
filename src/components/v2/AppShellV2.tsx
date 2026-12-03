@@ -118,43 +118,41 @@ export function AppShellV2({
         fixedViewport ? "h-[100dvh] overflow-hidden" : "min-h-[100dvh]"
       } transition-colors duration-200 ${
         darkSurface
-          ? "bg-[#1C2134] text-white"
-          : "bg-[#FBFBF5] text-[#1C2134]"
+          ? "bg-[var(--ink)] text-[var(--white)]"
+          : "bg-[var(--white)] text-[var(--ink)]"
       }`}
     >
       <div className={fixedViewport ? "h-full w-full" : "min-h-[100dvh] w-full"}>
-        {/* Desktop Fixed Left Navigation Rail (anchored in place, never scrolls away) */}
+        {/* Desktop Fixed Left Navigation Rail */}
         <aside
           aria-label="Primary navigation"
           className={`hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-40 lg:flex lg:w-[240px] lg:flex-col lg:justify-between lg:overflow-y-auto border-r px-3.5 py-5 ${
             darkSurface
-              ? "border-[#2A304A] bg-[#1C2134]"
-              : "border-[#B8DDF0]/70 bg-white"
+              ? "border-[var(--ink-hover)] bg-[var(--ink)]"
+              : "border-[var(--line)] bg-[var(--white)]"
           }`}
         >
           <div className="space-y-4">
-            {/* Official DaTe² Wordmark */}
             <div className="flex items-center justify-between px-2">
               <Link
                 href="/home"
-                className="inline-flex min-h-[48px] items-center rounded-[8px] px-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0]"
+                className="inline-flex min-h-[48px] items-center rounded-[12px] px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
               >
                 <Date2Logo height={24} inverted={darkSurface} />
               </Link>
               <span
                 className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
                   discoveryPaused
-                    ? "bg-[#EE78A4]/20 text-[#1C2134] dark:text-white"
+                    ? "bg-[var(--magenta)] text-[var(--white)]"
                     : darkSurface
-                      ? "bg-[#2A304A] text-[#7DE8E8]"
-                      : "bg-[#E8F4F8] text-[#1C2134] border border-[#B8DDF0]"
+                      ? "bg-[var(--ink-hover)] text-[var(--lime)]"
+                      : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
                 }`}
               >
                 {discoveryPaused ? "Paused" : "Active"}
               </span>
             </div>
 
-            {/* Primary 5-Tab Nav */}
             <nav className="space-y-1">
               {PRIMARY_NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -163,19 +161,17 @@ export function AppShellV2({
                   <Link
                     key={item.key}
                     href={item.href}
-                    className={`flex min-h-[48px] items-center gap-3 rounded-[16px] px-3.5 py-2 text-sm font-semibold transition-all focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0] ${
+                    className={`flex min-h-[48px] items-center gap-3 rounded-full px-4 py-2 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                       isActive
-                        ? darkSurface
-                          ? "bg-[#2A304A] text-white border border-[#7DE8E8]/30"
-                          : "bg-[#1C2134] text-white shadow-sm"
+                        ? "bg-[var(--lime)] font-bold text-[var(--ink)]"
                         : darkSurface
-                          ? "text-[#E8EAFO] hover:bg-[#2A304A]/60"
-                          : "text-[#505A78] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
+                          ? "font-semibold text-[var(--line)] hover:bg-[var(--ink-hover)]"
+                          : "font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                     }`}
                   >
                     <Icon
                       className={`h-5 w-5 shrink-0 ${
-                        isActive ? "text-[#2ED8C8]" : ""
+                        isActive ? "stroke-[2.3] text-[var(--ink)]" : ""
                       }`}
                     />
                     <span>{item.label}</span>
@@ -184,15 +180,14 @@ export function AppShellV2({
               })}
             </nav>
 
-            {/* Quick Tools & All Screens Shortcuts */}
             <div
               className={`border-t pt-3.5 ${
-                darkSurface ? "border-[#2A304A]" : "border-[#B8DDF0]/50"
+                darkSurface ? "border-[var(--ink-hover)]" : "border-[var(--line)]"
               }`}
             >
               <p
                 className={`px-3 text-[11px] font-semibold uppercase tracking-[0.08em] ${
-                  darkSurface ? "text-[#E8EAFO]/70" : "text-[#6B6D80]"
+                  darkSurface ? "text-[var(--line)]" : "text-[var(--muted)]"
                 }`}
               >
                 All Flows
@@ -205,19 +200,19 @@ export function AppShellV2({
                     <Link
                       key={item.href}
                       href={item.href}
-                      className={`flex min-h-[40px] items-center gap-3 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0] ${
+                      className={`flex min-h-[40px] items-center gap-3 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                         active
                           ? darkSurface
-                            ? "bg-[#2A304A] text-[#7DE8E8]"
-                            : "bg-[#D6EEF8] text-[#1C2134]"
+                            ? "bg-[var(--lime)] text-[var(--ink)]"
+                            : "bg-[var(--lime-soft)] text-[var(--ink)]"
                           : darkSurface
-                            ? "text-[#E8EAFO]/85 hover:bg-[#2A304A]/50"
-                            : "text-[#505A78] hover:bg-[#E8F4F8] hover:text-[#1C2134]"
+                            ? "text-[var(--line)] hover:bg-[var(--ink-hover)]"
+                            : "text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                       }`}
                     >
                       <Icon
                         className={`h-4 w-4 shrink-0 ${
-                          active ? "text-[#2ED8C8]" : ""
+                          active ? "text-[var(--ink)]" : ""
                         }`}
                       />
                       <span className="truncate">{item.label}</span>
@@ -228,18 +223,17 @@ export function AppShellV2({
             </div>
           </div>
 
-          {/* Account Menu / Paused Hint */}
           <div
             className={`mt-4 space-y-3 border-t pt-3 ${
-              darkSurface ? "border-[#2A304A]" : "border-[#B8DDF0]/50"
+              darkSurface ? "border-[var(--ink-hover)]" : "border-[var(--line)]"
             }`}
           >
             {discoveryPaused && (
               <Link
                 href="/privacy"
-                className="flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[#B8DDF0] bg-[#E8F4F8] px-3 py-2 text-xs font-semibold text-[#1C2134] hover:bg-[#D6EEF8]"
+                className="flex min-h-[44px] items-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
               >
-                <PauseCircle className="h-4 w-4 shrink-0 text-[#2ED8C8]" />
+                <PauseCircle className="h-4 w-4 shrink-0 text-[var(--ink)]" />
                 <span>Discovery paused · Resume</span>
               </Link>
             )}
@@ -265,8 +259,8 @@ export function AppShellV2({
           <header
             className={`shrink-0 sticky top-0 z-30 border-b backdrop-blur-md ${
               darkSurface
-                ? "border-[#2A304A] bg-[#1C2134]/95"
-                : "border-[#B8DDF0]/60 bg-[#FBFBFB]/95"
+                ? "border-[var(--ink-hover)] bg-[var(--ink)]"
+                : "border-[var(--line)] bg-[var(--white)]"
             }`}
           >
             <div
@@ -280,10 +274,10 @@ export function AppShellV2({
                     type="button"
                     onClick={handleBackClick}
                     aria-label="Go back"
-                    className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0] ${
+                    className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                       darkSurface
-                        ? "bg-[#2A304A] text-white hover:bg-[#353D5E]"
-                        : "bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                        ? "bg-[var(--ink-hover)] text-[var(--white)] hover:opacity-90"
+                        : "border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--sage)]"
                     }`}
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -294,13 +288,11 @@ export function AppShellV2({
                     <div className="flex flex-col">
                       <span
                         aria-hidden="true"
-                        className={`mb-1 h-1 w-8 rounded-full ${
-                          darkSurface ? "bg-[#7DE8E8]" : "bg-[#2ED8C8]"
-                        }`}
+                        className="mb-1 h-1 w-8 rounded-full bg-[var(--lime)]"
                       />
                       <p
                         className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
-                          darkSurface ? "text-[#7DE8E8]" : "text-[#505A78]"
+                          darkSurface ? "text-[var(--lime)]" : "text-[var(--muted)]"
                         }`}
                       >
                         {eyebrow}
@@ -309,7 +301,7 @@ export function AppShellV2({
                   ) : (
                     <Link
                       href="/home"
-                      className="inline-flex min-h-[48px] items-center rounded-[8px] lg:hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0]"
+                      className="inline-flex min-h-[48px] items-center rounded-[12px] lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                     >
                       <Date2Logo height={22} inverted={darkSurface} />
                     </Link>
@@ -320,7 +312,7 @@ export function AppShellV2({
               <div className="flex items-center gap-2.5">
                 {rightSlot}
                 <div className="lg:hidden">
-                  <ProfileAccountMenu theme="date2" />
+                  <ProfileAccountMenu theme="date2" isDark={darkSurface} />
                 </div>
               </div>
             </div>
@@ -339,15 +331,13 @@ export function AppShellV2({
                 {!eyebrow && (
                   <div
                     aria-hidden="true"
-                    className={`mb-2.5 h-1 w-8 rounded-full ${
-                      darkSurface ? "bg-[#7DE8E8]" : "bg-[#2ED8C8]"
-                    }`}
+                    className="mb-2.5 h-1 w-8 rounded-full bg-[var(--lime)]"
                   />
                 )}
                 {title && (
                   <h1
                     className={`text-[28px] font-semibold leading-[34px] tracking-tight sm:text-[32px] sm:leading-[38px] ${
-                      darkSurface ? "text-white" : "text-[#1C2134]"
+                      darkSurface ? "text-[var(--white)]" : "text-[var(--ink)]"
                     }`}
                   >
                     {title}
@@ -356,7 +346,7 @@ export function AppShellV2({
                 {subtitle && (
                   <p
                     className={`mt-1.5 text-base leading-6 ${
-                      darkSurface ? "text-[#E8EAFO]" : "text-[#505A78]"
+                      darkSurface ? "text-[var(--line)]" : "text-[var(--muted)]"
                     }`}
                   >
                     {subtitle}
@@ -369,13 +359,13 @@ export function AppShellV2({
         </div>
       </div>
 
-      {/* Mobile / Tablet Bottom 5-Tab Navigation Bar */}
+      {/* Mobile / Tablet Bottom Navigation Bar */}
       <nav
         aria-label="Mobile bottom navigation"
         className={`fixed inset-x-0 bottom-0 z-40 border-t px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 lg:hidden ${
           darkSurface
-            ? "border-[#2A304A] bg-[#1C2134]/95"
-            : "border-[#B8DDF0]/70 bg-white/95 backdrop-blur-md"
+            ? "border-[var(--ink-hover)] bg-[var(--ink)]"
+            : "border-[var(--line)] bg-[var(--white)] backdrop-blur-md"
         }`}
       >
         <div className="mx-auto flex max-w-md items-center justify-around">
@@ -386,21 +376,27 @@ export function AppShellV2({
               <Link
                 key={item.key}
                 href={item.href}
-                className={`flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-[8px] px-2 py-1 text-[11px] font-semibold transition-colors ${
+                className={`flex min-h-[48px] min-w-[56px] flex-col items-center justify-center gap-0.5 rounded-[12px] px-2 py-1 text-[11px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                   isActive
                     ? darkSurface
-                      ? "text-[#7DE8E8]"
-                      : "text-[#1C2134]"
+                      ? "font-bold text-[var(--lime)]"
+                      : "font-bold text-[var(--ink)]"
                     : darkSurface
-                      ? "text-[#E8EAFO]/70 hover:text-white"
-                      : "text-[#6B6D80] hover:text-[#1C2134]"
+                      ? "font-semibold text-[var(--line)] hover:text-[var(--white)]"
+                      : "font-semibold text-[var(--muted)] hover:text-[var(--ink)]"
                 }`}
               >
-                <Icon
-                  className={`h-5 w-5 ${
-                    isActive && !darkSurface ? "stroke-[2.4]" : ""
+                <span
+                  className={`inline-flex items-center justify-center rounded-full px-3 py-0.5 transition-colors ${
+                    isActive
+                      ? "bg-[var(--lime)] text-[var(--ink)]"
+                      : ""
                   }`}
-                />
+                >
+                  <Icon
+                    className={`h-5 w-5 ${isActive ? "stroke-[2.3]" : ""}`}
+                  />
+                </span>
                 <span>{item.label}</span>
               </Link>
             );

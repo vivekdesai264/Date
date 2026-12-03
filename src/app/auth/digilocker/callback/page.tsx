@@ -93,12 +93,12 @@ function DigiLockerCallbackContent() {
       backHref="/security-check"
     >
       {status === "loading" && (
-        <div className="space-y-4 rounded-[22px] border border-[#E5E4DF] bg-white p-6 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#CFE5F7] border-t-[#1E2246]" />
-          <p className="text-sm font-bold text-[#18191B]">
+        <div className="space-y-4 rounded-[22px] border border-[var(--line)] bg-white p-6 text-center">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[var(--line)] border-t-[var(--ink)]" />
+          <p className="text-sm font-bold text-[var(--ink)]">
             Verifying DigiLocker authorization...
           </p>
-          <p className="text-xs text-[#5C6066]">
+          <p className="text-xs text-[var(--muted)]">
             Validating CSRF state and exchanging consent code.
           </p>
         </div>
@@ -116,7 +116,7 @@ function DigiLockerCallbackContent() {
           />
           <Link
             href="/security-check"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[#1E2246] px-5 py-2.5 text-sm font-bold text-white hover:bg-[#151833]"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--ink)]"
           >
             Return to Security Check
           </Link>
@@ -130,23 +130,23 @@ function DigiLockerCallbackContent() {
               <span aria-hidden="true">✓</span>
               <span>DigiLocker Verified</span>
             </span>
-            <h2 className="mt-3 text-lg font-bold text-[#18191B]">
+            <h2 className="mt-3 text-lg font-bold text-[var(--ink)]">
               Identity Verified via DigiLocker
             </h2>
-            <p className="mt-1 text-xs text-[#5C6066]">{result.message}</p>
-            <dl className="mt-4 space-y-1.5 text-xs text-[#18191B]">
+            <p className="mt-1 text-xs text-[var(--muted)]">{result.message}</p>
+            <dl className="mt-4 space-y-1.5 text-xs text-[var(--ink)]">
               <div className="flex justify-between">
-                <dt className="text-[#5C6066]">Document</dt>
+                <dt className="text-[var(--muted)]">Document</dt>
                 <dd className="font-bold">{result.verifiedDocType}</dd>
               </div>
               {result.verifiedName && (
                 <div className="flex justify-between">
-                  <dt className="text-[#5C6066]">Account</dt>
+                  <dt className="text-[var(--muted)]">Account</dt>
                   <dd className="font-bold">{result.verifiedName}</dd>
                 </div>
               )}
               <div className="flex justify-between">
-                <dt className="text-[#5C6066]">Verified At</dt>
+                <dt className="text-[var(--muted)]">Verified At</dt>
                 <dd className="font-bold">
                   {new Date(result.verifiedAt).toLocaleString()}
                 </dd>
@@ -157,13 +157,13 @@ function DigiLockerCallbackContent() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <Link
               href="/security-check"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[#E5E4DF] bg-[#F5F4F0] px-4 py-2.5 text-sm font-bold text-[#18191B] hover:bg-[#CFE5F7]"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--sage)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] hover:bg-[var(--line)]"
             >
               Security Check Overview
             </Link>
             <Link
               href="/onboarding/personal-info"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[#1E2246] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#151833]"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--ink)]"
             >
               Continue to Onboarding
             </Link>
@@ -178,7 +178,7 @@ export default function DigiLockerCallbackPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-[#F5F4F0] p-6 text-sm font-bold text-[#18191B]">
+        <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--sage)] p-6 text-sm font-bold text-[var(--ink)]">
           Loading DigiLocker verification...
         </div>
       }

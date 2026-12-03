@@ -151,15 +151,15 @@ export function SecurityStatusView() {
       )}
 
       {isVerified ? (
-        <div className="flex flex-col gap-4 rounded-[16px] border border-[#1C2134] bg-[#DDF56B]/50 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-[16px] border border-[var(--ink)] bg-[var(--lime-soft)] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]">
               YOU’RE VERIFIED
             </p>
-            <p className="text-base font-semibold text-[#1C2134]">
+            <p className="text-base font-semibold text-[var(--ink)]">
               Email, face scan and ID — All three checks are complete
             </p>
-            <p className="text-xs text-[#505A78]">
+            <p className="text-xs text-[var(--muted)]">
               Your account is ready for profile setup.
             </p>
           </div>
@@ -173,15 +173,15 @@ export function SecurityStatusView() {
       ) : currentOverall === "RETRY_REQUIRED" ||
         currentOverall === "REJECTED" ||
         currentOverall === "VERIFICATION_FAILED" ? (
-        <div className="flex flex-col gap-4 rounded-[16px] border border-[#EE78A4] bg-[#EE78A4]/15 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-4 rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#1C2134]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]">
               RETAKE YOUR ID
             </p>
-            <p className="text-base font-semibold text-[#1C2134]">
+            <p className="text-base font-semibold text-[var(--ink)]">
               Get a clearer scan
             </p>
-            <p className="text-xs text-[#505A78]">
+            <p className="text-xs text-[var(--muted)]">
               {statusData?.failureReason ??
                 "Use even light and keep the card flat before resubmitting."}
             </p>

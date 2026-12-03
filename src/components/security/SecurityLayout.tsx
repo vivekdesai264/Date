@@ -20,15 +20,14 @@ export function SecurityLayout({
   backHref = "/home",
 }: SecurityLayoutProps) {
   return (
-    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-[#FBFBFB] px-6 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[#1C2134] sm:py-8 lg:px-10">
-      {/* Minimal Top Bar: Left Back + Date2 Wordmark + Right Account Pill */}
+    <div className="relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-[var(--white)] px-6 py-6 pt-[max(1.5rem,env(safe-area-inset-top))] pb-[max(1.5rem,env(safe-area-inset-bottom))] text-[var(--ink)] sm:py-8 lg:px-10">
       <header className="mx-auto flex w-full max-w-4xl items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           {backHref && (
             <Link
               href={backHref}
               aria-label="Go back"
-              className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#E8F4F8] text-[#1C2134] transition-colors hover:bg-[#D6EEF8] focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0]"
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
             >
               <ChevronLeft className="h-5 w-5" />
             </Link>
@@ -36,7 +35,7 @@ export function SecurityLayout({
 
           <Link
             href="/home"
-            className="inline-flex min-h-[48px] items-center rounded-[8px] px-1 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0]"
+            className="inline-flex min-h-[48px] items-center rounded-[12px] px-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
             <Date2Logo height={24} />
           </Link>
@@ -45,21 +44,20 @@ export function SecurityLayout({
         <ProfileAccountMenu theme="date2" />
       </header>
 
-      {/* Main Content Container */}
       <main className="mx-auto my-6 flex w-full max-w-4xl flex-1 min-w-0 items-start justify-center sm:my-8">
         <section
           aria-labelledby="security-page-title"
-          className="w-full min-w-0 rounded-[24px] border border-[#B8DDF0]/70 bg-white p-5 shadow-card sm:p-8"
+          className="w-full min-w-0 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-5 sm:p-8"
         >
-          <div className="border-b border-[#B8DDF0]/50 pb-5">
-            <div className="mb-2 h-1 w-8 rounded-full bg-[#2ED8C8]" />
+          <div className="border-b border-[var(--line)] pb-5">
+            <div className="mb-2 h-1 w-8 rounded-full bg-[var(--lime)]" />
             <h1
               id="security-page-title"
-              className="text-2xl font-semibold tracking-tight text-[#1C2134] sm:text-[28px]"
+              className="text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-[28px]"
             >
               {title}
             </h1>
-            <p className="mt-1.5 text-sm font-normal leading-relaxed text-[#505A78]">
+            <p className="mt-1.5 text-sm font-normal leading-relaxed text-[var(--muted)]">
               {subtitle}
             </p>
           </div>

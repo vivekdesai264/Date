@@ -104,10 +104,10 @@ export function ProfileAccountMenu({
               : ""
           }${
             isDark
-              ? "inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#111111] py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-white shadow-sm transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white/20"
+              ? "inline-flex items-center gap-2 rounded-full border border-white/15 bg-[var(--ink)] py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)]"
               : theme === "date2"
-                ? "inline-flex items-center gap-2 rounded-full border border-date2-border bg-date2-white py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-date2-ink shadow-sm transition-colors hover:bg-date2-lavenderMist focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
-                : "inline-flex items-center gap-2 rounded-full border border-brand-border bg-white py-1 pl-1 pr-3 text-xs font-semibold text-brand-ink shadow-sm transition-colors hover:bg-brand-ice focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-mint/30"
+                ? "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] py-1 pl-1 pr-1 lg:pr-3 font-helvetica text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+                : "inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] py-1 pl-1 pr-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           }`}
         >
           <ProfileAvatar name={username ?? "Date²"} photoUrl={mainPhotoUrl} size="sm" />
@@ -182,8 +182,8 @@ export function ProfileAccountMenu({
                 onClick={() => setMenuOpen(false)}
                 className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                   isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
+                    ? "text-white hover:bg-[var(--ink-hover)]"
+                    : "text-[var(--ink)] hover:bg-[var(--sage)]"
                 }`}
               >
                 Subscription &amp; Billing
@@ -194,8 +194,8 @@ export function ProfileAccountMenu({
                 onClick={() => setMenuOpen(false)}
                 className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                   isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
+                    ? "text-white hover:bg-[var(--ink-hover)]"
+                    : "text-[var(--ink)] hover:bg-[var(--sage)]"
                 }`}
               >
                 Privacy Settings
@@ -206,8 +206,8 @@ export function ProfileAccountMenu({
                 onClick={() => setMenuOpen(false)}
                 className={`block rounded-xl px-3 py-2 text-xs font-semibold transition-colors ${
                   isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
+                    ? "text-white hover:bg-[var(--ink-hover)]"
+                    : "text-[var(--ink)] hover:bg-[var(--sage)]"
                 }`}
               >
                 Verification Status
@@ -221,8 +221,8 @@ export function ProfileAccountMenu({
                 }}
                 className={`block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
                   isDark
-                    ? "text-white hover:bg-[#111111]"
-                    : "text-brand-ink hover:bg-brand-ice"
+                    ? "text-white hover:bg-[var(--ink-hover)]"
+                    : "text-[var(--ink)] hover:bg-[var(--sage)]"
                 }`}
               >
                 Help &amp; Safety
@@ -239,8 +239,8 @@ export function ProfileAccountMenu({
                   }}
                   className={`block w-full rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
                     isDark
-                      ? "text-white/80 hover:bg-[#111111] hover:text-white"
-                      : "text-date2-slate hover:bg-date2-surface hover:text-date2-ink"
+                      ? "text-white/80 hover:bg-[var(--ink-hover)] hover:text-white"
+                      : "text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
                   }`}
                 >
                   Reset Demo Data
@@ -263,8 +263,8 @@ export function ProfileAccountMenu({
                 }}
                 className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs font-semibold transition-colors ${
                   isDark
-                    ? "text-[#E05252] hover:bg-[#111111]"
-                    : "text-rose-700 hover:bg-rose-50"
+                    ? "text-[var(--danger)] hover:bg-[var(--ink-hover)]"
+                    : "text-[var(--danger)] hover:bg-[var(--danger-soft)]"
                 }`}
               >
                 <span>Logout</span>
@@ -316,7 +316,7 @@ export function ProfileAccountMenu({
             <button
               type="button"
               onClick={() => setHelpOpen(false)}
-              className="w-full min-h-[48px] rounded-xl bg-[#1C2134] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#2A304A]"
+              className="w-full min-h-[48px] rounded-[12px] bg-[var(--lime)] px-4 py-2.5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
             >
               Got it
             </button>
@@ -363,7 +363,7 @@ export function ProfileAccountMenu({
                 type="button"
                 disabled={isLoggingOut}
                 onClick={handleConfirmLogout}
-                className="flex-1 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-soft transition-colors hover:bg-rose-700 disabled:opacity-60"
+                className="flex-1 rounded-[12px] bg-[var(--danger)] px-4 py-2.5 text-sm font-semibold text-[var(--white)] transition-colors hover:opacity-90 disabled:opacity-60"
               >
                 {isLoggingOut ? "Logging out..." : "Logout"}
               </button>

@@ -432,7 +432,7 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
                 <rect
                   width="400"
                   height="300"
-                  fill="rgba(4, 5, 21, 0.45)"
+                  fill="var(--scrim-face)"
                   mask="url(#date2-face-oval-cutout)"
                 />
                 <ellipse
@@ -441,7 +441,7 @@ export function FaceScanFlow({ onComplete }: FaceScanFlowProps = {}) {
                   rx="86"
                   ry="112"
                   fill="none"
-                  stroke={isLivenessComplete ? "#E3FF85" : "#8D8FF8"}
+                  stroke={isLivenessComplete ? "var(--lime)" : "var(--blue)"}
                   strokeWidth="3"
                   strokeDasharray={isLivenessComplete ? "none" : "8 6"}
                 />
