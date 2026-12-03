@@ -77,19 +77,19 @@ export function ModerationPortalView() {
       </div>
 
       {notice && (
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-sky)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+        <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
           {notice}
         </div>
       )}
 
       {/* Bento Analytics */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5 lg:col-span-2">
-          <h2 className="text-base font-bold text-[var(--p-ink)]">
+        <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)] lg:col-span-2">
+          <h2 className="text-base font-bold text-[var(--a-ink)]">
             Incidents by City
           </h2>
           <BarChart
-            barColor="var(--magenta)"
+            barColor="var(--a-aqua)"
             data={(["Bengaluru", "Mumbai", "Pune", "Delhi NCR"] as CityName[]).map(
               (c) => ({
                 label: c,
@@ -98,25 +98,25 @@ export function ModerationPortalView() {
             )}
           />
         </div>
-        <div className="flex items-center rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
+        <div className="flex items-center rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
           <DonutGauge
             percent={94}
             label="Classifier Precision"
-            color="var(--blue)"
+            color="var(--a-aqua)"
           />
         </div>
       </div>
 
       {/* Filters & Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)]">
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setTab("feed")}
             className={`min-h-[48px] rounded-[8px] px-4 text-sm font-semibold ${
               tab === "feed"
-                ? "bg-[var(--p-ink)] text-[var(--p-white)]"
-                : "border border-[var(--p-sky-border)] bg-[var(--p-paper)] text-[var(--p-ink)]"
+                ? "bg-[var(--a-ink)] text-[var(--a-on-ink)]"
+                : "border border-[var(--a-line)] bg-[var(--a-tint-2)] text-[var(--a-ink)] hover:bg-[var(--a-tint)]"
             }`}
           >
             Incident Feed ({filtered.length})
@@ -126,8 +126,8 @@ export function ModerationPortalView() {
             onClick={() => setTab("appeals")}
             className={`min-h-[48px] rounded-[8px] px-4 text-sm font-semibold ${
               tab === "appeals"
-                ? "bg-[var(--p-ink)] text-[var(--p-white)]"
-                : "border border-[var(--p-sky-border)] bg-[var(--p-paper)] text-[var(--p-ink)]"
+                ? "bg-[var(--a-ink)] text-[var(--a-on-ink)]"
+                : "border border-[var(--a-line)] bg-[var(--a-tint-2)] text-[var(--a-ink)] hover:bg-[var(--a-tint)]"
             }`}
           >
             Appeals Queue ({pendingAppeals.length})
@@ -143,14 +143,14 @@ export function ModerationPortalView() {
                 e.target.value as "ALL" | ModerationIncident["triggerSource"]
               )
             }
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-3 text-sm text-[var(--a-ink)]"
           >
             <option value="ALL">All Triggers</option>
             <option value="NLP Text Classifier">NLP Text Classifier</option>
             <option value="WebRTC NSFW Vision">WebRTC NSFW Vision</option>
           </select>
 
-          <label className="flex items-center gap-2 text-sm font-semibold text-[var(--p-ink)]">
+          <label className="flex items-center gap-2 text-sm font-semibold text-[var(--a-ink)]">
             <span>Confidence ≥ {minConfidence}%</span>
             <input
               type="range"
@@ -158,6 +158,7 @@ export function ModerationPortalView() {
               max={98}
               value={minConfidence}
               onChange={(e) => setMinConfidence(Number(e.target.value))}
+              className="accent-[var(--a-ink)]"
             />
           </label>
 
@@ -178,7 +179,7 @@ export function ModerationPortalView() {
                   "Mock POST /v1/moderation/incident ingested & anonymized."
                 );
               }}
-              className="min-h-[48px] rounded-[8px] bg-[var(--p-ink)] px-3 text-xs font-bold text-[var(--p-white)]"
+              className="min-h-[48px] rounded-[8px] bg-[var(--a-ink)] px-3 text-xs font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)]"
             >
               Simulate Incident Ingest
             </button>
@@ -195,8 +196,8 @@ export function ModerationPortalView() {
             header: "Violation / User Ref",
             render: (r) => (
               <div>
-                <p className="font-mono font-bold">{r.violationRef}</p>
-                <p className="text-xs text-[var(--p-slate)]">
+                <p className="font-mono font-bold text-[var(--a-ink)]">{r.violationRef}</p>
+                <p className="text-xs text-[var(--a-text-2)]">
                   {r.userRef} · {r.city} (No raw text/names shown)
                 </p>
               </div>
@@ -207,8 +208,8 @@ export function ModerationPortalView() {
             header: "Trigger Source",
             render: (r) => (
               <div>
-                <p className="font-semibold">{r.triggerSource}</p>
-                <p className="font-mono text-xs text-[var(--p-slate)]">
+                <p className="font-semibold text-[var(--a-ink)]">{r.triggerSource}</p>
+                <p className="font-mono text-xs text-[var(--a-text-2)]">
                   {r.categoryCode}
                 </p>
               </div>
@@ -233,7 +234,7 @@ export function ModerationPortalView() {
               <button
                 type="button"
                 onClick={() => setSelectedAppeal(r)}
-                className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-mist)] px-3 text-xs font-bold text-[var(--p-ink)]"
+                className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint)] px-3 text-xs font-bold text-[var(--a-ink)] hover:bg-[var(--a-sky)]"
               >
                 {r.appealStatus === "pending_appeal"
                   ? "Review Appeal"
@@ -250,22 +251,22 @@ export function ModerationPortalView() {
           role="dialog"
           aria-modal="true"
           aria-label="Appeal detail drawer"
-          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col justify-between border-l border-[var(--p-sky-border)] bg-[var(--p-white)] p-6 shadow-xl"
+          className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col justify-between border-l border-[var(--a-line)] bg-[var(--a-surface)] p-6 shadow-xl"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[var(--p-ink)]">
+              <h2 className="text-lg font-bold text-[var(--a-ink)]">
                 Appeal · {selectedAppeal.violationRef}
               </h2>
               <button
                 type="button"
                 onClick={() => setSelectedAppeal(null)}
-                className="min-h-[48px] px-3 text-sm font-semibold text-[var(--p-slate)]"
+                className="min-h-[48px] px-3 text-sm font-semibold text-[var(--a-text-2)] hover:text-[var(--a-ink)]"
               >
                 Close
               </button>
             </div>
-            <div className="space-y-2 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] p-4 text-sm">
+            <div className="space-y-2 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint-2)] p-4 text-sm text-[var(--a-ink)]">
               <p>
                 <strong>Anonymized Member:</strong> {selectedAppeal.userRef}
               </p>
@@ -277,7 +278,7 @@ export function ModerationPortalView() {
                 <strong>Trigger:</strong> {selectedAppeal.triggerSource} (
                 {selectedAppeal.confidence}%)
               </p>
-              <p className="text-[var(--p-slate)]">
+              <p className="text-[var(--a-text-2)]">
                 {selectedAppeal.appealSummary ?? "Automated policy enforcement."}
               </p>
             </div>
@@ -288,7 +289,7 @@ export function ModerationPortalView() {
               <button
                 type="button"
                 onClick={() => setPendingDecision("upheld")}
-                className="min-h-[48px] w-full rounded-[12px] bg-[var(--danger)] px-4 text-sm font-bold text-[var(--white)]"
+                className="min-h-[48px] w-full rounded-[8px] bg-[var(--a-neg)] px-4 text-sm font-bold text-[var(--a-on-ink)] hover:opacity-90"
               >
                 Uphold Ban (Permanent Biometric Blacklist)
               </button>
@@ -297,7 +298,7 @@ export function ModerationPortalView() {
               <button
                 type="button"
                 onClick={() => setPendingDecision("reinstated")}
-                className="min-h-[48px] w-full rounded-[12px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)]"
+                className="min-h-[48px] w-full rounded-[8px] bg-[var(--a-ink)] px-4 text-sm font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)]"
               >
                 Reinstate Account (False Positive)
               </button>

@@ -132,21 +132,23 @@ export function FinancePortalView() {
       </div>
 
       {notice && (
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-sky)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+        <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
           {notice}
         </div>
       )}
 
       {/* Bento Charts */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
-          <h2 className="text-base font-bold text-[var(--p-ink)]">
+        <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
+          <h2 className="text-base font-semibold text-[var(--a-ink)]">
             Daily Settlement Trajectory (₹ INR)
           </h2>
-          <p className="mb-3 text-sm text-[var(--p-slate)]">
+          <p className="mb-3 text-sm text-[var(--a-text-2)]">
             Combined UPI AutoPay (₹50 / ₹100) + Date Passes (₹29–₹49) + Escrow
           </p>
           <AreaLineChart
+            strokeColor="var(--a-aqua)"
+            fillColor="var(--a-tint)"
             data={[
               { label: "Mon", value: 1420 },
               { label: "Tue", value: 1890 },
@@ -158,15 +160,15 @@ export function FinancePortalView() {
           />
         </div>
 
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
-          <h2 className="text-base font-bold text-[var(--p-ink)]">
+        <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
+          <h2 className="text-base font-semibold text-[var(--a-ink)]">
             Volume by Stream (₹ INR)
           </h2>
-          <p className="mb-3 text-sm text-[var(--p-slate)]">
+          <p className="mb-3 text-sm text-[var(--a-text-2)]">
             Micro-subscriptions, single date passes & companion escrow
           </p>
           <BarChart
-            barColor="var(--lime)"
+            barColor="var(--a-aqua)"
             data={[
               {
                 label: "₹50/100",
@@ -196,7 +198,7 @@ export function FinancePortalView() {
       </div>
 
       {/* Filters + CSV Export */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)]">
         <div className="flex flex-wrap gap-2">
           {(
             [
@@ -212,10 +214,10 @@ export function FinancePortalView() {
               key={key}
               type="button"
               onClick={() => setTab(key)}
-              className={`min-h-[48px] rounded-[8px] px-3 text-sm font-semibold ${
+              className={`min-h-[48px] rounded-[8px] px-3 text-sm font-semibold transition-colors ${
                 tab === key
-                  ? "bg-[var(--p-ink)] text-[var(--p-white)]"
-                  : "border border-[var(--p-sky-border)] bg-[var(--p-paper)] text-[var(--p-ink)] hover:bg-[var(--p-mist)]"
+                  ? "bg-[var(--a-ink)] text-[var(--a-on-ink)]"
+                  : "border border-[var(--a-line)] bg-[var(--a-surface)] text-[var(--a-text-2)] hover:bg-[var(--a-tint-2)] hover:text-[var(--a-ink)]"
               }`}
             >
               {label}
@@ -230,29 +232,29 @@ export function FinancePortalView() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search TX or account..."
             aria-label="Search payment transactions"
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm text-[var(--p-ink)]"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)] placeholder:text-[var(--a-text-2)]"
           />
           <input
             type="date"
             aria-label="Export start date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm text-[var(--p-ink)]"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)]"
           />
           <input
             type="date"
             aria-label="Export end date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm text-[var(--p-ink)]"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)]"
           />
           <Can permission="finance:export">
             <button
               type="button"
               onClick={handleDownloadCsv}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-semibold text-[var(--p-white)]"
+              className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] bg-[var(--a-ink)] px-4 text-sm font-semibold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)]"
             >
-              <Download className="h-4 w-4" />
+              <Download className="h-4 w-4 text-[var(--a-aqua)]" />
               <span>Export CSV</span>
             </button>
           </Can>
@@ -270,7 +272,7 @@ export function FinancePortalView() {
             render: (r) => (
               <div>
                 <p className="font-mono font-bold">{r.txId}</p>
-                <p className="text-xs text-[var(--p-slate)]">
+                <p className="text-xs text-[var(--a-text-2)]">
                   {r.userRef} · {r.city}
                 </p>
               </div>
@@ -282,7 +284,7 @@ export function FinancePortalView() {
             render: (r) => (
               <div className="font-mono text-xs">
                 <p>DR: {r.debitAccount}</p>
-                <p className="text-[var(--p-slate)]">CR: {r.creditAccount}</p>
+                <p className="text-[var(--a-text-2)]">CR: {r.creditAccount}</p>
               </div>
             ),
           },
@@ -293,7 +295,7 @@ export function FinancePortalView() {
               <div>
                 <p className="font-bold">₹{r.amountInr}</p>
                 {r.stream === "companion_escrow" && (
-                  <p className="text-xs text-[var(--p-slate)]">
+                  <p className="text-xs text-[var(--a-text-2)]">
                     80% ₹{r.companionShareInr} / 20% ₹{r.platformFeeInr}
                   </p>
                 )}
@@ -307,12 +309,12 @@ export function FinancePortalView() {
               <span
                 className={`inline-block rounded-full px-2.5 py-1 text-xs font-bold ${
                   r.settlementStatus === "settled"
-                    ? "bg-[var(--success-soft)] text-[var(--success)]"
+                    ? "bg-[var(--a-pos-bg)] text-[var(--a-pos)]"
                     : r.settlementStatus === "grace_period"
-                      ? "bg-[var(--danger-soft)] text-[var(--danger)]"
+                      ? "bg-[var(--a-neg-bg)] text-[var(--a-neg)]"
                       : r.settlementStatus === "refunded"
-                        ? "bg-[var(--magenta)] text-[var(--white)]"
-                        : "bg-[var(--warning-soft)] text-[var(--ink)]"
+                        ? "border border-[var(--a-line)] bg-[var(--a-tint)] text-[var(--a-ink)]"
+                        : "bg-[var(--a-warn-bg)] text-[var(--a-warn)]"
                 }`}
               >
                 {r.settlementStatus} ({r.mandateState})
@@ -328,7 +330,7 @@ export function FinancePortalView() {
                   type="button"
                   disabled={r.settlementStatus === "refunded"}
                   onClick={() => setRefundTarget(r)}
-                  className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-xs font-bold text-[var(--p-ink)] hover:bg-[var(--p-mist)] disabled:opacity-45"
+                  className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-3 text-xs font-bold text-[var(--a-ink)] hover:bg-[var(--a-tint-2)] disabled:cursor-not-allowed disabled:bg-[var(--a-tint)] disabled:text-[var(--a-text-2)]"
                 >
                   {r.settlementStatus === "refunded" ? "Refunded" : "Initiate Refund"}
                 </button>
@@ -339,12 +341,12 @@ export function FinancePortalView() {
       />
 
       {/* Module Audit Entries */}
-      <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
-        <h2 className="text-base font-bold text-[var(--p-ink)]">
+      <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
+        <h2 className="text-base font-semibold text-[var(--a-ink)]">
           Finance Refund Audit Log (Read-Only)
         </h2>
         {auditEntries.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--p-slate)]">
+          <p className="mt-2 text-sm text-[var(--a-text-2)]">
             No refunds recorded in this session yet.
           </p>
         ) : (
@@ -352,12 +354,12 @@ export function FinancePortalView() {
             {auditEntries.map((a) => (
               <li
                 key={a.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 py-2"
               >
-                <span className="font-semibold">
+                <span className="font-semibold text-[var(--a-ink)]">
                   {a.action} · {a.targetRef} ({a.reasonCode})
                 </span>
-                <span className="text-xs text-[var(--p-slate)]">
+                <span className="text-xs text-[var(--a-text-2)]">
                   {a.actorRole} · {a.createdAt.slice(0, 16)}
                 </span>
               </li>

@@ -104,11 +104,13 @@ export function SuperOverviewView() {
       </div>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5 lg:col-span-2">
-          <h2 className="text-base font-bold text-[var(--p-ink)]">
+        <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)] lg:col-span-2">
+          <h2 className="text-base font-semibold text-[var(--a-ink)]">
             Cross-City Match &amp; Safety Activity
           </h2>
           <AreaLineChart
+            strokeColor="var(--a-aqua)"
+            fillColor="var(--a-tint)"
             data={[
               { label: "Mon", value: 420 },
               { label: "Tue", value: 490 },
@@ -119,11 +121,11 @@ export function SuperOverviewView() {
             ]}
           />
         </div>
-        <div className="flex items-center rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
+        <div className="flex items-center rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
           <DonutGauge
             percent={91}
             label="KYC Verified Share"
-            color="var(--blue)"
+            color="var(--a-aqua)"
           />
         </div>
       </div>
@@ -136,17 +138,17 @@ export function SuperOverviewView() {
           <Link
             key={policy.path}
             href={policy.path}
-            className="flex flex-col justify-between rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4 transition-colors hover:bg-[var(--p-mist)]"
+            className="flex min-h-[48px] flex-col justify-between rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)] transition-colors hover:bg-[var(--a-tint-2)]"
           >
             <div>
-              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--p-slate)]">
+              <p className="text-xs font-bold uppercase tracking-[0.06em] text-[var(--a-text-2)]">
                 {policy.module}
               </p>
-              <h3 className="mt-1 text-base font-bold text-[var(--p-ink)]">
+              <h3 className="mt-1 text-base font-bold text-[var(--a-ink)]">
                 {policy.label}
               </h3>
             </div>
-            <span className="mt-3 inline-block text-xs font-bold text-[var(--p-ink)] underline">
+            <span className="mt-3 inline-block text-xs font-bold text-[var(--a-ink)] underline decoration-[var(--a-aqua)] decoration-2 underline-offset-4">
               Inspect (Read-Only) →
             </span>
           </Link>
@@ -159,33 +161,33 @@ export function SuperOverviewView() {
 export function SuperRbacView() {
   return (
     <div className="space-y-6">
-      <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-mist)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+      <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
         Single Source of Truth: Derived directly from{" "}
         <code className="font-mono">src/portals/auth/permissions.ts</code>.
         Super Admin retains read-only visibility and password-verified role switching.
       </div>
 
-      <div className="w-full overflow-x-auto rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)]">
-        <table className="w-full border-collapse text-left text-xs">
+      <div className="w-full overflow-x-auto rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] shadow-[var(--a-shadow)]">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
-            <tr className="border-b border-[var(--p-sky-border)] bg-[var(--p-paper)]">
-              <th className="px-3 py-3 font-bold uppercase text-[var(--p-slate)]">
+            <tr className="border-b border-[var(--a-line)] bg-[var(--a-tint)]">
+              <th className="px-3 py-3 text-xs font-bold uppercase text-[var(--a-text-2)]">
                 Permission
               </th>
               {ROLES.map((role) => (
                 <th
                   key={role}
-                  className="px-3 py-3 font-bold text-[var(--p-ink)]"
+                  className="px-3 py-3 text-xs font-bold text-[var(--a-ink)]"
                 >
                   {ROLE_META[role].shortLabel}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--p-mist)]">
+          <tbody className="divide-y divide-[var(--a-line)]">
             {PERMISSIONS.map((perm) => (
-              <tr key={perm} className="hover:bg-[var(--p-paper)]">
-                <td className="px-3 py-2.5 font-mono font-semibold text-[var(--p-ink)]">
+              <tr key={perm} className="hover:bg-[var(--a-tint-2)]">
+                <td className="px-3 py-2.5 font-mono text-xs font-semibold text-[var(--a-ink)]">
                   {perm}
                 </td>
                 {ROLES.map((role) => {
@@ -193,13 +195,13 @@ export function SuperRbacView() {
                   return (
                     <td key={role} className="px-3 py-2.5">
                       <span
-                        className={`inline-block rounded-[8px] px-2 py-0.5 font-bold ${
+                        className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-bold ${
                           has
-                            ? "bg-[var(--p-teal)] text-[var(--p-ink)]"
-                            : "bg-[var(--p-paper)] text-[var(--p-muted)]"
+                            ? "bg-[var(--a-pos-bg)] text-[var(--a-pos)]"
+                            : "bg-[var(--a-tint-2)] text-[var(--a-text-2)]"
                         }`}
                       >
-                        {has ? "Allow" : "—"}
+                        {has ? "✓ Allow" : "—"}
                       </span>
                     </td>
                   );
@@ -230,8 +232,8 @@ export function SuperAuditView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4">
-        <p className="text-sm font-semibold text-[var(--p-ink)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)]">
+        <p className="text-sm font-semibold text-[var(--a-ink)]">
           Global Append-Only Audit Stream ({filtered.length} entries)
         </p>
         <select
@@ -240,7 +242,7 @@ export function SuperAuditView() {
           onChange={(e) =>
             setModuleFilter(e.target.value as "ALL" | AuditLogEntry["module"])
           }
-          className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm"
+          className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)]"
         >
           <option value="ALL">All Modules</option>
           <option value="auth">Auth / Role Switch</option>
@@ -271,7 +273,7 @@ export function SuperAuditView() {
               <div>
                 <p className="font-semibold">{e.actorRole}</p>
                 {e.actingAs && (
-                  <p className="text-xs text-[var(--p-slate)]">
+                  <p className="text-xs text-[var(--a-text-2)]">
                     Acting as: {e.actingAs}
                   </p>
                 )}
@@ -286,7 +288,7 @@ export function SuperAuditView() {
                 <p className="font-bold">
                   [{e.module.toUpperCase()}] {e.action}
                 </p>
-                <p className="font-mono text-xs text-[var(--p-slate)]">
+                <p className="font-mono text-xs text-[var(--a-text-2)]">
                   Target: {e.targetRef}
                 </p>
               </div>
@@ -299,7 +301,7 @@ export function SuperAuditView() {
               <div>
                 <p className="font-mono text-xs font-bold">{e.reasonCode}</p>
                 {e.note && (
-                  <p className="text-xs text-[var(--p-slate)]">{e.note}</p>
+                  <p className="text-xs text-[var(--a-text-2)]">{e.note}</p>
                 )}
               </div>
             ),
@@ -355,7 +357,7 @@ export function SuperPartnersView() {
             render: (v) => (
               <div>
                 <p className="font-bold">{v.name}</p>
-                <p className="text-xs text-[var(--p-slate)]">
+                <p className="text-xs text-[var(--a-text-2)]">
                   {v.neighborhood}, {v.city} · {v.spendBand}
                 </p>
               </div>
@@ -366,10 +368,10 @@ export function SuperPartnersView() {
             header: "Badges",
             render: (v) => (
               <div className="flex flex-wrap gap-1 text-xs font-bold">
-                <span className="rounded-[8px] bg-[var(--p-sky)] px-2 py-0.5">
+                <span className="rounded-full bg-[var(--a-sky)] px-2.5 py-0.5 text-[var(--a-ink)]">
                   Queer-Friendly: {v.queerFriendly}
                 </span>
-                <span className="rounded-[8px] bg-[var(--p-mist)] px-2 py-0.5">
+                <span className="rounded-full bg-[var(--a-tint)] px-2.5 py-0.5 text-[var(--a-ink)]">
                   Date-Safe: {v.dateSafe}
                 </span>
               </div>
@@ -418,7 +420,7 @@ export function SuperClientDataView() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-mist)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+      <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
         Read-Only Adapter Self-Check:{" "}
         {selfCheck?.ok
           ? "PASSED (Deep-frozen output, hashed u_... refs, zero client writes)"
@@ -453,12 +455,12 @@ export function SuperClientDataView() {
       </div>
 
       {stats && (
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
-          <h2 className="text-base font-bold text-[var(--p-ink)]">
+        <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
+          <h2 className="text-base font-semibold text-[var(--a-ink)]">
             Active Profiles by City (Client Adapter Aggregate)
           </h2>
           <BarChart
-            barColor="var(--lime)"
+            barColor="var(--a-aqua)"
             data={stats.cityBreakdown.map((c) => ({
               label: c.city,
               value: c.activeUsers,

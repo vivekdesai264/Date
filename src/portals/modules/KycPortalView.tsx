@@ -72,13 +72,13 @@ export function KycPortalView() {
         />
       </div>
 
-      <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-mist)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+      <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
         Biometric Privacy Guard Active: Only Government ID OCR metadata and
         confidence scores are displayed. Zero facial captures exist in this view.
       </div>
 
       {notice && (
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-sky)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+        <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
           {notice}
         </div>
       )}
@@ -92,10 +92,10 @@ export function KycPortalView() {
             header: "Member Ref & Initials",
             render: (r) => (
               <div>
-                <p className="font-bold">
+                <p className="font-bold text-[var(--a-ink)]">
                   {r.initials} ({r.userRef})
                 </p>
-                <p className="text-xs text-[var(--p-slate)]">{r.city}</p>
+                <p className="text-xs text-[var(--a-text-2)]">{r.city}</p>
               </div>
             ),
           },
@@ -104,14 +104,14 @@ export function KycPortalView() {
             header: "Government ID OCR",
             render: (r) => (
               <div className="text-xs">
-                <p className="font-bold">
+                <p className="font-bold text-[var(--a-ink)]">
                   {r.idType} ••••{r.last4Digits}
                 </p>
-                <p className="text-[var(--p-slate)]">
+                <p className="text-[var(--a-text-2)]">
                   DOB {r.dobYear} · Exp {r.expiryYear} · {r.issuingAuthority}
                 </p>
                 {r.flagReason && (
-                  <p className="mt-1 font-semibold text-[var(--p-ink)]">
+                  <p className="mt-1 font-semibold text-[var(--a-neg)]">
                     Flag: {r.flagReason}
                   </p>
                 )}
@@ -135,12 +135,12 @@ export function KycPortalView() {
               <span
                 className={`rounded-[8px] px-2.5 py-1 text-xs font-bold uppercase ${
                   r.status === "flagged"
-                    ? "bg-[var(--warning-soft)] text-[var(--warning)]"
+                    ? "bg-[var(--a-warn-bg)] text-[var(--a-warn)]"
                     : r.status === "approved"
-                      ? "bg-[var(--success-soft)] text-[var(--success)]"
+                      ? "bg-[var(--a-pos-bg)] text-[var(--a-pos)]"
                       : r.status === "rejected"
-                        ? "bg-[var(--danger-soft)] text-[var(--danger)]"
-                        : "bg-[var(--sage)] text-[var(--ink)]"
+                        ? "bg-[var(--a-neg-bg)] text-[var(--a-neg)]"
+                        : "bg-[var(--a-tint)] text-[var(--a-ink)]"
                 }`}
               >
                 {r.status}
@@ -158,7 +158,7 @@ export function KycPortalView() {
                     onClick={() =>
                       setDecisionTarget({ item: r, decision: "approved" })
                     }
-                    className="min-h-[48px] rounded-[12px] bg-[var(--lime)] px-3 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+                    className="min-h-[48px] rounded-[8px] bg-[var(--a-ink)] px-3 text-xs font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)]"
                   >
                     Approve
                   </button>
@@ -169,7 +169,7 @@ export function KycPortalView() {
                     onClick={() =>
                       setDecisionTarget({ item: r, decision: "rejected" })
                     }
-                    className="min-h-[48px] rounded-[12px] bg-[var(--danger)] px-3 text-xs font-bold text-[var(--white)] hover:opacity-90"
+                    className="min-h-[48px] rounded-[8px] border border-[var(--a-neg)] bg-[var(--a-surface)] px-3 text-xs font-bold text-[var(--a-neg)] hover:bg-[var(--a-neg-bg)]"
                   >
                     Reject
                   </button>
@@ -181,12 +181,12 @@ export function KycPortalView() {
       />
 
       {/* Immutable Read-Only Audit Trail */}
-      <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
-        <h2 className="text-base font-bold text-[var(--p-ink)]">
+      <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
+        <h2 className="text-base font-bold text-[var(--a-ink)]">
           KYC Audit Trail (Append-Only, Read-Only)
         </h2>
         {auditEntries.length === 0 ? (
-          <p className="mt-2 text-sm text-[var(--p-slate)]">
+          <p className="mt-2 text-sm text-[var(--a-text-2)]">
             Approve or reject a queued item with a reason code to record an entry.
           </p>
         ) : (
@@ -194,12 +194,12 @@ export function KycPortalView() {
             {auditEntries.map((a) => (
               <li
                 key={a.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 py-2"
               >
-                <span className="font-semibold">
+                <span className="font-semibold text-[var(--a-ink)]">
                   {a.action} · {a.targetRef} · Reason: {a.reasonCode}
                 </span>
-                <span className="text-xs text-[var(--p-slate)]">
+                <span className="text-xs text-[var(--a-text-2)]">
                   {a.actorId} ({a.actorRole}) · {a.createdAt.slice(0, 16)}
                 </span>
               </li>

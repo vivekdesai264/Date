@@ -137,7 +137,7 @@ export function TaxonomyPortalView() {
       </div>
 
       {notice && (
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-sky)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+        <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
           {notice}
         </div>
       )}
@@ -145,7 +145,7 @@ export function TaxonomyPortalView() {
       {issues.length > 0 && (
         <div
           role="alert"
-          className="rounded-[16px] border border-[var(--danger)] bg-[var(--danger-soft)] p-4 text-sm text-[var(--danger)]"
+          className="rounded-[16px] border border-[var(--a-neg)] bg-[var(--a-neg-bg)] p-4 text-sm text-[var(--a-neg)]"
         >
           <p className="font-bold">Publish blocked by schema integrity checks:</p>
           <ul className="mt-1 list-disc pl-5">
@@ -157,17 +157,17 @@ export function TaxonomyPortalView() {
       )}
 
       {/* Group Tabs + Publish */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)]">
         <div className="flex flex-wrap gap-2">
           {GROUPS.map((g) => (
             <button
               key={g.key}
               type="button"
               onClick={() => setGroup(g.key)}
-              className={`min-h-[48px] rounded-[8px] px-4 text-sm font-semibold ${
+              className={`min-h-[48px] rounded-[8px] px-4 text-sm font-semibold transition-colors ${
                 group === g.key
-                  ? "bg-[var(--p-ink)] text-[var(--p-white)]"
-                  : "border border-[var(--p-sky-border)] bg-[var(--p-paper)] text-[var(--p-ink)] hover:bg-[var(--p-mist)]"
+                  ? "bg-[var(--a-ink)] text-[var(--a-on-ink)]"
+                  : "border border-[var(--a-line)] bg-[var(--a-surface)] text-[var(--a-text-2)] hover:bg-[var(--a-tint-2)] hover:text-[var(--a-ink)]"
               }`}
             >
               {g.label}
@@ -180,7 +180,7 @@ export function TaxonomyPortalView() {
             type="button"
             disabled={issues.length > 0}
             onClick={() => setPublishOpen(true)}
-            className="min-h-[48px] rounded-[8px] bg-[var(--p-ink)] px-5 text-sm font-bold text-[var(--p-white)] disabled:opacity-40"
+            className="min-h-[48px] rounded-[8px] bg-[var(--a-ink)] px-5 text-sm font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)] disabled:cursor-not-allowed disabled:bg-[var(--a-tint)] disabled:text-[var(--a-text-2)]"
           >
             Publish Snapshot (v{liveVersion + 1})
           </button>
@@ -191,42 +191,42 @@ export function TaxonomyPortalView() {
       <Can permission="taxonomy:write" mode="hide">
         <form
           onSubmit={handleAdd}
-          className="grid grid-cols-1 gap-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4 sm:grid-cols-4"
+          className="grid grid-cols-1 gap-3 rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)] sm:grid-cols-4"
         >
           <input
             type="text"
             value={newCode}
             onChange={(e) => setNewCode(e.target.value)}
             placeholder="Code (e.g. non_binary)"
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)] placeholder:text-[var(--a-text-2)]"
           />
           <input
             type="text"
             value={newEn}
             onChange={(e) => setNewEn(e.target.value)}
             placeholder="English label"
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)] placeholder:text-[var(--a-text-2)]"
           />
           <input
             type="text"
             value={newHi}
             onChange={(e) => setNewHi(e.target.value)}
             placeholder="Hindi label"
-            className="min-h-[48px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-sm"
+            className="min-h-[48px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-tint-2)] px-3 text-sm text-[var(--a-text)] placeholder:text-[var(--a-text-2)]"
           />
           <button
             type="submit"
-            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-bold text-[var(--p-white)]"
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-[8px] bg-[var(--a-ink)] px-4 text-sm font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)]"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-4 w-4 text-[var(--a-aqua)]" />
             <span>Add Entry</span>
           </button>
         </form>
       </Can>
 
       {/* Reorderable Taxonomy Table */}
-      <div className="space-y-2 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4">
-        <p className="text-sm font-bold text-[var(--p-ink)]">
+      <div className="space-y-2 rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)]">
+        <p className="text-sm font-bold text-[var(--a-ink)]">
           Draft Entries (Drag row, edit sort number, or use Up/Down keys)
         </p>
         {groupItems.map((item, idx) => (
@@ -241,10 +241,10 @@ export function TaxonomyPortalView() {
               }
               setDragId(null);
             }}
-            className="grid grid-cols-1 gap-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] p-3 sm:grid-cols-12 sm:items-center"
+            className="grid grid-cols-1 gap-3 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint-2)] p-3 sm:grid-cols-12 sm:items-center"
           >
             <div className="sm:col-span-2">
-              <span className="font-mono text-xs font-bold text-[var(--p-slate)]">
+              <span className="font-mono text-xs font-bold text-[var(--a-text-2)]">
                 {item.code}
               </span>
             </div>
@@ -261,7 +261,7 @@ export function TaxonomyPortalView() {
                       )
                     )
                   }
-                  className="min-h-[48px] w-full rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-white)] px-2.5 text-sm"
+                  className="min-h-[48px] w-full rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-2.5 text-sm text-[var(--a-text)]"
                 />
               </Can>
             </div>
@@ -278,7 +278,7 @@ export function TaxonomyPortalView() {
                       )
                     )
                   }
-                  className="min-h-[48px] w-full rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-white)] px-2.5 text-sm"
+                  className="min-h-[48px] w-full rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-2.5 text-sm text-[var(--a-text)]"
                 />
               </Can>
             </div>
@@ -297,7 +297,7 @@ export function TaxonomyPortalView() {
                       )
                     )
                   }
-                  className="min-h-[48px] w-16 rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-white)] px-2 text-center text-sm"
+                  className="min-h-[48px] w-16 rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-2 text-center text-sm text-[var(--a-text)]"
                 />
               </Can>
               <Can permission="taxonomy:write">
@@ -305,7 +305,7 @@ export function TaxonomyPortalView() {
                   type="button"
                   aria-label={`Move ${item.labelEn} up`}
                   onClick={() => moveByIndex(idx, -1)}
-                  className="inline-flex h-12 w-10 items-center justify-center rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-white)]"
+                  className="inline-flex h-12 w-10 items-center justify-center rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] text-[var(--a-ink)] hover:bg-[var(--a-tint)]"
                 >
                   <ArrowUp className="h-4 w-4" />
                 </button>
@@ -315,7 +315,7 @@ export function TaxonomyPortalView() {
                   type="button"
                   aria-label={`Move ${item.labelEn} down`}
                   onClick={() => moveByIndex(idx, 1)}
-                  className="inline-flex h-12 w-10 items-center justify-center rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-white)]"
+                  className="inline-flex h-12 w-10 items-center justify-center rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] text-[var(--a-ink)] hover:bg-[var(--a-tint)]"
                 >
                   <ArrowDown className="h-4 w-4" />
                 </button>
@@ -332,10 +332,10 @@ export function TaxonomyPortalView() {
                       )
                     )
                   }
-                  className={`min-h-[48px] rounded-[8px] px-3 text-xs font-bold ${
+                  className={`min-h-[48px] rounded-full px-3.5 text-xs font-bold ${
                     item.active
-                      ? "bg-[var(--p-teal)] text-[var(--p-ink)]"
-                      : "border border-[var(--p-sky-border)] bg-[var(--p-mist)] text-[var(--p-slate)]"
+                      ? "bg-[var(--a-pos-bg)] text-[var(--a-pos)]"
+                      : "border border-[var(--a-line)] bg-[var(--a-surface)] text-[var(--a-text-2)]"
                   }`}
                 >
                   {item.active ? "Active" : "Archived"}
@@ -347,11 +347,11 @@ export function TaxonomyPortalView() {
       </div>
 
       {/* Staging Diff Preview */}
-      <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5">
-        <h2 className="text-base font-bold text-[var(--p-ink)]">
+      <div className="rounded-[16px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)]">
+        <h2 className="text-base font-semibold text-[var(--a-ink)]">
           Staging Preview (Draft vs. Live v{liveVersion})
         </h2>
-        <p className="mt-1 text-sm text-[var(--p-slate)]">
+        <p className="mt-1 text-sm text-[var(--a-text-2)]">
           {diffCount === 0
             ? "Draft matches live published schema."
             : `${diffCount} modified or pending item(s) staged for v${liveVersion + 1}.`}

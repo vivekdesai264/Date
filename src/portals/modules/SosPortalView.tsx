@@ -110,7 +110,7 @@ export function SosPortalView() {
       </div>
 
       {/* High-Priority SOS Banner + Audio Opt-In */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--danger)] bg-[var(--danger-soft)] p-4 text-[var(--ink)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--a-neg)] bg-[var(--a-neg-bg)] p-4 text-[var(--a-neg)]">
         <div>
           <p className="text-sm font-bold">
             {highSos.length > 0
@@ -131,49 +131,49 @@ export function SosPortalView() {
             setAlertsEnabled(next);
             if (next) playAlertBeep();
           }}
-          className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-bold text-[var(--p-white)]"
+          className="inline-flex min-h-[48px] items-center gap-2 rounded-[8px] bg-[var(--a-ink)] px-4 text-sm font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)]"
         >
           {alertsEnabled ? (
-            <Volume2 className="h-4 w-4 text-[var(--lime)]" />
+            <Volume2 className="h-4 w-4 text-[var(--a-aqua)]" />
           ) : (
-            <VolumeX className="h-4 w-4 text-[var(--danger)]" />
+            <VolumeX className="h-4 w-4 text-[var(--a-neg-bg)]" />
           )}
           <span>{alertsEnabled ? "Alerts Enabled (Beep On)" : "Enable alerts"}</span>
         </button>
       </div>
 
       {notice && (
-        <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-sky)] px-4 py-3 text-sm font-semibold text-[var(--p-ink)]">
+        <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint)] px-4 py-3 text-sm font-semibold text-[var(--a-ink)]">
           {notice}
         </div>
       )}
 
       {/* Bento: Keyless Interactive SVG City-Grid Map + Escalation Drawer */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="space-y-3 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-4 lg:col-span-7">
+        <div className="space-y-3 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-4 shadow-[var(--a-shadow)] lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-sm font-bold text-[var(--p-ink)]">
+            <p className="text-sm font-bold text-[var(--a-ink)]">
               Live City-Grid Dispatch Map (SVG MapProvider)
             </p>
-            <div className="flex items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.min(2, Number((z + 0.2).toFixed(1))))}
-                className="min-h-[40px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-xs font-bold"
+                className="min-h-[48px] sm:min-h-[40px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-3 text-xs font-bold text-[var(--a-ink)] hover:bg-[var(--a-tint-2)]"
               >
                 Zoom +
               </button>
               <button
                 type="button"
                 onClick={() => setZoom((z) => Math.max(0.8, Number((z - 0.2).toFixed(1))))}
-                className="min-h-[40px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-3 text-xs font-bold"
+                className="min-h-[48px] sm:min-h-[40px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-3 text-xs font-bold text-[var(--a-ink)] hover:bg-[var(--a-tint-2)]"
               >
                 Zoom -
               </button>
               <button
                 type="button"
                 onClick={() => setPan((p) => ({ ...p, x: p.x - 15 }))}
-                className="min-h-[40px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-2.5 text-xs font-bold"
+                className="min-h-[48px] sm:min-h-[40px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-2.5 text-xs font-bold text-[var(--a-ink)] hover:bg-[var(--a-tint-2)]"
               >
                 Pan
               </button>
@@ -183,14 +183,14 @@ export function SosPortalView() {
                   setZoom(1);
                   setPan({ x: 0, y: 0 });
                 }}
-                className="min-h-[40px] rounded-[8px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] px-2.5 text-xs font-bold"
+                className="min-h-[48px] sm:min-h-[40px] rounded-[8px] border border-[var(--a-line)] bg-[var(--a-surface)] px-2.5 text-xs font-bold text-[var(--a-ink)] hover:bg-[var(--a-tint-2)]"
               >
                 Reset
               </button>
             </div>
           </div>
 
-          <div className="overflow-hidden rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-mist)]">
+          <div className="overflow-hidden rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint-2)]">
             <svg
               viewBox="0 0 400 260"
               role="img"
@@ -205,7 +205,7 @@ export function SosPortalView() {
                     y1={0}
                     x2={x}
                     y2={260}
-                    stroke="var(--line)"
+                    stroke="var(--a-line)"
                     strokeWidth="1"
                   />
                 ))}
@@ -216,7 +216,7 @@ export function SosPortalView() {
                     y1={y}
                     x2={400}
                     y2={y}
-                    stroke="var(--line)"
+                    stroke="var(--a-line)"
                     strokeWidth="1"
                   />
                 ))}
@@ -235,17 +235,17 @@ export function SosPortalView() {
                         cx={cx}
                         cy={cy}
                         r={selected ? 22 : 16}
-                        fill={isHigh ? "var(--danger-soft)" : "var(--lime-soft)"}
-                        fillOpacity="0.8"
-                        stroke="var(--ink)"
+                        fill={isHigh ? "var(--a-neg-bg)" : "var(--a-sky)"}
+                        fillOpacity="0.85"
+                        stroke={isHigh ? "var(--a-neg)" : "var(--a-ink)"}
                         strokeDasharray="3 2"
                       />
                       <circle
                         cx={cx}
                         cy={cy}
                         r={8}
-                        fill={isHigh ? "var(--danger)" : "var(--lime)"}
-                        stroke="var(--ink)"
+                        fill={isHigh ? "var(--a-neg)" : "var(--a-aqua)"}
+                        stroke="var(--a-ink)"
                         strokeWidth="2"
                       />
                       <text
@@ -254,7 +254,7 @@ export function SosPortalView() {
                         textAnchor="middle"
                         fontSize="9"
                         fontWeight="700"
-                        fill="var(--ink)"
+                        fill="var(--a-ink)"
                       >
                         {b.bookingId}
                       </text>
@@ -267,33 +267,33 @@ export function SosPortalView() {
         </div>
 
         {/* Escalation Drawer */}
-        <div className="space-y-4 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-5 lg:col-span-5">
+        <div className="space-y-4 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-5 shadow-[var(--a-shadow)] lg:col-span-5">
           {activeBooking ? (
             <>
               <div className="flex items-start justify-between gap-2">
                 <div>
-                  <p className="font-mono text-xs font-bold text-[var(--p-slate)]">
+                  <p className="font-mono text-xs font-bold text-[var(--a-text-2)]">
                     {activeBooking.bookingId} · {activeBooking.userRef}
                   </p>
-                  <h2 className="text-lg font-bold text-[var(--p-ink)]">
+                  <h2 className="text-lg font-bold text-[var(--a-ink)]">
                     {activeBooking.venueName}
                   </h2>
-                  <p className="text-sm text-[var(--p-slate)]">
+                  <p className="text-sm text-[var(--a-text-2)]">
                     {activeBooking.neighborhood}, {activeBooking.city}
                   </p>
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-1 text-xs font-bold ${
                     activeBooking.sosPriority === "high"
-                      ? "bg-[var(--danger)] text-[var(--white)]"
-                      : "bg-[var(--success-soft)] text-[var(--success)]"
+                      ? "bg-[var(--a-neg-bg)] text-[var(--a-neg)] border border-[var(--a-neg)]"
+                      : "bg-[var(--a-pos-bg)] text-[var(--a-pos)]"
                   }`}
                 >
                   {activeBooking.checkInStatus}
                 </span>
               </div>
 
-              <div className="rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] p-3.5 text-sm">
+              <div className="rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint-2)] p-3.5 text-sm text-[var(--a-ink)]">
                 <p>
                   <strong>Emergency Contact:</strong>{" "}
                   {activeBooking.emergencyContactMasked}
@@ -302,13 +302,13 @@ export function SosPortalView() {
                   <strong>Escrow Hold:</strong> ₹{activeBooking.escrowAmountInr} (
                   {activeBooking.escrowFrozen ? "FROZEN" : "Active pool"})
                 </p>
-                <p className="mt-2 font-bold text-[var(--p-ink)]">
+                <p className="mt-2 font-bold text-[var(--a-ink)]">
                   Live GPS Trail Polyline:
                 </p>
                 <svg viewBox="0 0 220 46" className="mt-1 w-full h-auto">
                   <polyline
                     fill="none"
-                    stroke="var(--ink)"
+                    stroke="var(--a-ink)"
                     strokeWidth="2.5"
                     points={activeBooking.gpsTrail
                       .map((pt, i) => `${16 + i * 80},${32 - (i % 2) * 14}`)
@@ -320,12 +320,12 @@ export function SosPortalView() {
                       cx={16 + i * 80}
                       cy={32 - (i % 2) * 14}
                       r="4"
-                      fill="var(--blue)"
-                      stroke="var(--ink)"
+                      fill="var(--a-aqua)"
+                      stroke="var(--a-ink)"
                     />
                   ))}
                 </svg>
-                <p className="mt-1 font-mono text-xs text-[var(--p-slate)]">
+                <p className="mt-1 font-mono text-xs text-[var(--a-text-2)]">
                   {activeBooking.gpsTrail
                     .map((g) => `${g.time} (${g.lat.toFixed(3)},${g.lng.toFixed(3)})`)
                     .join(" → ")}
@@ -337,7 +337,7 @@ export function SosPortalView() {
                   <button
                     type="button"
                     onClick={() => handleSimulateSos(activeBooking.bookingId)}
-                    className="min-h-[48px] w-full rounded-[12px] bg-[var(--danger)] px-4 text-sm font-bold text-[var(--white)]"
+                    className="min-h-[48px] w-full rounded-[8px] bg-[var(--a-neg)] px-4 text-sm font-bold text-[var(--a-on-ink)] hover:opacity-90"
                   >
                     Simulate SOS Trigger (POST /sos)
                   </button>
@@ -356,7 +356,7 @@ export function SosPortalView() {
                         `Safety check cleared on ${activeBooking.bookingId}.`
                       );
                     }}
-                    className="min-h-[48px] w-full rounded-[12px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+                    className="min-h-[48px] w-full rounded-[8px] bg-[var(--a-aqua)] px-4 text-sm font-bold text-[var(--a-ink)] hover:bg-[var(--a-aqua-2)]"
                   >
                     Acknowledge &amp; Clear Alert
                   </button>
@@ -367,7 +367,7 @@ export function SosPortalView() {
                     type="button"
                     disabled={activeBooking.escrowFrozen}
                     onClick={() => setFreezeConfirmOpen(true)}
-                    className="min-h-[48px] w-full rounded-[8px] bg-[var(--p-ink)] px-4 text-sm font-bold text-[var(--p-white)] disabled:opacity-45"
+                    className="min-h-[48px] w-full rounded-[8px] bg-[var(--a-ink)] px-4 text-sm font-bold text-[var(--a-on-ink)] hover:bg-[var(--a-ink-hover)] disabled:bg-[var(--a-tint)] disabled:text-[var(--a-text-2)]"
                   >
                     {activeBooking.escrowFrozen
                       ? "Escrow Dispute Frozen ✓"
@@ -377,7 +377,7 @@ export function SosPortalView() {
               </div>
             </>
           ) : (
-            <p className="text-sm text-[var(--p-slate)]">
+            <p className="text-sm text-[var(--a-text-2)]">
               No active bookings in selected city filter.
             </p>
           )}
