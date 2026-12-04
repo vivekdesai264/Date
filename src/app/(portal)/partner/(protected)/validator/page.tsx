@@ -1,6 +1,6 @@
 import { requireServerPortalSession } from "@/portals/auth/sessionServer";
 import { PartnerValidatorView } from "@/portals/modules/PartnerViews";
-import { PortalShell } from "@/portals/shell/PortalShell";
+import { PartnerShell } from "@/components/partner/PartnerShell";
 
 export default async function PartnerValidatorPage() {
   await requireServerPortalSession("partner", "/partner/validator", [
@@ -8,11 +8,12 @@ export default async function PartnerValidatorPage() {
     "PARTNER_STAFF",
   ]);
   return (
-    <PortalShell
+    <PartnerShell
+      eyebrow="VOUCHER CHECK-IN"
       title="Voucher Check-In Validator"
       subtitle="Mobile-first QR scan & server-validated 10% instant discount."
     >
       <PartnerValidatorView />
-    </PortalShell>
+    </PartnerShell>
   );
 }

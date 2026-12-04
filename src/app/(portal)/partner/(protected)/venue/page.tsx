@@ -1,17 +1,18 @@
 import { requireServerPortalSession } from "@/portals/auth/sessionServer";
 import { PartnerVenueStudioView } from "@/portals/modules/PartnerViews";
-import { PortalShell } from "@/portals/shell/PortalShell";
+import { PartnerShell } from "@/components/partner/PartnerShell";
 
 export default async function PartnerVenuePage() {
   await requireServerPortalSession("partner", "/partner/venue", [
     "PARTNER_OWNER",
   ]);
   return (
-    <PortalShell
+    <PartnerShell
+      eyebrow="VENUE ONBOARDING"
       title="Venue Onboarding & Profile Studio"
-      subtitle="Neighborhoods, SVG coordinates, ₹500–₹5,000 spend bands & safety badges."
+      subtitle="4-step setup: details, coordinates pin, ₹500–₹5,000 spend tiers & safety badges."
     >
       <PartnerVenueStudioView />
-    </PortalShell>
+    </PartnerShell>
   );
 }

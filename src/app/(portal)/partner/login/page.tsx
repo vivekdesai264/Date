@@ -1,22 +1,23 @@
 import React from "react";
 import Link from "next/link";
 import { PARTNER_ROLES, ROLE_META } from "@/portals/auth/roles";
+import { PartnerBrandMark } from "@/components/partner/PartnerPrimitives";
 
 export default function PartnerLoginChooserPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--p-warm-paper)] p-4">
-      <div className="w-full max-w-2xl space-y-6 rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-white)] p-6 sm:p-8">
-        <div>
-          <p className="text-lg font-extrabold text-[var(--p-ink)]">
-            date<sup className="text-xs font-bold">2</sup> · Partner Portal
-          </p>
-          <h1 className="mt-1 text-2xl font-bold text-[var(--p-ink)]">
-            Select Partner Role Login
-          </h1>
-          <p className="mt-1 text-sm text-[var(--p-slate)]">
-            Partner sessions use a separate cookie from admin operations and
-            only open authorized venue pages.
-          </p>
+    <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--pt-warm-canvas)] p-4 sm:p-6">
+      <div className="w-full max-w-2xl space-y-6 rounded-[24px] border border-[var(--pt-line)] bg-[var(--pt-white)] p-6 sm:p-8">
+        <div className="space-y-3 rounded-[20px] border border-[var(--pt-line)] bg-[var(--pt-lime-soft)] p-5">
+          <PartnerBrandMark />
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-[var(--pt-ink)]">
+              Select Partner Role Login
+            </h1>
+            <p className="mt-1 text-sm text-[var(--pt-muted)]">
+              Partner sessions use a separate cookie from admin operations and
+              only open authorized venue pages.
+            </p>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -26,30 +27,33 @@ export default function PartnerLoginChooserPage() {
               <Link
                 key={role}
                 href={meta.loginPath}
-                className="flex flex-col justify-between rounded-[16px] border border-[var(--p-sky-border)] bg-[var(--p-paper)] p-4 transition-colors hover:bg-[var(--p-mist)]"
+                className="flex min-h-[48px] flex-col justify-between rounded-[20px] border border-[var(--pt-line)] bg-[var(--pt-white)] p-5 transition-colors hover:bg-[var(--pt-sage)]"
               >
                 <div>
-                  <span className="inline-block rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[11px] font-bold uppercase text-[var(--white)]">
-                    {role}
+                  <span className="inline-block rounded-full bg-[var(--pt-magenta)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--pt-white)]">
+                    {meta.shortLabel}
                   </span>
-                  <h2 className="mt-2 text-base font-bold text-[var(--ink)]">
+                  <h2 className="mt-2.5 text-base font-bold text-[var(--pt-ink)]">
                     {meta.label}
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--pt-muted)]">
                     {meta.tagline}
                   </p>
                 </div>
-                <span className="mt-3 text-xs font-bold text-[var(--blue)] underline">
-                  Sign in at {meta.loginPath} →
+                <span className="mt-4 inline-flex items-center justify-center rounded-[12px] bg-[var(--pt-lime)] px-3.5 py-2 text-xs font-bold text-[var(--pt-ink)]">
+                  Log in at {meta.loginPath} →
                 </span>
               </Link>
             );
           })}
         </div>
 
-        <div className="border-t border-[var(--p-sky-border)] pt-3 text-sm text-[var(--p-slate)]">
+        <div className="border-t border-[var(--pt-line)] pt-3 text-xs text-[var(--pt-muted)]">
           Date² internal staff?{" "}
-          <Link href="/admin/login" className="font-bold text-[var(--p-ink)] underline">
+          <Link
+            href="/admin/login"
+            className="font-bold text-[var(--pt-ink)] underline underline-offset-4"
+          >
             Go to Admin Logins
           </Link>
         </div>

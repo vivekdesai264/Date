@@ -1,0 +1,87 @@
+/*
+ * Date² Partner Theme — Strictly scoped under [data-partner-theme].
+ * Mirrors consumer client tokens so Partner & Consumer feel like one family.
+ * Imported ONLY by src/app/(portal)/partner layouts so Admin never sees these rules.
+ */
+
+[data-portal] [data-partner-theme],
+[data-partner-theme] {
+  --pt-lime: #E3F963;
+  --pt-lime-hover: #D4ED49;
+  --pt-lime-soft: #F3FCC8;
+  --pt-ink: #111111;
+  --pt-ink-hover: #242424;
+  --pt-white: #FFFFFF;
+  --pt-warm-canvas: #FAF8F4;
+  --pt-sage: #F1F1E8;
+  --pt-line: #E4E4DB;
+  --pt-muted: #6B6B66;
+  --pt-blue: #1E4FFF;
+  --pt-blue-soft: #EEF2FF;
+  --pt-magenta: #D1128C;
+  --pt-magenta-soft: #FCE7F3;
+  --pt-danger: #C82317;
+  --pt-danger-soft: #FEECEB;
+  --pt-success: #0E7C47;
+  --pt-success-soft: #E6F4EC;
+  --pt-warning: #B45309;
+  --pt-warning-soft: #FEF3C7;
+  --pt-scrim: rgba(17, 17, 17, 0.6);
+
+  /* Scoped overrides matching client tokens */
+  --p-ink: var(--pt-ink);
+  --p-ink-border: var(--pt-ink-hover);
+  --p-slate: var(--pt-muted);
+  --p-muted: var(--pt-muted);
+  --p-on-ink-muted: var(--pt-line);
+  --p-paper: var(--pt-white);
+  --p-warm-paper: var(--pt-white);
+  --p-white: var(--pt-white);
+  --p-mist: var(--pt-sage);
+  --p-sky: var(--pt-lime-soft);
+  --p-sky-border: var(--pt-line);
+  --p-lilac: var(--pt-blue);
+  --p-aqua: var(--pt-lime-soft);
+  --p-pink: var(--pt-magenta);
+  --p-peach: var(--pt-warning);
+  --p-teal: var(--pt-lime);
+  --p-danger: var(--pt-danger);
+  --p-danger-soft: var(--pt-danger-soft);
+  --p-success: var(--pt-success);
+  --p-success-soft: var(--pt-success-soft);
+  --p-warning: var(--pt-warning);
+  --p-warning-soft: var(--pt-warning-soft);
+
+  background-color: var(--pt-white);
+  color: var(--pt-ink);
+  min-height: 100dvh;
+}
+
+[data-partner-theme] button:focus-visible,
+[data-partner-theme] a:focus-visible,
+[data-partner-theme] input:focus-visible,
+[data-partner-theme] select:focus-visible,
+[data-partner-theme] textarea:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--pt-white), 0 0 0 4px var(--pt-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-partner-theme] *,
+  [data-partner-theme] *::before,
+  [data-partner-theme] *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  [data-partner-theme] aside,
+  [data-partner-theme] header,
+  [data-partner-theme] nav[aria-label="Partner mobile navigation"],
+  [data-partner-theme] .partner-no-print {
+    display: none !important;
+  }
+}

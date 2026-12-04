@@ -1,5 +1,5 @@
-import { RoleLoginCard } from "@/portals/components/auth/RoleLoginCard";
+import { PartnerLoginCard } from "@/components/partner/PartnerLoginShell";
 
 export default function PartnerOwnerLoginPage() {
-  return <RoleLoginCard role="PARTNER_OWNER" />;
+  return <PartnerLoginCard role="PARTNER_OWNER" />;
 }
