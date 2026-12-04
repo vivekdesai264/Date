@@ -1,6 +1,6 @@
 import { requireServerPortalSession } from "@/portals/auth/sessionServer";
 import { FinancePortalView } from "@/portals/modules/FinancePortalView";
-import { PortalShell } from "@/portals/shell/PortalShell";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export default async function AdminFinancePage() {
   await requireServerPortalSession("admin", "/admin/finance", [
@@ -8,11 +8,11 @@ export default async function AdminFinancePage() {
     "SUPER_ADMIN",
   ]);
   return (
-    <PortalShell
+    <AdminShell
       title="Micro-Subscriptions, Escrow & Ledger"
       subtitle="Double-entry clearing, Razorpay settlements, 80/20 splits & refunds."
     >
       <FinancePortalView />
-    </PortalShell>
+    </AdminShell>
   );
 }

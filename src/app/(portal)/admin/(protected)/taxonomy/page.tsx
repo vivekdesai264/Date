@@ -1,6 +1,6 @@
 import { requireServerPortalSession } from "@/portals/auth/sessionServer";
 import { TaxonomyPortalView } from "@/portals/modules/TaxonomyPortalView";
-import { PortalShell } from "@/portals/shell/PortalShell";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export default async function AdminTaxonomyPage() {
   await requireServerPortalSession("admin", "/admin/taxonomy", [
@@ -8,11 +8,11 @@ export default async function AdminTaxonomyPage() {
     "SUPER_ADMIN",
   ]);
   return (
-    <PortalShell
+    <AdminShell
       title="Dynamic Taxonomy Manager"
       subtitle="Gender, pronouns, orientations & bilingual interests with staging diff."
     >
       <TaxonomyPortalView />
-    </PortalShell>
+    </AdminShell>
   );
 }

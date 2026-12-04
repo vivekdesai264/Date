@@ -15,14 +15,10 @@ export function AdminLoginShell({
   return (
     <div className="min-h-[100dvh] w-full overflow-x-hidden bg-[var(--a-canvas)] text-[var(--a-text)]">
       <div className="mx-auto grid min-h-[100dvh] w-full max-w-6xl grid-cols-1 items-center gap-6 px-4 py-6 sm:px-6 lg:grid-cols-12 lg:gap-8 lg:py-10">
-        {/* Left Glanceable Gradient & Preview Column */}
+        {/* Left Clean Operations Summary Column (Hairline surface, zero decorative gradients) */}
         <section
           aria-label="Operations portal overview"
-          style={{
-            background:
-              "linear-gradient(155deg, var(--a-tint) 0%, var(--a-sky) 100%)",
-          }}
-          className="flex flex-col justify-between gap-6 rounded-[20px] border border-[var(--a-line)] p-6 shadow-[var(--a-shadow)] sm:p-8 lg:col-span-5 lg:min-h-[540px]"
+          className="flex flex-col justify-between gap-6 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-tint)] p-6 sm:p-8 lg:col-span-5 lg:min-h-[520px]"
         >
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-2">

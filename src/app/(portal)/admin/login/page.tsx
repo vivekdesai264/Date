@@ -4,15 +4,9 @@ import { ADMIN_ROLES, ROLE_META } from "@/portals/auth/roles";
 
 export default function AdminLoginChooserPage() {
   return (
-    <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--a-canvas)] p-4 sm:p-6">
-      <div className="w-full max-w-4xl space-y-6 rounded-[20px] border border-[var(--a-line)] bg-[var(--a-surface)] p-6 shadow-[var(--a-shadow)] sm:p-8">
-        <div
-          style={{
-            background:
-              "linear-gradient(135deg, var(--a-tint) 0%, var(--a-tint-2) 100%)",
-          }}
-          className="rounded-[16px] border border-[var(--a-line)] p-5"
-        >
+    <div data-admin-theme="" className="flex min-h-[100dvh] items-center justify-center bg-[var(--a-canvas)] p-4 sm:p-6">
+      <div className="w-full max-w-4xl space-y-6 rounded-[12px] border border-[var(--a-line)] bg-[var(--a-surface)] p-6 shadow-[var(--a-shadow)] sm:p-8">
+        <div className="rounded-[10px] border border-[var(--a-line)] bg-[var(--a-tint)] p-5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-lg font-extrabold text-[var(--a-ink)]">
               date<sup className="text-xs font-bold">2</sup> · Admin Portal

@@ -1,6 +1,6 @@
 import { requireServerPortalSession } from "@/portals/auth/sessionServer";
 import { ModerationPortalView } from "@/portals/modules/ModerationPortalView";
-import { PortalShell } from "@/portals/shell/PortalShell";
+import { AdminShell } from "@/components/admin/AdminShell";
 
 export default async function AdminModerationPage() {
   await requireServerPortalSession("admin", "/admin/moderation", [
@@ -8,11 +8,11 @@ export default async function AdminModerationPage() {
     "SUPER_ADMIN",
   ]);
   return (
-    <PortalShell
+    <AdminShell
       title="Trust & Safety Moderation"
       subtitle="Anonymized NLP text & WebRTC NSFW logs with appeal review."
     >
       <ModerationPortalView />
-    </PortalShell>
+    </AdminShell>
   );
 }

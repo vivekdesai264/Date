@@ -132,7 +132,7 @@ export interface RoutePolicy {
   label: string;
   module: string;
   allowedRoles: readonly Role[];
-  navGroup: "admin" | "super" | "partner";
+  navGroup: "admin" | "super" | "partner" | "admin_account" | "partner_account";
   iconKey:
     | "shield"
     | "userCheck"
@@ -269,6 +269,62 @@ export const PORTAL_ROUTE_POLICIES: readonly RoutePolicy[] = [
     allowedRoles: ["PARTNER_OWNER"],
     navGroup: "partner",
     iconKey: "barChart",
+  },
+  {
+    path: "/partner/more",
+    label: "More & Profile",
+    module: "Partner Hub",
+    allowedRoles: ["PARTNER_OWNER"],
+    navGroup: "partner_account",
+    iconKey: "store",
+  },
+  {
+    path: "/partner/settings",
+    label: "Account Settings",
+    module: "Partner Account",
+    allowedRoles: ["PARTNER_OWNER"],
+    navGroup: "partner_account",
+    iconKey: "keyRound",
+  },
+  {
+    path: "/partner/privacy",
+    label: "Privacy & Security",
+    module: "Partner Security",
+    allowedRoles: ["PARTNER_OWNER"],
+    navGroup: "partner_account",
+    iconKey: "shield",
+  },
+  {
+    path: "/partner/help",
+    label: "Help & Support",
+    module: "Partner Support",
+    allowedRoles: ["PARTNER_OWNER"],
+    navGroup: "partner_account",
+    iconKey: "scrollText",
+  },
+  {
+    path: "/admin/settings",
+    label: "Account Settings",
+    module: "Admin Account",
+    allowedRoles: ["SUPER_ADMIN", "MODERATOR", "TAXONOMY_MANAGER", "FINANCE_OPS"],
+    navGroup: "admin_account",
+    iconKey: "keyRound",
+  },
+  {
+    path: "/admin/privacy",
+    label: "Privacy & Security",
+    module: "Admin Security",
+    allowedRoles: ["SUPER_ADMIN", "MODERATOR", "TAXONOMY_MANAGER", "FINANCE_OPS"],
+    navGroup: "admin_account",
+    iconKey: "shield",
+  },
+  {
+    path: "/admin/help",
+    label: "Help & Support",
+    module: "Admin Support",
+    allowedRoles: ["SUPER_ADMIN", "MODERATOR", "TAXONOMY_MANAGER", "FINANCE_OPS"],
+    navGroup: "admin_account",
+    iconKey: "scrollText",
   },
 ];
 
