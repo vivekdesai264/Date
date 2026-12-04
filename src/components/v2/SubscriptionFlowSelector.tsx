@@ -342,7 +342,7 @@ export function SubscriptionLinkPill({
         type="button"
         onClick={() => setModalOpen(true)}
         aria-label="Subscription and Billing"
-        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${toneClass} ${className}`}
+        className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition-colors sm:px-3.5 sm:py-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${toneClass} ${className}`}
       >
         {activeTier ? (
           <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--ink)]" />
@@ -353,7 +353,7 @@ export function SubscriptionLinkPill({
             }`}
           />
         )}
-        <span className="max-w-[160px] truncate">{label}</span>
+        <span className="max-w-[92px] truncate sm:max-w-[160px]">{label}</span>
       </button>
 
       <SubscriptionFlowModal

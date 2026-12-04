@@ -20,7 +20,6 @@ import {
   type SwipeAction,
   type SwipeResponse,
 } from "@/services/home/matchService";
-import { ActiveFriendsRail, type ActiveFriend } from "./ActiveFriendsRail";
 import { MatchModal } from "./MatchModal";
 
 interface MatchSectionProps {
@@ -30,7 +29,6 @@ interface MatchSectionProps {
   currentUserName?: string;
   onMatchConfirmed: (response: SwipeResponse) => void;
   onOpenChatFromMatch: (conversationId?: string) => void;
-  onInviteFriendToPlanner?: (friend: ActiveFriend) => void;
 }
 
 const SWIPE_THRESHOLD_PX = 95;
@@ -42,7 +40,6 @@ export function MatchSection({
   currentUserName,
   onMatchConfirmed,
   onOpenChatFromMatch,
-  onInviteFriendToPlanner,
 }: MatchSectionProps) {
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
   const [swipedHistory, setSwipedHistory] = useState<CandidateProfile[]>([]);
@@ -217,14 +214,6 @@ export function MatchSection({
 
   return (
     <div className="mx-auto flex w-full max-w-6xl min-w-0 flex-col items-center justify-center space-y-4 font-sans">
-      {/* Active Friends Rail */}
-      <ActiveFriendsRail
-        isDark={isDark}
-        onQuickChat={(friend) => {
-          onOpenChatFromMatch(friend.conversationId);
-        }}
-      />
-
       {/* Incognito Shield Active Banner */}
       {incognitoEnabled && (
         <div

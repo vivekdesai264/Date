@@ -5,10 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Check, ChevronRight } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import {
-  SubscriptionLinkPill,
-  useBillingSync,
-} from "@/components/v2/SubscriptionFlowSelector";
+import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits } from "@/config/plans";
 import {
   readDatePlansV2,
@@ -802,7 +799,6 @@ export function DatePlannerViewV2() {
               className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]"
             >
               <span>{quotaError}</span>
-              <SubscriptionLinkPill variant="light" />
             </div>
           )}
 

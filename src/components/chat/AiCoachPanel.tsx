@@ -219,7 +219,7 @@ export function AiCoachPanel({
             onClick={onBackToTools}
             className="v2-btn-secondary w-full"
           >
-            Back to Tools
+            Back to chat
           </button>
         </div>
       </div>

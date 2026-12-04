@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
-import { SubscriptionLinkPill } from "@/components/v2/SubscriptionFlowSelector";
 
 interface SecurityLayoutProps {
   title: string;
@@ -43,10 +42,6 @@ export function SecurityLayout({
         </div>
 
         <div className="flex items-center gap-2.5">
-          <SubscriptionLinkPill
-            variant="compact"
-            showFullPlansLink={false}
-          />
           <ProfileAccountMenu theme="date2" />
         </div>
       </header>

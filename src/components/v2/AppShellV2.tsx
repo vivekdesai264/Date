@@ -18,7 +18,6 @@ import {
 } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
-import { SubscriptionLinkPill } from "@/components/v2/SubscriptionFlowSelector";
 import { readDiscoveryPausedV2 } from "@/lib/v2/date2V2State";
 
 export type PrimaryNavKey = "home" | "explore" | "likes" | "chats" | "profile";
@@ -117,14 +116,22 @@ export function AppShellV2({
   return (
     <div
       className={`${
-        fixedViewport ? "h-[100dvh] overflow-hidden" : "min-h-[100dvh]"
+        fixedViewport
+          ? "h-[100dvh] overflow-hidden"
+          : "min-h-[100dvh] overflow-x-hidden"
       } transition-colors duration-200 ${
         darkSurface
           ? "bg-[var(--ink)] text-[var(--white)]"
           : "bg-[var(--white)] text-[var(--ink)]"
       }`}
     >
-      <div className={fixedViewport ? "h-full w-full" : "min-h-[100dvh] w-full"}>
+      <div
+        className={
+          fixedViewport
+            ? "h-full w-full overflow-hidden"
+            : "min-h-[100dvh] w-full min-w-0 overflow-x-hidden"
+        }
+      >
         {/* Desktop Fixed Left Navigation Rail */}
         <aside
           aria-label="Primary navigation"
@@ -255,17 +262,17 @@ export function AppShellV2({
             }`}
           >
             <div
-              className={`mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:px-6 ${
+              className={`mx-auto flex min-w-0 items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5 lg:px-6 ${
                 fixedViewport ? "max-w-6xl" : "max-w-4xl"
               }`}
             >
-              <div className="flex min-w-0 items-center gap-3">
+              <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
                 {(backHref || onBack) && (
                   <button
                     type="button"
                     onClick={handleBackClick}
                     aria-label="Go back"
-                    className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors sm:h-12 sm:w-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                       darkSurface
                         ? "bg-[var(--ink-hover)] text-[var(--white)] hover:opacity-90"
                         : "border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--sage)]"
@@ -274,15 +281,15 @@ export function AppShellV2({
                     <ChevronLeft className="h-5 w-5" />
                   </button>
                 )}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   {eyebrow ? (
-                    <div className="flex flex-col">
+                    <div className="flex min-w-0 flex-col">
                       <span
                         aria-hidden="true"
                         className="mb-1 h-1 w-8 rounded-full bg-[var(--lime)]"
                       />
                       <p
-                        className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                        className={`truncate text-[10px] font-semibold uppercase tracking-[0.06em] sm:text-[11px] sm:tracking-[0.08em] ${
                           darkSurface ? "text-[var(--lime)]" : "text-[var(--muted)]"
                         }`}
                       >
@@ -292,7 +299,7 @@ export function AppShellV2({
                   ) : (
                     <Link
                       href="/home"
-                      className="inline-flex min-h-[48px] items-center rounded-[12px] lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+                      className="inline-flex min-h-[44px] items-center rounded-[12px] lg:hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
                     >
                       <Date2Logo height={22} inverted={darkSurface} />
                     </Link>
@@ -300,14 +307,9 @@ export function AppShellV2({
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5">
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
                 {rightSlot}
-                {!pathname.startsWith("/plans") && (
-                  <SubscriptionLinkPill
-                    variant={darkSurface ? "dark" : "compact"}
-                  />
-                )}
-                <div className="lg:hidden">
+                <div className="shrink-0 lg:hidden">
                   <ProfileAccountMenu theme="date2" isDark={darkSurface} />
                 </div>
               </div>
@@ -316,10 +318,10 @@ export function AppShellV2({
 
           {/* Page Content Container */}
           <main
-            className={`mx-auto w-full flex-1 ${
+            className={`mx-auto w-full min-w-0 flex-1 ${
               fixedViewport
                 ? "min-h-0 flex flex-col max-w-6xl overflow-hidden px-3 py-2.5 sm:px-4 sm:py-3 lg:px-6"
-                : "max-w-4xl px-4 py-4 sm:py-5 lg:px-6"
+                : "max-w-4xl overflow-x-hidden px-3.5 py-4 sm:px-4 sm:py-5 lg:px-6"
             }`}
           >
             {(title || subtitle) && (

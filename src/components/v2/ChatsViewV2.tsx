@@ -12,18 +12,20 @@ import {
   Check,
   ChevronRight,
   EyeOff,
+  Gamepad2,
   Heart,
   Mic,
+  MoreVertical,
   Music,
+  Palette,
   Phone,
   Plus,
   ShieldBan,
   Trash2,
   Video,
+  Wifi,
   WifiOff,
-  Wrench,
 } from "lucide-react";
-import { AiCoachPanel } from "@/components/chat/AiCoachPanel";
 import {
   VoiceMessageBubble,
   formatVoiceDuration,
@@ -71,7 +73,6 @@ import { addMockConversationFromMatch } from "@/services/chat/mockChatService";
 type ChatSheetMode =
   | "none"
   | "tools"
-  | "ai_coach"
   | "vanish_confirm"
   | "theme"
   | "mute_confirm"
@@ -152,6 +153,7 @@ export function ChatsViewV2() {
   const streamRef = useRef<ChatSocketConnection | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
+  const composerInputRef = useRef<HTMLInputElement | null>(null);
 
   const clearEphemeralVanishData = useCallback(() => {
     setVanishMessages([]);
@@ -807,9 +809,6 @@ export function ChatsViewV2() {
     ? failedMessages[activeConversation.id] ?? []
     : [];
   const standardMessages = activeConversation?.messages ?? [];
-  const lastPartnerMessage = [...standardMessages]
-    .reverse()
-    .find((m) => m.senderId !== "current-user")?.content;
 
   return (
     <OnboardingGuard requiredStage="completed">
@@ -817,38 +816,6 @@ export function ChatsViewV2() {
         activeNav="chats"
         fixedViewport
         eyebrow="CHATS"
-        rightSlot={
-          activeConversation && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setSimulateOffline((o) => !o)}
-                title="Toggle simulated connection drop"
-                className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] px-3 text-xs font-semibold ${
-                  simulateOffline
-                    ? "bg-[var(--danger)] text-white"
-                    : "border border-[var(--line)] bg-white text-[var(--muted)] hover:bg-[var(--sage)]"
-                }`}
-              >
-                <WifiOff className="h-4 w-4" />
-                <span className="hidden sm:inline">
-                  {simulateOffline ? "Offline" : "Online"}
-                </span>
-              </button>
-              <button
-                type="button"
-                onClick={() =>
-                  setSheetMode((m) => (m === "tools" ? "none" : "tools"))
-                }
-                aria-label="Open chat tools"
-                className="inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] bg-[var(--ink)] px-3.5 text-xs font-semibold text-white hover:bg-[var(--ink-hover)]"
-              >
-                <Wrench className="h-4 w-4" />
-                <span>Tools</span>
-              </button>
-            </div>
-          )
-        }
       >
         <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
           {/* Left Conversations Rail (unaffected by Vanish Mode) */}
@@ -858,15 +825,15 @@ export function ChatsViewV2() {
             } h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-[var(--line)] bg-white p-3.5 lg:col-span-4`}
           >
             <div className="shrink-0 space-y-2.5 pb-3">
-              <div className="flex items-center justify-between">
-                <h1 className="text-lg font-semibold text-[var(--ink)]">
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <h1 className="truncate text-lg font-semibold text-[var(--ink)]">
                   Conversations
                 </h1>
                 {activeConversation && (
                   <button
                     type="button"
                     onClick={() => setFirstMoveOpen(true)}
-                    className="min-h-[40px] rounded-[8px] px-2 text-xs font-semibold text-[var(--blue)] hover:bg-[var(--sage)]"
+                    className="min-h-[40px] shrink-0 rounded-[8px] px-2 text-xs font-semibold text-[var(--blue)] hover:bg-[var(--sage)]"
                   >
                     First move
                   </button>
@@ -1023,18 +990,18 @@ export function ChatsViewV2() {
               <>
                 {/* Pinned Thread Header */}
                 <div
-                  className={`shrink-0 flex flex-wrap items-center justify-between gap-2 border-b px-3.5 py-2.5 sm:px-4 ${
+                  className={`shrink-0 flex min-w-0 items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4 ${
                     vanishOn
                       ? "border-[var(--ink-hover)] bg-[var(--thread-surface)]"
                       : "border-[var(--sage)] bg-white"
                   }`}
                 >
-                  <div className="flex min-w-0 items-center gap-2.5">
+                  <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
                     <button
                       type="button"
                       onClick={() => setMobileShowThread(false)}
                       aria-label="Back to conversations"
-                      className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full lg:hidden ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full lg:hidden sm:h-12 sm:w-12 ${
                         vanishOn
                           ? "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
                           : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
@@ -1042,11 +1009,11 @@ export function ChatsViewV2() {
                     >
                       <ArrowLeft className="h-5 w-5" />
                     </button>
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-sm font-semibold text-[var(--ink)]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-sm font-semibold text-[var(--ink)] sm:h-11 sm:w-11">
                       {partnerInitial}
                     </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex min-w-0 items-center gap-1.5">
                         <p
                           className={`truncate text-base font-semibold ${
                             vanishOn ? "text-white" : "text-[var(--ink)]"
@@ -1055,13 +1022,18 @@ export function ChatsViewV2() {
                           {partner.name}
                         </p>
                         {isMuted && (
-                          <span className="rounded-full bg-[var(--sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
+                          <span className="shrink-0 rounded-full bg-[var(--sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
                             Muted
                           </span>
                         )}
                         {isBlocked && (
-                          <span className="rounded-full bg-[var(--magenta-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink)]">
+                          <span className="shrink-0 rounded-full bg-[var(--magenta-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--ink)]">
                             Blocked
+                          </span>
+                        )}
+                        {simulateOffline && (
+                          <span className="shrink-0 rounded-full bg-[var(--danger-soft)] px-2 py-0.5 text-[10px] font-semibold text-[var(--danger)]">
+                            Offline
                           </span>
                         )}
                       </div>
@@ -1077,8 +1049,8 @@ export function ChatsViewV2() {
                     </div>
                   </div>
 
-                  {/* Header Quick Actions */}
-                  <div className="flex items-center gap-1.5">
+                  {/* Header Quick Actions (Call, Video Call, 3-dot Menu) */}
+                  <div className="flex shrink-0 items-center gap-1.5">
                     <button
                       type="button"
                       disabled={isBlocked}
@@ -1089,7 +1061,7 @@ export function ChatsViewV2() {
                           ? "Unblock user to start calls"
                           : "Voice call"
                       }
-                      className={`inline-flex h-12 w-12 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:h-12 sm:w-12 ${
                         vanishOn
                           ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
                           : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
@@ -1116,7 +1088,7 @@ export function ChatsViewV2() {
                           ? "Unblock user to start calls"
                           : "Video call"
                       }
-                      className={`inline-flex h-12 w-12 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:h-12 sm:w-12 ${
                         vanishOn
                           ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
                           : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
@@ -1128,39 +1100,18 @@ export function ChatsViewV2() {
                     <button
                       type="button"
                       onClick={() =>
-                        router.push(
-                          `/date-planner?convId=${encodeURIComponent(
-                            activeConversation.id
-                          )}`
-                        )
+                        setSheetMode((m) => (m === "tools" ? "none" : "tools"))
                       }
-                      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] px-3 text-xs font-semibold transition-colors ${
+                      aria-label="More chat options"
+                      aria-expanded={sheetMode === "tools"}
+                      title="More options"
+                      className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition-colors sm:h-12 sm:w-12 ${
                         vanishOn
-                          ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
-                          : "bg-[var(--warning-soft)] text-[var(--ink)] hover:bg-[var(--warning-soft)]"
+                          ? "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+                          : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
                       }`}
                     >
-                      <CalendarHeart className="h-4 w-4" />
-                      <span className="hidden sm:inline">Date Planner</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (vanishOn) {
-                          exitVanishMode();
-                        } else {
-                          setSheetMode("vanish_confirm");
-                        }
-                      }}
-                      className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-[12px] px-3 text-xs font-semibold transition-colors ${
-                        vanishOn
-                          ? "bg-[var(--blue)] text-white"
-                          : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
-                      }`}
-                    >
-                      <EyeOff className="h-4 w-4" />
-                      <span>{vanishOn ? "Vanish: On" : "Vanish"}</span>
+                      <MoreVertical className="h-4 w-4" />
                     </button>
                   </div>
                 </div>
@@ -1729,53 +1680,118 @@ export function ChatsViewV2() {
                       </button>
                     </div>
                   ) : (
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        void handleSend();
-                      }}
-                      className={`flex items-center gap-2 rounded-[16px] border p-1.5 ${
-                        vanishOn
-                          ? "border-[var(--ink-hover)] bg-[var(--thread-input-bg)]"
-                          : "border-[var(--line)] bg-[var(--white)]"
-                      }`}
-                    >
-                      <input
-                        type="text"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        placeholder={
+                    <div className="space-y-2.5">
+                      {/* Single "KEEP IT GOING" Prompt Box directly above "Write a message…" */}
+                      {(() => {
+                        const firstInterest = (
+                          partner.interests?.[0] ?? ""
+                        ).toLowerCase();
+                        const promptSpec =
+                          partner.name.toLowerCase() === "maya" ||
+                          firstInterest.includes("film") ||
+                          firstInterest.includes("movie")
+                            ? {
+                                label: `Ask ${partner.name} what’s on her watchlist.`,
+                                message: `Hey ${partner.name}, what’s on your watchlist right now?`,
+                              }
+                            : firstInterest.includes("coffee")
+                              ? {
+                                  label: `Ask ${partner.name} about their favorite coffee spot.`,
+                                  message: `What’s your favorite coffee spot around here, ${partner.name}?`,
+                                }
+                              : firstInterest.includes("music") ||
+                                  firstInterest.includes("gig")
+                                ? {
+                                    label: `Ask ${partner.name} about a live show they loved.`,
+                                    message: `What’s the best live music set you’ve caught recently?`,
+                                  }
+                                : {
+                                    label: `Ask ${partner.name} what’s on their watchlist.`,
+                                    message: `Hey ${partner.name}, what’s on your watchlist lately?`,
+                                  };
+
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDraft(promptSpec.message);
+                              composerInputRef.current?.focus();
+                            }}
+                            className={`w-full rounded-[16px] px-4 py-3 text-left transition-colors ${
+                              vanishOn
+                                ? "border border-[var(--ink-hover)] bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+                                : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                            }`}
+                          >
+                            <p
+                              className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                                vanishOn
+                                  ? "text-[var(--lime)]"
+                                  : "text-[var(--muted)]"
+                              }`}
+                            >
+                              KEEP IT GOING
+                            </p>
+                            <p
+                              className={`mt-1 text-sm font-medium ${
+                                vanishOn ? "text-white" : "text-[var(--ink)]"
+                              }`}
+                            >
+                              {promptSpec.label}
+                            </p>
+                          </button>
+                        );
+                      })()}
+
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          void handleSend();
+                        }}
+                        className={`flex items-center gap-2 rounded-[16px] border p-1.5 ${
                           vanishOn
-                            ? `Message ${partner.name} (Vanish Mode)…`
-                            : "Write a message…"
-                        }
-                        className={`min-h-[48px] min-w-0 flex-1 bg-transparent px-3 text-[15px] sm:text-base focus:outline-none ${
-                          vanishOn
-                            ? "text-white placeholder:text-white/75"
-                            : "text-[var(--ink)] placeholder:text-[var(--muted)]"
-                        }`}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => void startRecording()}
-                        aria-label="Record voice message"
-                        title="Record voice message"
-                        className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          vanishOn
-                            ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
-                            : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                            ? "border-[var(--ink-hover)] bg-[var(--thread-input-bg)]"
+                            : "border-[var(--line)] bg-[var(--white)]"
                         }`}
                       >
-                        <Mic className="h-4 w-4" />
-                      </button>
-                      <button
-                        type="submit"
-                        aria-label="Send message"
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
-                      >
-                        <ArrowUp className="h-5 w-5" />
-                      </button>
-                    </form>
+                        <input
+                          ref={composerInputRef}
+                          type="text"
+                          value={draft}
+                          onChange={(e) => setDraft(e.target.value)}
+                          placeholder={
+                            vanishOn
+                              ? `Message ${partner.name} (Vanish Mode)…`
+                              : "Write a message…"
+                          }
+                          className={`min-h-[48px] min-w-0 flex-1 bg-transparent px-3 text-[15px] sm:text-base focus:outline-none ${
+                            vanishOn
+                              ? "text-white placeholder:text-white/75"
+                              : "text-[var(--ink)] placeholder:text-[var(--muted)]"
+                          }`}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void startRecording()}
+                          aria-label="Record voice message"
+                          title="Record voice message"
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            vanishOn
+                              ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                              : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                          }`}
+                        >
+                          <Mic className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="submit"
+                          aria-label="Send message"
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+                        >
+                          <ArrowUp className="h-5 w-5" />
+                        </button>
+                      </form>
+                    </div>
                   )}
                 </div>
 
@@ -1796,7 +1812,7 @@ export function ChatsViewV2() {
                         <div className="space-y-3 p-6">
                           <div className="flex items-center justify-between">
                             <h2 className="text-xl font-semibold text-[var(--ink)]">
-                              Tools
+                              Chat Options
                             </h2>
                             <button
                               type="button"
@@ -1810,41 +1826,54 @@ export function ChatsViewV2() {
                           <div className="space-y-2.5">
                             <button
                               type="button"
-                              onClick={() => setSheetMode("ai_coach")}
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
-                            >
-                              <div>
-                                <p className="text-sm font-semibold text-[var(--ink)]">
-                                  AI Coach
-                                </p>
-                                <p className="text-xs text-[var(--muted)]">
-                                  Private reply ideas &amp; coaching for this
-                                  chat.
-                                </p>
-                              </div>
-                              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() =>
+                              onClick={() => {
+                                setSheetMode("none");
                                 router.push(
                                   `/date-planner?convId=${encodeURIComponent(
                                     activeConversation.id
                                   )}`
-                                )
-                              }
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                                );
+                              }}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
-                              <div>
-                                <p className="text-sm font-semibold text-[var(--ink)]">
-                                  Date Planner
-                                </p>
-                                <p className="text-xs text-[var(--muted)]">
-                                  Build a shared itinerary together.
-                                </p>
+                              <div className="flex min-w-0 items-center gap-3">
+                                <CalendarHeart className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    Date Planner
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--muted)]">
+                                    Build a shared itinerary together.
+                                  </p>
+                                </div>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSheetMode("none");
+                                router.push(
+                                  `/icebreakers?convId=${encodeURIComponent(
+                                    activeConversation.id
+                                  )}`
+                                );
+                              }}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Gamepad2 className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    Icebreakers &amp; Games
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--muted)]">
+                                    Play trivia, 2 Truths &amp; a Lie, or Would You Rather.
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--blue)]" />
                             </button>
 
                             <button
@@ -1857,34 +1886,41 @@ export function ChatsViewV2() {
                                   setSheetMode("vanish_confirm");
                                 }
                               }}
-                              className={`flex min-h-[64px] w-full items-center justify-between rounded-[16px] border px-4 py-3 text-left ${
+                              className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left ${
                                 vanishOn
                                   ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                                   : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
                               }`}
                             >
-                              <div>
-                                <p
-                                  className={`text-sm font-semibold ${
-                                    vanishOn ? "text-white" : "text-[var(--ink)]"
+                              <div className="flex min-w-0 items-center gap-3">
+                                <EyeOff
+                                  className={`h-5 w-5 shrink-0 ${
+                                    vanishOn ? "text-[var(--lime)]" : "text-[var(--ink)]"
                                   }`}
-                                >
-                                  {vanishOn ? "Vanish Mode (On)" : "Vanish Mode"}
-                                </p>
-                                <p
-                                  className={`text-xs ${
-                                    vanishOn
-                                      ? "text-[var(--lime)]"
-                                      : "text-[var(--muted)]"
-                                  }`}
-                                >
-                                  {vanishOn
-                                    ? "Tap to turn off disappearing messages."
-                                    : "Switch thread to disappearing messages."}
-                                </p>
+                                />
+                                <div className="min-w-0">
+                                  <p
+                                    className={`text-sm font-semibold ${
+                                      vanishOn ? "text-white" : "text-[var(--ink)]"
+                                    }`}
+                                  >
+                                    {vanishOn ? "Vanish Mode (On)" : "Vanish Mode"}
+                                  </p>
+                                  <p
+                                    className={`truncate text-xs ${
+                                      vanishOn
+                                        ? "text-[var(--lime)]"
+                                        : "text-[var(--muted)]"
+                                    }`}
+                                  >
+                                    {vanishOn
+                                      ? "Tap to turn off disappearing messages."
+                                      : "Switch thread to disappearing messages."}
+                                  </p>
+                                </div>
                               </div>
                               <ChevronRight
-                                className={`h-5 w-5 ${
+                                className={`h-5 w-5 shrink-0 ${
                                   vanishOn ? "text-[var(--lime)]" : "text-[var(--ink)]"
                                 }`}
                               />
@@ -1892,45 +1928,53 @@ export function ChatsViewV2() {
 
                             <button
                               type="button"
-                              disabled={isBlocked}
-                              onClick={() =>
-                                router.push(
-                                  `/video-call?convId=${encodeURIComponent(
-                                    activeConversation.id
-                                  )}&name=${encodeURIComponent(
-                                    partner.name
-                                  )}&stage=requested`
-                                )
-                              }
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)] disabled:cursor-not-allowed disabled:opacity-50"
+                              onClick={() => setSheetMode("theme")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
-                              <div>
-                                <p className="text-sm font-semibold text-[var(--ink)]">
-                                  Video call
-                                </p>
-                                <p className="text-xs text-[var(--muted)]">
-                                  {isBlocked
-                                    ? `Calls disabled while ${partner.name} is blocked.`
-                                    : `Send a call request to ${partner.name}.`}
-                                </p>
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Palette className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    Chat Theme &amp; Wallpaper
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--muted)]">
+                                    Choose a preset or upload a custom background.
+                                  </p>
+                                </div>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[var(--ink)]" />
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--blue)]" />
                             </button>
 
                             <button
                               type="button"
-                              onClick={() => setSheetMode("theme")}
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                              onClick={() => {
+                                setSimulateOffline((o) => !o);
+                                setSheetMode("none");
+                              }}
+                              className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left ${
+                                simulateOffline
+                                  ? "border-[var(--danger)] bg-[var(--danger-soft)]"
+                                  : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                              }`}
                             >
-                              <div>
-                                <p className="text-sm font-semibold text-[var(--ink)]">
-                                  Chat Theme &amp; Wallpaper
-                                </p>
-                                <p className="text-xs text-[var(--muted)]">
-                                  Choose a preset or upload a custom background.
-                                </p>
+                              <div className="flex min-w-0 items-center gap-3">
+                                {simulateOffline ? (
+                                  <WifiOff className="h-5 w-5 shrink-0 text-[var(--danger)]" />
+                                ) : (
+                                  <Wifi className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                                )}
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    {simulateOffline
+                                      ? "Connection: Offline (Tap to reconnect)"
+                                      : "Session Connection: Online"}
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--muted)]">
+                                    Toggle simulated offline drop &amp; message retry.
+                                  </p>
+                                </div>
                               </div>
-                              <ChevronRight className="h-5 w-5 text-[var(--blue)]" />
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--muted)]" />
                             </button>
 
                             <div className="grid grid-cols-2 gap-2.5 pt-1">
@@ -2004,21 +2048,6 @@ export function ChatsViewV2() {
                             onClose={() => setSheetMode("none")}
                           />
                         </div>
-                      )}
-
-                      {sheetMode === "ai_coach" && (
-                        <AiCoachPanel
-                          conversationId={activeConversation.id}
-                          partnerId={partner.id}
-                          partnerName={partner.name}
-                          partnerInterests={partner.interests ?? []}
-                          lastPartnerMessage={lastPartnerMessage}
-                          onInsertReply={(text) => {
-                            setDraft(text);
-                            setSheetMode("none");
-                          }}
-                          onBackToTools={() => setSheetMode("tools")}
-                        />
                       )}
 
                       {sheetMode === "vanish_confirm" && (

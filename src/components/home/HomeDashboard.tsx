@@ -2,12 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   Bookmark,
   ChevronRight,
   Film,
   Heart,
+  ImagePlus,
   LayoutGrid,
   MapPin,
   MessageCircle,
@@ -17,14 +17,18 @@ import {
   Send,
   Share2,
   SlidersHorizontal,
+  Trash2,
   UserCheck,
   UserPlus,
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { ActiveFriendsRail } from "@/components/home/ActiveFriendsRail";
 import {
-  addUserStoryV2,
+  PostComposerModal,
+  formatPostTimestamp,
+} from "@/components/social/PostComposerModal";
+import {
+  deleteUserPostV2,
   readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
   readFeedBookmarksV2,
@@ -32,12 +36,13 @@ import {
   readFeedRepliesV2,
   readFollowedHandlesV2,
   readProfilePromptV2,
-  readUserStoriesV2,
+  readUserPostsV2,
+  subscribeUserPostsV2,
   toggleFollowedHandleV2,
   writeFeedBookmarksV2,
   writeFeedLikesV2,
   writeFeedRepliesV2,
-  type UserStoryV2,
+  type UserUploadedPostV2,
 } from "@/lib/v2/date2V2State";
 import type { AuthUser } from "@/services/auth/types";
 
@@ -47,7 +52,7 @@ interface FeedPost {
   id: string;
   author: string;
   handle: string;
-  avatarUrl: string;
+  avatarUrl?: string;
   subtitle: string;
   neighborhood: string;
   timeAgo: string;
@@ -58,10 +63,36 @@ interface FeedPost {
   hashtags: string[];
   mediaUrl?: string;
   isClip?: boolean;
+  isOwnPost?: boolean;
   likes: number;
   shares: number;
   replies: { id: string; author: string; text: string }[];
   conversationId?: string;
+}
+
+function mapUploadedPostToFeed(
+  up: UserUploadedPostV2,
+  repliesMap: Record<string, { id: string; author: string; text: string }[]>
+): FeedPost {
+  return {
+    id: up.id,
+    author: up.author,
+    handle: up.handle,
+    avatarUrl: up.avatarUrl,
+    subtitle: "Posted by you",
+    neighborhood: up.neighborhood || "Nearby",
+    timeAgo: formatPostTimestamp(up.createdAt),
+    tab: "for_you",
+    badge: "Your Post",
+    badgeTone: "bg-[var(--lime-soft)] text-[var(--ink)]",
+    caption: up.caption,
+    hashtags: up.hashtags,
+    mediaUrl: up.mediaUrl,
+    isOwnPost: true,
+    likes: 0,
+    shares: 0,
+    replies: repliesMap[up.id] ?? [],
+  };
 }
 
 const INITIAL_FEED_POSTS: FeedPost[] = [
@@ -141,7 +172,6 @@ interface HomeDashboardProps {
 }
 
 export function HomeDashboard({ user }: HomeDashboardProps) {
-  const router = useRouter();
   const [paused, setPaused] = useState(false);
   const [distanceKm, setDistanceKm] = useState(15);
   const [ageRange, setAgeRange] = useState("23–31");
@@ -160,12 +190,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
   const [galleryMode, setGalleryMode] = useState(false);
   const [playingClipId, setPlayingClipId] = useState<string | null>(null);
   const [shareToast, setShareToast] = useState<string | null>(null);
-  const [userStories, setUserStories] = useState<UserStoryV2[]>([]);
-  const [storyComposerOpen, setStoryComposerOpen] = useState(false);
-  const [storyCaptionDraft, setStoryCaptionDraft] = useState("");
-  const [storyImageDraft, setStoryImageDraft] = useState<string | undefined>(
-    undefined
-  );
+  const [postComposerOpen, setPostComposerOpen] = useState(false);
 
   useEffect(() => {
     setPaused(readDiscoveryPausedV2());
@@ -176,20 +201,25 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     const prompt = readProfilePromptV2();
     setPromptQuestion(prompt.question);
 
-    setUserStories(readUserStoriesV2());
     setFollowedHandles(readFollowedHandlesV2());
     setLikedPostIds(readFeedLikesV2());
     setSavedPostIds(readFeedBookmarksV2());
-    const savedReplies = readFeedRepliesV2();
-    if (Object.keys(savedReplies).length > 0) {
-      setPosts((prev) =>
-        prev.map((p) =>
-          savedReplies[p.id]
-            ? { ...p, replies: [...p.replies, ...savedReplies[p.id]] }
-            : p
-        )
+
+    const syncFeedPosts = () => {
+      const savedReplies = readFeedRepliesV2();
+      const uploaded = readUserPostsV2().map((up) =>
+        mapUploadedPostToFeed(up, savedReplies)
       );
-    }
+      const seeded = INITIAL_FEED_POSTS.map((p) =>
+        savedReplies[p.id]
+          ? { ...p, replies: [...p.replies, ...savedReplies[p.id]] }
+          : p
+      );
+      setPosts([...uploaded, ...seeded]);
+    };
+
+    syncFeedPosts();
+    return subscribeUserPostsV2(syncFeedPosts);
   }, []);
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -244,23 +274,6 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     setTimeout(() => setShareToast(null), 2600);
   };
 
-  const handlePublishStory = () => {
-    const trimmed = storyCaptionDraft.trim();
-    if (!trimmed && !storyImageDraft) return;
-    const next = addUserStoryV2({
-      id: `story-${Date.now()}`,
-      author: user?.username ? `@${user.username}` : "You",
-      caption: trimmed || "Out & about right now ✨",
-      moodColor: "var(--lime-soft)",
-      imageUrl: storyImageDraft,
-      createdAt: new Date().toISOString(),
-    });
-    setUserStories(next);
-    setStoryCaptionDraft("");
-    setStoryImageDraft(undefined);
-    setStoryComposerOpen(false);
-  };
-
   const submitReply = (postId: string) => {
     const text = (replyDrafts[postId] ?? "").trim();
     if (!text) return;
@@ -292,14 +305,14 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       activeNav="home"
       eyebrow="HOME"
       title="Find your next plan"
-      subtitle="Meet someone, pick up a chat, or browse lifestyle stories."
+      subtitle="Meet someone, pick up a chat, or share moments nearby."
       rightSlot={
-        <div className="flex items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1.5">
           <button
             type="button"
             onClick={() => setSearchOpen((o) => !o)}
             aria-label="Search feed"
-            className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-11 sm:w-11 ${
               searchOpen
                 ? "border-[var(--ink)] bg-[var(--ink)] text-white"
                 : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
@@ -311,7 +324,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             type="button"
             onClick={() => setGalleryMode((g) => !g)}
             aria-label="Toggle gallery media view"
-            className={`inline-flex h-12 w-12 items-center justify-center rounded-full border transition-colors ${
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-11 sm:w-11 ${
               galleryMode
                 ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
                 : "border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
@@ -350,7 +363,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search stories, neighborhoods, or vibes..."
+              placeholder="Search posts, neighborhoods, or vibes..."
               className="min-h-[44px] flex-1 bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
             />
             {searchQuery && (
@@ -372,56 +385,55 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           </div>
         )}
 
-        {/* Stories / Active Friends Rail */}
-        <ActiveFriendsRail
-          userStories={userStories}
-          onOpenStoryComposer={() => setStoryComposerOpen(true)}
-          onQuickChat={(friend) => {
-            const target = friend.conversationId
-              ? `/chats?id=${encodeURIComponent(friend.conversationId)}`
-              : "/chats";
-            router.push(target);
-          }}
-        />
-
-        {/* Feed Hub: Underlined For you / Following / Clips tabs + Social Cards */}
+        {/* Feed Hub: Underlined For you / Following / Clips tabs + Create Post CTA */}
         <section className="space-y-4">
-          <div
-            role="tablist"
-            aria-label="Feed categories"
-            className="flex items-center gap-6 border-b border-[var(--line)] px-1"
-          >
-            {(
-              [
-                { key: "for_you", label: "For you" },
-                { key: "following", label: "Following" },
-                { key: "clips", label: "Clips" },
-              ] as const
-            ).map((tab) => {
-              const active = feedTab === tab.key;
-              return (
-                <button
-                  key={tab.key}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFeedTab(tab.key)}
-                  className={`relative min-h-[48px] px-1 text-sm font-semibold transition-colors ${
-                    active
-                      ? "text-[var(--ink)]"
-                      : "text-[var(--muted)] hover:text-[var(--ink)]"
-                  }`}
-                >
-                  {tab.key === "clips" && (
-                    <Film className="mr-1.5 inline h-3.5 w-3.5" />
-                  )}
-                  {tab.label}
-                  {active && (
-                    <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[var(--ink)]" />
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] px-1 pb-1">
+            <div
+              role="tablist"
+              aria-label="Feed categories"
+              className="flex min-w-0 items-center gap-5 sm:gap-6"
+            >
+              {(
+                [
+                  { key: "for_you", label: "For you" },
+                  { key: "following", label: "Following" },
+                  { key: "clips", label: "Clips" },
+                ] as const
+              ).map((tab) => {
+                const active = feedTab === tab.key;
+                return (
+                  <button
+                    key={tab.key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setFeedTab(tab.key)}
+                    className={`relative min-h-[44px] shrink-0 px-1 text-sm font-semibold transition-colors ${
+                      active
+                        ? "text-[var(--ink)]"
+                        : "text-[var(--muted)] hover:text-[var(--ink)]"
+                    }`}
+                  >
+                    {tab.key === "clips" && (
+                      <Film className="mr-1.5 inline h-3.5 w-3.5" />
+                    )}
+                    {tab.label}
+                    {active && (
+                      <span className="absolute inset-x-0 bottom-0 h-[3px] rounded-full bg-[var(--ink)]" />
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPostComposerOpen(true)}
+              className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full bg-[var(--lime)] px-3.5 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
+            >
+              <ImagePlus className="h-3.5 w-3.5 shrink-0" />
+              <span>Upload Post</span>
+            </button>
           </div>
 
           <div
@@ -450,52 +462,75 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                   className="rounded-[24px] border border-[var(--line)] bg-white p-5 shadow-sm transition-colors hover:border-[var(--line)]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={post.avatarUrl}
-                        alt={post.author}
-                        className="h-11 w-11 rounded-full object-cover ring-2 ring-[var(--sage)]"
-                      />
-                      <div>
-                        <div className="flex items-center gap-2">
+                    <div className="flex min-w-0 items-center gap-3">
+                      {post.avatarUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={post.avatarUrl}
+                          alt={post.author}
+                          className="h-11 w-11 shrink-0 rounded-full object-cover ring-2 ring-[var(--sage)]"
+                        />
+                      ) : (
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--lime)] text-sm font-bold text-[var(--ink)] ring-2 ring-[var(--sage)]">
+                          {post.author.slice(0, 1).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="text-sm font-bold text-[var(--ink)]">
                             {post.author}
                           </span>
                           <span className="text-xs text-[var(--muted)]">
                             {post.handle}
                           </span>
+                          <span
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${post.badgeTone}`}
+                          >
+                            {post.badge}
+                          </span>
                         </div>
                         <p className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
                           <span>{post.subtitle}</span>
                           <span>·</span>
-                          <MapPin className="h-3 w-3 text-[var(--blue)]" />
+                          <MapPin className="h-3 w-3 shrink-0 text-[var(--blue)]" />
                           <span>{post.neighborhood}</span>
                         </p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleToggleFollow(post.handle)}
-                        className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors ${
-                          isFollowed
-                            ? "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
-                            : "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
-                        }`}
-                      >
-                        {isFollowed ? (
-                          <>
-                            <UserCheck className="h-3.5 w-3.5 text-[var(--blue)]" />
-                            <span>Following</span>
-                          </>
-                        ) : (
-                          <>
-                            <UserPlus className="h-3.5 w-3.5" />
-                            <span>Follow</span>
-                          </>
-                        )}
-                      </button>
+                    <div className="flex shrink-0 items-center gap-2">
+                      {post.isOwnPost ? (
+                        <button
+                          type="button"
+                          onClick={() => deleteUserPostV2(post.id)}
+                          aria-label="Delete uploaded post"
+                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--white)] px-3 text-xs font-semibold text-[var(--danger)] transition-colors hover:bg-[var(--danger-soft)]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          <span>Delete</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => handleToggleFollow(post.handle)}
+                          className={`inline-flex min-h-[48px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition-colors ${
+                            isFollowed
+                              ? "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]"
+                              : "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+                          }`}
+                        >
+                          {isFollowed ? (
+                            <>
+                              <UserCheck className="h-3.5 w-3.5 text-[var(--blue)]" />
+                              <span>Following</span>
+                            </>
+                          ) : (
+                            <>
+                              <UserPlus className="h-3.5 w-3.5" />
+                              <span>Follow</span>
+                            </>
+                          )}
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -709,72 +744,15 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             <ChevronRight className="h-5 w-5 text-[var(--muted)]" />
           </Link>
         </div>
-        {/* Story Composer Modal */}
-        {storyComposerOpen && (
-          <div
-            role="dialog"
-            aria-modal="true"
-            aria-label="Create your story"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
-          >
-            <div className="w-full max-w-md rounded-[24px] border border-[var(--line)] bg-white p-6 shadow-2xl">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold text-[var(--ink)]">
-                  Share Your Story
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setStoryComposerOpen(false)}
-                  aria-label="Close story composer"
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <p className="mt-1 text-xs text-[var(--muted)]">
-                Visible for 24 hours to your active connections.
-              </p>
-
-              <div className="mt-4 space-y-3">
-                <textarea
-                  rows={3}
-                  value={storyCaptionDraft}
-                  onChange={(e) => setStoryCaptionDraft(e.target.value)}
-                  placeholder="What are you up to right now? (e.g. Grabbing iced coffee in Indiranagar)"
-                  className="date2-input-base"
-                />
-                <label className="flex min-h-[48px] cursor-pointer items-center justify-center rounded-[14px] border border-dashed border-[var(--line)] bg-[var(--sage)] px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]">
-                  <span>
-                    {storyImageDraft ? "Photo attached ✓ (Tap to change)" : "Attach a photo (optional)"}
-                  </span>
-                  <input
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (!file) return;
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        if (typeof reader.result === "string") {
-                          setStoryImageDraft(reader.result);
-                        }
-                      };
-                      reader.readAsDataURL(file);
-                    }}
-                  />
-                </label>
-                <button
-                  type="button"
-                  onClick={handlePublishStory}
-                  className="v2-btn-primary w-full"
-                >
-                  Post to Your Story
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
+        {/* Post Upload / Composer Modal */}
+        <PostComposerModal
+          open={postComposerOpen}
+          authorName={user?.username || "You"}
+          authorHandle={
+            user?.username ? `@${user.username.toLowerCase()}` : "@you"
+          }
+          onClose={() => setPostComposerOpen(false)}
+        />
       </div>
     </AppShellV2>
   );

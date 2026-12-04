@@ -15,10 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import {
-  SubscriptionLinkPill,
-  useBillingSync,
-} from "@/components/v2/SubscriptionFlowSelector";
+import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits, getTierConfig } from "@/config/plans";
 import {
   readDiscoveryPausedV2,
@@ -153,11 +150,11 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     const userInitial = (username?.trim().slice(0, 1) || "S").toUpperCase();
     const sharedText =
       matchedResult.candidate.sharedInterests &&
-      matchedResult.candidate.sharedInterests.length > 0
+        matchedResult.candidate.sharedInterests.length > 0
         ? matchedResult.candidate.sharedInterests
-            .slice(0, 2)
-            .join(" and ")
-            .toLowerCase()
+          .slice(0, 2)
+          .join(" and ")
+          .toLowerCase()
         : "coffee and live music";
 
     return (
@@ -257,7 +254,6 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           {undoLimitMessage && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
               <span>{undoLimitMessage}</span>
-              <SubscriptionLinkPill variant="light" />
             </div>
           )}
 
@@ -336,22 +332,23 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           : "Verified people who share your vibe."
       }
       rightSlot={
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {lastPassed && (
             <button
               type="button"
               onClick={() => setShowUndoScreen(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-white px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
+              aria-label="Undo last pass"
+              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)] sm:min-h-[44px] sm:px-3 sm:py-2"
             >
-              <RotateCcw className="h-4 w-4" />
+              <RotateCcw className="h-4 w-4 shrink-0" />
               <span className="hidden sm:inline">Undo pass</span>
             </button>
           )}
           <Link
             href="/discovery-preferences"
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-[var(--sage)] px-3 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-[var(--sage)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)] sm:min-h-[44px] sm:px-3 sm:py-2"
           >
-            <SlidersHorizontal className="h-4 w-4" />
+            <SlidersHorizontal className="h-4 w-4 shrink-0" />
             <span>Filters</span>
           </Link>
         </div>
@@ -468,11 +465,10 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                     return (
                       <span
                         key={interest}
-                        className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${
-                          isShared
-                            ? "bg-[var(--lime-soft)] text-[var(--ink)]"
-                            : "bg-[var(--sage)] text-[var(--muted)]"
-                        }`}
+                        className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${isShared
+                          ? "bg-[var(--lime-soft)] text-[var(--ink)]"
+                          : "bg-[var(--sage)] text-[var(--muted)]"
+                          }`}
                       >
                         {interest}
                       </span>

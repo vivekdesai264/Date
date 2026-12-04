@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
-import { SubscriptionLinkPill } from "@/components/v2/SubscriptionFlowSelector";
 
 interface OnboardingLayoutProps {
   currentStep: 1 | 2 | 3 | 4;
@@ -85,10 +84,6 @@ export function OnboardingLayout({
             </ol>
           </div>
 
-          <SubscriptionLinkPill
-            variant="compact"
-            showFullPlansLink={false}
-          />
           <ProfileAccountMenu theme="date2" />
         </div>
       </header>

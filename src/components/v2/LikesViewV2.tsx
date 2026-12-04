@@ -6,10 +6,7 @@ import { useRouter } from "next/navigation";
 import { Check, Heart, Lock, MapPin, ShieldCheck, Sparkles, X } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import {
-  SubscriptionLinkPill,
-  useBillingSync,
-} from "@/components/v2/SubscriptionFlowSelector";
+import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits } from "@/config/plans";
 import {
   readIncomingLikesV2,
@@ -147,7 +144,6 @@ export function LikesViewV2() {
                     Billing to reveal all {likes.length} likes.
                   </span>
                 </div>
-                <SubscriptionLinkPill variant="light" />
               </div>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -205,7 +201,6 @@ export function LikesViewV2() {
                     {locked ? (
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink)]">
                         <span>Unlock with Plus (₹50/mo)</span>
-                        <SubscriptionLinkPill variant="compact" />
                       </div>
                     ) : (
                       <div className="mt-5 grid grid-cols-2 gap-2.5">

@@ -581,26 +581,6 @@ export function unblockUserV2(id: string): BlockedUserV2[] {
   return next;
 }
 
-export interface UserStoryV2 {
-  id: string;
-  author: string;
-  caption: string;
-  moodColor: string;
-  imageUrl?: string;
-  createdAt: string;
-}
-
-export function readUserStoriesV2(): UserStoryV2[] {
-  return readDate2Storage<UserStoryV2[]>("date2_v2_user_stories", []);
-}
-
-export function addUserStoryV2(story: UserStoryV2): UserStoryV2[] {
-  const current = readUserStoriesV2();
-  const next = [story, ...current].slice(0, 8);
-  writeDate2Storage("date2_v2_user_stories", next);
-  return next;
-}
-
 export function readFollowedHandlesV2(): string[] {
   return readDate2Storage<string[]>("date2_v2_followed_handles", [
     "@ananya_24",
@@ -663,4 +643,57 @@ export function removeClearedChatIdV2(convId: string): string[] {
   const next = current.filter((id) => id !== convId);
   writeDate2Storage("date2_v2_cleared_chats", next);
   return next;
+}
+
+export interface UserUploadedPostV2 {
+  id: string;
+  author: string;
+  handle: string;
+  avatarUrl?: string;
+  neighborhood?: string;
+  caption: string;
+  hashtags: string[];
+  mediaUrl?: string;
+  createdAt: string;
+}
+
+const USER_POSTS_STORAGE_KEY = "date2_v2_user_posts";
+const USER_POSTS_EVENT = "date2:user-posts-updated";
+
+export function readUserPostsV2(): UserUploadedPostV2[] {
+  return readDate2Storage<UserUploadedPostV2[]>(USER_POSTS_STORAGE_KEY, []);
+}
+
+export function writeUserPostsV2(posts: UserUploadedPostV2[]): void {
+  writeDate2Storage(USER_POSTS_STORAGE_KEY, posts);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(USER_POSTS_EVENT));
+  }
+}
+
+export function addUserPostV2(post: UserUploadedPostV2): UserUploadedPostV2[] {
+  const current = readUserPostsV2();
+  const next = [post, ...current.filter((p) => p.id !== post.id)].slice(0, 30);
+  writeUserPostsV2(next);
+  return next;
+}
+
+export function deleteUserPostV2(postId: string): UserUploadedPostV2[] {
+  const current = readUserPostsV2();
+  const next = current.filter((p) => p.id !== postId);
+  writeUserPostsV2(next);
+  return next;
+}
+
+export function subscribeUserPostsV2(onUpdate: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === USER_POSTS_STORAGE_KEY) onUpdate();
+  };
+  window.addEventListener(USER_POSTS_EVENT, onUpdate);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(USER_POSTS_EVENT, onUpdate);
+    window.removeEventListener("storage", onStorage);
+  };
 }

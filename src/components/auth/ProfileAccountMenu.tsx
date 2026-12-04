@@ -125,7 +125,9 @@ export function ProfileAccountMenu({
             viewBox="0 0 20 20"
             fill="currentColor"
             className={`h-4 w-4 transition-transform ${
-              menuPlacement === "top-left" ? "hidden lg:block " : ""
+              menuPlacement === "top-left"
+                ? "hidden lg:block "
+                : "hidden min-[400px]:block "
             }${isDark ? "text-white/80" : "text-brand-muted"} ${
               menuOpen ? "rotate-180" : ""
             }`}
