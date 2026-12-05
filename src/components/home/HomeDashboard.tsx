@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   Bookmark,
   ChevronRight,
+  CreditCard,
   Film,
   Heart,
   ImagePlus,
@@ -23,6 +24,11 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+<<<<<<< HEAD
+=======
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
+import { ActiveFriendsRail } from "@/components/home/ActiveFriendsRail";
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
 import {
   PostComposerModal,
   formatPostTimestamp,
@@ -172,6 +178,11 @@ interface HomeDashboardProps {
 }
 
 export function HomeDashboard({ user }: HomeDashboardProps) {
+<<<<<<< HEAD
+=======
+  const router = useRouter();
+  const { summaryLabel } = useBillingStatus();
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
   const [paused, setPaused] = useState(false);
   const [distanceKm, setDistanceKm] = useState(15);
   const [ageRange, setAgeRange] = useState("23–31");
@@ -712,8 +723,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           </div>
         </section>
 
-        {/* Connected Quick-Access Grid for Discovery Filters & Prompts */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        {/* Connected Quick-Access Grid for Discovery Filters, Prompts & Subscription */}
+        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
           <Link
             href="/discovery-preferences"
             className="flex min-h-[96px] items-center justify-between rounded-[18px] border border-[var(--line)] bg-white p-5 transition-all hover:border-[var(--ink)]"
@@ -742,6 +753,21 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               </p>
             </div>
             <ChevronRight className="h-5 w-5 text-[var(--muted)]" />
+          </Link>
+
+          <Link
+            href="/plans"
+            className="flex min-h-[96px] items-center justify-between rounded-[18px] border border-[#B8DDF0] bg-[#E8F4F8] p-5 transition-all hover:border-[#1C2134]"
+          >
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                SUBSCRIPTION &amp; BILLING
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[#1C2134]">
+                {summaryLabel}
+              </p>
+            </div>
+            <CreditCard className="h-5 w-5 shrink-0 text-[#4F39CE]" />
           </Link>
         </div>
         {/* Post Upload / Composer Modal */}

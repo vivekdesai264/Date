@@ -6,8 +6,13 @@ import { useRouter } from "next/navigation";
 import { Check, Heart, Lock, MapPin, ShieldCheck, Sparkles, X } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+<<<<<<< HEAD
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits } from "@/config/plans";
+=======
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
+import { getTierLimits } from "@/config/plans";
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
 import {
   readIncomingLikesV2,
   writeIncomingLikesV2,
@@ -18,7 +23,11 @@ import { addMockConversationFromMatch } from "@/services/chat/mockChatService";
 export function LikesViewV2() {
   const router = useRouter();
   const [likes, setLikes] = useState<IncomingLikeProfileV2[]>([]);
+<<<<<<< HEAD
   const { tierId } = useBillingSync();
+=======
+  const { tierId } = useBillingStatus();
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
   const [matchedProfile, setMatchedProfile] = useState<{
     profile: IncomingLikeProfileV2;
     conversationId: string;
@@ -28,7 +37,11 @@ export function LikesViewV2() {
     setLikes(readIncomingLikesV2());
   }, []);
 
+<<<<<<< HEAD
   const canSeeAllLikes = getEffectiveLimits(tierId).canSeeAllLikes;
+=======
+  const canSeeAllLikes = getTierLimits(tierId).canSeeAllLikes;
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
 
   const handleLikeBack = (item: IncomingLikeProfileV2) => {
     const conv = addMockConversationFromMatch({
@@ -135,15 +148,31 @@ export function LikesViewV2() {
         ) : (
           <div className="space-y-4">
             {!canSeeAllLikes && likes.length > 1 && (
+<<<<<<< HEAD
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-3 text-xs text-[var(--ink)]">
+=======
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[#C6A0FF] bg-[#C6A0FF]/15 px-4 py-3 text-xs text-[#1C2134]">
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                 <div className="flex items-center gap-2.5">
                   <Lock className="h-4 w-4 shrink-0 text-[var(--blue)]" />
                   <span>
+<<<<<<< HEAD
                     Select <strong>Plus (₹50/mo)</strong> or{" "}
                     <strong>Premium (₹100/mo)</strong> in Subscription &amp;
                     Billing to reveal all {likes.length} likes.
+=======
+                    Preview shows 1 incoming like. Unlock all {likes.length}{" "}
+                    likes with <strong>Plus (₹50/mo)</strong> or{" "}
+                    <strong>Premium (₹100/mo)</strong>.
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                   </span>
                 </div>
+                <Link
+                  href="/plans"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-[12px] bg-[#1C2134] px-3.5 text-xs font-semibold text-white hover:bg-[#2A304A]"
+                >
+                  View Plans
+                </Link>
               </div>
             )}
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -199,9 +228,18 @@ export function LikesViewV2() {
                     </div>
 
                     {locked ? (
+<<<<<<< HEAD
                       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-2.5 text-xs font-semibold text-[var(--ink)]">
                         <span>Unlock with Plus (₹50/mo)</span>
                       </div>
+=======
+                      <Link
+                        href="/plans"
+                        className="mt-4 block rounded-[12px] border border-[#B8DDF0] bg-[#E8F4F8] px-3.5 py-2.5 text-center text-xs font-semibold text-[#1C2134] transition-colors hover:bg-[#D6EEF8]"
+                      >
+                        Unlock with Plus (₹50/mo) → View Plans
+                      </Link>
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                     ) : (
                       <div className="mt-5 grid grid-cols-2 gap-2.5">
                         <button

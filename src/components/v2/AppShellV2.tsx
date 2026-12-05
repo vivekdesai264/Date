@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
+import { SubscriptionLinkPill } from "@/components/v2/SubscriptionLinkPill";
 import { readDiscoveryPausedV2 } from "@/lib/v2/date2V2State";
 
 export type PrimaryNavKey = "home" | "explore" | "likes" | "chats" | "profile";
@@ -71,10 +72,14 @@ function resolveActiveNav(
   ) {
     return "chats";
   }
+<<<<<<< HEAD
   if (
     pathname.startsWith("/profile") ||
     pathname.startsWith("/privacy")
   ) {
+=======
+  if (pathname.startsWith("/profile") || pathname.startsWith("/privacy")) {
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
     return "profile";
   }
   return "home";
@@ -309,8 +314,18 @@ export function AppShellV2({
 
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
                 {rightSlot}
+<<<<<<< HEAD
                 <div className="shrink-0 lg:hidden">
                   <ProfileAccountMenu theme="date2" isDark={darkSurface} />
+=======
+                {!pathname.startsWith("/plans") && (
+                  <SubscriptionLinkPill
+                    variant={darkSurface ? "dark" : "compact"}
+                  />
+                )}
+                <div className="lg:hidden">
+                  <ProfileAccountMenu theme="date2" />
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                 </div>
               </div>
             </div>

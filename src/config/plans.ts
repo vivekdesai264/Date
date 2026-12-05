@@ -35,18 +35,32 @@ export interface DatePlanPackConfig {
 }
 
 /**
+<<<<<<< HEAD
  * Baseline feature limits when no paid subscription tier is selected yet.
  */
 export const DEFAULT_UNSUBSCRIBED_LIMITS: SubscriptionTierLimits = {
   canSeeAllLikes: false,
   dailyUndoPasses: 1,
   weeklyAiDatePlans: 1,
+=======
+ * Gated defaults applied when no paid plan is selected in UI preview state.
+ */
+export const DEFAULT_NO_PLAN_LIMITS: SubscriptionTierLimits = {
+  canSeeAllLikes: false,
+  dailyUndoPasses: 0,
+  weeklyAiDatePlans: 0,
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
   incognitoAccess: false,
   customChatThemes: false,
 };
 
 /**
+<<<<<<< HEAD
  * Paid-only Date² subscription tiers and pay-per-plan date itinerary passes.
+=======
+ * Single editable source of truth for DaTe² paid subscription tiers and
+ * pay-per-plan date itinerary passes.
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
  */
 export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
   {
@@ -125,10 +139,17 @@ export function getTierConfig(
   );
 }
 
+<<<<<<< HEAD
 export function getEffectiveLimits(
   tierId?: SubscriptionTierId | null
 ): SubscriptionTierLimits {
   if (!tierId) return DEFAULT_UNSUBSCRIBED_LIMITS;
+=======
+export function getTierLimits(
+  tierId: SubscriptionTierId | null | undefined
+): SubscriptionTierLimits {
+  if (!tierId) return DEFAULT_NO_PLAN_LIMITS;
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
   return getTierConfig(tierId).limits;
 }
 

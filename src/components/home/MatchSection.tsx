@@ -1,9 +1,11 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { motion, useMotionValue, useTransform, type PanInfo } from "framer-motion";
 import {
   Check,
+  CreditCard,
   Heart,
   MapPin,
   RotateCcw,
@@ -13,6 +15,7 @@ import {
   X,
 } from "lucide-react";
 import { StatusBanner } from "@/components/auth/StatusBanner";
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
   MatchServiceError,
   matchService,
@@ -41,6 +44,7 @@ export function MatchSection({
   onMatchConfirmed,
   onOpenChatFromMatch,
 }: MatchSectionProps) {
+  const { summaryLabel } = useBillingStatus();
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
   const [swipedHistory, setSwipedHistory] = useState<CandidateProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -621,6 +625,20 @@ export function MatchSection({
                 >
                   Drag card or press ← Pass • ★ Super Like • → Like
                 </p>
+
+                <div className="mt-4 flex items-center justify-center">
+                  <Link
+                    href="/plans"
+                    className={`inline-flex min-h-[40px] items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      isDark
+                        ? "border-[#2A304A] bg-[#22283F] text-[#7DE8E8] hover:bg-[#2A304A]"
+                        : "border-[#B8DDF0] bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]"
+                    }`}
+                  >
+                    <CreditCard className="h-3.5 w-3.5" />
+                    <span>Subscription &amp; Billing · {summaryLabel}</span>
+                  </Link>
+                </div>
               </div>
             </div>
           </motion.article>

@@ -15,8 +15,13 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+<<<<<<< HEAD
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits, getTierConfig } from "@/config/plans";
+=======
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
+import { getTierLimits } from "@/config/plans";
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
 import {
   readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
@@ -46,7 +51,11 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
   const [paused, setPaused] = useState(false);
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
   const [showUndoScreen, setShowUndoScreen] = useState(false);
+<<<<<<< HEAD
   const { tierId } = useBillingSync();
+=======
+  const { tierId, activeTierName } = useBillingStatus();
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
   const [undoCountToday, setUndoCountToday] = useState(0);
   const [undoLimitMessage, setUndoLimitMessage] = useState<string | null>(null);
   const [matchedResult, setMatchedResult] = useState<{
@@ -118,11 +127,21 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
 
   const handleUndoPass = () => {
     if (!lastPassed) return;
+<<<<<<< HEAD
     const dailyLimit = getEffectiveLimits(tierId).dailyUndoPasses;
+=======
+    const dailyLimit = getTierLimits(tierId).dailyUndoPasses;
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
     if (dailyLimit !== -1 && undoCountToday >= dailyLimit) {
       const planLabel = tierId ? getTierConfig(tierId).name : "your current";
       setUndoLimitMessage(
+<<<<<<< HEAD
         `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${planLabel} plan). Select Plus (₹50/mo) or Premium (₹100/mo) via Subscription & Billing for more.`
+=======
+        activeTierName
+          ? `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${activeTierName}). Upgrade to Premium (₹100/mo) for unlimited passes.`
+          : "Undo Passes unlock with Plus (₹50/mo) or Premium (₹100/mo)."
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
       );
       return;
     }
@@ -252,8 +271,19 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           </div>
 
           {undoLimitMessage && (
+<<<<<<< HEAD
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
               <span>{undoLimitMessage}</span>
+=======
+            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]">
+              <span>{undoLimitMessage}</span>
+              <Link
+                href="/plans"
+                className="inline-flex min-h-[36px] items-center rounded-[10px] bg-[#1C2134] px-3 text-xs font-semibold text-white hover:bg-[#2A304A]"
+              >
+                View Plans
+              </Link>
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
             </div>
           )}
 
@@ -466,8 +496,13 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                       <span
                         key={interest}
                         className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${isShared
+<<<<<<< HEAD
                           ? "bg-[var(--lime-soft)] text-[var(--ink)]"
                           : "bg-[var(--sage)] text-[var(--muted)]"
+=======
+                          ? "bg-[#D6EEF8] text-[#1C2134]"
+                          : "bg-[#F6F6F3] text-[#505A78]"
+>>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                           }`}
                       >
                         {interest}

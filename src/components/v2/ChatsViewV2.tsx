@@ -11,6 +11,7 @@ import {
   CalendarHeart,
   Check,
   ChevronRight,
+  CreditCard,
   EyeOff,
   Gamepad2,
   Heart,
@@ -35,6 +36,7 @@ import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AudioCallOverlay } from "@/components/home/workspace/AudioCallOverlay";
 import { ChatThemeDrawer } from "@/components/home/workspace/ChatThemeDrawer";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
   CHAT_THEMES,
   readChatThemeMap,
@@ -114,6 +116,7 @@ export function ChatsViewV2() {
   >({});
   const [mutedIds, setMutedIds] = useState<string[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<BlockedUserV2[]>([]);
+  const { summaryLabel } = useBillingStatus();
 
   const [firstMoveOpen, setFirstMoveOpen] = useState(requestedFirstMove);
   const [vanishOn, setVanishOn] = useState(false);
@@ -1976,6 +1979,22 @@ export function ChatsViewV2() {
                               </div>
                               <ChevronRight className="h-5 w-5 shrink-0 text-[var(--muted)]" />
                             </button>
+
+                            <Link
+                              href="/plans"
+                              onClick={() => setSheetMode("none")}
+                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/65 px-4 py-3 text-left hover:bg-[#D6EEF8]"
+                            >
+                              <div>
+                                <p className="text-sm font-semibold text-[#1C2134]">
+                                  Subscription &amp; Billing
+                                </p>
+                                <p className="text-xs text-[#505A78]">
+                                  {summaryLabel}
+                                </p>
+                              </div>
+                              <CreditCard className="h-5 w-5 text-[#4F39CE]" />
+                            </Link>
 
                             <div className="grid grid-cols-2 gap-2.5 pt-1">
                               <button

@@ -7,6 +7,7 @@ import {
   ArrowLeftRight,
   Check,
   ChevronRight,
+  CreditCard,
   Gamepad2,
   MessageCircle,
   Sparkles,
@@ -17,6 +18,7 @@ import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { TwoTruthsLieGame } from "@/components/home/games/TwoTruthsLieGame";
 import { TriviaGame } from "@/components/home/games/TriviaGame";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
   THIS_OR_THAT_QUESTIONS_V2,
   WOULD_YOU_RATHER_QUESTIONS_V2,
@@ -121,6 +123,7 @@ export function IcebreakersViewV2() {
   >([]);
   const [lastCompletedSummary, setLastCompletedSummary] =
     useState<GameRoundSummaryV2 | null>(null);
+  const { summaryLabel } = useBillingStatus();
 
   // Realtime service session for 2 Truths & Trivia
   const [serviceSession, setServiceSession] = useState<GameSessionState | null>(
@@ -1089,6 +1092,22 @@ export function IcebreakersViewV2() {
               </Link>
             </div>
           )}
+
+          {/* Subscription & Billing Access */}
+          <Link
+            href="/plans"
+            className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8] px-4 py-3 text-xs font-semibold text-[#1C2134] transition-colors hover:bg-[#D6EEF8]"
+          >
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+                SUBSCRIPTION &amp; BILLING
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-[#1C2134]">
+                {summaryLabel}
+              </p>
+            </div>
+            <CreditCard className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+          </Link>
 
           {/* Primary Start CTA */}
           <button

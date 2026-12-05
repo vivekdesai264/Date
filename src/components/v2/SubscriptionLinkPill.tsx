@@ -1,0 +1,103 @@
+"use client";
+
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { CreditCard, Sparkles } from "lucide-react";
+import { getTierConfig, type SubscriptionTierId } from "@/config/plans";
+import {
+  readCachedSubscription,
+  subscribeBillingUpdates,
+  type SubscriptionRecord,
+} from "@/services/billing";
+
+export interface BillingSyncState {
+  subscription: SubscriptionRecord | null;
+  tierId: SubscriptionTierId | null;
+  activeTierName: string | null;
+  activeTierPrice: string | null;
+  datePlanCredits: number;
+  summaryLabel: string;
+}
+
+/**
+ * Shared React hook that reads cached UI billing state inside useEffect and
+ * keeps it synchronized across all flows via billing update events.
+ */
+export function useBillingStatus(): BillingSyncState {
+  const [subscription, setSubscription] = useState<SubscriptionRecord | null>(
+    null
+  );
+
+  useEffect(() => {
+    const sync = () => {
+      setSubscription(readCachedSubscription());
+    };
+    sync();
+    return subscribeBillingUpdates(sync);
+  }, []);
+
+  const tierId =
+    subscription?.status === "active" && subscription.tierId
+      ? subscription.tierId
+      : null;
+  const activeTier = tierId ? getTierConfig(tierId) : null;
+  const datePlanCredits = subscription?.datePlanCredits ?? 0;
+
+  return {
+    subscription,
+    tierId,
+    activeTierName: activeTier?.name ?? null,
+    activeTierPrice: activeTier?.priceLabel ?? null,
+    datePlanCredits,
+    summaryLabel: activeTier
+      ? `${activeTier.name} (${activeTier.priceLabel}/mo)`
+      : "Paid Plans · ₹50 / ₹100",
+  };
+}
+
+interface SubscriptionLinkPillProps {
+  variant?: "light" | "dark" | "compact";
+  className?: string;
+}
+
+/**
+ * Consistent UI-only Subscription & Billing pill linking directly to /plans.
+ */
+export function SubscriptionLinkPill({
+  variant = "light",
+  className = "",
+}: SubscriptionLinkPillProps) {
+  const { activeTierName, activeTierPrice } = useBillingStatus();
+
+  const label = activeTierName
+    ? `${activeTierName} ${activeTierPrice}`
+    : variant === "compact"
+      ? "Plans"
+      : "Subscription & Billing";
+
+  const toneClass =
+    variant === "dark"
+      ? "border border-[#2A304A] bg-[#22283F] text-white hover:bg-[#2A304A]"
+      : activeTierName
+        ? "border border-[#1C2134] bg-[#D6EEF8] text-[#1C2134] hover:bg-[#B8DDF0]"
+        : "border border-[#B8DDF0] bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]";
+
+  return (
+    <Link
+      href="/plans"
+      aria-label="Subscription and Billing"
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0] ${toneClass} ${className}`}
+    >
+      {activeTierName ? (
+        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2ED8C8]" />
+      ) : (
+        <CreditCard
+          className={`h-3.5 w-3.5 shrink-0 ${
+            variant === "dark" ? "text-[#7DE8E8]" : "text-[#4F39CE]"
+          }`}
+        />
+      )}
+      <span className="truncate">{label}</span>
+    </Link>
+  );
+}
