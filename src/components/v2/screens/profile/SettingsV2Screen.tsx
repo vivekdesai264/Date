@@ -6,12 +6,14 @@ import { useRouter } from "next/navigation";
 import { FlowShellV2 } from "@/components/v2/shell/FlowShellV2";
 import { Button } from "@/components/v2/ui/Button";
 import { Header } from "@/components/v2/ui/Header";
+import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import { useV2State } from "@/hooks/useV2State";
 import { authService } from "@/services/auth/authService";
 
 export function SettingsV2Screen() {
   const router = useRouter();
   const { state, updateState } = useV2State();
+  const { isDiscoveryPaused } = useDiscoveryStatus();
 
   const togglePrivacy = (
     key: "showOnlineStatus" | "readReceipts" | "incognitoMode"
@@ -48,7 +50,7 @@ export function SettingsV2Screen() {
               type="button"
               onClick={() => router.push("/profile/pause")}
               style={{
-                backgroundColor: state.privacy.discoveryPaused
+                backgroundColor: isDiscoveryPaused
                   ? "var(--mist)"
                   : "var(--white)",
                 border: "1px solid var(--sky-border)",
@@ -66,9 +68,9 @@ export function SettingsV2Screen() {
                   className="text-[0.875rem] leading-[1.25rem]"
                   style={{ color: "var(--slate)" }}
                 >
-                  {state.privacy.discoveryPaused
+                  {isDiscoveryPaused
                     ? "Paused — hidden from new profiles"
-                    : "Active — visible in Explore"}
+                    : "Active — visible in Home"}
                 </p>
               </div>
               <ChevronRight className="h-4 w-4 shrink-0" />

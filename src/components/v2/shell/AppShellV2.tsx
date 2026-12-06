@@ -17,7 +17,6 @@ interface AppShellV2Props {
 
 const NAV_ITEMS: { id: V2Tab; label: string; href: string }[] = [
   { id: "home", label: "Home", href: "/home" },
-  { id: "explore", label: "Explore", href: "/explore" },
   { id: "likes", label: "Likes", href: "/likes" },
   { id: "chats", label: "Chats", href: "/chats" },
   { id: "profile", label: "Profile", href: "/profile" },

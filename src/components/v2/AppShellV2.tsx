@@ -1,11 +1,10 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
-  Compass,
   CreditCard,
   Gamepad2,
   Heart,
@@ -18,8 +17,7 @@ import {
 } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
-import { SubscriptionLinkPill } from "@/components/v2/SubscriptionLinkPill";
-import { readDiscoveryPausedV2 } from "@/lib/v2/date2V2State";
+import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 
 export type PrimaryNavKey = "home" | "explore" | "likes" | "chats" | "profile";
 
@@ -43,7 +41,6 @@ const PRIMARY_NAV_ITEMS: readonly {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { key: "home", label: "Home", href: "/home", icon: Home },
-  { key: "explore", label: "Explore", href: "/explore", icon: Compass },
   { key: "likes", label: "Likes", href: "/likes", icon: Heart },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
   { key: "profile", label: "Profile", href: "/profile", icon: User },
@@ -60,9 +57,10 @@ function resolveActiveNav(
   pathname: string,
   explicit?: PrimaryNavKey
 ): PrimaryNavKey {
+  if (explicit === "explore") return "home";
   if (explicit) return explicit;
   if (pathname.startsWith("/explore") || pathname.startsWith("/discovery-preferences")) {
-    return "explore";
+    return "home";
   }
   if (pathname.startsWith("/likes")) return "likes";
   if (
@@ -72,14 +70,10 @@ function resolveActiveNav(
   ) {
     return "chats";
   }
-<<<<<<< HEAD
   if (
     pathname.startsWith("/profile") ||
     pathname.startsWith("/privacy")
   ) {
-=======
-  if (pathname.startsWith("/profile") || pathname.startsWith("/privacy")) {
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
     return "profile";
   }
   return "home";
@@ -100,11 +94,7 @@ export function AppShellV2({
   const pathname = usePathname();
   const router = useRouter();
   const currentNav = resolveActiveNav(pathname, activeNav);
-  const [discoveryPaused, setDiscoveryPaused] = useState(false);
-
-  useEffect(() => {
-    setDiscoveryPaused(readDiscoveryPausedV2());
-  }, [pathname]);
+  const { isDiscoveryPaused: discoveryPaused } = useDiscoveryStatus();
 
   const handleBackClick = () => {
     if (onBack) {
@@ -314,18 +304,8 @@ export function AppShellV2({
 
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
                 {rightSlot}
-<<<<<<< HEAD
                 <div className="shrink-0 lg:hidden">
                   <ProfileAccountMenu theme="date2" isDark={darkSurface} />
-=======
-                {!pathname.startsWith("/plans") && (
-                  <SubscriptionLinkPill
-                    variant={darkSurface ? "dark" : "compact"}
-                  />
-                )}
-                <div className="lg:hidden">
-                  <ProfileAccountMenu theme="date2" />
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                 </div>
               </div>
             </div>

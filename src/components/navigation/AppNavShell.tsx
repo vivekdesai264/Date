@@ -7,7 +7,6 @@ import {
   CalendarHeart,
   CreditCard,
   Gamepad2,
-  Heart,
   Home,
   Lock,
   MessageCircle,
@@ -25,9 +24,8 @@ interface AppNavShellProps {
 }
 
 const DESKTOP_NAV = [
-  { href: "/home", label: "Feed", icon: Home },
-  { href: "/likes", label: "Stream / Game", icon: Gamepad2 },
-  { href: "/explore", label: "Match", icon: Heart },
+  { href: "/home", label: "Home", icon: Home },
+  { href: "/likes", label: "Likes / Game", icon: Gamepad2 },
   { href: "/chats", label: "Chat", icon: MessageCircle },
   { href: "/home?tab=companions", label: "Companions", icon: Users },
   { href: "/home?tab=planner", label: "AI Date Planner", icon: CalendarHeart },
@@ -64,7 +62,7 @@ export function AppNavShell({
               href="/home"
               className="inline-flex items-center rounded-xl px-1 py-1 lg:px-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#D6EEF8]"
             >
-              <Date2Logo height={34} variant="gallery" />
+              <Date2Logo height={34} />
             </Link>
           </div>
 
@@ -144,8 +142,8 @@ export function AppNavShell({
           </Link>
 
           <Link
-            href="/explore"
-            aria-label="Quick Match"
+            href="/home"
+            aria-label="Home Discovery"
             className="mx-auto -mt-5 w-14 h-14 rounded-full bg-[#F43F5E] text-white flex items-center justify-center shadow-md ring-4 ring-[#FCFAF7]"
           >
             <ScanFace className="w-6 h-6" />

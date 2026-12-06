@@ -1,31 +1,44 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { FlowShellV2 } from "@/components/v2/shell/FlowShellV2";
 import { Button } from "@/components/v2/ui/Button";
 import { Card } from "@/components/v2/ui/Card";
 import { Header } from "@/components/v2/ui/Header";
+import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import { useV2State } from "@/hooks/useV2State";
 
 export function PauseDiscoveryScreen() {
   const router = useRouter();
   const { updateState } = useV2State();
+  const { isDiscoveryPaused, pauseDiscovery, resumeDiscovery } =
+    useDiscoveryStatus();
+  const [toast, setToast] = useState<string | null>(null);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => {
+      setToast((prev) => (prev === msg ? null : prev));
+    }, 3000);
+  };
 
   const handlePause = () => {
+    pauseDiscovery();
     updateState((prev) => ({
       ...prev,
       privacy: { ...prev.privacy, discoveryPaused: true },
     }));
-    router.push("/profile/settings");
+    showToast("Discovery paused");
   };
 
   const handleKeepOn = () => {
+    resumeDiscovery();
     updateState((prev) => ({
       ...prev,
       privacy: { ...prev.privacy, discoveryPaused: false },
     }));
-    router.push("/profile/settings");
+    showToast("Discovery is active");
   };
 
   return (
@@ -50,16 +63,36 @@ export function PauseDiscoveryScreen() {
             >
               <p>New people won’t see your profile.</p>
               <p>You can still chat with existing matches.</p>
-              <p>Resume discovery in Settings any time.</p>
+              <p>
+                Current status:{" "}
+                <strong style={{ color: "var(--ink)" }}>
+                  {isDiscoveryPaused ? "Paused" : "Active"}
+                </strong>
+              </p>
             </div>
           </Card>
+
+          {toast && (
+            <div
+              role="status"
+              className="rounded-[12px] border border-[var(--ink)] bg-[var(--ink)] px-4 py-2.5 text-xs font-semibold text-white"
+            >
+              {toast}
+            </div>
+          )}
         </div>
 
         <div className="space-y-[12px]">
-          <Button variant="sky" onClick={handlePause}>
+          <Button
+            variant={isDiscoveryPaused ? "primary" : "sky"}
+            onClick={handlePause}
+          >
             Pause discovery
           </Button>
-          <Button variant="mist" onClick={handleKeepOn}>
+          <Button
+            variant={!isDiscoveryPaused ? "primary" : "mist"}
+            onClick={handleKeepOn}
+          >
             Keep discovery on
           </Button>
         </div>

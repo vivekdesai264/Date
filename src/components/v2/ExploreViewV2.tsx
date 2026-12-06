@@ -15,18 +15,12 @@ import {
   X,
 } from "lucide-react";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-<<<<<<< HEAD
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits, getTierConfig } from "@/config/plans";
-=======
-import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
-import { getTierLimits } from "@/config/plans";
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
+import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import {
-  readDiscoveryPausedV2,
   readDiscoveryPreferencesV2,
   readLastPassedCandidateV2,
-  writeDiscoveryPausedV2,
   writeLastPassedCandidateV2,
   type DiscoveryPreferencesV2,
 } from "@/lib/v2/date2V2State";
@@ -44,18 +38,15 @@ interface ExploreViewV2Props {
 
 export function ExploreViewV2({ username }: ExploreViewV2Props) {
   const router = useRouter();
+  const { isDiscoveryPaused, hydrated, resumeDiscovery } =
+    useDiscoveryStatus();
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [prefs, setPrefs] = useState<DiscoveryPreferencesV2 | null>(null);
-  const [paused, setPaused] = useState(false);
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
   const [showUndoScreen, setShowUndoScreen] = useState(false);
-<<<<<<< HEAD
   const { tierId } = useBillingSync();
-=======
-  const { tierId, activeTierName } = useBillingStatus();
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
   const [undoCountToday, setUndoCountToday] = useState(0);
   const [undoLimitMessage, setUndoLimitMessage] = useState<string | null>(null);
   const [matchedResult, setMatchedResult] = useState<{
@@ -68,12 +59,16 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     try {
       const currentPrefs = readDiscoveryPreferencesV2();
       setPrefs(currentPrefs);
-      setPaused(readDiscoveryPausedV2());
       setLastPassed(readLastPassedCandidateV2());
       if (typeof window !== "undefined") {
         const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
         const count = Number(window.localStorage.getItem(key) ?? "0");
         setUndoCountToday(Number.isFinite(count) ? count : 0);
+      }
+
+      if (isDiscoveryPaused) {
+        setCandidates([]);
+        return;
       }
 
       const res = await matchService.getDeck(signal);
@@ -91,13 +86,14 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isDiscoveryPaused]);
 
   useEffect(() => {
+    if (!hydrated) return;
     const controller = new AbortController();
     void loadCandidates(controller.signal);
     return () => controller.abort();
-  }, [loadCandidates]);
+  }, [hydrated, loadCandidates]);
 
   const current = candidates[0] ?? null;
 
@@ -127,21 +123,11 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
 
   const handleUndoPass = () => {
     if (!lastPassed) return;
-<<<<<<< HEAD
     const dailyLimit = getEffectiveLimits(tierId).dailyUndoPasses;
-=======
-    const dailyLimit = getTierLimits(tierId).dailyUndoPasses;
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
     if (dailyLimit !== -1 && undoCountToday >= dailyLimit) {
       const planLabel = tierId ? getTierConfig(tierId).name : "your current";
       setUndoLimitMessage(
-<<<<<<< HEAD
         `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${planLabel} plan). Select Plus (₹50/mo) or Premium (₹100/mo) via Subscription & Billing for more.`
-=======
-        activeTierName
-          ? `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${activeTierName}). Upgrade to Premium (₹100/mo) for unlimited passes.`
-          : "Undo Passes unlock with Plus (₹50/mo) or Premium (₹100/mo)."
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
       );
       return;
     }
@@ -271,19 +257,8 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
           </div>
 
           {undoLimitMessage && (
-<<<<<<< HEAD
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
               <span>{undoLimitMessage}</span>
-=======
-            <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-[14px] border border-[#EE78A4] bg-[#EE78A4]/15 px-4 py-3 text-xs font-semibold text-[#1C2134]">
-              <span>{undoLimitMessage}</span>
-              <Link
-                href="/plans"
-                className="inline-flex min-h-[36px] items-center rounded-[10px] bg-[#1C2134] px-3 text-xs font-semibold text-white hover:bg-[#2A304A]"
-              >
-                View Plans
-              </Link>
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
             </div>
           )}
 
@@ -309,7 +284,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
   }
 
   // Page 60 Paused State Notice
-  if (paused) {
+  if (isDiscoveryPaused) {
     return (
       <AppShellV2
         activeNav="explore"
@@ -317,32 +292,29 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
         title="Discovery is paused"
         subtitle="You’re taking a breather right now."
       >
-        <div className="mx-auto max-w-lg space-y-6">
-          <div className="rounded-[24px] border border-[var(--lime-soft)] bg-[var(--lime-soft)] p-6">
-            <div className="flex items-center gap-3">
-              <PauseCircle className="h-6 w-6 text-[var(--ink)]" />
-              <p className="text-base font-semibold text-[var(--ink)]">
-                While you’re paused
-              </p>
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
-              New people won’t see your profile. You can still chat with
-              existing matches or resume discovery whenever you’re ready.
+        <div className="mx-auto max-w-lg space-y-6 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 text-center shadow-card sm:p-8">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--ink)]">
+            <PauseCircle className="h-8 w-8" />
+          </div>
+          <div className="space-y-2">
+            <h2 className="text-xl font-semibold text-[var(--ink)]">
+              Discovery is paused
+            </h2>
+            <p className="text-sm leading-relaxed text-[var(--muted)]">
+              New people can&apos;t see your profile right now, and matching is
+              paused. You can still chat with your existing matches.
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
             <button
               type="button"
-              onClick={() => {
-                writeDiscoveryPausedV2(false);
-                setPaused(false);
-              }}
-              className="v2-btn-primary w-full"
+              onClick={resumeDiscovery}
+              className="v2-btn-primary"
             >
               Resume discovery
             </button>
-            <Link href="/chats" className="v2-btn-secondary w-full">
+            <Link href="/chats" className="v2-btn-secondary">
               Go to Chats
             </Link>
           </div>
@@ -496,13 +468,8 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                       <span
                         key={interest}
                         className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${isShared
-<<<<<<< HEAD
                           ? "bg-[var(--lime-soft)] text-[var(--ink)]"
                           : "bg-[var(--sage)] text-[var(--muted)]"
-=======
-                          ? "bg-[#D6EEF8] text-[#1C2134]"
-                          : "bg-[#F6F6F3] text-[#505A78]"
->>>>>>> 7a441d45edf374380577ab6c3b0d56dea0f552a1
                           }`}
                       >
                         {interest}

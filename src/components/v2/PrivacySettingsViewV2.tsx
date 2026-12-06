@@ -1,42 +1,45 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import { Ban, EyeOff, PauseCircle, ShieldCheck, Video } from "lucide-react";
+import { Ban, CheckCircle2, EyeOff, PauseCircle, ShieldCheck, Video } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
+import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import {
   readBlockedUsersV2,
-  readDiscoveryPausedV2,
   readIncognitoShieldV2,
   unblockUserV2,
-  writeDiscoveryPausedV2,
   writeIncognitoShieldV2,
   type BlockedUserV2,
 } from "@/lib/v2/date2V2State";
 
 export function PrivacySettingsViewV2() {
-  const router = useRouter();
-  const [paused, setPaused] = useState(false);
+  const { isDiscoveryPaused, pauseDiscovery, resumeDiscovery } =
+    useDiscoveryStatus();
   const [incognito, setIncognito] = useState(false);
   const [blockedUsers, setBlockedUsers] = useState<BlockedUserV2[]>([]);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setPaused(readDiscoveryPausedV2());
     setIncognito(readIncognitoShieldV2());
     setBlockedUsers(readBlockedUsersV2());
   }, []);
 
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    window.setTimeout(() => {
+      setToastMessage((prev) => (prev === message ? null : prev));
+    }, 3200);
+  };
+
   const handlePauseDiscovery = () => {
-    writeDiscoveryPausedV2(true);
-    setPaused(true);
-    router.push("/profile");
+    pauseDiscovery();
+    showToast("Discovery paused");
   };
 
   const handleKeepDiscoveryOn = () => {
-    writeDiscoveryPausedV2(false);
-    setPaused(false);
-    router.push("/profile");
+    resumeDiscovery();
+    showToast("Discovery is now active");
   };
 
   const handleToggleIncognito = () => {
@@ -97,14 +100,30 @@ export function PrivacySettingsViewV2() {
           <section className="rounded-[20px] border border-[var(--line)] bg-[var(--sage)] p-6">
             <div className="flex items-start gap-3">
               <PauseCircle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--ink)]" />
-              <div>
-                <h2 className="text-lg font-semibold text-[var(--ink)]">
-                  Pause discovery
-                </h2>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-lg font-semibold text-[var(--ink)]">
+                    Pause discovery
+                  </h2>
+                  <span
+                    className={`rounded-full px-3 py-0.5 text-xs font-semibold ${
+                      isDiscoveryPaused
+                        ? "bg-[var(--ink)] text-[var(--lime)]"
+                        : "bg-[var(--lime-soft)] text-[var(--ink)]"
+                    }`}
+                  >
+                    {isDiscoveryPaused ? "Paused" : "Active"}
+                  </span>
+                </div>
                 <ul className="mt-2.5 space-y-1.5 text-sm text-[var(--muted)]">
                   <li>• New people won’t see your profile</li>
                   <li>• You can still chat with existing matches</li>
-                  <li>• Current status: <strong className="text-[var(--ink)]">{paused ? "Paused" : "Active"}</strong></li>
+                  <li>
+                    • Current status:{" "}
+                    <strong className="text-[var(--ink)]">
+                      {isDiscoveryPaused ? "Paused" : "Active"}
+                    </strong>
+                  </li>
                 </ul>
               </div>
             </div>
@@ -112,16 +131,26 @@ export function PrivacySettingsViewV2() {
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <button
                 type="button"
+                aria-pressed={isDiscoveryPaused}
                 onClick={handlePauseDiscovery}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+                className={`flex min-h-[48px] w-full items-center justify-center rounded-[12px] px-5 text-sm font-semibold transition-colors ${
+                  isDiscoveryPaused
+                    ? "border-2 border-[var(--ink)] bg-[var(--ink)] text-[var(--lime)]"
+                    : "border border-[var(--line)] bg-[var(--lime)] text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+                }`}
               >
                 Pause discovery
               </button>
 
               <button
                 type="button"
+                aria-pressed={!isDiscoveryPaused}
                 onClick={handleKeepDiscoveryOn}
-                className="v2-btn-secondary w-full"
+                className={`flex min-h-[48px] w-full items-center justify-center rounded-[12px] px-5 text-sm font-semibold transition-colors ${
+                  !isDiscoveryPaused
+                    ? "border-2 border-[var(--ink)] bg-[var(--white)] text-[var(--ink)]"
+                    : "border border-[var(--line)] bg-[var(--white)] text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
+                }`}
               >
                 Keep discovery on
               </button>
@@ -205,6 +234,17 @@ export function PrivacySettingsViewV2() {
             </div>
           </section>
         </div>
+
+        {toastMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="fixed bottom-20 right-4 z-50 flex items-center gap-2 rounded-[14px] border border-[var(--ink)] bg-[var(--ink)] px-4 py-3 text-xs font-semibold text-[var(--white)] shadow-lg lg:bottom-6"
+          >
+            <CheckCircle2 className="h-4 w-4 text-[var(--lime)]" />
+            <span>{toastMessage}</span>
+          </div>
+        )}
       </AppShellV2>
     </OnboardingGuard>
   );

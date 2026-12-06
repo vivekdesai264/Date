@@ -35,9 +35,8 @@ export default function CompanionKycPage() {
     <OnboardingGuard requiredStage="security-check">
       <SecurityLayout
         backHref="/security-check/face-scan"
-        headerTitle="Companion KYC Verification"
-        title=""
-        subtitle=""
+        title="Companion KYC Verification"
+        subtitle="Trust & Safety Escrow requirements for Companion KYC on Date²."
       >
         <div className="space-y-6 font-sans">
           {/* Step Progress */}

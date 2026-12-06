@@ -360,12 +360,52 @@ export function writeDiscoveryPreferencesV2(prefs: DiscoveryPreferencesV2): void
   writeDate2Storage(V2_KEYS.discoveryPrefs, prefs);
 }
 
+export const DISCOVERY_PAUSED_STORAGE_KEY = "date2_discovery_paused";
+export const DISCOVERY_STATUS_EVENT = "date2:discovery-status-updated";
+
 export function readDiscoveryPausedV2(): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const primary = window.localStorage.getItem(DISCOVERY_PAUSED_STORAGE_KEY);
+    if (primary !== null) {
+      return JSON.parse(primary) === true;
+    }
+  } catch {
+    // Fallback to legacy V2 key
+  }
   return readDate2Storage<boolean>(V2_KEYS.discoveryPaused, false);
 }
 
 export function writeDiscoveryPausedV2(paused: boolean): void {
+  writeDate2Storage(DISCOVERY_PAUSED_STORAGE_KEY, paused);
   writeDate2Storage(V2_KEYS.discoveryPaused, paused);
+
+  if (typeof window !== "undefined") {
+    try {
+      const rawV2State = window.localStorage.getItem("date2_v2_client_state");
+      if (rawV2State) {
+        const parsed = JSON.parse(rawV2State) as {
+          privacy?: Record<string, unknown>;
+        };
+        if (parsed && typeof parsed === "object") {
+          const next = {
+            ...parsed,
+            privacy: {
+              ...(parsed.privacy ?? {}),
+              discoveryPaused: paused,
+            },
+          };
+          window.localStorage.setItem(
+            "date2_v2_client_state",
+            JSON.stringify(next)
+          );
+        }
+      }
+    } catch {
+      // Ignore secondary state sync errors
+    }
+    window.dispatchEvent(new Event(DISCOVERY_STATUS_EVENT));
+  }
 }
 
 export function readLastPassedCandidateV2(): CandidateProfile | null {
