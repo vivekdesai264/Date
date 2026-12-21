@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { ChevronLeft } from "lucide-react";
+import { BackButton, SegmentedProgress } from "./PdfPrimitives";
 import { Logo } from "./Logo";
 
 interface HeaderProps {
@@ -11,6 +11,9 @@ interface HeaderProps {
   dark?: boolean;
   onBack?: () => void;
   progressPercent?: number;
+  stepCurrent?: number;
+  stepTotal?: number;
+  stepLabel?: string;
   accentBar?: boolean;
   hideBackSlot?: boolean;
 }
@@ -22,90 +25,78 @@ export function Header({
   dark = false,
   onBack,
   progressPercent,
+  stepCurrent,
+  stepTotal = 4,
+  stepLabel,
   accentBar = false,
   hideBackSlot = false,
 }: HeaderProps) {
-  return (
-    <header
-      className="w-full space-y-4"
-      style={{ fontFamily: "var(--font-v2)" }}
-    >
-      <div className="flex items-center justify-between gap-4">
-        {onBack ? (
-          <button
-            type="button"
-            onClick={onBack}
-            aria-label="Go back"
-            style={{
-              minWidth: "var(--touch-min)",
-              minHeight: "var(--touch-min)",
-              backgroundColor: dark ? "var(--ink-border)" : "var(--mist)",
-              color: dark ? "var(--white)" : "var(--ink)",
-            }}
-            className="inline-flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-opacity hover:opacity-85 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sky-border)]"
-          >
-            <ChevronLeft className="h-5 w-5" />
-          </button>
-        ) : hideBackSlot ? (
-          <div />
-        ) : (
-          <div className="h-12 w-12 shrink-0" />
-        )}
+  const computedStep =
+    typeof stepCurrent === "number"
+      ? stepCurrent
+      : typeof progressPercent === "number"
+        ? Math.max(1, Math.min(stepTotal, Math.round((progressPercent / 100) * stepTotal)))
+        : undefined;
 
-        <Logo height={22} inverted={dark} />
+  return (
+    <header className="w-full space-y-4">
+      <div className="grid grid-cols-[44px_1fr_44px] items-center gap-3 sm:grid-cols-[48px_1fr_48px]">
+        <div className="flex items-center justify-start">
+          {onBack ? (
+            <BackButton onClick={onBack} dark={dark} />
+          ) : hideBackSlot ? (
+            <div className="h-11 w-11 sm:h-12 sm:w-12" />
+          ) : (
+            <div className="h-11 w-11 sm:h-12 sm:w-12" />
+          )}
+        </div>
+
+        <div className="flex items-center justify-center">
+          <Logo height={24} inverted={dark} />
+        </div>
+
+        <div className="h-11 w-11 sm:h-12 sm:w-12" />
       </div>
 
-      {accentBar && (
-        <div
-          className="h-1 w-8 rounded-full"
-          style={{ backgroundColor: "var(--accent-bar)" }}
+      {typeof computedStep === "number" ? (
+        <SegmentedProgress
+          currentStep={computedStep}
+          totalSteps={stepTotal}
+          eyebrow={eyebrow}
+          stepLabel={stepLabel}
+          dark={dark}
         />
+      ) : (
+        <>
+          {accentBar && (
+            <div className="h-1 w-8 rounded-full bg-[var(--lime)]" />
+          )}
+          {eyebrow && (
+            <p
+              className={`text-[11px] font-bold uppercase leading-4 tracking-[0.08em] ${
+                dark ? "text-[var(--lime)]" : "text-[var(--muted)]"
+              }`}
+            >
+              {eyebrow}
+            </p>
+          )}
+        </>
       )}
 
-      {typeof progressPercent === "number" && (
-        <div
-          className="h-1 w-full overflow-hidden rounded-full"
-          style={{
-            backgroundColor: dark ? "var(--ink-border)" : "var(--sky)",
-          }}
-        >
-          <div
-            className="h-full rounded-full transition-all duration-300"
-            style={{
-              width: `${progressPercent}%`,
-              backgroundColor: dark ? "var(--aqua)" : "var(--ink)",
-            }}
-          />
-        </div>
-      )}
-
-      <div className="space-y-2 text-left">
-        {eyebrow && (
-          <p
-            className="text-[0.75rem] font-semibold uppercase leading-[1rem] tracking-[0.08em]"
-            style={{
-              color: dark ? "var(--on-ink-muted)" : "var(--accent-purple)",
-            }}
-          >
-            {eyebrow}
-          </p>
-        )}
-
+      <div className="space-y-1.5 text-left">
         <h1
-          className="text-[1.75rem] min-[360px]:text-[2rem] font-semibold leading-[2.25rem] tracking-[-0.02em]"
-          style={{
-            color: dark ? "var(--white)" : "var(--ink)",
-          }}
+          className={`text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px] ${
+            dark ? "text-[var(--white)]" : "text-[var(--ink)]"
+          }`}
         >
           {title}
         </h1>
 
         {subtitle && (
           <p
-            className="text-[1rem] font-normal leading-[1.5rem]"
-            style={{
-              color: dark ? "var(--on-ink-muted)" : "var(--slate)",
-            }}
+            className={`text-[15px] font-normal leading-[1.45] ${
+              dark ? "text-[var(--line)]" : "text-[var(--muted)]"
+            }`}
           >
             {subtitle}
           </p>

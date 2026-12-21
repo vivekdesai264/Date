@@ -41,10 +41,10 @@ export function FormField({
       {children}
 
       {error ? (
-        <p
+        <div
           id={`${id}-error`}
           role="alert"
-          className="flex items-start gap-1.5 text-xs font-bold text-[var(--danger)]"
+          className="flex items-start gap-2 rounded-[10px] border border-[var(--pink)]/25 bg-[var(--pink-soft)] px-3 py-2 text-xs font-semibold text-[var(--pink)]"
         >
           <svg
             aria-hidden="true"
@@ -59,7 +59,7 @@ export function FormField({
             />
           </svg>
           <span>{error}</span>
-        </p>
+        </div>
       ) : hint ? (
         <p id={`${id}-hint`} className="text-xs text-[var(--muted)]">
           {hint}

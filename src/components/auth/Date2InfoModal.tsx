@@ -149,7 +149,7 @@ export function Date2InfoModal({
       >
         <div className="flex items-start justify-between gap-4">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--white)]">
+            <p className="inline-flex items-center gap-1.5 rounded-full bg-[var(--lime-soft)] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
               <Sparkles className="h-3.5 w-3.5" />
               <span>{modalData.eyebrow}</span>
             </p>
@@ -164,7 +164,7 @@ export function Date2InfoModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -202,7 +202,7 @@ export function Date2InfoModal({
           <Link
             href="/register"
             onClick={onClose}
-            className="inline-flex min-h-[44px] items-center rounded-full bg-[var(--lime)] px-5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+            className="inline-flex min-h-[44px] items-center rounded-[10px] bg-[var(--lime)] px-5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
           >
             Get started →
           </Link>

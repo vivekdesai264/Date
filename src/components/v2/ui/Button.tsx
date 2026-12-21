@@ -4,14 +4,14 @@ import React from "react";
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?:
-  | "primary"
-  | "secondary"
-  | "sky"
-  | "mist"
-  | "danger"
-  | "darkPrimary"
-  | "darkSecondary"
-  | "darkGhost";
+    | "primary"
+    | "secondary"
+    | "sky"
+    | "mist"
+    | "danger"
+    | "darkPrimary"
+    | "darkSecondary"
+    | "darkGhost";
   children: React.ReactNode;
 }
 
@@ -20,64 +20,38 @@ export function Button({
   className = "",
   children,
   type = "button",
+  disabled,
   ...rest
 }: ButtonProps) {
-  const variantStyles: Record<NonNullable<ButtonProps["variant"]>, React.CSSProperties> = {
-    primary: {
-      backgroundColor: "var(--btn-primary-bg)",
-      color: "var(--btn-primary-text)",
-      borderRadius: "var(--radius-card)",
-    },
-    secondary: {
-      backgroundColor: "var(--highlight-soft)",
-      color: "var(--ink)",
-      border: "1px solid var(--sky-border)",
-      borderRadius: "var(--radius-card)",
-    },
-    sky: {
-      backgroundColor: "var(--btn-sky-bg)",
-      color: "var(--btn-sky-text)",
-      border: "1.5px solid var(--btn-sky-border)",
-      boxShadow: "var(--btn-sky-shadow)",
-      borderRadius: "var(--radius-card)",
-    },
-    mist: {
-      backgroundColor: "var(--mist)",
-      color: "var(--btn-mist-text)",
-      borderRadius: "var(--radius-card)",
-    },
-    danger: {
-      backgroundColor: "var(--btn-danger-bg)",
-      color: "var(--btn-danger-text)",
-      borderRadius: "var(--radius-card)",
-    },
-    darkPrimary: {
-      backgroundColor: "var(--white)",
-      color: "var(--ink)",
-      borderRadius: "var(--radius-control)",
-    },
-    darkSecondary: {
-      backgroundColor: "var(--ink-border)",
-      color: "var(--white)",
-      border: "1px solid var(--ink-border)",
-      borderRadius: "var(--radius-card)",
-    },
-    darkGhost: {
-      backgroundColor: "transparent",
-      color: "var(--white)",
-      borderRadius: "var(--radius-card)",
-    },
+  const variantClasses: Record<
+    NonNullable<ButtonProps["variant"]>,
+    string
+  > = {
+    primary: disabled
+      ? "bg-[var(--sage)] text-[var(--muted)] border border-transparent"
+      : "bg-[var(--lime)] text-[var(--ink)] border border-transparent hover:bg-[var(--lime-hover)]",
+    secondary:
+      "bg-[var(--sage)] text-[var(--ink)] border border-[var(--line)] hover:bg-[var(--lime-soft)]",
+    sky: disabled
+      ? "bg-[var(--sage)] text-[var(--muted)] border border-transparent"
+      : "bg-[var(--lime)] text-[var(--ink)] border border-transparent hover:bg-[var(--lime-hover)]",
+    mist:
+      "bg-[var(--sage)] text-[var(--ink)] border border-[var(--line)] hover:bg-[var(--lime-soft)]",
+    danger:
+      "bg-[var(--pink-soft)] text-[var(--pink)] border border-[var(--pink)]/25 hover:opacity-90",
+    darkPrimary:
+      "bg-[var(--white)] text-[var(--ink)] border border-transparent hover:bg-[var(--sage)]",
+    darkSecondary:
+      "bg-[var(--ink-hover)] text-[var(--white)] border border-[#2C2C2A] hover:opacity-90",
+    darkGhost:
+      "bg-transparent text-[var(--white)] border border-transparent hover:bg-[var(--ink-hover)]",
   };
 
   return (
     <button
       type={type}
-      style={{
-        minHeight: "var(--h-control)",
-        fontFamily: "var(--font-v2)",
-        ...variantStyles[variant],
-      }}
-      className={`box-border inline-flex w-full shrink-0 cursor-pointer items-center justify-center gap-2 px-4 py-3 text-center text-[0.875rem] font-semibold leading-[1.25rem] transition-opacity hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sky-border)] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+      disabled={disabled}
+      className={`box-border inline-flex min-h-[48px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 py-3 text-center text-sm font-semibold leading-5 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] focus-visible:ring-offset-2 disabled:cursor-not-allowed ${variantClasses[variant]} ${className}`}
       {...rest}
     >
       {children}

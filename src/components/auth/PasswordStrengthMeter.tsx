@@ -11,19 +11,19 @@ interface PasswordStrengthMeterProps {
 }
 
 const SCORE_BAR_COLORS: Record<number, string> = {
-  0: "bg-date2-border",
-  1: "bg-rose-500",
-  2: "bg-amber-500",
-  3: "bg-date2-indigo",
-  4: "bg-date2-deepIndigo",
+  0: "bg-[var(--line)]",
+  1: "bg-[var(--pink)]",
+  2: "bg-[var(--warning)]",
+  3: "bg-[var(--blue)]",
+  4: "bg-[var(--lime)]",
 };
 
 const SCORE_TEXT_COLORS: Record<number, string> = {
-  0: "text-date2-muted",
-  1: "text-rose-600",
-  2: "text-amber-700",
-  3: "text-date2-indigo",
-  4: "text-date2-midnight",
+  0: "text-[var(--muted)]",
+  1: "text-[var(--pink)]",
+  2: "text-[var(--warning)]",
+  3: "text-[var(--blue)]",
+  4: "text-[var(--ink)]",
 };
 
 export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) {
@@ -58,11 +58,11 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
 
   return (
     <div
-      className="mt-2.5 rounded-[14px] border border-date2-border bg-date2-surface p-3.5 font-helvetica"
+      className="mt-2.5 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] p-3.5"
       aria-live="polite"
     >
       <div className="flex items-center justify-between text-xs">
-        <span className="font-bold text-date2-charcoal">Password Strength</span>
+        <span className="font-bold text-[var(--ink)]">Password Strength</span>
         <span className={`font-bold ${SCORE_TEXT_COLORS[score]}`}>{label}</span>
       </div>
 
@@ -73,7 +73,7 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
             <div
               key={segment}
               className={`h-1.5 rounded-full transition-colors duration-200 ${
-                active ? SCORE_BAR_COLORS[score] : "bg-date2-white"
+                active ? SCORE_BAR_COLORS[score] : "bg-[var(--white)]"
               }`}
             />
           );
@@ -85,17 +85,15 @@ export function PasswordStrengthMeter({ password }: PasswordStrengthMeterProps) 
           <li
             key={rule.key}
             className={`flex items-center gap-2 ${
-              rule.met
-                ? "font-bold text-date2-deepIndigo"
-                : "text-date2-slate"
+              rule.met ? "font-bold text-[var(--ink)]" : "text-[var(--muted)]"
             }`}
           >
             <span
               aria-hidden="true"
               className={`inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[10px] ${
                 rule.met
-                  ? "bg-date2-violet text-date2-white"
-                  : "border border-date2-softBorder bg-date2-white text-transparent"
+                  ? "bg-[var(--lime)] text-[var(--ink)]"
+                  : "border border-[var(--line)] bg-[var(--white)] text-transparent"
               }`}
             >
               ✓

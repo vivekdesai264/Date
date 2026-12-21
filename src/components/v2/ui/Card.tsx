@@ -13,38 +13,20 @@ export function Card({
   className = "",
   children,
 }: CardProps) {
-  const styles: Record<NonNullable<CardProps["variant"]>, React.CSSProperties> = {
-    paper: {
-      backgroundColor: "var(--white)",
-      border: "1px solid var(--sky-border)",
-      color: "var(--ink)",
-    },
-    mist: {
-      backgroundColor: "var(--mist)",
-      border: "1px solid var(--sky-border)",
-      color: "var(--ink)",
-    },
-    sky: {
-      backgroundColor: "var(--sky)",
-      border: "1px solid var(--sky-border)",
-      color: "var(--ink)",
-    },
-    dark: {
-      backgroundColor: "var(--ink-border)",
-      border: "1px solid var(--slate)",
-      color: "var(--white)",
-    },
+  const styles: Record<NonNullable<CardProps["variant"]>, string> = {
+    paper:
+      "bg-[var(--white)] border border-[var(--line)] text-[var(--ink)]",
+    mist:
+      "bg-[var(--sage)] border border-[var(--line)] text-[var(--ink)]",
+    sky:
+      "bg-[var(--lime-soft)] border border-[var(--line)] text-[var(--ink)]",
+    dark:
+      "bg-[var(--ink-hover)] border border-[#2C2C2A] text-[var(--white)]",
   };
 
   return (
     <div
-      style={{
-        borderRadius: "var(--radius-card)",
-        padding: "var(--space-16)",
-        fontFamily: "var(--font-v2)",
-        ...styles[variant],
-      }}
-      className={`box-border w-full ${className}`}
+      className={`box-border w-full rounded-[16px] p-4 ${styles[variant]} ${className}`}
     >
       {children}
     </div>

@@ -10,10 +10,10 @@ interface StatusBannerProps {
 }
 
 const VARIANT_STYLES: Record<StatusBannerProps["variant"], string> = {
-  error: "border-[var(--danger)] bg-[var(--danger-soft)] text-[var(--danger)]",
-  success: "border-[var(--success)] bg-[var(--success-soft)] text-[var(--success)]",
+  error: "border-[var(--pink)]/30 bg-[var(--pink-soft)] text-[var(--pink)]",
+  success: "border-[var(--line)] bg-[var(--lime-soft)] text-[var(--ink)]",
   info: "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]",
-  warning: "border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]",
+  warning: "border-[var(--warning)]/30 bg-[var(--warning-soft)] text-[var(--warning)]",
 };
 
 export function StatusBanner({
@@ -40,7 +40,7 @@ export function StatusBanner({
             </svg>
           )}
           {variant === "success" && (
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 text-date2-violet">
+            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 text-[var(--success)]">
               <path
                 fillRule="evenodd"
                 d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
@@ -49,7 +49,7 @@ export function StatusBanner({
             </svg>
           )}
           {(variant === "info" || variant === "warning") && (
-            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 text-date2-deepIndigo">
+            <svg viewBox="0 0 20 20" fill="currentColor" className="h-4 w-4 text-[var(--ink)]">
               <path
                 fillRule="evenodd"
                 d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z"

@@ -144,14 +144,14 @@ export function ProfileAccountMenu({
           <div
             role="menu"
             aria-label="Account menu"
-            className={`absolute z-50 rounded-2xl border p-1.5 shadow-card ${
+            className={`absolute z-50 rounded-[16px] border p-1.5 shadow-card ${
               menuPlacement === "top-left"
                 ? "bottom-full left-0 mb-2 w-[212px]"
                 : "right-0 mt-2 w-56 max-w-[calc(100vw-2rem)]"
             } ${
               isDark
-                ? "border-white/15 bg-black text-white"
-                : "border-brand-border bg-white"
+                ? "border-[#2C2C2A] bg-[var(--ink)] text-[var(--white)]"
+                : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)]"
             }`}
           >
             {username && (
@@ -353,7 +353,7 @@ export function ProfileAccountMenu({
                 type="button"
                 disabled={isLoggingOut}
                 onClick={handleConfirmLogout}
-                className="flex-1 rounded-[12px] bg-[var(--danger)] px-4 py-2.5 text-sm font-semibold text-[var(--white)] transition-colors hover:opacity-90 disabled:opacity-60"
+                className="flex-1 rounded-[10px] bg-[var(--pink-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--pink)] transition-opacity hover:opacity-90 disabled:opacity-60"
               >
                 {isLoggingOut ? "Logging out..." : "Logout"}
               </button>

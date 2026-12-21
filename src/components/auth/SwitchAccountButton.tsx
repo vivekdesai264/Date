@@ -20,7 +20,7 @@ export function SwitchAccountButton() {
     <button
       type="button"
       onClick={() => void handleSwitchAccount()}
-      className="text-[13px] font-bold text-[#2A2230] transition-colors hover:text-[#1A5FD9] hover:underline"
+      className="text-[13px] font-bold text-[var(--ink)] transition-colors hover:text-[var(--blue)] hover:underline"
     >
       Switch Account
     </button>
