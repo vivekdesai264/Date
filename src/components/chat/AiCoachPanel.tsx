@@ -210,7 +210,7 @@ export function AiCoachPanel({
           <button
             type="button"
             onClick={() => onInsertReply(activeSuggestion)}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)]"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
           >
             Use selected reply in chat
           </button>
@@ -281,7 +281,7 @@ export function AiCoachPanel({
               selectedPreset === "icebreaker" ? icebreakerText : replyText
             )
           }
-          className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)]"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-5 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
         >
           Insert selected reply
         </button>

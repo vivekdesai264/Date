@@ -49,8 +49,8 @@ export function GameInvitedByMayaScreen() {
 
           <div
             style={{
-              backgroundColor: "rgba(238, 120, 164, 0.28)",
-              border: "1px solid var(--ink)",
+              backgroundColor: "var(--pink-soft)",
+              border: "1px solid var(--pink)",
               borderRadius: "var(--radius-card)",
               color: "var(--ink)",
             }}

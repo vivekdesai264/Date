@@ -427,7 +427,7 @@ export function IcebreakersViewV2() {
               <button
                 type="button"
                 onClick={handlePartnerJoinedNow}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
               >
                 {partnerName} accepted · Start Round 1
               </button>
@@ -490,7 +490,7 @@ export function IcebreakersViewV2() {
               <button
                 type="button"
                 onClick={() => startWouldYouRatherSession("match")}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
               >
                 Accept invite
               </button>
@@ -535,8 +535,8 @@ export function IcebreakersViewV2() {
                     onClick={() => setWyrSelection(opt.id)}
                     className={`flex min-h-[84px] w-full items-center justify-between gap-4 rounded-[16px] border p-5 text-left transition-all ${
                       selected
-                        ? "border-[var(--ink)] bg-[var(--lime-soft)] shadow-[0_3px_0_0_var(--ink)]"
-                        : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                        ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                        : "border-[var(--line)] bg-[var(--sage)] hover:border-[var(--ink)]/30"
                     }`}
                   >
                     <div>
@@ -576,7 +576,7 @@ export function IcebreakersViewV2() {
               type="button"
               disabled={!wyrSelection}
               onClick={handleLockInWyrAnswer}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:cursor-not-allowed disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
             >
               Lock in answer
             </button>
@@ -636,7 +636,7 @@ export function IcebreakersViewV2() {
               <button
                 type="button"
                 onClick={() => advanceWyrRound(wyrAnswers)}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
               >
                 {isLast ? "View final scorecard" : "Next question"}
               </button>
@@ -818,7 +818,7 @@ export function IcebreakersViewV2() {
             <div className="space-y-3">
               <Link
                 href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
               >
                 Open scorecard in chat
               </Link>
@@ -850,20 +850,20 @@ export function IcebreakersViewV2() {
           onBack={() => setStage("hub")}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
+            <div className="rounded-[18px] bg-[var(--lime)] p-6">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]/70">
                     LAST SCORE · {score} OF {total}
                   </p>
-                  <h2 className="mt-2 text-2xl font-semibold text-[var(--ink)]">
+                  <h2 className="mt-2 text-2xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                     New questions.
                   </h2>
-                  <p className="mt-1 text-sm text-[var(--muted)]">
+                  <p className="mt-1 text-sm text-[var(--ink)]/80">
                     Try another round of {activeGameMeta.title}?
                   </p>
                 </div>
-                <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
               </div>
             </div>
 
@@ -874,7 +874,7 @@ export function IcebreakersViewV2() {
                   setPlayMode("match");
                   handlePartnerJoinedNow();
                 }}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
               >
                 Invite {activePartner.name} again
               </button>
@@ -911,8 +911,8 @@ export function IcebreakersViewV2() {
                 onClick={() => setPlayMode("solo")}
                 className={`flex min-h-[84px] flex-col justify-between rounded-[16px] border p-4 text-left transition-all ${
                   playMode === "solo"
-                    ? "border-[var(--ink)] bg-[var(--lime-soft)] shadow-[0_3px_0_0_var(--ink)]"
-                    : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                    ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                    : "border-[var(--line)] bg-[var(--sage)] hover:border-[var(--ink)]/30"
                 }`}
               >
                 <UserCheck className="h-5 w-5 text-[var(--ink)]" />
@@ -931,8 +931,8 @@ export function IcebreakersViewV2() {
                 onClick={() => setPlayMode("match")}
                 className={`flex min-h-[84px] flex-col justify-between rounded-[16px] border p-4 text-left transition-all ${
                   playMode === "match"
-                    ? "border-[var(--ink)] bg-[var(--lime-soft)] shadow-[0_3px_0_0_var(--ink)]"
-                    : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                    ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                    : "border-[var(--line)] bg-[var(--sage)] hover:border-[var(--ink)]/30"
                 }`}
               >
                 <Users className="h-5 w-5 text-[var(--ink)]" />
@@ -1002,7 +1002,7 @@ export function IcebreakersViewV2() {
             <button
               type="button"
               onClick={handleLaunchFromSetup}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
             >
               {playMode === "match" ? "Send game invite" : "Start solo game"}
             </button>
@@ -1054,8 +1054,8 @@ export function IcebreakersViewV2() {
                   onClick={() => setSelectedGame(game.id)}
                   className={`flex min-h-[82px] w-full items-center justify-between gap-4 rounded-[18px] border p-5 text-left transition-all ${game.accentBg} ${
                     selected
-                      ? "border-[var(--ink)] shadow-[0_3px_0_0_var(--ink)]"
-                      : "border-[var(--line)] hover:border-[var(--ink)]"
+                      ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                      : "border-[var(--line)] hover:border-[var(--ink)]/30"
                   }`}
                 >
                   <div>
@@ -1096,24 +1096,24 @@ export function IcebreakersViewV2() {
           {/* Subscription & Billing Access */}
           <Link
             href="/plans"
-            className="flex items-center justify-between gap-3 rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8] px-4 py-3 text-xs font-semibold text-[#1C2134] transition-colors hover:bg-[#D6EEF8]"
+            className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)]"
           >
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#4F39CE]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
                 SUBSCRIPTION &amp; BILLING
               </p>
-              <p className="mt-0.5 text-sm font-semibold text-[#1C2134]">
+              <p className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
                 {summaryLabel}
               </p>
             </div>
-            <CreditCard className="h-5 w-5 shrink-0 text-[#4F39CE]" />
+            <CreditCard className="h-5 w-5 shrink-0 text-[var(--blue)]" />
           </Link>
 
           {/* Primary Start CTA */}
           <button
             type="button"
             onClick={() => setStage("setup")}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
           >
             Start a game
           </button>

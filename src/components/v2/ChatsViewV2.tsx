@@ -657,7 +657,7 @@ export function ChatsViewV2() {
               <button
                 type="button"
                 onClick={() => handleRequestRematch(activeExpired)}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
               >
                 Request rematch
               </button>
@@ -789,7 +789,7 @@ export function ChatsViewV2() {
 
             <Link
               href="/explore"
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
             >
               Explore profiles
             </Link>
@@ -1983,17 +1983,17 @@ export function ChatsViewV2() {
                             <Link
                               href="/plans"
                               onClick={() => setSheetMode("none")}
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[#B8DDF0] bg-[#E8F4F8]/65 px-4 py-3 text-left hover:bg-[#D6EEF8]"
+                              className="flex min-h-[64px] w-full items-center justify-between rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-left transition-colors hover:bg-[var(--lime-soft)]"
                             >
                               <div>
-                                <p className="text-sm font-semibold text-[#1C2134]">
+                                <p className="text-sm font-semibold text-[var(--ink)]">
                                   Subscription &amp; Billing
                                 </p>
-                                <p className="text-xs text-[#505A78]">
+                                <p className="text-xs text-[var(--muted)]">
                                   {summaryLabel}
                                 </p>
                               </div>
-                              <CreditCard className="h-5 w-5 text-[#4F39CE]" />
+                              <CreditCard className="h-5 w-5 text-[var(--blue)]" />
                             </Link>
 
                             <div className="grid grid-cols-2 gap-2.5 pt-1">

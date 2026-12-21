@@ -133,7 +133,7 @@ export function ProfilePromptsViewV2() {
               type="button"
               disabled={answer.trim().length === 0}
               onClick={handleSavePrompt}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)] disabled:cursor-not-allowed disabled:opacity-50"
+              className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:cursor-not-allowed disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
             >
               Save prompt
             </button>
@@ -154,20 +154,20 @@ export function ProfilePromptsViewV2() {
         backHref="/profile"
       >
         <div className="mx-auto max-w-lg space-y-5">
-          <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-6">
+          <div className="rounded-[18px] bg-[var(--lime)] p-6">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]/70">
                   GOOD FIRST IMPRESSIONS
                 </p>
-                <h2 className="mt-1.5 text-xl font-semibold text-[var(--ink)]">
+                <h2 className="mt-1.5 text-xl font-bold tracking-[-0.02em] text-[var(--ink)]">
                   Give them an opener.
                 </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">
+                <p className="mt-1 text-sm text-[var(--ink)]/80">
                   Choose a question you’d like to answer.
                 </p>
               </div>
-              <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+              <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
             </div>
           </div>
 
@@ -181,8 +181,8 @@ export function ProfilePromptsViewV2() {
                   onClick={() => handleSelectPrompt(item.id)}
                   className={`flex min-h-[80px] w-full items-center justify-between gap-4 rounded-[16px] border p-5 text-left transition-all ${
                     selected
-                      ? "border-[var(--ink)] bg-[var(--sage)] shadow-[0_3px_0_0_var(--ink)]"
-                      : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                      ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                      : "border-[var(--line)] bg-[var(--sage)] hover:border-[var(--ink)]/30"
                   }`}
                 >
                   <div>
@@ -210,7 +210,7 @@ export function ProfilePromptsViewV2() {
           <button
             type="button"
             onClick={() => setStep("edit")}
-            className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
           >
             Use selected prompt
           </button>

@@ -586,7 +586,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           <button
             type="submit"
             disabled={saving}
-            className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
+            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
           >
             <Save className="h-4 w-4" />
             <span>{saving ? "Saving changes..." : "Save Profile Changes"}</span>

@@ -416,8 +416,8 @@ function ChatsV2Content() {
               <Link
                 href="/games/invited"
                 style={{
-                  backgroundColor: "rgba(238, 120, 164, 0.22)",
-                  border: "1px solid var(--ink)",
+                  backgroundColor: "var(--pink-soft)",
+                  border: "1px solid var(--pink)",
                   borderRadius: "var(--radius-card)",
                   color: "var(--ink)",
                 }}
@@ -792,7 +792,7 @@ function ChatsV2Content() {
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-end justify-center bg-[#1C2134]/45 p-0 sm:items-center sm:p-6"
+          className="fixed inset-0 z-50 flex items-end justify-center bg-[var(--scrim)] p-0 sm:items-center sm:p-6"
           onClick={(e) => {
             if (e.target === e.currentTarget) setOverlay("none");
           }}

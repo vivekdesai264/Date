@@ -77,23 +77,23 @@ export function SubscriptionLinkPill({
 
   const toneClass =
     variant === "dark"
-      ? "border border-[#2A304A] bg-[#22283F] text-white hover:bg-[#2A304A]"
+      ? "border border-[var(--ink-border)] bg-[var(--ink-hover)] text-[var(--white)] hover:opacity-90"
       : activeTierName
-        ? "border border-[#1C2134] bg-[#D6EEF8] text-[#1C2134] hover:bg-[#B8DDF0]"
-        : "border border-[#B8DDF0] bg-[#E8F4F8] text-[#1C2134] hover:bg-[#D6EEF8]";
+        ? "border border-[var(--ink)] bg-[var(--lime)] text-[var(--ink)] hover:bg-[var(--lime-hover)]"
+        : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]";
 
   return (
     <Link
       href="/plans"
       aria-label="Subscription and Billing"
-      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-[#B8DDF0] ${toneClass} ${className}`}
+      className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[10px] px-3 py-1.5 text-xs font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${toneClass} ${className}`}
     >
       {activeTierName ? (
-        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#2ED8C8]" />
+        <Sparkles className="h-3.5 w-3.5 shrink-0 text-[var(--ink)]" />
       ) : (
         <CreditCard
           className={`h-3.5 w-3.5 shrink-0 ${
-            variant === "dark" ? "text-[#7DE8E8]" : "text-[#4F39CE]"
+            variant === "dark" ? "text-[var(--lime)]" : "text-[var(--blue)]"
           }`}
         />
       )}

@@ -253,7 +253,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         onBack={() => setMatchedResult(null)}
       >
         <div className="mx-auto max-w-lg space-y-6">
-          <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-8">
+          <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--lime-soft)] p-8">
             <Sparkles
               aria-hidden="true"
               className="absolute left-8 top-8 h-5 w-5 text-[var(--ink)]"
@@ -263,7 +263,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               className="absolute bottom-8 right-8 h-5 w-5 text-[var(--ink)]"
             />
             <div className="flex items-center justify-center">
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--white)] text-3xl font-semibold text-[var(--ink)]">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--lime)] text-3xl font-semibold text-[var(--ink)]">
                 {userInitial}
               </div>
               <div className="-ml-5 flex h-28 w-28 items-center justify-center rounded-full border-4 border-[var(--white)] bg-[var(--sage)] text-3xl font-semibold text-[var(--ink)]">
@@ -580,9 +580,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleAction(current, "LIKE")}
-                      className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] bg-[var(--ink)] px-4 text-sm font-semibold text-[var(--white)] transition-colors hover:bg-[var(--ink-hover)] disabled:opacity-50"
+                      className="flex min-h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:opacity-50"
                     >
-                      <Check className="h-5 w-5 text-[var(--lime)]" />
+                      <Check className="h-5 w-5 text-[var(--ink)]" />
                       <span>Like</span>
                     </button>
                   </div>
@@ -737,9 +737,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleAction(detailCandidate, "LIKE")}
-                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink)] text-xs font-semibold text-[var(--white)] hover:bg-[var(--ink-hover)]"
+                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[10px] bg-[var(--lime)] text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
                   >
-                    <Check className="h-4 w-4 text-[var(--lime)]" />
+                    <Check className="h-4 w-4 text-[var(--ink)]" />
                     <span>Like</span>
                   </button>
                 </div>

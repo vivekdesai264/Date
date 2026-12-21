@@ -291,7 +291,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
         onBack={() => setMatchedResult(null)}
       >
         <div className="mx-auto max-w-lg space-y-6">
-          <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-8">
+          <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--lime-soft)] p-8">
             <Sparkles
               aria-hidden="true"
               className="absolute left-8 top-8 h-5 w-5 text-[var(--ink)]"
@@ -301,7 +301,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
               className="absolute bottom-8 right-8 h-5 w-5 text-[var(--ink)]"
             />
             <div className="flex items-center justify-center">
-              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--white)] text-3xl font-semibold text-[var(--ink)]">
+              <div className="flex h-28 w-28 items-center justify-center rounded-full bg-[var(--lime)] text-3xl font-semibold text-[var(--ink)]">
                 {userInitial}
               </div>
               <div className="-ml-5 flex h-28 w-28 items-center justify-center rounded-full border-4 border-[var(--white)] bg-[var(--sage)] text-3xl font-semibold text-[var(--ink)]">
@@ -519,12 +519,12 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                   </Link>
                 </div>
 
-                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                   {visibleCandidates.map((candidate) => (
                     <article
                       key={candidate.id}
                       onClick={() => setDetailCandidate(candidate)}
-                      className="group flex cursor-pointer flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--white)] shadow-card transition-all hover:border-[var(--ink)]/35"
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--white)] transition-colors hover:border-[var(--ink)]/35"
                     >
                       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sage)]">
                         {candidate.photoUrl ? (
@@ -585,7 +585,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                                 {candidate.occupation ?? "Member"}
                               </p>
                               {candidate.compatibilityScore && (
-                                <span className="shrink-0 rounded-full bg-[var(--lime-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                                <span className="shrink-0 rounded-full bg-[var(--lime)] px-2.5 py-1 text-[11px] font-bold text-[var(--ink)]">
                                   {candidate.compatibilityScore}% vibe match
                                 </span>
                               )}
@@ -606,7 +606,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                                 return (
                                   <span
                                     key={interest}
-                                    className={`rounded-[8px] px-2.5 py-1 text-xs font-semibold ${
+                                    className={`rounded-full px-2.5 py-1 text-xs font-semibold ${
                                       isShared
                                         ? "bg-[var(--lime-soft)] text-[var(--ink)]"
                                         : "bg-[var(--sage)] text-[var(--muted)]"
@@ -628,7 +628,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                               e.stopPropagation();
                               void handleAction(candidate, "DISLIKE");
                             }}
-                            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
+                            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[10px] border border-[var(--line)] bg-[var(--sage)] px-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
                           >
                             <X className="h-4 w-4 shrink-0" />
                             <span>Pass</span>
@@ -641,7 +641,7 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                               e.stopPropagation();
                               void handleAction(candidate, "SUPER_LIKE");
                             }}
-                            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] px-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
+                            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[10px] border border-[var(--line)] bg-[var(--lime-soft)] px-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
                           >
                             <Sparkles className="h-3.5 w-3.5 shrink-0" />
                             <span className="truncate">Super Like</span>
@@ -654,9 +654,9 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                               e.stopPropagation();
                               void handleAction(candidate, "LIKE");
                             }}
-                            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink)] px-2 text-xs font-semibold text-[var(--white)] transition-colors hover:bg-[var(--ink-hover)] disabled:opacity-50"
+                            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[10px] bg-[var(--lime)] px-2 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:opacity-50"
                           >
-                            <Check className="h-4 w-4 shrink-0 text-[var(--lime)]" />
+                            <Check className="h-4 w-4 shrink-0 text-[var(--ink)]" />
                             <span>Like</span>
                           </button>
                         </div>
@@ -837,9 +837,9 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                     type="button"
                     disabled={busy}
                     onClick={() => void handleAction(detailCandidate, "LIKE")}
-                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink)] text-xs font-semibold text-[var(--white)] hover:bg-[var(--ink-hover)] disabled:opacity-50"
+                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[10px] bg-[var(--lime)] text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
                   >
-                    <Check className="h-4 w-4 text-[var(--lime)]" />
+                    <Check className="h-4 w-4 text-[var(--ink)]" />
                     <span>Like</span>
                   </button>
                 </div>
