@@ -1,14 +1,18 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Check,
+  ChevronLeft,
+  ChevronRight,
+  Eye,
   Heart,
   MapPin,
   PauseCircle,
   RotateCcw,
+  Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -20,7 +24,9 @@ import { getEffectiveLimits, getTierConfig } from "@/config/plans";
 import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import {
   readDiscoveryPreferencesV2,
+  readIncomingLikesV2,
   readLastPassedCandidateV2,
+  writeIncomingLikesV2,
   writeLastPassedCandidateV2,
   type DiscoveryPreferencesV2,
 } from "@/lib/v2/date2V2State";
@@ -38,55 +44,69 @@ interface ExploreViewV2Props {
 
 export function ExploreViewV2({ username }: ExploreViewV2Props) {
   const router = useRouter();
+  const { tierId } = useBillingSync();
   const { isDiscoveryPaused, hydrated, resumeDiscovery } =
     useDiscoveryStatus();
+
   const [candidates, setCandidates] = useState<CandidateProfile[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+
   const [prefs, setPrefs] = useState<DiscoveryPreferencesV2 | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
-  const [showUndoScreen, setShowUndoScreen] = useState(false);
-  const { tierId } = useBillingSync();
   const [undoCountToday, setUndoCountToday] = useState(0);
-  const [undoLimitMessage, setUndoLimitMessage] = useState<string | null>(null);
+  const [statusNotice, setStatusNotice] = useState<string | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+
+  const [detailCandidate, setDetailCandidate] =
+    useState<CandidateProfile | null>(null);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+
   const [matchedResult, setMatchedResult] = useState<{
     swipe: SwipeResponse;
     candidate: CandidateProfile;
   } | null>(null);
 
-  const loadCandidates = useCallback(async (signal?: AbortSignal) => {
-    setLoading(true);
-    try {
-      const currentPrefs = readDiscoveryPreferencesV2();
-      setPrefs(currentPrefs);
-      setLastPassed(readLastPassedCandidateV2());
-      if (typeof window !== "undefined") {
-        const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
-        const count = Number(window.localStorage.getItem(key) ?? "0");
-        setUndoCountToday(Number.isFinite(count) ? count : 0);
-      }
+  const loadCandidates = useCallback(
+    async (signal?: AbortSignal) => {
+      setLoading(true);
+      try {
+        const currentPrefs = readDiscoveryPreferencesV2();
+        setPrefs(currentPrefs);
+        setLastPassed(readLastPassedCandidateV2());
 
-      if (isDiscoveryPaused) {
-        setCandidates([]);
-        return;
-      }
+        if (typeof window !== "undefined") {
+          const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
+          const count = Number(window.localStorage.getItem(key) ?? "0");
+          setUndoCountToday(Number.isFinite(count) ? count : 0);
+        }
 
-      const res = await matchService.getDeck(signal);
-      const filtered = (res.candidates ?? []).filter((c) => {
-        const withinDistance =
-          (c.distanceKm ?? 5) <= Math.max(1, currentPrefs.distanceKm);
-        const age = c.age ?? 25;
-        const withinAge =
-          age >= currentPrefs.ageMin && age <= currentPrefs.ageMax;
-        return withinDistance && withinAge;
-      });
-      setCandidates(filtered);
-    } catch {
-      // Ignore abort
-    } finally {
-      setLoading(false);
-    }
-  }, [isDiscoveryPaused]);
+        if (isDiscoveryPaused) {
+          setCandidates([]);
+          return;
+        }
+
+        const res = await matchService.getDeck(signal);
+        const filtered = (res.candidates ?? []).filter((c) => {
+          const withinDistance =
+            (c.distanceKm ?? 5) <= Math.max(1, currentPrefs.distanceKm);
+          const age = c.age ?? 25;
+          const withinAge =
+            age >= currentPrefs.ageMin && age <= currentPrefs.ageMax;
+          return withinDistance && withinAge;
+        });
+        setCandidates(filtered);
+      } catch {
+        // Ignore abort on unmount
+      } finally {
+        setLoading(false);
+      }
+    },
+    [isDiscoveryPaused]
+  );
 
   useEffect(() => {
     if (!hydrated) return;
@@ -95,26 +115,113 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     return () => controller.abort();
   }, [hydrated, loadCandidates]);
 
-  const current = candidates[0] ?? null;
+  useEffect(() => {
+    return () => {
+      if (noticeTimerRef.current !== null) {
+        window.clearTimeout(noticeTimerRef.current);
+      }
+    };
+  }, []);
 
-  const handleAction = async (action: SwipeAction) => {
-    if (!current || busy) return;
+  useEffect(() => {
+    setActivePhotoIndex(0);
+  }, [detailCandidate?.id]);
+
+  useEffect(() => {
+    if (!detailCandidate) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setDetailCandidate(null);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [detailCandidate]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleCandidates = useMemo(() => {
+    if (!normalizedQuery) return candidates;
+    return candidates.filter((c) => {
+      const haystack = [
+        c.name,
+        c.location ?? "",
+        c.occupation ?? "",
+        c.bio ?? "",
+        ...c.interests,
+      ]
+        .join(" ")
+        .toLowerCase();
+      return haystack.includes(normalizedQuery);
+    });
+  }, [candidates, normalizedQuery]);
+
+  const showTransientNotice = (msg: string) => {
+    if (noticeTimerRef.current !== null) {
+      window.clearTimeout(noticeTimerRef.current);
+    }
+    setStatusNotice(msg);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setStatusNotice((prev) => (prev === msg ? null : prev));
+    }, 3200);
+  };
+
+  const handleAction = async (
+    target: CandidateProfile,
+    action: SwipeAction
+  ) => {
+    if (busy) return;
     setBusy(true);
     try {
       const result = await matchService.swipe({
-        candidateId: current.id,
+        candidateId: target.id,
         action,
       });
 
       if (action === "DISLIKE") {
-        writeLastPassedCandidateV2(current);
-        setLastPassed(current);
+        writeLastPassedCandidateV2(target);
+        setLastPassed(target);
+        showTransientNotice(`Passed on ${target.name}.`);
+      } else if (!result.matched) {
+        const existingLikes = readIncomingLikesV2();
+        if (!existingLikes.some((item) => item.id === target.id)) {
+          writeIncomingLikesV2([
+            {
+              id: target.id,
+              name: target.name,
+              age: target.age ?? 25,
+              location: target.location ?? "Nearby",
+              distanceKm: target.distanceKm ?? 2.5,
+              verified: Boolean(target.verified),
+              sharedInterests:
+                target.sharedInterests && target.sharedInterests.length > 0
+                  ? target.sharedInterests
+                  : target.interests.slice(0, 2),
+              icebreaker:
+                target.bio ?? "Would love to plan coffee nearby sometime.",
+              photoUrl: target.photoUrl,
+              likedAtLabel:
+                action === "SUPER_LIKE"
+                  ? "Super Liked from Explore"
+                  : "Liked from Explore",
+              initial: target.name.slice(0, 1).toUpperCase(),
+            },
+            ...existingLikes,
+          ]);
+        }
+        showTransientNotice(
+          action === "SUPER_LIKE"
+            ? `Sent Priority Super Like to ${target.name}.`
+            : `Liked ${target.name} — added to Likes.`
+        );
       }
 
-      setCandidates((prev) => prev.filter((c) => c.id !== current.id));
+      setCandidates((prev) => prev.filter((c) => c.id !== target.id));
+      if (detailCandidate?.id === target.id) {
+        setDetailCandidate(null);
+      }
 
       if (result.matched) {
-        setMatchedResult({ swipe: result, candidate: current });
+        setMatchedResult({ swipe: result, candidate: target });
       }
     } finally {
       setBusy(false);
@@ -126,52 +233,64 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     const dailyLimit = getEffectiveLimits(tierId).dailyUndoPasses;
     if (dailyLimit !== -1 && undoCountToday >= dailyLimit) {
       const planLabel = tierId ? getTierConfig(tierId).name : "your current";
-      setUndoLimitMessage(
-        `Daily Undo Pass limit reached (${undoCountToday}/${dailyLimit} on ${planLabel} plan). Select Plus (₹50/mo) or Premium (₹100/mo) via Subscription & Billing for more.`
+      showTransientNotice(
+        `Daily Undo limit reached (${undoCountToday}/${dailyLimit} on ${planLabel} plan). Upgrade in Subscription & Billing for more.`
       );
       return;
     }
+
     const nextCount = undoCountToday + 1;
     setUndoCountToday(nextCount);
-    setUndoLimitMessage(null);
     if (typeof window !== "undefined") {
       const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
       window.localStorage.setItem(key, String(nextCount));
     }
+
     unswipeMockCandidate(lastPassed.id);
     setCandidates((prev) => [
       lastPassed,
       ...prev.filter((c) => c.id !== lastPassed.id),
     ]);
+    showTransientNotice(`Brought back ${lastPassed.name}.`);
     writeLastPassedCandidateV2(null);
     setLastPassed(null);
-    setShowUndoScreen(false);
   };
 
-  // Page 6 & 21: "You two clicked." Match Celebration
+  const detailPhotos = useMemo(() => {
+    if (!detailCandidate) return [];
+    if (detailCandidate.photos && detailCandidate.photos.length > 0) {
+      return detailCandidate.photos;
+    }
+    return detailCandidate.photoUrl ? [detailCandidate.photoUrl] : [];
+  }, [detailCandidate]);
+
+  const activeDetailPhoto =
+    detailPhotos[
+      Math.min(activePhotoIndex, Math.max(0, detailPhotos.length - 1))
+    ];
+
   if (matchedResult) {
     const matchName = matchedResult.candidate.name;
     const matchInitial = matchName.slice(0, 1).toUpperCase();
-    const userInitial = (username?.trim().slice(0, 1) || "S").toUpperCase();
+    const userInitial = (username?.trim().slice(0, 1) || "Y").toUpperCase();
     const sharedText =
       matchedResult.candidate.sharedInterests &&
-        matchedResult.candidate.sharedInterests.length > 0
+      matchedResult.candidate.sharedInterests.length > 0
         ? matchedResult.candidate.sharedInterests
-          .slice(0, 2)
-          .join(" and ")
-          .toLowerCase()
+            .slice(0, 2)
+            .join(" and ")
+            .toLowerCase()
         : "coffee and live music";
 
     return (
       <AppShellV2
         activeNav="explore"
-        eyebrow="DISCOVERY"
+        eyebrow="EXPLORE"
         title="You two clicked."
         subtitle={`You and ${matchName} liked each other.`}
         onBack={() => setMatchedResult(null)}
       >
         <div className="mx-auto max-w-lg space-y-6">
-          {/* Overlapping Initials Graphic on Lime Match Backdrop */}
           <div className="relative flex min-h-[210px] items-center justify-center overflow-hidden rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-8">
             <Sparkles
               aria-hidden="true"
@@ -191,13 +310,12 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
             </div>
           </div>
 
-          {/* Shared Interest Icebreaker */}
           <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-5">
             <p className="text-sm font-semibold text-[var(--ink)]">
               You both like {sharedText}
             </p>
             <p className="mt-1 text-sm text-[var(--muted)]">
-              “Found any good live gigs lately?”
+              “Want to grab a table at a partner spot this week?”
             </p>
           </div>
 
@@ -205,7 +323,8 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
             <button
               type="button"
               onClick={() => {
-                const convId = matchedResult.swipe.conversationId ?? "conv-maya";
+                const convId =
+                  matchedResult.swipe.conversationId ?? "conv-maya";
                 router.push(
                   `/chats?id=${encodeURIComponent(convId)}&firstMove=1`
                 );
@@ -227,294 +346,508 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
     );
   }
 
-  // Page 49: "Passed too fast?" Undo Pass View
-  if (showUndoScreen && lastPassed) {
-    return (
-      <AppShellV2
-        activeNav="explore"
-        eyebrow="DISCOVERY"
-        title="Passed too fast?"
-        subtitle="You can bring the last profile back."
-        onBack={() => setShowUndoScreen(false)}
-      >
-        <div className="mx-auto max-w-lg space-y-6">
-          <div className="rounded-[24px] border border-[var(--ink)] bg-[var(--magenta-soft)] p-6">
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
-                  LAST PROFILE
-                </p>
-                <h2 className="mt-1.5 text-2xl font-semibold text-[var(--ink)]">
-                  Back to {lastPassed.name}?
-                </h2>
-                <p className="mt-1.5 text-sm text-[var(--muted)]">
-                  {lastPassed.age} · {lastPassed.distanceKm ?? 4} km away · Face
-                  scan verified
-                </p>
-              </div>
-              <RotateCcw className="h-6 w-6 shrink-0 text-[var(--blue)]" />
-            </div>
-          </div>
-
-          {undoLimitMessage && (
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
-              <span>{undoLimitMessage}</span>
-            </div>
-          )}
-
-          <div className="space-y-3">
-            <button
-              type="button"
-              onClick={handleUndoPass}
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
-            >
-              Undo pass
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowUndoScreen(false)}
-              className="v2-btn-secondary w-full"
-            >
-              Keep exploring
-            </button>
-          </div>
-        </div>
-      </AppShellV2>
-    );
-  }
-
-  // Page 60 Paused State Notice
-  if (isDiscoveryPaused) {
-    return (
-      <AppShellV2
-        activeNav="explore"
-        eyebrow="DISCOVERY"
-        title="Discovery is paused"
-        subtitle="You’re taking a breather right now."
-      >
-        <div className="mx-auto max-w-lg space-y-6 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 text-center shadow-card sm:p-8">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--ink)]">
-            <PauseCircle className="h-8 w-8" />
-          </div>
-          <div className="space-y-2">
-            <h2 className="text-xl font-semibold text-[var(--ink)]">
-              Discovery is paused
-            </h2>
-            <p className="text-sm leading-relaxed text-[var(--muted)]">
-              New people can&apos;t see your profile right now, and matching is
-              paused. You can still chat with your existing matches.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
-            <button
-              type="button"
-              onClick={resumeDiscovery}
-              className="v2-btn-primary"
-            >
-              Resume discovery
-            </button>
-            <Link href="/chats" className="v2-btn-secondary">
-              Go to Chats
-            </Link>
-          </div>
-        </div>
-      </AppShellV2>
-    );
-  }
-
   return (
     <AppShellV2
       activeNav="explore"
-      eyebrow="DISCOVERY"
-      title="Explore"
-      subtitle={
-        prefs
-          ? `Within ${prefs.distanceKm} km · Ages ${prefs.ageMin}–${prefs.ageMax} · ${prefs.dateIntention}`
-          : "Verified people who share your vibe."
-      }
+      wide
+      eyebrow="EXPLORE"
+      title="Explore matches"
+      subtitle="Browse verified profiles to find your match."
       rightSlot={
-        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5">
           {lastPassed && (
             <button
               type="button"
-              onClick={() => setShowUndoScreen(true)}
+              onClick={handleUndoPass}
               aria-label="Undo last pass"
-              className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-white px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)] sm:min-h-[44px] sm:px-3 sm:py-2"
+              title="Undo last pass"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] transition-colors hover:bg-[var(--sage)] sm:h-11 sm:w-11"
             >
-              <RotateCcw className="h-4 w-4 shrink-0" />
-              <span className="hidden sm:inline">Undo pass</span>
+              <RotateCcw className="h-4 w-4" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => setSearchOpen((o) => !o)}
+            aria-label="Search profiles"
+            className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border transition-colors sm:h-11 sm:w-11 ${
+              searchOpen
+                ? "border-[var(--ink)] bg-[var(--ink)] text-[var(--white)]"
+                : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--sage)]"
+            }`}
+          >
+            <Search className="h-4 w-4" />
+          </button>
           <Link
             href="/discovery-preferences"
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-[8px] border border-[var(--line)] bg-[var(--sage)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)] sm:min-h-[44px] sm:px-3 sm:py-2"
+            aria-label="Discovery filters"
+            className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--sage)] px-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] sm:h-11"
           >
             <SlidersHorizontal className="h-4 w-4 shrink-0" />
-            <span>Filters</span>
+            <span className="hidden sm:inline">Filters</span>
           </Link>
         </div>
       }
     >
-      {loading ? (
-        <div className="mx-auto max-w-lg rounded-[24px] border border-[var(--line)] bg-white p-10 text-center">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[var(--lime-soft)] border-t-[var(--ink)]" />
-          <p className="mt-3 text-sm font-semibold text-[var(--muted)]">
-            Finding people nearby...
-          </p>
-        </div>
-      ) : !current ? (
-        /* Page 22: "That's everyone nearby." Empty State */
-        <div className="mx-auto max-w-lg space-y-6 py-4">
-          <div>
-            <h2 className="text-[28px] font-semibold leading-9 text-[var(--ink)]">
-              That’s everyone nearby.
-            </h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">
-              Check back for new people near you.
-            </p>
+      <div className="space-y-6">
+        {isDiscoveryPaused ? (
+          <div className="mx-auto max-w-lg space-y-6 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 text-center shadow-card sm:p-8">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--ink)]">
+              <PauseCircle className="h-8 w-8" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-xl font-semibold text-[var(--ink)]">
+                Discovery is paused
+              </h2>
+              <p className="text-sm leading-relaxed text-[var(--muted)]">
+                New people can&apos;t see your profile right now, and matching
+                is paused. You can still chat with your existing matches.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+              <button
+                type="button"
+                onClick={resumeDiscovery}
+                className="v2-btn-primary"
+              >
+                Resume discovery
+              </button>
+              <Link href="/chats" className="v2-btn-secondary">
+                Go to Chats
+              </Link>
+            </div>
           </div>
-
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--blue)]">
-            <Heart className="h-8 w-8" />
-          </div>
-
-          <div className="rounded-[16px] bg-[var(--lime-soft)] p-5">
-            <p className="text-sm font-semibold text-[var(--ink)]">
-              Want to see more people?
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
-              You can update your distance and discovery preferences at any
-              time.
-            </p>
-          </div>
-
-          <div className="space-y-3">
-            <Link
-              href="/discovery-preferences"
-              className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] hover:bg-[var(--lime-hover)]"
-            >
-              Discovery preferences
-            </Link>
-            <button
-              type="button"
-              onClick={() => {
-                unswipeMockCandidate("cand-3");
-                void loadCandidates();
-              }}
-              className="v2-btn-secondary w-full"
-            >
-              Reload nearby profiles
-            </button>
-          </div>
-        </div>
-      ) : (
-        <div className="mx-auto max-w-xl space-y-5">
-          {/* Profile Card */}
-          <article className="overflow-hidden rounded-[24px] border border-[var(--line)] bg-white shadow-card">
-            <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sage)] sm:aspect-[16/11]">
-              {current.photoUrl ? (
-                <img
-                  src={current.photoUrl}
-                  alt={current.name}
-                  className="h-full w-full object-cover"
+        ) : (
+          <>
+            {searchOpen && (
+              <div className="flex items-center gap-2 rounded-[16px] border border-[var(--line)] bg-[var(--white)] px-4 py-2 shadow-sm">
+                <Search className="h-4 w-4 shrink-0 text-[var(--muted)]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search people by name, neighborhood, profession, or interests..."
+                  className="min-h-[44px] flex-1 bg-transparent text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none"
                 />
-              ) : (
-                <div className="flex h-full w-full items-center justify-center text-5xl font-semibold text-[var(--ink)]">
-                  {current.name.slice(0, 1)}
-                </div>
-              )}
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    aria-label="Clear search"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--sage)]"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
+              </div>
+            )}
 
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-6 text-white">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h2 className="text-2xl font-semibold text-white">
-                    {current.name}, {current.age}
+            {statusNotice && (
+              <div className="rounded-[14px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-2.5 text-xs font-semibold text-[var(--ink)]">
+                {statusNotice}
+              </div>
+            )}
+
+            {loading ? (
+              <div className="mx-auto max-w-lg rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-10 text-center">
+                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[var(--lime-soft)] border-t-[var(--ink)]" />
+                <p className="mt-3 text-sm font-semibold text-[var(--muted)]">
+                  Loading verified profiles...
+                </p>
+              </div>
+            ) : visibleCandidates.length === 0 ? (
+              <div className="mx-auto max-w-lg space-y-5 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 text-center sm:p-8">
+                <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--lime-soft)] text-[var(--blue)]">
+                  <Heart className="h-7 w-7" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-semibold text-[var(--ink)]">
+                    {normalizedQuery
+                      ? `No profiles match "${searchQuery}"`
+                      : "That’s everyone nearby."}
                   </h2>
-                  {current.verified && (
-                    <span className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--lime)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
-                      <ShieldCheck className="h-3.5 w-3.5" />
-                      Face scan verified
-                    </span>
+                  <p className="mt-1 text-sm text-[var(--muted)]">
+                    {normalizedQuery
+                      ? "Clear your search filter or widen discovery preferences."
+                      : "Reload nearby profiles or update your distance and age range."}
+                  </p>
+                </div>
+                <div className="flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+                  {normalizedQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery("")}
+                      className="v2-btn-primary"
+                    >
+                      Clear search
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        unswipeMockCandidate("cand-3");
+                        void loadCandidates();
+                      }}
+                      className="v2-btn-primary"
+                    >
+                      Reload nearby profiles
+                    </button>
                   )}
+                  <Link
+                    href="/discovery-preferences"
+                    className="v2-btn-secondary"
+                  >
+                    Discovery preferences
+                  </Link>
                 </div>
-                <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--line)]">
-                  <MapPin className="h-4 w-4" />
-                  <span>
-                    {current.location} · {current.distanceKm ?? 2.4} km away
-                  </span>
-                </p>
               </div>
-            </div>
+            ) : (
+              <>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+                  <p className="font-medium">
+                    Showing {visibleCandidates.length}{" "}
+                    {visibleCandidates.length === 1 ? "profile" : "profiles"}
+                    {prefs
+                      ? ` · Within ${prefs.distanceKm} km · Ages ${prefs.ageMin}–${prefs.ageMax}`
+                      : ""}
+                  </p>
+                  <Link
+                    href="/likes"
+                    className="font-semibold text-[var(--ink)] underline underline-offset-4"
+                  >
+                    View Likes
+                  </Link>
+                </div>
 
-            <div className="space-y-4 p-6">
-              {current.occupation && (
-                <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  {current.occupation}
-                  {current.pronouns ? ` · ${current.pronouns}` : ""}
-                </p>
-              )}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+                  {visibleCandidates.map((candidate) => (
+                    <article
+                      key={candidate.id}
+                      onClick={() => setDetailCandidate(candidate)}
+                      className="group flex cursor-pointer flex-col overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--white)] shadow-card transition-all hover:border-[var(--ink)]/35"
+                    >
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[var(--sage)]">
+                        {candidate.photoUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={candidate.photoUrl}
+                            alt={candidate.name}
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-4xl font-semibold text-[var(--ink)]">
+                            {candidate.name.slice(0, 1)}
+                          </div>
+                        )}
 
-              {current.bio && (
-                <p className="text-base leading-6 text-[var(--ink)]">
-                  {current.bio}
-                </p>
-              )}
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDetailCandidate(candidate);
+                          }}
+                          aria-label={`View ${candidate.name} full profile`}
+                          className="absolute right-3 top-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-full bg-black/65 px-3 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-black/80"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          <span>Profile details</span>
+                        </button>
 
-              {current.interests && current.interests.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {current.interests.map((interest) => {
-                    const isShared = current.sharedInterests?.includes(interest);
-                    return (
-                      <span
-                        key={interest}
-                        className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${isShared
-                          ? "bg-[var(--lime-soft)] text-[var(--ink)]"
-                          : "bg-[var(--sage)] text-[var(--muted)]"
+                        <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-4 text-white">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h2 className="text-xl font-semibold leading-tight text-white">
+                              {candidate.name}
+                              {candidate.age ? `, ${candidate.age}` : ""}
+                            </h2>
+                            {candidate.verified && (
+                              <span className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--lime)] px-2 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
+                                <ShieldCheck className="h-3 w-3 shrink-0" />
+                                Face scan verified
+                              </span>
+                            )}
+                          </div>
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-[var(--line)]">
+                            <MapPin className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">
+                              {candidate.location ?? "Nearby"} ·{" "}
+                              {candidate.distanceKm ?? 2.4} km away
+                            </span>
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-1 flex-col justify-between gap-3.5 p-5">
+                        <div className="space-y-3">
+                          {(candidate.occupation ||
+                            candidate.compatibilityScore) && (
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <p className="truncate text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                                {candidate.occupation ?? "Member"}
+                              </p>
+                              {candidate.compatibilityScore && (
+                                <span className="shrink-0 rounded-full bg-[var(--lime-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                                  {candidate.compatibilityScore}% vibe match
+                                </span>
+                              )}
+                            </div>
+                          )}
+
+                          {candidate.bio && (
+                            <p className="line-clamp-2 text-sm leading-5 text-[var(--ink)]">
+                              {candidate.bio}
+                            </p>
+                          )}
+
+                          {candidate.interests.length > 0 && (
+                            <div className="flex flex-wrap gap-1.5">
+                              {candidate.interests.map((interest) => {
+                                const isShared =
+                                  candidate.sharedInterests?.includes(interest);
+                                return (
+                                  <span
+                                    key={interest}
+                                    className={`rounded-[8px] px-2.5 py-1 text-xs font-semibold ${
+                                      isShared
+                                        ? "bg-[var(--lime-soft)] text-[var(--ink)]"
+                                        : "bg-[var(--sage)] text-[var(--muted)]"
+                                    }`}
+                                  >
+                                    {interest}
+                                  </span>
+                                );
+                              })}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="grid grid-cols-3 gap-2 pt-1">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleAction(candidate, "DISLIKE");
+                            }}
+                            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
+                          >
+                            <X className="h-4 w-4 shrink-0" />
+                            <span>Pass</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleAction(candidate, "SUPER_LIKE");
+                            }}
+                            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] px-2 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
+                          >
+                            <Sparkles className="h-3.5 w-3.5 shrink-0" />
+                            <span className="truncate">Super Like</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              void handleAction(candidate, "LIKE");
+                            }}
+                            className="flex min-h-[46px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink)] px-2 text-xs font-semibold text-[var(--white)] transition-colors hover:bg-[var(--ink-hover)] disabled:opacity-50"
+                          >
+                            <Check className="h-4 w-4 shrink-0 text-[var(--lime)]" />
+                            <span>Like</span>
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              </>
+            )}
+          </>
+        )}
+
+        {/* Full Profile Details Modal */}
+        {detailCandidate && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${detailCandidate.name} profile details`}
+            onClick={() => setDetailCandidate(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[24px] border border-[var(--line)] bg-[var(--white)] shadow-xl"
+            >
+              <div className="relative aspect-[16/10] w-full bg-[var(--sage)]">
+                {activeDetailPhoto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={activeDetailPhoto}
+                    alt={detailCandidate.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-4xl font-semibold text-[var(--ink)]">
+                    {detailCandidate.name.slice(0, 1)}
+                  </div>
+                )}
+
+                {detailPhotos.length > 1 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePhotoIndex((idx) =>
+                          idx === 0 ? detailPhotos.length - 1 : idx - 1
+                        )
+                      }
+                      aria-label="Previous photo"
+                      className="absolute left-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setActivePhotoIndex((idx) =>
+                          idx === detailPhotos.length - 1 ? 0 : idx + 1
+                        )
+                      }
+                      aria-label="Next photo"
+                      className="absolute right-3 top-1/2 inline-flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/80"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
+                    <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5 rounded-full bg-black/45 px-2.5 py-1">
+                      {detailPhotos.map((_, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActivePhotoIndex(idx)}
+                          aria-label={`View photo ${idx + 1}`}
+                          className={`h-2 w-2 rounded-full transition-colors ${
+                            idx === activePhotoIndex
+                              ? "bg-[var(--lime)]"
+                              : "bg-white/60"
                           }`}
-                      >
-                        {interest}
-                      </span>
-                    );
-                  })}
-                </div>
-              )}
-
-              {/* Primary Action Controls (>= 48px) */}
-              <div className="grid grid-cols-3 gap-3 pt-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleAction("DISLIKE")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
-                >
-                  <X className="h-5 w-5" />
-                  <span>Pass</span>
-                </button>
+                        />
+                      ))}
+                    </div>
+                  </>
+                )}
 
                 <button
                   type="button"
-                  disabled={busy}
-                  onClick={() => void handleAction("SUPER_LIKE")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
+                  onClick={() => setDetailCandidate(null)}
+                  aria-label="Close profile details"
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-black/65 text-white hover:bg-black/85"
                 >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Priority</span>
-                </button>
-
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleAction("LIKE")}
-                  className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] bg-[var(--ink)] px-4 text-sm font-semibold text-white transition-colors hover:bg-[var(--ink-hover)] disabled:opacity-50"
-                >
-                  <Check className="h-5 w-5 text-[var(--lime)]" />
-                  <span>Like</span>
+                  <X className="h-4 w-4" />
                 </button>
               </div>
+
+              <div className="space-y-4 p-6">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="text-xl font-semibold text-[var(--ink)]">
+                        {detailCandidate.name}
+                        {detailCandidate.age ? `, ${detailCandidate.age}` : ""}
+                      </h3>
+                      {detailCandidate.verified && (
+                        <span className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--lime)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
+                          <ShieldCheck className="h-3.5 w-3.5" />
+                          Face scan verified
+                        </span>
+                      )}
+                    </div>
+                    {detailCandidate.compatibilityScore && (
+                      <span className="rounded-full bg-[var(--lime-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                        {detailCandidate.compatibilityScore}% vibe match
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1 text-xs font-medium text-[var(--muted)]">
+                    {detailCandidate.occupation ?? "Member"}
+                    {detailCandidate.pronouns
+                      ? ` · ${detailCandidate.pronouns}`
+                      : ""}
+                    {detailCandidate.orientation
+                      ? ` · ${detailCandidate.orientation}`
+                      : ""}
+                    {` · ${detailCandidate.location ?? "Nearby"} (${
+                      detailCandidate.distanceKm ?? 2.4
+                    } km away)`}
+                  </p>
+                </div>
+
+                {detailCandidate.bio && (
+                  <p className="text-sm leading-relaxed text-[var(--ink)]">
+                    {detailCandidate.bio}
+                  </p>
+                )}
+
+                {detailCandidate.interests.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {detailCandidate.interests.map((interest) => {
+                      const isShared =
+                        detailCandidate.sharedInterests?.includes(interest);
+                      return (
+                        <span
+                          key={interest}
+                          className={`rounded-[8px] px-3 py-1 text-xs font-semibold ${
+                            isShared
+                              ? "bg-[var(--lime-soft)] text-[var(--ink)]"
+                              : "bg-[var(--sage)] text-[var(--muted)]"
+                          }`}
+                        >
+                          {interest}
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-3 gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleAction(detailCandidate, "DISLIKE")}
+                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)] disabled:opacity-50"
+                  >
+                    <X className="h-4 w-4" />
+                    <span>Pass</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() =>
+                      void handleAction(detailCandidate, "SUPER_LIKE")
+                    }
+                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] text-xs font-semibold text-[var(--ink)] hover:bg-[var(--lime)] disabled:opacity-50"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    <span>Super Like</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void handleAction(detailCandidate, "LIKE")}
+                    className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--ink)] text-xs font-semibold text-[var(--white)] hover:bg-[var(--ink-hover)] disabled:opacity-50"
+                  >
+                    <Check className="h-4 w-4 text-[var(--lime)]" />
+                    <span>Like</span>
+                  </button>
+                </div>
+              </div>
             </div>
-          </article>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
     </AppShellV2>
   );
 }

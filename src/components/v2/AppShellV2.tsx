@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
+  Compass,
   CreditCard,
   Gamepad2,
   Heart,
@@ -31,6 +32,7 @@ interface AppShellV2Props {
   rightSlot?: React.ReactNode;
   darkSurface?: boolean;
   fixedViewport?: boolean;
+  wide?: boolean;
   children: React.ReactNode;
 }
 
@@ -41,6 +43,7 @@ const PRIMARY_NAV_ITEMS: readonly {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { key: "home", label: "Home", href: "/home", icon: Home },
+  { key: "explore", label: "Explore", href: "/explore", icon: Compass },
   { key: "likes", label: "Likes", href: "/likes", icon: Heart },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
   { key: "profile", label: "Profile", href: "/profile", icon: User },
@@ -57,10 +60,9 @@ function resolveActiveNav(
   pathname: string,
   explicit?: PrimaryNavKey
 ): PrimaryNavKey {
-  if (explicit === "explore") return "home";
   if (explicit) return explicit;
   if (pathname.startsWith("/explore") || pathname.startsWith("/discovery-preferences")) {
-    return "home";
+    return "explore";
   }
   if (pathname.startsWith("/likes")) return "likes";
   if (
@@ -89,6 +91,7 @@ export function AppShellV2({
   rightSlot,
   darkSurface = false,
   fixedViewport = false,
+  wide = false,
   children,
 }: AppShellV2Props) {
   const pathname = usePathname();
@@ -258,7 +261,7 @@ export function AppShellV2({
           >
             <div
               className={`mx-auto flex min-w-0 items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-4 sm:py-2.5 lg:px-6 ${
-                fixedViewport ? "max-w-6xl" : "max-w-4xl"
+                fixedViewport || wide ? "max-w-6xl" : "max-w-4xl"
               }`}
             >
               <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
@@ -316,7 +319,7 @@ export function AppShellV2({
             className={`mx-auto w-full min-w-0 flex-1 ${
               fixedViewport
                 ? "min-h-0 flex flex-col max-w-6xl overflow-hidden px-3 py-2.5 sm:px-4 sm:py-3 lg:px-6"
-                : "max-w-4xl overflow-x-hidden px-3.5 py-4 sm:px-4 sm:py-5 lg:px-6"
+                : `${wide ? "max-w-6xl" : "max-w-4xl"} overflow-x-hidden px-3.5 py-4 sm:px-4 sm:py-5 lg:px-6`
             }`}
           >
             {(title || subtitle) && (
