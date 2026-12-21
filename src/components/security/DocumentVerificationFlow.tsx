@@ -23,7 +23,6 @@ import {
 import { CountrySelect } from "./CountrySelect";
 import { DigiLockerVerifyCard } from "./DigiLockerVerifyCard";
 import { DocumentTypeSelector } from "./DocumentTypeSelector";
-import { VerificationStatusBadge } from "./VerificationStatusBadge";
 
 type GovIdStage = 1 | 2 | 3 | 4 | 5;
 type CaptureSide = "front" | "back";

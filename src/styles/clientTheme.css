@@ -30,6 +30,13 @@
   --magenta-soft: var(--pink-soft);
   --warm-canvas: var(--canvas);
 
+  /* Landing Meadow Overlay & Decorative Tagline Pill Tokens */
+  --landing-fade-desktop: linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(235,248,195,0.78) 28%, rgba(255,255,255,0) 58%);
+  --landing-fade-mobile: linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(235,248,195,0.78) 46%, rgba(255,255,255,0.18) 82%, rgba(255,255,255,0) 100%), linear-gradient(90deg, rgba(255,255,255,0.88) 0%, rgba(235,248,195,0.68) 55%, rgba(255,255,255,0) 100%);
+  --landing-tile-hero-gradient: linear-gradient(90deg, #FF7A00 0%, #0066FF 38%, #C6F863 72%, #EBF99E 100%);
+  --landing-tile-hero-blue: #0066FF;
+  --landing-tile-hero-pink: #FF0099;
+
   /* Typography */
   --font-v2: var(--font-inter), var(--font-jakarta), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-jakarta: "Inter", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;

@@ -150,7 +150,7 @@ export function ProfileAccountMenu({
                 : "right-0 mt-2 w-56 max-w-[calc(100vw-2rem)]"
             } ${
               isDark
-                ? "border-[#2C2C2A] bg-[var(--ink)] text-[var(--white)]"
+                ? "border-[var(--ink-border)] bg-[var(--ink)] text-[var(--white)]"
                 : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)]"
             }`}
           >

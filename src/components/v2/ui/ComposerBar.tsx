@@ -29,7 +29,7 @@ export function ComposerBar({
       onSubmit={handleSubmit}
       className={`box-border flex min-h-[56px] w-full shrink-0 items-center gap-2 rounded-full border py-1 pl-5 pr-1.5 ${
         dark
-          ? "border-[#2C2C2A] bg-[var(--ink)]"
+          ? "border-[var(--ink-border)] bg-[var(--ink)]"
           : "border-[var(--line)] bg-[var(--white)]"
       }`}
     >

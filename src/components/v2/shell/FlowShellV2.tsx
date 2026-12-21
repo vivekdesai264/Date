@@ -39,7 +39,7 @@ export function FlowShellV2({
             wide ? "max-w-[560px] lg:max-w-[680px]" : "max-w-[480px] lg:max-w-[500px]"
           } ${
             dark
-              ? "border-[#2C2C2A] bg-[var(--ink)]"
+              ? "border-[var(--ink-border)] bg-[var(--ink)]"
               : "border-[var(--line)] bg-[var(--white)]"
           }`}
         >

@@ -21,8 +21,7 @@ export function HeroMeadowLanding() {
       <div
         aria-hidden="true"
         style={{
-          background:
-            "linear-gradient(90deg, rgba(255,255,255,0.92) 0%, rgba(235,248,195,0.78) 28%, rgba(255,255,255,0) 58%)",
+          background: "var(--landing-fade-desktop)",
         }}
         className="pointer-events-none absolute inset-0 hidden sm:block"
       />
@@ -31,8 +30,7 @@ export function HeroMeadowLanding() {
       <div
         aria-hidden="true"
         style={{
-          background:
-            "linear-gradient(180deg, rgba(255,255,255,0.92) 0%, rgba(235,248,195,0.78) 46%, rgba(255,255,255,0.18) 82%, rgba(255,255,255,0) 100%), linear-gradient(90deg, rgba(255,255,255,0.88) 0%, rgba(235,248,195,0.68) 55%, rgba(255,255,255,0) 100%)",
+          background: "var(--landing-fade-mobile)",
         }}
         className="pointer-events-none absolute inset-0 sm:hidden"
       />
@@ -53,8 +51,7 @@ export function HeroMeadowLanding() {
             <div className="inline-grid grid-cols-[auto_auto] gap-2">
               <span
                 style={{
-                  background:
-                    "linear-gradient(90deg, #FF7A00 0%, #0066FF 38%, #C6F863 72%, #EBF99E 100%)",
+                  background: "var(--landing-tile-hero-gradient)",
                 }}
                 className="flex items-center justify-center rounded-xl px-4 py-1.5 text-[28px] font-medium leading-[1.15] tracking-tight text-black shadow-sm sm:px-6 sm:py-2 sm:text-[38px]"
               >
@@ -65,13 +62,13 @@ export function HeroMeadowLanding() {
                 real
               </span>
 
-              <span className="flex items-center justify-center rounded-xl bg-[#0066FF] px-4 py-1.5 text-[28px] font-medium leading-[1.15] tracking-tight text-white shadow-sm sm:px-6 sm:py-2 sm:text-[38px]">
+              <span className="flex items-center justify-center rounded-xl bg-[var(--landing-tile-hero-blue)] px-4 py-1.5 text-[28px] font-medium leading-[1.15] tracking-tight text-white shadow-sm sm:px-6 sm:py-2 sm:text-[38px]">
                 souls!
               </span>
 
               <span
                 aria-hidden="true"
-                className="flex items-center justify-center gap-1.5 rounded-xl bg-[#FF0099] px-4 py-1.5 text-[26px] leading-[1.15] shadow-sm sm:px-6 sm:py-2 sm:text-[36px]"
+                className="flex items-center justify-center gap-1.5 rounded-xl bg-[var(--landing-tile-hero-pink)] px-4 py-1.5 text-[26px] leading-[1.15] shadow-sm sm:px-6 sm:py-2 sm:text-[36px]"
               >
                 <span>💌</span>
                 <span>🫶</span>

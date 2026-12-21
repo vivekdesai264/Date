@@ -42,7 +42,7 @@ export function Button({
     darkPrimary:
       "bg-[var(--white)] text-[var(--ink)] border border-transparent hover:bg-[var(--sage)]",
     darkSecondary:
-      "bg-[var(--ink-hover)] text-[var(--white)] border border-[#2C2C2A] hover:opacity-90",
+      "bg-[var(--ink-hover)] text-[var(--white)] border border-[var(--ink-border)] hover:opacity-90",
     darkGhost:
       "bg-transparent text-[var(--white)] border border-transparent hover:bg-[var(--ink-hover)]",
   };

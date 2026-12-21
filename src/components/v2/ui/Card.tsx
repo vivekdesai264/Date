@@ -21,7 +21,7 @@ export function Card({
     sky:
       "bg-[var(--lime-soft)] border border-[var(--line)] text-[var(--ink)]",
     dark:
-      "bg-[var(--ink-hover)] border border-[#2C2C2A] text-[var(--white)]",
+      "bg-[var(--ink-hover)] border border-[var(--ink-border)] text-[var(--white)]",
   };
 
   return (
