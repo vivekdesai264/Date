@@ -62,24 +62,24 @@ export function ReviewScansScreen({
     <div className="flex flex-1 flex-col justify-between gap-[24px]">
       <div className="space-y-[24px]">
         <Header
-          eyebrow="SECURITY CHECK"
-          title="Review your scans"
-          subtitle="Make sure the text is sharp and readable."
+          stepCurrent={4}
+          stepTotal={4}
+          stepLabel="04 / 04"
+          eyebrow="SECURITY VERIFICATION"
+          title="Review your details"
+          subtitle="Make sure both photos are readable and show the entire document."
           onBack={onRetakeBack}
         />
 
         <div className="space-y-[12px]">
-          <Card variant="paper" className="flex items-center justify-between gap-[16px]">
+          <Card variant="mist" className="flex items-center justify-between gap-[16px]">
             <div className="flex min-w-0 items-center gap-3">
               <ScanPreviewThumb asset={frontScan} alt="Front of ID preview" />
               <div className="min-w-0">
-                <p className="text-[1rem] font-semibold leading-[1.5rem]">
-                  Front of ID
+                <p className="text-[1rem] font-bold leading-[1.5rem] text-[var(--ink)]">
+                  Front
                 </p>
-                <p
-                  className="truncate text-[0.875rem] font-normal leading-[1.25rem]"
-                  style={{ color: "var(--slate)" }}
-                >
+                <p className="truncate text-[0.875rem] font-normal leading-[1.25rem] text-[var(--muted)]">
                   {frontScan ? frontScan.fileName : "All corners visible"}
                 </p>
               </div>
@@ -87,28 +87,20 @@ export function ReviewScansScreen({
             <button
               type="button"
               onClick={onRetakeFront}
-              style={{
-                minHeight: "var(--touch-min)",
-                minWidth: "var(--touch-min)",
-                color: "var(--accent-purple)",
-              }}
-              className="shrink-0 cursor-pointer rounded-[8px] px-3 text-[0.875rem] font-semibold leading-[1.25rem] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sky-border)]"
+              className="min-h-[48px] min-w-[48px] shrink-0 cursor-pointer rounded-[8px] px-3 text-[0.875rem] font-semibold leading-[1.25rem] text-[var(--blue)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
             >
               Retake
             </button>
           </Card>
 
-          <Card variant="paper" className="flex items-center justify-between gap-[16px]">
+          <Card variant="mist" className="flex items-center justify-between gap-[16px]">
             <div className="flex min-w-0 items-center gap-3">
               <ScanPreviewThumb asset={backScan} alt="Back of ID preview" />
               <div className="min-w-0">
-                <p className="text-[1rem] font-semibold leading-[1.5rem]">
-                  Back of ID
+                <p className="text-[1rem] font-bold leading-[1.5rem] text-[var(--ink)]">
+                  Back
                 </p>
-                <p
-                  className="truncate text-[0.875rem] font-normal leading-[1.25rem]"
-                  style={{ color: "var(--slate)" }}
-                >
+                <p className="truncate text-[0.875rem] font-normal leading-[1.25rem] text-[var(--muted)]">
                   {backScan ? backScan.fileName : "All corners visible"}
                 </p>
               </div>
@@ -116,25 +108,17 @@ export function ReviewScansScreen({
             <button
               type="button"
               onClick={onRetakeBack}
-              style={{
-                minHeight: "var(--touch-min)",
-                minWidth: "var(--touch-min)",
-                color: "var(--accent-purple)",
-              }}
-              className="shrink-0 cursor-pointer rounded-[8px] px-3 text-[0.875rem] font-semibold leading-[1.25rem] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--sky-border)]"
+              className="min-h-[48px] min-w-[48px] shrink-0 cursor-pointer rounded-[8px] px-3 text-[0.875rem] font-semibold leading-[1.25rem] text-[var(--blue)] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
             >
               Retake
             </button>
           </Card>
 
-          <Card variant="mist" className="space-y-[4px]">
-            <p className="text-[1rem] font-semibold leading-[1.5rem]">
+          <Card variant="sky" className="space-y-[4px]">
+            <p className="text-[1rem] font-bold leading-[1.5rem] text-[var(--ink)]">
               Check for blur or glare
             </p>
-            <p
-              className="text-[0.875rem] font-normal leading-[1.25rem]"
-              style={{ color: "var(--slate)" }}
-            >
+            <p className="text-[0.875rem] font-normal leading-[1.25rem] text-[var(--muted)]">
               If any details are hard to read, retake the affected side before
               submitting.
             </p>
@@ -143,7 +127,7 @@ export function ReviewScansScreen({
       </div>
 
       <Button variant="primary" disabled={!canSubmit} onClick={onSubmit}>
-        Submit for verification
+        Submit for review
       </Button>
     </div>
   );

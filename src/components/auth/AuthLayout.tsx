@@ -24,17 +24,20 @@ export function AuthLayout({
   const [activeModal, setActiveModal] = useState<InfoModalKey>(null);
 
   return (
-    <div className="date2-auth-backdrop relative flex min-h-[100dvh] flex-col overflow-x-hidden pb-[max(2rem,env(safe-area-inset-bottom))] font-helvetica text-[var(--ink)]">
+    <div
+      data-client-theme=""
+      className="relative flex min-h-[100dvh] flex-col overflow-x-hidden bg-[var(--white)] pb-[max(2rem,env(safe-area-inset-bottom))] text-[var(--ink)] md:bg-[var(--canvas)]"
+    >
       {/* Top Header */}
-      <header className="w-full border-b border-[var(--line)] bg-[var(--warm-canvas)] px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-8 sm:py-4 lg:px-12">
+      <header className="w-full border-b border-[var(--line)] bg-[var(--white)] px-4 py-3.5 pt-[max(0.875rem,env(safe-area-inset-top))] sm:px-8 sm:py-4 lg:px-12">
         <div className="flex w-full items-center justify-between gap-4">
-          {/* Far Left: Back button + date² logo + ample space + blue tagline */}
+          {/* Far Left: Back button + date² logo + tagline */}
           <div className="flex min-w-0 items-center gap-3 sm:gap-3.5">
             {backHref && (
               <Link
                 href={backHref}
                 aria-label="Go back"
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] shadow-sm transition-colors hover:bg-[var(--sage)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] sm:h-11 sm:w-11"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--sage)] text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
               >
                 <svg
                   aria-hidden="true"
@@ -93,7 +96,7 @@ export function AuthLayout({
             </button>
             <Link
               href="/login"
-              className="inline-flex min-h-[38px] items-center justify-center whitespace-nowrap rounded-full border border-[var(--muted)] bg-transparent px-4 py-1.5 font-sans text-xs font-medium text-[var(--muted)] transition-colors hover:border-[var(--ink)] hover:bg-[var(--white)] hover:text-[var(--ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] sm:px-5 sm:text-sm"
+              className="inline-flex min-h-[40px] items-center justify-center whitespace-nowrap rounded-full bg-[var(--sage)] px-4 py-1.5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] sm:px-5 sm:text-sm"
             >
               Login
             </Link>
@@ -156,8 +159,8 @@ export function AuthLayout({
             </div>
 
             {/* Feature Card 1: Meaningful Connections */}
-            <div className="flex items-start gap-3.5 rounded-[18px] border border-[var(--line)] bg-[var(--white)] p-4 shadow-sm">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--magenta-soft)] text-[var(--magenta)]">
+            <div className="flex items-start gap-3.5 rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--pink-soft)] text-[var(--pink)]">
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -183,8 +186,8 @@ export function AuthLayout({
             </div>
 
             {/* Feature Card 2: Verified & Safer Experiences */}
-            <div className="flex items-start gap-3.5 rounded-[18px] border border-[var(--line)] bg-[var(--white)] p-4 shadow-sm">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--blue-soft)] text-[var(--blue)]">
+            <div className="flex items-start gap-3.5 rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-4">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] bg-[var(--lime-soft)] text-[var(--ink)]">
                 <svg
                   aria-hidden="true"
                   viewBox="0 0 24 24"
@@ -214,23 +217,26 @@ export function AuthLayout({
           {/* Right Column: Clean White Auth Card */}
           <section
             aria-labelledby="auth-page-title"
-            className="order-1 mx-auto w-full max-w-lg lg:order-2 lg:col-span-7"
+            className="order-1 mx-auto w-full max-w-[500px] lg:order-2 lg:col-span-7"
           >
-            <div className="rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 shadow-sm sm:p-9">
+            <div className="rounded-[24px] md:border md:border-[var(--line)] md:bg-[var(--white)] md:p-8">
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                ACCOUNT ACCESS
+              </p>
               <h1
                 id="auth-page-title"
-                className="font-helvetica text-2xl font-bold tracking-tight text-[var(--ink)] sm:text-[28px]"
+                className="mt-1.5 text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]"
               >
                 {title}
               </h1>
-              <p className="mt-1.5 font-helvetica text-sm font-normal leading-relaxed text-[var(--muted)]">
+              <p className="mt-1.5 text-[15px] font-normal leading-[1.45] text-[var(--muted)]">
                 {subtitle}
               </p>
 
               <div className="mt-6">{children}</div>
 
               {footer && (
-                <div className="mt-6 border-t border-[var(--line)] pt-5 text-center font-helvetica text-sm text-[var(--muted)]">
+                <div className="mt-6 border-t border-[var(--line)] pt-5 text-center text-sm text-[var(--muted)]">
                   {footer}
                 </div>
               )}

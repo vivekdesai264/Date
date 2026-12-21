@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import { AlertCircle } from "lucide-react";
 import { Button } from "@/components/v2/ui/Button";
-import { Card } from "@/components/v2/ui/Card";
 import { Header } from "@/components/v2/ui/Header";
+import { HeroStatusBlock, InfoRowCard, StatusChip } from "@/components/v2/ui/PdfPrimitives";
 
 interface RetakeIdScreenProps {
   onRetakeBack: () => void;
@@ -17,44 +18,51 @@ export function RetakeIdScreen({
   return (
     <div className="flex flex-1 flex-col justify-between gap-[24px]">
       <Header
-        eyebrow="SECURITY CHECK"
-        title="Retake your ID"
-        subtitle="Glare on the back made some details hard to read."
+        stepCurrent={3}
+        stepTotal={4}
+        stepLabel="03 / 04"
+        eyebrow="SECURITY VERIFICATION"
+        title="Retake your ID photos"
+        subtitle="Glare hides part of the back of your ID. Try again without flash."
         onBack={onBack}
       />
 
-      <div className="space-y-[24px] py-[16px]">
-        <div
-          className="mx-auto flex h-[64px] w-[64px] items-center justify-center rounded-full text-[24px] font-semibold"
-          style={{
-            backgroundColor: "var(--pink-soft)",
-            color: "var(--ink)",
-          }}
-        >
-          !
-        </div>
+      <div className="space-y-3 py-2">
+        <HeroStatusBlock
+          variant="pink"
+          eyebrow="PHOTO QUALITY"
+          title="Retake your ID photos"
+          description="Use even light and keep the card flat. You only need to retake the back."
+          icon={<AlertCircle className="h-5 w-5" />}
+        />
 
-        <Card variant="mist" className="space-y-[4px]">
-          <p className="text-[1rem] font-semibold leading-[1.5rem]">
-            Get a clearer scan
-          </p>
-          <p
-            className="text-[0.875rem] font-normal leading-[1.25rem]"
-            style={{ color: "var(--slate)" }}
-          >
-            Use even light and keep the card flat.
-          </p>
-          <p
-            className="text-[0.875rem] font-normal leading-[1.25rem]"
-            style={{ color: "var(--slate)" }}
-          >
-            You only need to retake the back.
-          </p>
-        </Card>
+        <div className="space-y-2">
+          <InfoRowCard
+            label="Sharpness"
+            description="Text is readable"
+            trailing={<StatusChip variant="lime">Passed</StatusChip>}
+          />
+          <InfoRowCard
+            variant="pink"
+            label="Glare"
+            description="Reflection on back"
+            trailing={<StatusChip variant="pink">Needs attention</StatusChip>}
+          />
+          <InfoRowCard
+            label="Framing"
+            description="All edges visible"
+            trailing={<StatusChip variant="lime">Passed</StatusChip>}
+          />
+          <InfoRowCard
+            label="Lighting"
+            description="Even exposure"
+            trailing={<StatusChip variant="lime">Passed</StatusChip>}
+          />
+        </div>
       </div>
 
       <Button variant="primary" onClick={onRetakeBack}>
-        Retake back of ID
+        Retake photos
       </Button>
     </div>
   );

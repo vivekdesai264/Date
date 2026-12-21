@@ -135,7 +135,7 @@ export function DigiLockerVerifyCard({
         </div>
 
         {verifiedState && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-bold text-[var(--ink)]">
             <span aria-hidden="true">✓</span>
             <span>DigiLocker Verified</span>
           </span>
@@ -198,7 +198,7 @@ export function DigiLockerVerifyCard({
               type="button"
               disabled={busy}
               onClick={() => void handleConnectDigiLocker()}
-              className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--ink)] disabled:opacity-50"
+              className="min-h-[48px] flex-1 rounded-[10px] bg-[var(--lime)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
             >
               {busy ? "Connecting..." : "Connect DigiLocker"}
             </button>

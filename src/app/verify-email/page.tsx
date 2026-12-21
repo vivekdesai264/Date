@@ -40,7 +40,7 @@ export default async function VerifyEmailPage({
             Remember password?{" "}
             <Link
               href="/login"
-              className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+              className="font-bold text-[var(--blue)] transition-colors hover:underline"
             >
               Log In
             </Link>
@@ -50,7 +50,7 @@ export default async function VerifyEmailPage({
             Need to start fresh?{" "}
             <Link
               href="/register"
-              className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+              className="font-bold text-[var(--blue)] transition-colors hover:underline"
             >
               Back to Sign Up
             </Link>

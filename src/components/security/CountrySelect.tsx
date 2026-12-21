@@ -66,7 +66,7 @@ export function CountrySelect({
   }, [open]);
 
   return (
-    <div ref={containerRef} className="relative font-helvetica">
+    <div ref={containerRef} className="relative">
       <button
         id={id}
         type="button"
@@ -76,15 +76,15 @@ export function CountrySelect({
         onClick={() => setOpen((prev) => !prev)}
         className={`date2-input-base flex items-center justify-between text-left ${
           error
-            ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+            ? "border-[var(--pink)] bg-[var(--pink-soft)] focus:border-[var(--pink)] focus:ring-[var(--pink)]"
             : ""
         }`}
       >
         <span
           className={
             selectedCountry
-              ? "font-bold text-date2-ink"
-              : "text-date2-muted"
+              ? "font-bold text-[var(--ink)]"
+              : "text-[var(--muted)]"
           }
         >
           {selectedCountry
@@ -95,7 +95,7 @@ export function CountrySelect({
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className={`h-4 w-4 text-date2-muted transition-transform ${
+          className={`h-4 w-4 text-[var(--muted)] transition-transform ${
             open ? "rotate-180" : ""
           }`}
         >
@@ -108,7 +108,7 @@ export function CountrySelect({
       </button>
 
       {open && (
-        <div className="absolute z-30 mt-2 w-full rounded-[18px] border border-date2-border bg-date2-white p-2.5 shadow-indigoCard">
+        <div className="absolute z-30 mt-2 w-full rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-2.5 shadow-card">
           <div className="pb-2">
             <input
               ref={searchInputRef}
@@ -124,10 +124,10 @@ export function CountrySelect({
           <ul
             role="listbox"
             aria-label="Issuing countries"
-            className="max-h-56 divide-y divide-date2-border/60 overflow-y-auto"
+            className="max-h-56 divide-y divide-[var(--line)] overflow-y-auto"
           >
             {filteredCountries.length === 0 ? (
-              <li className="px-3 py-3 text-center text-xs text-date2-muted">
+              <li className="px-3 py-3 text-center text-xs text-[var(--muted)]">
                 No matching country found.
               </li>
             ) : (
@@ -142,14 +142,20 @@ export function CountrySelect({
                         setOpen(false);
                         setQuery("");
                       }}
-                      className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition-colors ${
+                      className={`flex w-full items-center justify-between rounded-[10px] px-3 py-2 text-left text-sm transition-colors ${
                         isSelected
-                          ? "bg-date2-lavenderMist font-bold text-date2-midnight"
-                          : "text-date2-ink hover:bg-date2-canvas"
+                          ? "bg-[var(--lime)] font-bold text-[var(--ink)]"
+                          : "text-[var(--ink)] hover:bg-[var(--sage)]"
                       }`}
                     >
                       <span>{country.name}</span>
-                      <span className="rounded-md bg-date2-surface px-1.5 py-0.5 text-[11px] font-bold text-date2-deepIndigo">
+                      <span
+                        className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${
+                          isSelected
+                            ? "bg-[var(--white)] text-[var(--ink)]"
+                            : "bg-[var(--sage)] text-[var(--muted)]"
+                        }`}
+                      >
                         {country.code}
                       </span>
                     </button>

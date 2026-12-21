@@ -77,7 +77,7 @@ export function ForgotPasswordForm() {
           }
           className={`date2-input-base ${
             emailError
-              ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+              ? "border-[var(--pink)] focus:border-[var(--pink)] focus:ring-[var(--pink)]"
               : ""
           }`}
         />

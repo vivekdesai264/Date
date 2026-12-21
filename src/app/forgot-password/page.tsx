@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
           Remember password?{" "}
           <Link
             href="/login"
-            className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+            className="font-bold text-[var(--blue)] transition-colors hover:underline"
           >
             Log In
           </Link>

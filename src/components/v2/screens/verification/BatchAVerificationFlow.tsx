@@ -101,10 +101,8 @@ export function BatchAVerificationFlow() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screen, simulateGlare]);
 
-  const isDark = screen === "scan-front" || screen === "scan-back";
-
   return (
-    <FlowShellV2 dark={isDark} guard="verification">
+    <FlowShellV2 guard="verification">
       {screen === "scan-front" && (
         <ScanFrontScreen
           onCaptureFront={(asset) => {

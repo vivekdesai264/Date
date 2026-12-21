@@ -36,7 +36,7 @@ export default async function ResetPasswordPage({
           Need a fresh reset code?{" "}
           <Link
             href="/forgot-password"
-            className="font-bold text-date2-deepIndigo transition-colors hover:text-date2-violet hover:underline"
+            className="font-bold text-[var(--blue)] transition-colors hover:underline"
           >
             Request Verification Code
           </Link>

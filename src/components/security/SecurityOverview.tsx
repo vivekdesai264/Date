@@ -173,11 +173,11 @@ export function SecurityOverview() {
         />
       )}
 
-      {/* Flutter Identity Assurance Header Card */}
-      <div className="rounded-[20px] bg-gradient-to-br from-date2-midnight via-date2-deepIndigo to-date2-violet p-6 text-date2-white shadow-indigoSoft">
+      {/* Identity Assurance Hero Block */}
+      <div className="rounded-[20px] border border-[var(--line)] bg-[var(--lime-soft)] p-5 text-[var(--ink)] sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-date2-white/15 text-date2-limeMark">
+            <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--lime)] text-[var(--ink)]">
               <svg
                 aria-hidden="true"
                 viewBox="0 0 24 24"
@@ -190,13 +190,18 @@ export function SecurityOverview() {
                 <path d="m9.5 12 2 2 3.5-4" />
               </svg>
             </span>
-            <h2 className="text-lg font-bold tracking-tight text-date2-white">
-              Identity Assurance
-            </h2>
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                SECURITY VERIFICATION
+              </p>
+              <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
+                Identity Assurance
+              </h2>
+            </div>
           </div>
 
           {loading ? (
-            <span className="rounded-full bg-date2-white/15 px-3 py-1 text-xs font-bold text-date2-paleLavender">
+            <span className="rounded-full bg-[var(--white)] px-3 py-1 text-xs font-bold text-[var(--muted)]">
               Checking status...
             </span>
           ) : (
@@ -204,30 +209,28 @@ export function SecurityOverview() {
           )}
         </div>
 
-        <p className="mt-3 text-sm leading-relaxed text-date2-paleLavender">
+        <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
           Date² is an affirming, verified community. Complete the live face
           scan, active liveness check, and Government ID verification before
           unlocking Personal Info.
         </p>
       </div>
 
-      {/* Verification Pipeline Progress */}
+      {/* Verification Pipeline Segmented Progress */}
       <div className="space-y-2">
-        <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.11em] text-date2-deepIndigo">
-          <span>Verification Pipeline</span>
-          <span>{progressPercent}% Done</span>
+        <div className="grid grid-cols-4 gap-1.5" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}>
+          {[25, 50, 75, 100].map((threshold) => (
+            <div
+              key={threshold}
+              className={`h-1 rounded-full transition-colors ${
+                progressPercent >= threshold ? "bg-[var(--lime)]" : "bg-[var(--line)]"
+              }`}
+            />
+          ))}
         </div>
-        <div
-          role="progressbar"
-          aria-valuenow={progressPercent}
-          aria-valuemin={0}
-          aria-valuemax={100}
-          className="h-2 w-full overflow-hidden rounded-full bg-date2-lavenderMist"
-        >
-          <div
-            className="h-full rounded-full bg-date2-violet transition-all duration-300"
-            style={{ width: `${progressPercent}%` }}
-          />
+        <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase tracking-[0.08em]">
+          <span className="text-[var(--muted)]">Verification Pipeline</span>
+          <span className="text-[var(--blue)]">{progressPercent}% Done</span>
         </div>
       </div>
 
@@ -246,23 +249,23 @@ export function SecurityOverview() {
         onVerifiedSuccess={() => void loadStatus()}
       />
 
-      {/* 4 Verification Steps matching Flutter */}
+      {/* 4 Verification Steps */}
       <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
         {steps.map((step) => (
           <Link
             key={step.num}
             href={step.href}
-            className={`flex items-start gap-3.5 rounded-[16px] border p-4 transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender ${
+            className={`flex items-start gap-3.5 rounded-[12px] border p-4 transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
               step.completed
-                ? "border-date2-indigo/50 bg-date2-lavenderMist/60"
-                : "border-date2-border bg-date2-white hover:border-date2-lightPeriwinkle hover:bg-date2-canvas"
+                ? "border-[var(--line)] bg-[var(--lime-soft)]"
+                : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--lime-soft)]/60"
             }`}
           >
             <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] ${
                 step.completed
-                  ? "bg-date2-midnight text-date2-limeMark"
-                  : "bg-date2-lavenderMist text-date2-deepIndigo"
+                  ? "bg-[var(--lime)] text-[var(--ink)]"
+                  : "bg-[var(--white)] text-[var(--ink)]"
               }`}
             >
               {step.completed ? (
@@ -285,16 +288,16 @@ export function SecurityOverview() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center justify-between gap-2">
-                <p className="text-sm font-bold text-date2-ink">
+                <p className="text-sm font-bold text-[var(--ink)]">
                   {step.num}. {step.title}
                 </p>
                 {step.completed && (
-                  <span className="text-xs font-bold text-date2-deepIndigo">
+                  <span className="text-xs font-bold text-[var(--success)]">
                     ✓
                   </span>
                 )}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-date2-slate">
+              <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
                 {step.subtitle}
               </p>
             </div>
@@ -302,10 +305,10 @@ export function SecurityOverview() {
         ))}
       </div>
 
-      {/* Strict Biometric Privacy & Camera Permission Card matching Flutter */}
-      <div className="divide-y divide-date2-border rounded-[16px] border border-date2-border bg-date2-surface p-4 text-xs">
+      {/* Strict Biometric Privacy & Camera Permission Card */}
+      <div className="divide-y divide-[var(--line)] rounded-[12px] border border-[var(--line)] bg-[var(--sage)] p-4 text-xs">
         <div className="flex items-start gap-3 pb-3.5">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-date2-white text-date2-deepIndigo">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--white)] text-[var(--ink)]">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -318,8 +321,8 @@ export function SecurityOverview() {
             </svg>
           </span>
           <div>
-            <p className="font-bold text-date2-ink">Strict Biometric Privacy</p>
-            <p className="mt-0.5 leading-relaxed text-date2-slate">
+            <p className="font-bold text-[var(--ink)]">Strict Biometric Privacy</p>
+            <p className="mt-0.5 leading-relaxed text-[var(--muted)]">
               Camera frames are processed strictly in memory and never saved to
               your browser storage or permanent gallery. Backend uploads
               require transient verification over HTTPS without saving raw
@@ -329,7 +332,7 @@ export function SecurityOverview() {
         </div>
 
         <div className="flex items-start gap-3 pt-3.5">
-          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-date2-white text-date2-violet">
+          <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[var(--white)] text-[var(--ink)]">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -343,10 +346,10 @@ export function SecurityOverview() {
             </svg>
           </span>
           <div>
-            <p className="font-bold text-date2-ink">
+            <p className="font-bold text-[var(--ink)]">
               Camera Permission Needed Next
             </p>
-            <p className="mt-0.5 leading-relaxed text-date2-slate">
+            <p className="mt-0.5 leading-relaxed text-[var(--muted)]">
               On the next screen, we request camera access exclusively for
               guided face scan and Government ID framing.
             </p>
@@ -359,40 +362,40 @@ export function SecurityOverview() {
         {overallStatus === "VERIFIED" ? (
           <Link
             href="/onboarding/personal-info"
-            className="inline-flex h-[52px] w-full items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="v2-btn-primary w-full"
           >
             Continue to Personal Information
           </Link>
         ) : isFaceDone && !isDocDone ? (
           <Link
             href="/security-check/document-verification"
-            className="inline-flex h-[52px] w-full items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="v2-btn-primary w-full"
           >
             Continue to Government ID
           </Link>
         ) : isFaceDone && isDocDone ? (
           <Link
             href="/security-check/status"
-            className="inline-flex h-[52px] w-full items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="v2-btn-primary w-full"
           >
             View Verification Status
           </Link>
         ) : (
           <Link
             href="/security-check/face-scan"
-            className="inline-flex h-[52px] w-full items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+            className="v2-btn-primary w-full"
           >
             Start Live Face Scan
           </Link>
         )}
 
-        <div className="flex flex-col items-center justify-between gap-2 rounded-[14px] border border-date2-border bg-date2-canvas px-4 py-3 text-xs sm:flex-row">
-          <span className="text-date2-slate">
+        <div className="flex flex-col items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs sm:flex-row">
+          <span className="text-[var(--muted)]">
             Already submitted your checks? Track live verification updates.
           </span>
           <Link
             href="/security-check/status"
-            className="font-bold text-date2-deepIndigo hover:text-date2-violet hover:underline"
+            className="font-bold text-[var(--blue)] hover:underline"
           >
             View Verification Status →
           </Link>

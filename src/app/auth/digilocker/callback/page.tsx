@@ -116,7 +116,7 @@ function DigiLockerCallbackContent() {
           />
           <Link
             href="/security-check"
-            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-[var(--ink)] px-5 py-2.5 text-sm font-bold text-white hover:bg-[var(--ink)]"
+            className="v2-btn-primary w-full"
           >
             Return to Security Check
           </Link>
@@ -125,8 +125,8 @@ function DigiLockerCallbackContent() {
 
       {status === "verified" && result && (
         <div className="space-y-5">
-          <div className="rounded-[22px] border border-emerald-200 bg-emerald-50 p-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-emerald-800 shadow-sm">
+          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--lime-soft)] p-5">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-bold text-[var(--ink)]">
               <span aria-hidden="true">✓</span>
               <span>DigiLocker Verified</span>
             </span>
@@ -163,7 +163,7 @@ function DigiLockerCallbackContent() {
             </Link>
             <Link
               href="/onboarding/personal-info"
-              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white hover:bg-[var(--ink)]"
+              className="v2-btn-primary flex-1"
             >
               Continue to Onboarding
             </Link>

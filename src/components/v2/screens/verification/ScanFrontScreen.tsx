@@ -81,32 +81,24 @@ export function ScanFrontScreen({
   return (
     <div className="flex flex-1 flex-col justify-between gap-[24px]">
       <Header
-        dark
-        eyebrow="SECURITY CHECK"
-        title="Scan your ID"
-        subtitle="Select your country & ID type, then place the front of your ID in the frame."
+        stepCurrent={3}
+        stepTotal={4}
+        stepLabel="03 / 04"
+        eyebrow="SECURITY VERIFICATION"
+        title="Capture the front"
+        subtitle="Place the front of your ID inside the frame. Keep all four corners visible."
         onBack={onBack}
       />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <label className="block space-y-1">
-          <span
-            className="text-[0.75rem] font-semibold uppercase tracking-[0.06em]"
-            style={{ color: "var(--on-ink-muted)" }}
-          >
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             Country
           </span>
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            style={{
-              minHeight: "var(--touch-min)",
-              backgroundColor: "var(--dark-surface)",
-              borderColor: "var(--ink-border)",
-              color: "var(--white)",
-              borderRadius: "var(--radius-control)",
-            }}
-            className="w-full border px-3 text-[0.875rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-bar)]"
+            className="date2-input-base"
           >
             {COUNTRIES.map((c) => (
               <option key={c} value={c}>
@@ -117,23 +109,13 @@ export function ScanFrontScreen({
         </label>
 
         <label className="block space-y-1">
-          <span
-            className="text-[0.75rem] font-semibold uppercase tracking-[0.06em]"
-            style={{ color: "var(--on-ink-muted)" }}
-          >
+          <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             ID Type
           </span>
           <select
             value={idType}
             onChange={(e) => setIdType(e.target.value)}
-            style={{
-              minHeight: "var(--touch-min)",
-              backgroundColor: "var(--dark-surface)",
-              borderColor: "var(--ink-border)",
-              color: "var(--white)",
-              borderRadius: "var(--radius-control)",
-            }}
-            className="w-full border px-3 text-[0.875rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-bar)]"
+            className="date2-input-base"
           >
             {ID_TYPES.map((t) => (
               <option key={t} value={t}>
@@ -156,8 +138,9 @@ export function ScanFrontScreen({
           const file = e.dataTransfer.files?.[0];
           if (file) void processSelectedFile(file);
         }}
-        className={`rounded-[18px] transition-all ${dragActive ? "ring-2 ring-[var(--lime-cta)]" : ""
-          }`}
+        className={`rounded-[18px] transition-all ${
+          dragActive ? "ring-2 ring-[var(--lime)]" : ""
+        }`}
       >
         <IdCameraFrame
           side="front"
@@ -168,41 +151,39 @@ export function ScanFrontScreen({
         />
       </div>
 
-      <div className="space-y-[12px]">
+      <div className="space-y-2.5">
         <Button
           variant="primary"
           onClick={handleCapture}
           disabled={status === "requesting"}
         >
-          {status === "requesting" ? "Starting camera…" : "Capture front"}
+          {status === "requesting" ? "Starting camera…" : "Take front photo"}
         </Button>
 
         <Button
-          variant="darkSecondary"
+          variant="secondary"
           onClick={() => fileInputRef.current?.click()}
         >
-          Upload PDF or photo (or drag &amp; drop)
+          Upload photos instead
         </Button>
 
         {status === "unavailable" && (
-          <Button variant="sky" onClick={handleDemoSnapshot}>
+          <Button variant="secondary" onClick={handleDemoSnapshot}>
             Use demo front snapshot
           </Button>
         )}
 
-        <div className="flex items-center justify-between pt-1 text-[0.8125rem]">
+        <div className="flex items-center justify-between pt-1 text-[13px]">
           <Link
             href="/security-check/face-scan"
-            style={{ color: "var(--on-ink-muted)" }}
-            className="underline-offset-2 hover:text-white hover:underline"
+            className="text-[var(--muted)] underline-offset-2 hover:text-[var(--ink)] hover:underline"
           >
             Run Face Scan first
           </Link>
           <button
             type="button"
             onClick={handleDemoSnapshot}
-            style={{ color: "var(--lime-cta)" }}
-            className="cursor-pointer font-semibold underline-offset-2 hover:underline"
+            className="cursor-pointer font-semibold text-[var(--blue)] underline-offset-2 hover:underline"
           >
             Quick demo snapshot →
           </button>

@@ -17,63 +17,63 @@ interface StatusMeta {
 const STATUS_META: Record<AnyStatus, StatusMeta> = {
   NOT_STARTED: {
     label: "Not Started",
-    classes: "border-date2-border bg-date2-canvas text-date2-slate",
-    dotColor: "bg-date2-muted",
+    classes: "border-[var(--line)] bg-[var(--sage)] text-[var(--muted)]",
+    dotColor: "bg-[var(--muted)]",
   },
   CAMERA_PERMISSION_REQUIRED: {
     label: "Camera Permission Required",
-    classes: "border-amber-200 bg-amber-50 text-amber-900",
-    dotColor: "bg-amber-500",
+    classes: "border-[var(--warning)]/30 bg-[var(--warning-soft)] text-[var(--warning)]",
+    dotColor: "bg-[var(--warning)]",
   },
   FACE_SCAN_SUBMITTED: {
     label: "Face Scan Submitted",
-    classes: "border-date2-paleLavender bg-date2-lavenderMist text-date2-deepIndigo",
-    dotColor: "bg-date2-violet",
+    classes: "border-[var(--line)] bg-[var(--lime-soft)] text-[var(--ink)]",
+    dotColor: "bg-[var(--blue)]",
   },
   DOCUMENT_SUBMITTED: {
     label: "Document Submitted",
-    classes: "border-date2-paleLavender bg-date2-lavenderMist text-date2-deepIndigo",
-    dotColor: "bg-date2-violet",
+    classes: "border-[var(--line)] bg-[var(--lime-soft)] text-[var(--ink)]",
+    dotColor: "bg-[var(--blue)]",
   },
   SUBMITTED: {
     label: "Submitted",
-    classes: "border-date2-paleLavender bg-date2-lavenderMist text-date2-deepIndigo",
-    dotColor: "bg-date2-violet",
+    classes: "border-[var(--line)] bg-[var(--lime-soft)] text-[var(--ink)]",
+    dotColor: "bg-[var(--blue)]",
   },
   VERIFICATION_PENDING: {
     label: "Verification Pending",
-    classes: "border-date2-lightPeriwinkle bg-date2-lavenderMist text-date2-midnight",
-    dotColor: "bg-date2-indigo",
+    classes: "border-[var(--line)] bg-[var(--lime-soft)] text-[var(--ink)]",
+    dotColor: "bg-[var(--blue)]",
   },
   PENDING: {
     label: "Verification Pending",
-    classes: "border-date2-lightPeriwinkle bg-date2-lavenderMist text-date2-midnight",
-    dotColor: "bg-date2-indigo",
+    classes: "border-[var(--line)] bg-[var(--lime-soft)] text-[var(--ink)]",
+    dotColor: "bg-[var(--blue)]",
   },
   VERIFIED: {
     label: "Verified",
-    classes: "border-date2-midnight bg-date2-midnight text-date2-white",
-    dotColor: "bg-date2-limeMark",
+    classes: "border-[var(--line)] bg-[var(--lime)] text-[var(--ink)]",
+    dotColor: "bg-[var(--ink)]",
   },
   VERIFICATION_FAILED: {
     label: "Verification Failed",
-    classes: "border-rose-200 bg-rose-50 text-rose-800",
-    dotColor: "bg-rose-600",
+    classes: "border-[var(--pink)]/30 bg-[var(--pink-soft)] text-[var(--pink)]",
+    dotColor: "bg-[var(--pink)]",
   },
   FAILED: {
     label: "Verification Failed",
-    classes: "border-rose-200 bg-rose-50 text-rose-800",
-    dotColor: "bg-rose-600",
+    classes: "border-[var(--pink)]/30 bg-[var(--pink-soft)] text-[var(--pink)]",
+    dotColor: "bg-[var(--pink)]",
   },
   REJECTED: {
     label: "Rejected",
-    classes: "border-rose-200 bg-rose-50 text-rose-800",
-    dotColor: "bg-rose-600",
+    classes: "border-[var(--pink)]/30 bg-[var(--pink-soft)] text-[var(--pink)]",
+    dotColor: "bg-[var(--pink)]",
   },
   RETRY_REQUIRED: {
     label: "Retry Required",
-    classes: "border-amber-200 bg-amber-50 text-amber-900",
-    dotColor: "bg-amber-600",
+    classes: "border-[var(--pink)]/30 bg-[var(--pink-soft)] text-[var(--pink)]",
+    dotColor: "bg-[var(--pink)]",
   },
 };
 
@@ -88,14 +88,14 @@ export function VerificationStatusBadge({
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-helvetica text-xs font-bold ${meta.classes}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${meta.classes}`}
     >
       {status === "VERIFIED" ? (
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className="h-3.5 w-3.5 text-date2-limeMark"
+          className="h-3.5 w-3.5 text-[var(--ink)]"
         >
           <path
             fillRule="evenodd"
@@ -110,7 +110,7 @@ export function VerificationStatusBadge({
           aria-hidden="true"
           viewBox="0 0 20 20"
           fill="currentColor"
-          className="h-3.5 w-3.5 text-rose-600"
+          className="h-3.5 w-3.5 text-[var(--pink)]"
         >
           <path
             fillRule="evenodd"

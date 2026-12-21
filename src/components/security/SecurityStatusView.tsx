@@ -203,18 +203,18 @@ export function SecurityStatusView() {
       )}
 
       {/* Overall Status Header Card */}
-      <div className="flex flex-col gap-4 rounded-[18px] border border-date2-border bg-date2-surface p-5 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-4 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-date2-muted">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             Overall Verification Status
           </p>
-          <p className="mt-1 text-base font-bold text-date2-ink">
+          <p className="mt-1 text-base font-bold text-[var(--ink)]">
             {loading
               ? "Checking current status..."
               : ALL_STATUS_STEPS.find((s) => s.key === currentOverall)?.title ??
                 "Status"}
           </p>
-          <p className="mt-0.5 text-xs text-date2-slate">
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
             {ALL_STATUS_STEPS.find((s) => s.key === currentOverall)
               ?.description ?? ""}
           </p>
@@ -226,7 +226,7 @@ export function SecurityStatusView() {
             type="button"
             disabled={loading || isSimulating}
             onClick={() => void fetchStatus()}
-            className="rounded-xl border border-date2-softBorder bg-date2-white px-3 py-1.5 text-xs font-bold text-date2-deepIndigo transition-colors hover:border-date2-violet hover:bg-date2-lavenderMist disabled:opacity-50"
+            className="rounded-[10px] border border-[var(--line)] bg-[var(--white)] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
           >
             Refresh
           </button>
@@ -235,20 +235,20 @@ export function SecurityStatusView() {
 
       {/* Individual Check Breakdown */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div className="space-y-3 rounded-[16px] border border-date2-border bg-date2-white p-5">
+        <div className="space-y-3 rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-date2-ink">Face Scan</h2>
+            <h2 className="text-sm font-bold text-[var(--ink)]">Face Scan</h2>
             <VerificationStatusBadge
               status={statusData?.faceScan.status ?? "NOT_STARTED"}
             />
           </div>
-          <p className="text-xs leading-relaxed text-date2-slate">
+          <p className="text-xs leading-relaxed text-[var(--muted)]">
             {statusData?.faceScan.message ?? "No face scan submitted yet."}
           </p>
           {statusData?.faceScan.status !== "VERIFIED" && (
             <Link
               href="/security-check/face-scan"
-              className="inline-flex text-xs font-bold text-date2-deepIndigo hover:text-date2-violet hover:underline"
+              className="inline-flex text-xs font-bold text-[var(--blue)] hover:underline"
             >
               {statusData?.faceScan.status === "FAILED" ||
               statusData?.faceScan.status === "REJECTED" ||
@@ -259,23 +259,23 @@ export function SecurityStatusView() {
           )}
         </div>
 
-        <div className="space-y-3 rounded-[16px] border border-date2-border bg-date2-white p-5">
+        <div className="space-y-3 rounded-[16px] border border-[var(--line)] bg-[var(--white)] p-5">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-bold text-date2-ink">
+            <h2 className="text-sm font-bold text-[var(--ink)]">
               Government ID Document
             </h2>
             <VerificationStatusBadge
               status={statusData?.documentVerification.status ?? "NOT_STARTED"}
             />
           </div>
-          <p className="text-xs leading-relaxed text-date2-slate">
+          <p className="text-xs leading-relaxed text-[var(--muted)]">
             {statusData?.documentVerification.message ??
               "No identity document submitted yet."}
           </p>
           {statusData?.documentVerification.status !== "VERIFIED" && (
             <Link
               href="/security-check/document-verification"
-              className="inline-flex text-xs font-bold text-date2-deepIndigo hover:text-date2-violet hover:underline"
+              className="inline-flex text-xs font-bold text-[var(--blue)] hover:underline"
             >
               {statusData?.documentVerification.status === "FAILED" ||
               statusData?.documentVerification.status === "REJECTED" ||
@@ -289,12 +289,12 @@ export function SecurityStatusView() {
 
       {/* Development-Only Simulation Panel */}
       {canSimulateInDev && (
-        <div className="flex flex-col gap-3 rounded-[16px] border border-date2-paleLavender bg-date2-lavenderMist/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] p-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <p className="text-xs font-bold text-date2-midnight">
+            <p className="text-xs font-bold text-[var(--ink)]">
               Development Testing Controls
             </p>
-            <p className="mt-0.5 text-xs text-date2-slate">
+            <p className="mt-0.5 text-xs text-[var(--muted)]">
               Both checks are submitted. Simulate backend approval to mark Face
               Scan and Government ID as Verified and continue to Personal
               Information.
@@ -304,7 +304,7 @@ export function SecurityStatusView() {
             type="button"
             disabled={isSimulating || loading}
             onClick={() => void handleSimulateApproval()}
-            className="shrink-0 rounded-xl bg-date2-midnight px-4 py-2.5 text-xs font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed disabled:opacity-60"
+            className="shrink-0 rounded-[10px] bg-[var(--lime)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSimulating
               ? "Simulating Approval..."
@@ -314,8 +314,8 @@ export function SecurityStatusView() {
       )}
 
       {/* Status Reference List */}
-      <div className="space-y-3 rounded-[16px] border border-date2-border bg-date2-canvas p-4">
-        <h3 className="text-[11px] font-bold uppercase tracking-[0.11em] text-date2-muted">
+      <div className="space-y-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+        <h3 className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
           Verification Stages
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -324,10 +324,10 @@ export function SecurityStatusView() {
             return (
               <div
                 key={step.key}
-                className={`rounded-xl border px-3 py-1.5 text-xs ${
+                className={`rounded-full border px-3 py-1 text-xs ${
                   active
-                    ? "border-date2-violet bg-date2-white font-bold text-date2-midnight shadow-sm"
-                    : "border-date2-border bg-date2-white/60 text-date2-slate"
+                    ? "border-[var(--ink)] bg-[var(--lime)] font-bold text-[var(--ink)]"
+                    : "border-[var(--line)] bg-[var(--white)] text-[var(--muted)]"
                 }`}
               >
                 {step.title}

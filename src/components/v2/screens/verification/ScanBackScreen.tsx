@@ -70,48 +70,48 @@ export function ScanBackScreen({
   return (
     <div className="flex flex-1 flex-col justify-between gap-[24px]">
       <Header
-        dark
-        progressPercent={50}
-        eyebrow="SECURITY CHECK"
-        title="Scan the back"
-        subtitle="Turn your ID over and keep the camera still."
+        stepCurrent={3}
+        stepTotal={4}
+        stepLabel="03 / 04"
+        eyebrow="SECURITY VERIFICATION"
+        title="Capture the back"
+        subtitle="Flip your ID over. Make sure the text and barcode are in focus."
         onBack={onRetakeFront}
       />
 
       <IdCameraFrame
         side="back"
-        label="Back side · 2 of 2"
+        label="Back of ID · 2 of 2"
         videoRef={videoRef}
         status={status}
         errorMessage={fileError ?? errorMessage}
       />
 
-      <div className="space-y-[12px]">
+      <div className="space-y-2.5">
         <Button
-          variant="sky"
+          variant="primary"
           onClick={handleCapture}
           disabled={status === "requesting"}
         >
-          {status === "requesting" ? "Starting camera…" : "Capture back"}
+          {status === "requesting" ? "Starting camera…" : "Take back photo"}
         </Button>
 
         <Button
-          variant="darkSecondary"
+          variant="secondary"
           onClick={() => fileInputRef.current?.click()}
         >
-          Upload PDF or photo
+          Upload photos instead
         </Button>
 
-        <Button variant="darkSecondary" onClick={onRetakeFront}>
+        <Button variant="secondary" onClick={onRetakeFront}>
           Retake front
         </Button>
 
-        <div className="flex justify-end pt-1 text-[0.8125rem]">
+        <div className="flex justify-end pt-1 text-[13px]">
           <button
             type="button"
             onClick={handleDemoSnapshot}
-            style={{ color: "var(--lime-cta)" }}
-            className="cursor-pointer font-semibold underline-offset-2 hover:underline"
+            className="cursor-pointer font-semibold text-[var(--blue)] underline-offset-2 hover:underline"
           >
             Quick demo snapshot →
           </button>

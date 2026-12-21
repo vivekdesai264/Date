@@ -1,9 +1,10 @@
 "use client";
 
 import React from "react";
+import { Clock } from "lucide-react";
 import { Button } from "@/components/v2/ui/Button";
-import { Card } from "@/components/v2/ui/Card";
 import { Header } from "@/components/v2/ui/Header";
+import { HeroStatusBlock, InfoRowCard } from "@/components/v2/ui/PdfPrimitives";
 
 interface InReviewScreenProps {
   onCheckStatus: () => void;
@@ -19,43 +20,35 @@ export function InReviewScreen({
   return (
     <div className="flex flex-1 flex-col justify-between gap-[24px]">
       <Header
-        eyebrow="SECURITY CHECK"
-        title="Review in progress"
-        subtitle="We’ll let you know when your ID is verified."
+        stepCurrent={4}
+        stepTotal={4}
+        stepLabel="04 / 04"
+        eyebrow="SECURITY VERIFICATION"
+        title="Verification pending"
+        subtitle="We’ve received your selfie and ID. We’ll let you know when the review is finished."
         onBack={onBack}
       />
 
-      <div className="space-y-[24px] py-[16px]">
-        <div
-          className="mx-auto flex h-[64px] w-[64px] items-center justify-center rounded-full text-[24px] font-semibold"
-          style={{
-            backgroundColor: "var(--mist)",
-            color: "var(--accent-purple)",
-          }}
-        >
-          …
-        </div>
+      <div className="space-y-3 py-2">
+        <HeroStatusBlock
+          variant="lime"
+          eyebrow="IN REVIEW"
+          title="Verification pending"
+          description="We’ve received your selfie and ID. We’ll let you know when the review is finished."
+          icon={<Clock className="h-5 w-5" />}
+        />
 
-        <Card variant="mist" className="space-y-[8px]">
-          <p className="text-[1rem] font-semibold leading-[1.5rem]">
-            Submitted for review
-          </p>
-          <ul
-            className="space-y-[4px] text-[0.875rem] font-normal leading-[1.25rem]"
-            style={{ color: "var(--slate)" }}
-          >
-            <li>Email verified</li>
-            <li>Face scan verified</li>
-            <li>Government ID under review</li>
-          </ul>
-        </Card>
+        <InfoRowCard
+          label="No action needed"
+          description="You don’t need to submit your documents again."
+        />
       </div>
 
-      <div className="space-y-[10px]">
+      <div className="space-y-2.5">
         <Button variant="primary" onClick={onCheckStatus}>
           Check status
         </Button>
-        <Button variant="mist" onClick={onSimulateGlare}>
+        <Button variant="secondary" onClick={onSimulateGlare}>
           Simulate glare (test retake)
         </Button>
       </div>

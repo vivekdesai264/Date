@@ -39,7 +39,7 @@ export function useIdCamera(): UseIdCameraResult {
     ) {
       setStatus("unavailable");
       setErrorMessage(
-        "Camera is not supported in this browser. Use Upload PDF or photo below."
+        "Camera is not supported in this browser. Upload photos instead."
       );
       return false;
     }
@@ -63,8 +63,8 @@ export function useIdCamera(): UseIdCameraResult {
       setStatus("unavailable");
       setErrorMessage(
         name === "NotAllowedError" || name === "PermissionDeniedError"
-          ? "Camera access was blocked. Use Upload PDF or photo below."
-          : "No camera available on this device. Use Upload PDF or photo below."
+          ? "Camera access was blocked. Upload photos instead."
+          : "No camera available on this device. Upload photos instead."
       );
       return false;
     }
@@ -102,97 +102,45 @@ export function IdCameraFrame({
   errorMessage,
 }: IdCameraFrameProps) {
   return (
-    <div className="space-y-[16px] py-[16px] [@media(max-height:520px)]:py-[8px]">
-      <div
-        style={{
-          borderRadius: "var(--radius-card)",
-          border: "1px solid var(--sky-border)",
-          backgroundColor: "var(--id-frame-bg)",
-        }}
-        className="v2-id-frame relative mx-auto flex w-full max-w-[360px] items-center justify-center overflow-hidden p-[24px]"
-      >
-        <video
-          ref={videoRef}
-          playsInline
-          muted
-          autoPlay
-          className={`absolute inset-0 h-full w-full object-cover ${
-            status === "ready" ? "opacity-100" : "pointer-events-none opacity-0"
-          }`}
-          aria-label={
-            side === "front" ? "Live camera preview for front of ID" : "Live camera preview for back of ID"
-          }
-        />
-
-        {status !== "ready" && (
-          <div
-            style={{
-              borderRadius: "var(--radius-card)",
-              backgroundColor: "var(--id-frame-inner)",
-            }}
-            className={`flex h-full w-full p-[24px] ${
-              side === "front"
-                ? "items-center gap-[16px]"
-                : "flex-col justify-center space-y-[12px]"
+    <div className="space-y-3 py-2">
+      <div className="rounded-[16px] bg-[var(--sage)] p-5">
+        <div className="v2-id-frame relative mx-auto flex w-full max-w-[360px] items-center justify-center overflow-hidden rounded-[14px] border-2 border-dashed border-[var(--muted)]/50 bg-[var(--white)] p-4">
+          <video
+            ref={videoRef}
+            playsInline
+            muted
+            autoPlay
+            className={`absolute inset-0 h-full w-full object-cover ${
+              status === "ready" ? "opacity-100" : "pointer-events-none opacity-0"
             }`}
-          >
-            {side === "front" ? (
-              <>
-                <div
-                  className="h-12 w-12 shrink-0 rounded-full"
-                  style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                />
-                <div className="flex-1 space-y-[12px]">
-                  <div
-                    className="h-2.5 w-3/4 rounded-full"
-                    style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                  />
-                  <div
-                    className="h-2.5 w-full rounded-full"
-                    style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                  />
-                  <div
-                    className="h-2.5 w-2/3 rounded-full"
-                    style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                  />
-                </div>
-              </>
-            ) : (
-              <>
-                <div
-                  className="h-2.5 w-full rounded-full"
-                  style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                />
-                <div
-                  className="h-2.5 w-5/6 rounded-full"
-                  style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                />
-                <div
-                  className="h-2.5 w-2/3 rounded-full"
-                  style={{ backgroundColor: "var(--id-frame-skeleton)" }}
-                />
-              </>
-            )}
-          </div>
-        )}
+            aria-label={
+              side === "front"
+                ? "Live camera preview for front of ID"
+                : "Live camera preview for back of ID"
+            }
+          />
+
+          {status !== "ready" && (
+            <div className="flex flex-col items-center justify-center gap-2 text-center">
+              <span className="rounded-full bg-[var(--sage)] px-3 py-1 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                {side === "front" ? "FRONT" : "BACK"}
+              </span>
+              <p className="text-xs font-medium text-[var(--muted)]">
+                {side === "front" ? "Front of ID" : "Back of ID"}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
-      <p
-        className="text-center text-[0.875rem] font-semibold leading-[1.25rem]"
-        style={{ color: "var(--white)" }}
-      >
+      <p className="text-center text-xs font-semibold text-[var(--ink)]">
         {label}
       </p>
 
       {errorMessage && (
         <p
           role="status"
-          className="mx-auto max-w-[360px] rounded-[8px] px-3 py-2 text-center text-[0.8125rem] leading-[1.25rem]"
-          style={{
-            backgroundColor: "var(--ink-border)",
-            color: "var(--on-ink-muted)",
-            border: "1px solid var(--slate)",
-          }}
+          className="mx-auto max-w-[360px] rounded-[10px] border border-[var(--pink)]/25 bg-[var(--pink-soft)] px-3 py-2 text-center text-xs font-semibold text-[var(--pink)]"
         >
           {errorMessage}
         </p>

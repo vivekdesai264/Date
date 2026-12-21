@@ -88,9 +88,9 @@ export function ResetPasswordForm({
       : "/login";
 
     return (
-      <div className="space-y-5 font-helvetica">
-        <div className="rounded-[18px] border border-date2-paleLavender bg-date2-lavenderMist p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-date2-midnight text-date2-limeMark">
+      <div className="space-y-5">
+        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--lime-soft)] p-6 text-center">
+          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--lime)] text-[var(--ink)]">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -104,10 +104,10 @@ export function ResetPasswordForm({
               <path d="m5 13 4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-lg font-bold text-date2-ink">
+          <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
             Password Updated!
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-date2-slate">
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
             {successMessage ||
               "Your password has been updated. Please sign in with your new credentials."}
           </p>
@@ -115,7 +115,7 @@ export function ResetPasswordForm({
 
         <Link
           href={loginHref}
-          className="inline-flex h-[52px] w-full items-center justify-center rounded-[14px] bg-date2-midnight px-5 font-helvetica text-[15px] font-bold text-date2-white shadow-indigoSoft transition-colors hover:bg-date2-deepIndigo focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender"
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-[var(--lime)] px-5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
         >
           Go to Log In
         </Link>
@@ -159,7 +159,7 @@ export function ResetPasswordForm({
             }}
             className={`date2-input-base ${
               errors.token
-                ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                ? "border-[var(--pink)] focus:border-[var(--pink)] focus:ring-[var(--pink)]"
                 : ""
             }`}
           />

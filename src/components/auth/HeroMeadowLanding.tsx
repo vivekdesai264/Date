@@ -5,7 +5,10 @@ import Link from "next/link";
 
 export function HeroMeadowLanding() {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[var(--landing-sky)] text-neutral-950 select-none">
+    <div
+      data-client-theme=""
+      className="relative min-h-[100dvh] w-full overflow-hidden bg-[var(--landing-sky)] text-[var(--ink)] select-none"
+    >
       {/* Full-Bleed Sunlit Outdoor Meadow Photograph */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
@@ -79,17 +82,17 @@ export function HeroMeadowLanding() {
           {/* Primary CTA Button */}
           <Link
             href="/register"
-            className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-xl bg-white px-8 py-3.5 text-xl font-semibold text-black shadow-sm transition hover:scale-[1.02] active:scale-[0.99] focus:outline-none focus-visible:ring-4 focus-visible:ring-white/80"
+            className="mt-6 inline-flex min-h-[52px] items-center justify-center rounded-[12px] bg-[var(--lime)] px-8 py-3.5 text-lg font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
           >
             Get started
           </Link>
 
           {/* Secondary Login Link */}
-          <p className="mt-3 text-base text-black/80">
+          <p className="mt-3 text-base text-[var(--ink)]/85">
             Already a user?{" "}
             <Link
               href="/login"
-              className="font-bold text-black hover:underline"
+              className="font-bold text-[var(--ink)] underline-offset-4 hover:underline"
             >
               Log in
             </Link>

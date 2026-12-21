@@ -203,7 +203,7 @@ export function CountryVerificationRouter({
             </div>
 
             {isGlobalVerified && (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-800">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--lime)] px-3 py-1 text-xs font-bold text-[var(--ink)]">
                 <span aria-hidden="true">✓</span>
                 <span>ID Verified • {countryName}</span>
               </span>
@@ -269,7 +269,7 @@ export function CountryVerificationRouter({
                   type="button"
                   disabled={busy}
                   onClick={() => void handleStartGlobalId()}
-                  className="min-h-[44px] flex-1 rounded-xl bg-[var(--ink)] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[var(--ink)] disabled:opacity-50"
+                  className="min-h-[48px] flex-1 rounded-[10px] bg-[var(--lime)] px-4 py-2.5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
                 >
                   {busy ? "Starting..." : "Start Global ID Verification"}
                 </button>

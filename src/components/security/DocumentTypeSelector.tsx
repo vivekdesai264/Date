@@ -85,7 +85,7 @@ export function DocumentTypeSelector({
     <div
       role="radiogroup"
       aria-label="Government ID document type"
-      className="grid grid-cols-1 gap-3 font-helvetica sm:grid-cols-2"
+      className="grid grid-cols-1 gap-3 sm:grid-cols-2"
     >
       {options.map((doc) => {
         const isSelected = doc.id === selectedId;
@@ -97,38 +97,38 @@ export function DocumentTypeSelector({
             aria-checked={isSelected}
             disabled={disabled}
             onClick={() => onSelect(doc)}
-            className={`flex items-start gap-3.5 rounded-[16px] border p-4 text-left transition-all duration-150 focus:outline-none focus-visible:ring-4 focus-visible:ring-date2-paleLavender disabled:cursor-not-allowed disabled:opacity-60 ${
+            className={`flex items-start gap-3.5 rounded-[12px] border p-4 text-left transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] disabled:cursor-not-allowed disabled:opacity-60 ${
               isSelected
-                ? "border-date2-violet bg-date2-lavenderMist/80 shadow-indigoSoft"
-                : "border-date2-border bg-date2-white hover:border-date2-lightPeriwinkle hover:bg-date2-canvas"
+                ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--lime-soft)]/60"
             }`}
           >
             <span
-              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl transition-colors ${
+              className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] transition-colors ${
                 isSelected
-                  ? "bg-date2-midnight text-date2-white"
-                  : "bg-date2-lavenderMist text-date2-deepIndigo"
+                  ? "bg-[var(--lime)] text-[var(--ink)]"
+                  : "bg-[var(--white)] text-[var(--ink)]"
               }`}
             >
               <DocumentIcon id={doc.id} />
             </span>
 
             <span className="min-w-0 flex-1">
-              <span className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold text-date2-ink">
+              <span className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-bold text-[var(--ink)]">
                   {doc.label}
                 </span>
                 <span
-                  className={`rounded-full border px-2 py-0.5 text-[11px] font-bold ${
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${
                     doc.requiresBackSide
-                      ? "border-date2-border bg-date2-white text-date2-slate"
-                      : "border-date2-paleLavender bg-date2-white text-date2-deepIndigo"
+                      ? "bg-[var(--white)] text-[var(--muted)]"
+                      : "bg-[var(--lime)] text-[var(--ink)]"
                   }`}
                 >
-                  {doc.requiresBackSide ? "Requires Front & Back" : "Front side only"}
+                  {doc.requiresBackSide ? "Front & Back" : "Front only"}
                 </span>
               </span>
-              <span className="mt-1 block text-xs leading-relaxed text-date2-slate">
+              <span className="mt-1 block text-xs leading-relaxed text-[var(--muted)]">
                 {doc.description}
               </span>
             </span>
