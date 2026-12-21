@@ -98,12 +98,8 @@ export function ClientRouteGuard({
   if (!allowed) {
     return (
       <div
-        style={{
-          backgroundColor: "var(--paper)",
-          color: "var(--slate)",
-          fontFamily: "var(--font-v2)",
-        }}
-        className="v2-shell-min-h flex w-full items-center justify-center px-6 text-[0.9375rem]"
+        data-client-theme=""
+        className="v2-shell-min-h flex w-full items-center justify-center bg-[var(--white)] px-6 text-[15px] text-[var(--muted)]"
       >
         Checking your session…
       </div>

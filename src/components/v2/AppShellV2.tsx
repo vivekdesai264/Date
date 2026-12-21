@@ -113,6 +113,7 @@ export function AppShellV2({
 
   return (
     <div
+      data-client-theme=""
       className={`${
         fixedViewport
           ? "h-[100dvh] overflow-hidden"
@@ -273,7 +274,7 @@ export function AppShellV2({
                     className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors sm:h-12 sm:w-12 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)] ${
                       darkSurface
                         ? "bg-[var(--ink-hover)] text-[var(--white)] hover:opacity-90"
-                        : "border border-[var(--line)] bg-[var(--white)] text-[var(--ink)] hover:bg-[var(--sage)]"
+                        : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                     }`}
                   >
                     <ChevronLeft className="h-5 w-5" />
@@ -287,7 +288,7 @@ export function AppShellV2({
                         className="mb-1 h-1 w-8 rounded-full bg-[var(--lime)]"
                       />
                       <p
-                        className={`truncate text-[10px] font-semibold uppercase tracking-[0.06em] sm:text-[11px] sm:tracking-[0.08em] ${
+                        className={`truncate text-[11px] font-bold uppercase tracking-[0.08em] ${
                           darkSurface ? "text-[var(--lime)]" : "text-[var(--muted)]"
                         }`}
                       >
@@ -332,7 +333,7 @@ export function AppShellV2({
                 )}
                 {title && (
                   <h1
-                    className={`text-[28px] font-semibold leading-[34px] tracking-tight sm:text-[32px] sm:leading-[38px] ${
+                    className={`text-[28px] font-extrabold leading-[1.15] tracking-[-0.02em] sm:text-[32px] ${
                       darkSurface ? "text-[var(--white)]" : "text-[var(--ink)]"
                     }`}
                   >
