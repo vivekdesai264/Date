@@ -320,8 +320,8 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
   return (
     <OnboardingLayout currentStep={layoutStep}>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
-        {/* Main Glanceable Card */}
-        <div className="rounded-[24px] border border-[var(--line)] bg-white p-6 shadow-card sm:p-8 lg:col-span-7">
+        {/* Main Card */}
+        <div className="rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 sm:p-8 lg:col-span-7">
           {submitError && (
             <div className="mb-5">
               <StatusBanner variant="error" message={submitError} />
@@ -332,11 +332,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
           {step === 1 && (
             <div className="space-y-6">
               <div>
-                <div className="mb-2 h-1 w-8 rounded-full bg-[var(--blue)]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  ABOUT YOU · 1 OF 3
-                </p>
-                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[var(--ink)] sm:text-[32px]">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                    ABOUT YOU
+                  </p>
+                  <span className="text-[11px] font-bold tracking-[0.06em] text-[var(--blue)]">
+                    01 / 04
+                  </span>
+                </div>
+                <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
                   How do you identify?
                 </h2>
                 <p className="mt-1 text-sm text-[var(--muted)]">
@@ -357,14 +361,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                         setSex(option.id);
                         setSexError(null);
                       }}
-                      className={`flex min-h-[64px] w-full items-center justify-between rounded-[16px] border px-5 py-3.5 text-left transition-all ${
+                      className={`flex min-h-[60px] w-full items-center justify-between rounded-[12px] border px-5 py-3.5 text-left transition-colors ${
                         selected
-                          ? "border-[var(--lime-soft)] bg-[var(--lime-soft)]"
-                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                          ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                          : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--lime-soft)]/60"
                       }`}
                     >
                       <div>
-                        <p className="text-base font-semibold text-[var(--ink)]">
+                        <p className="text-base font-bold text-[var(--ink)]">
                           {option.label}
                         </p>
                         <p className="text-xs text-[var(--muted)]">
@@ -374,12 +378,12 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                       <span
                         className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
                           selected
-                            ? "border-[var(--blue)] bg-[var(--blue)]"
-                            : "border-[var(--muted)] bg-white"
+                            ? "border-[var(--ink)] bg-[var(--lime)]"
+                            : "border-[var(--muted)] bg-[var(--white)]"
                         }`}
                       >
                         {selected && (
-                          <span className="h-2 w-2 rounded-full bg-white" />
+                          <span className="h-2 w-2 rounded-full bg-[var(--ink)]" />
                         )}
                       </span>
                     </button>
@@ -388,7 +392,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               {sexError && (
-                <p role="alert" className="text-xs font-semibold text-rose-600">
+                <p role="alert" className="text-xs font-semibold text-[var(--pink)]">
                   {sexError}
                 </p>
               )}
@@ -420,7 +424,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-sm text-[var(--ink)]"
                   />
                   {dobError && (
-                    <p role="alert" className="mt-1 text-xs font-semibold text-rose-600">
+                    <p role="alert" className="mt-1 text-xs font-semibold text-[var(--pink)]">
                       {dobError}
                     </p>
                   )}
@@ -482,7 +486,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               <button
                 type="button"
                 onClick={handleContinueStep1}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
+                className="v2-btn-primary w-full"
               >
                 Continue
               </button>
@@ -504,11 +508,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               <div>
-                <div className="mb-2 h-1 w-8 rounded-full bg-[var(--blue)]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  ABOUT YOU · 2 OF 3
-                </p>
-                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[var(--ink)] sm:text-[32px]">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                    ABOUT YOU
+                  </p>
+                  <span className="text-[11px] font-bold tracking-[0.06em] text-[var(--blue)]">
+                    02 / 04
+                  </span>
+                </div>
+                <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
                   Who would you meet?
                 </h2>
                 <p className="mt-1 text-sm text-[var(--muted)]">
@@ -525,14 +533,14 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                       type="button"
                       aria-pressed={selected}
                       onClick={() => toggleMeetOption(opt.id)}
-                      className={`flex min-h-[64px] w-full items-center justify-between rounded-[16px] border px-5 py-3.5 text-left transition-all ${
+                      className={`flex min-h-[60px] w-full items-center justify-between rounded-[12px] border px-5 py-3.5 text-left transition-colors ${
                         selected
-                          ? "border-[var(--lime-soft)] bg-[var(--lime-soft)]"
-                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                          ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                          : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--lime-soft)]/60"
                       }`}
                     >
                       <div>
-                        <p className="text-base font-semibold text-[var(--ink)]">
+                        <p className="text-base font-bold text-[var(--ink)]">
                           {opt.label}
                         </p>
                         <p className="text-xs text-[var(--muted)]">
@@ -540,9 +548,9 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                         </p>
                       </div>
                       {selected ? (
-                        <Check className="h-5 w-5 text-[var(--blue)]" />
+                        <Check className="h-5 w-5 text-[var(--ink)]" />
                       ) : (
-                        <Plus className="h-5 w-5 text-[var(--blue)]" />
+                        <Plus className="h-5 w-5 text-[var(--muted)]" />
                       )}
                     </button>
                   );
@@ -550,7 +558,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               {discoveryError && (
-                <p role="alert" className="text-xs font-semibold text-rose-600">
+                <p role="alert" className="text-xs font-semibold text-[var(--pink)]">
                   {discoveryError}
                 </p>
               )}
@@ -652,7 +660,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               <button
                 type="button"
                 onClick={handleContinueStep2}
-                className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
+                className="v2-btn-primary w-full"
               >
                 Continue
               </button>
@@ -674,11 +682,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               <div>
-                <div className="mb-2 h-1 w-8 rounded-full bg-[var(--blue)]" />
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  ABOUT YOU · 3 OF 3
-                </p>
-                <h2 className="mt-1.5 text-[28px] font-semibold leading-9 text-[var(--ink)] sm:text-[32px]">
+                <div className="flex items-center justify-between">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+                    ABOUT YOU
+                  </p>
+                  <span className="text-[11px] font-bold tracking-[0.06em] text-[var(--blue)]">
+                    03 / 04
+                  </span>
+                </div>
+                <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
                   What’s your thing?
                 </h2>
                 <p className="mt-1 text-sm text-[var(--muted)]">
@@ -691,7 +703,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 value={interestSearch}
                 onChange={(e) => setInterestSearch(e.target.value)}
                 placeholder="Search interests (e.g. Coffee, Hiking, Pottery)..."
-                className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-white px-4 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
+                className="date2-input-base"
               />
 
               <div className="space-y-5">
@@ -733,7 +745,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
               </div>
 
               {interestsError && (
-                <p role="alert" className="text-xs font-semibold text-rose-600">
+                <p role="alert" className="text-xs font-semibold text-[var(--pink)]">
                   {interestsError}
                 </p>
               )}
@@ -746,7 +758,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 <button
                   type="button"
                   onClick={handleContinueStep3}
-                  className="flex min-h-[52px] w-full items-center justify-center rounded-[14px] border border-[var(--ink)] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] shadow-[0_3px_0_0_var(--ink)] transition-all hover:bg-[var(--lime-hover)]"
+                  className="v2-btn-primary w-full"
                 >
                   Continue to photos
                 </button>

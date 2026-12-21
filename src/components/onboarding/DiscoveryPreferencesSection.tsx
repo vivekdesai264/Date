@@ -30,17 +30,17 @@ export function DiscoveryPreferencesSection({
   return (
     <section
       aria-labelledby="discovery-preferences-heading"
-      className="space-y-3.5 font-helvetica"
+      className="space-y-3.5"
     >
       <div>
         <h3
           id="discovery-preferences-heading"
-          className="text-base font-bold text-date2-ink"
+          className="text-base font-bold text-[var(--ink)]"
         >
           Interested In
         </h3>
-        <p className="mt-0.5 text-xs leading-relaxed text-date2-slate">
-          Choose who you would like to discover on Date². You can select
+        <p className="mt-0.5 text-xs leading-relaxed text-[var(--muted)]">
+          Choose who you would like to discover on date². You can select
           multiple options.
         </p>
       </div>
@@ -51,12 +51,12 @@ export function DiscoveryPreferencesSection({
           return (
             <label
               key={option.id}
-              className={`flex cursor-pointer items-start gap-3 rounded-[16px] border p-4 transition-all duration-150 ${
+              className={`flex cursor-pointer items-start gap-3 rounded-[12px] border p-4 transition-colors duration-150 ${
                 disabled ? "cursor-not-allowed opacity-60" : ""
               } ${
                 isChecked
-                  ? "border-date2-violet bg-date2-lavenderMist/80 shadow-sm"
-                  : "border-date2-border bg-date2-white hover:border-date2-lightPeriwinkle hover:bg-date2-canvas"
+                  ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                  : "border-[var(--line)] bg-[var(--sage)] hover:bg-[var(--lime-soft)]/60"
               }`}
             >
               <input
@@ -64,13 +64,13 @@ export function DiscoveryPreferencesSection({
                 checked={isChecked}
                 disabled={disabled}
                 onChange={() => togglePreference(option.id)}
-                className="mt-0.5 h-4 w-4 rounded border-date2-softBorder text-date2-midnight accent-date2-midnight focus:ring-date2-violet"
+                className="mt-0.5 h-4 w-4 rounded border-[var(--line)] accent-[var(--ink)] focus:ring-[var(--blue)]"
               />
               <span className="min-w-0">
-                <span className="block text-sm font-bold text-date2-ink">
+                <span className="block text-sm font-bold text-[var(--ink)]">
                   {option.label}
                 </span>
-                <span className="mt-0.5 block text-xs leading-relaxed text-date2-slate">
+                <span className="mt-0.5 block text-xs leading-relaxed text-[var(--muted)]">
                   {option.description}
                 </span>
               </span>
@@ -80,7 +80,7 @@ export function DiscoveryPreferencesSection({
       </div>
 
       {error && (
-        <p role="alert" className="text-xs font-bold text-rose-600">
+        <p role="alert" className="text-xs font-bold text-[var(--pink)]">
           {error}
         </p>
       )}

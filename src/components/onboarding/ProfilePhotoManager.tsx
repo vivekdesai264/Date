@@ -290,15 +290,15 @@ export function ProfilePhotoManager({
         <div>
           <h2
             id="profile-photos-heading"
-            className="text-xl font-bold tracking-tight text-date2-ink sm:text-2xl"
+            className="text-xl font-extrabold tracking-tight text-[var(--ink)] sm:text-2xl"
           >
             Profile Photos
           </h2>
-          <p className="mt-1 text-sm text-date2-slate">
+          <p className="mt-1 text-sm text-[var(--muted)]">
             Add up to 6 photos. Slot 1 is your Primary Match Photo.
           </p>
         </div>
-        <span className="rounded-full border border-date2-paleLavender bg-date2-lavenderMist px-3 py-1 text-xs font-bold text-date2-midnight">
+        <span className="rounded-full bg-[var(--lime-soft)] px-3 py-1 text-xs font-bold text-[var(--ink)]">
           {photos.length} / {MAX_PHOTOS} added
         </span>
       </div>
@@ -306,7 +306,7 @@ export function ProfilePhotoManager({
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-bold text-rose-700"
+          className="rounded-[12px] border border-[var(--pink)]/25 bg-[var(--pink-soft)] px-4 py-3 text-xs font-bold text-[var(--pink)]"
         >
           {error}
         </div>
@@ -315,13 +315,13 @@ export function ProfilePhotoManager({
       {lastDeleted && (
         <div
           role="status"
-          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-date2-paleLavender bg-date2-lavenderMist px-4 py-2.5 text-xs font-bold text-date2-midnight"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-2.5 text-xs font-bold text-[var(--ink)]"
         >
           <span>Photo removed. Remaining photos shifted forward.</span>
           <button
             type="button"
             onClick={handleUndoDelete}
-            className="min-h-[36px] rounded-lg bg-date2-midnight px-3 py-1 text-xs font-bold text-date2-white hover:bg-date2-deepIndigo"
+            className="min-h-[36px] rounded-[8px] bg-[var(--lime)] px-3 py-1 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
           >
             Undo
           </button>
@@ -346,9 +346,9 @@ export function ProfilePhotoManager({
             return (
               <div
                 key={`photo-slot-${index}`}
-                className="group relative flex flex-col overflow-hidden rounded-[18px] border border-date2-border bg-date2-white shadow-sm"
+                className="group relative flex flex-col overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--white)]"
               >
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-date2-surface">
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--sage)]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={photoUrl}
@@ -357,17 +357,17 @@ export function ProfilePhotoManager({
                   />
 
                   {index === 0 ? (
-                    <span className="absolute left-2 top-2 rounded-full bg-date2-midnight px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-date2-limeMark shadow-sm">
+                    <span className="absolute left-2 top-2 rounded-full bg-[var(--lime)] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[var(--ink)]">
                       Main Photo
                     </span>
                   ) : (
-                    <span className="absolute left-2 top-2 rounded-full bg-date2-ink/75 px-2 py-0.5 text-[10px] font-bold text-date2-white">
+                    <span className="absolute left-2 top-2 rounded-full bg-[var(--ink)]/75 px-2 py-0.5 text-[10px] font-bold text-[var(--white)]">
                       #{index + 1}
                     </span>
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5 border-t border-date2-border bg-date2-canvas p-2">
+                <div className="flex flex-wrap items-center gap-1.5 border-t border-[var(--line)] bg-[var(--sage)] p-2">
                   <button
                     type="button"
                     disabled={disabled}
@@ -381,7 +381,7 @@ export function ProfilePhotoManager({
                         offsetY: 0,
                       })
                     }
-                    className="min-h-[36px] flex-1 rounded-lg border border-date2-border bg-date2-white px-2 text-[11px] font-bold text-date2-ink transition-colors hover:border-date2-violet hover:bg-date2-lavenderMist"
+                    className="min-h-[36px] flex-1 rounded-[8px] border border-[var(--line)] bg-[var(--white)] px-2 text-[11px] font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)]"
                   >
                     Edit
                   </button>
@@ -391,7 +391,7 @@ export function ProfilePhotoManager({
                       type="button"
                       disabled={disabled}
                       onClick={() => handleSetMain(index)}
-                      className="min-h-[36px] rounded-lg border border-date2-paleLavender bg-date2-lavenderMist px-2 text-[11px] font-bold text-date2-midnight transition-colors hover:bg-date2-paleLavender"
+                      className="min-h-[36px] rounded-[8px] bg-[var(--lime-soft)] px-2 text-[11px] font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime)]"
                     >
                       Set Main
                     </button>
@@ -403,7 +403,7 @@ export function ProfilePhotoManager({
                       aria-label={`Move photo ${index + 1} left`}
                       disabled={disabled}
                       onClick={() => handleMove(index, -1)}
-                      className="min-h-[36px] rounded-lg border border-date2-border bg-date2-white px-2 text-[11px] font-bold text-date2-slate hover:text-date2-ink"
+                      className="min-h-[36px] rounded-[8px] border border-[var(--line)] bg-[var(--white)] px-2 text-[11px] font-bold text-[var(--muted)] hover:text-[var(--ink)]"
                     >
                       ←
                     </button>
@@ -415,7 +415,7 @@ export function ProfilePhotoManager({
                       aria-label={`Move photo ${index + 1} right`}
                       disabled={disabled}
                       onClick={() => handleMove(index, 1)}
-                      className="min-h-[36px] rounded-lg border border-date2-border bg-date2-white px-2 text-[11px] font-bold text-date2-slate hover:text-date2-ink"
+                      className="min-h-[36px] rounded-[8px] border border-[var(--line)] bg-[var(--white)] px-2 text-[11px] font-bold text-[var(--muted)] hover:text-[var(--ink)]"
                     >
                       →
                     </button>
@@ -426,7 +426,7 @@ export function ProfilePhotoManager({
                     aria-label={`Delete photo ${index + 1}`}
                     disabled={disabled}
                     onClick={() => handleDelete(index)}
-                    className="min-h-[36px] rounded-lg border border-rose-200 bg-rose-50 px-2 text-[11px] font-bold text-rose-700 transition-colors hover:bg-rose-100"
+                    className="min-h-[36px] rounded-[8px] bg-[var(--pink-soft)] px-2 text-[11px] font-bold text-[var(--pink)] transition-opacity hover:opacity-90"
                   >
                     Delete
                   </button>
@@ -448,16 +448,16 @@ export function ProfilePhotoManager({
                 setDragOverSlot(null);
                 void handleFiles(e.dataTransfer.files);
               }}
-              className={`flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-[18px] border-2 border-dashed p-3 text-center transition-colors ${
+              className={`flex aspect-[4/5] flex-col items-center justify-center gap-2 rounded-[16px] border-2 border-dashed p-3 text-center transition-colors ${
                 dragOverSlot === index
-                  ? "border-date2-violet bg-date2-lavenderMist"
-                  : "border-date2-softBorder bg-date2-canvas"
+                  ? "border-[var(--ink)] bg-[var(--lime-soft)]"
+                  : "border-[var(--line)] bg-[var(--sage)]"
               }`}
             >
-              <span className="text-xs font-bold text-date2-midnight">
+              <span className="text-xs font-bold text-[var(--ink)]">
                 {index === 0 ? "Main Photo" : `Slot ${index + 1}`}
               </span>
-              <p className="text-[11px] text-date2-slate">
+              <p className="text-[11px] text-[var(--muted)]">
                 JPG, PNG, WebP (≤ 5MB)
               </p>
 
@@ -466,7 +466,7 @@ export function ProfilePhotoManager({
                   type="button"
                   disabled={disabled}
                   onClick={() => fileInputRef.current?.click()}
-                  className="min-h-[36px] w-full rounded-xl bg-date2-midnight px-2.5 py-1.5 text-[11px] font-bold text-date2-white transition-colors hover:bg-date2-deepIndigo"
+                  className="min-h-[36px] w-full rounded-[10px] bg-[var(--lime)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
                 >
                   Upload Photo
                 </button>
@@ -474,7 +474,7 @@ export function ProfilePhotoManager({
                   type="button"
                   disabled={disabled}
                   onClick={() => setCameraOpen(true)}
-                  className="min-h-[36px] w-full rounded-xl border border-date2-border bg-date2-white px-2.5 py-1.5 text-[11px] font-bold text-date2-ink transition-colors hover:border-date2-violet hover:bg-date2-lavenderMist"
+                  className="min-h-[36px] w-full rounded-[10px] border border-[var(--line)] bg-[var(--white)] px-2.5 py-1.5 text-[11px] font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)]"
                 >
                   Take Photo
                 </button>
@@ -490,11 +490,11 @@ export function ProfilePhotoManager({
           role="dialog"
           aria-modal="true"
           aria-label="Take profile photo"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-date2-ink/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
-          <div className="w-full max-w-md overflow-hidden rounded-[24px] border border-date2-border bg-date2-white p-5 shadow-indigoCard">
+          <div className="w-full max-w-md overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--white)] p-5">
             <div className="flex items-center justify-between gap-2 pb-3">
-              <h3 className="text-base font-bold text-date2-ink">
+              <h3 className="text-base font-bold text-[var(--ink)]">
                 Take Profile Photo
               </h3>
               <button
@@ -503,18 +503,18 @@ export function ProfilePhotoManager({
                   setCountdown(null);
                   setCameraOpen(false);
                 }}
-                className="min-h-[36px] rounded-lg px-2.5 text-xs font-bold text-date2-slate hover:bg-date2-surface"
+                className="min-h-[36px] rounded-[8px] px-2.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--sage)]"
               >
                 Close
               </button>
             </div>
 
             {cameraError ? (
-              <div className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs font-bold text-rose-700">
+              <div className="rounded-[12px] border border-[var(--pink)]/25 bg-[var(--pink-soft)] p-4 text-xs font-bold text-[var(--pink)]">
                 {cameraError}
               </div>
             ) : (
-              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl bg-date2-ink">
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-[16px] bg-[var(--ink)]">
                 <video
                   ref={videoRef}
                   playsInline
@@ -523,8 +523,8 @@ export function ProfilePhotoManager({
                   className="h-full w-full -scale-x-100 object-cover"
                 />
                 {countdown !== null && countdown > 0 && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-date2-ink/40">
-                    <span className="text-5xl font-bold text-date2-white">
+                  <div className="absolute inset-0 flex items-center justify-center bg-[var(--ink)]/40">
+                    <span className="text-5xl font-bold text-[var(--white)]">
                       {countdown}
                     </span>
                   </div>
@@ -537,7 +537,7 @@ export function ProfilePhotoManager({
                 type="button"
                 disabled={!cameraReady || countdown !== null}
                 onClick={captureSnapshot}
-                className="min-h-[44px] flex-1 rounded-xl bg-date2-midnight px-4 text-sm font-bold text-date2-white hover:bg-date2-deepIndigo disabled:opacity-50"
+                className="min-h-[44px] flex-1 rounded-[10px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
               >
                 Capture Now
               </button>
@@ -545,7 +545,7 @@ export function ProfilePhotoManager({
                 type="button"
                 disabled={!cameraReady || countdown !== null}
                 onClick={() => setCountdown(3)}
-                className="min-h-[44px] rounded-xl border border-date2-border bg-date2-white px-4 text-sm font-bold text-date2-ink hover:bg-date2-lavenderMist disabled:opacity-50"
+                className="min-h-[44px] rounded-[10px] border border-[var(--line)] bg-[var(--sage)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-soft)] disabled:opacity-50"
               >
                 3s Timer
               </button>
@@ -560,17 +560,17 @@ export function ProfilePhotoManager({
           role="dialog"
           aria-modal="true"
           aria-label="Crop and adjust photo"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-date2-ink/70 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))]"
         >
-          <div className="w-full max-w-md overflow-hidden rounded-[24px] border border-date2-border bg-date2-white p-5 shadow-indigoCard">
+          <div className="w-full max-w-md overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--white)] p-5">
             <div className="flex items-center justify-between gap-2 pb-3">
-              <h3 className="text-base font-bold text-date2-ink">
+              <h3 className="text-base font-bold text-[var(--ink)]">
                 Crop &amp; Adjust Photo
               </h3>
               <button
                 type="button"
                 onClick={() => setCropState(null)}
-                className="min-h-[36px] rounded-lg px-2.5 text-xs font-bold text-date2-slate hover:bg-date2-surface"
+                className="min-h-[36px] rounded-[8px] px-2.5 text-xs font-bold text-[var(--muted)] hover:bg-[var(--sage)]"
               >
                 Cancel
               </button>
@@ -605,7 +605,7 @@ export function ProfilePhotoManager({
               onPointerCancel={() => {
                 panDragRef.current = null;
               }}
-              className="relative mx-auto aspect-square w-full max-w-[280px] cursor-grab overflow-hidden rounded-2xl border border-date2-border bg-date2-ink touch-none active:cursor-grabbing"
+              className="relative mx-auto aspect-square w-full max-w-[280px] cursor-grab overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--ink)] touch-none active:cursor-grabbing"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -619,7 +619,7 @@ export function ProfilePhotoManager({
             </div>
 
             <div className="mt-4 space-y-3">
-              <label className="block text-xs font-bold text-date2-ink">
+              <label className="block text-xs font-bold text-[var(--ink)]">
                 Zoom ({cropState.zoom.toFixed(1)}x)
                 <input
                   type="range"
@@ -632,7 +632,7 @@ export function ProfilePhotoManager({
                       prev ? { ...prev, zoom: Number(e.target.value) } : null
                     )
                   }
-                  className="mt-1 w-full accent-date2-violet"
+                  className="mt-1 w-full accent-[var(--ink)]"
                 />
               </label>
 
@@ -644,7 +644,7 @@ export function ProfilePhotoManager({
                       prev ? { ...prev, rotation: (prev.rotation + 90) % 360 } : null
                     )
                   }
-                  className="min-h-[36px] rounded-xl border border-date2-border bg-date2-surface px-3 text-xs font-bold text-date2-ink hover:bg-date2-lavenderMist"
+                  className="min-h-[36px] rounded-[10px] border border-[var(--line)] bg-[var(--sage)] px-3 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                 >
                   Rotate 90°
                 </button>
@@ -655,7 +655,7 @@ export function ProfilePhotoManager({
                       prev ? { ...prev, zoom: 1, rotation: 0, offsetX: 0, offsetY: 0 } : null
                     )
                   }
-                  className="min-h-[36px] rounded-xl px-3 text-xs font-bold text-date2-slate hover:bg-date2-surface"
+                  className="min-h-[36px] rounded-[10px] px-3 text-xs font-bold text-[var(--muted)] hover:bg-[var(--sage)]"
                 >
                   Reset
                 </button>
@@ -666,7 +666,7 @@ export function ProfilePhotoManager({
               type="button"
               disabled={savingCrop}
               onClick={() => void handleSaveCrop()}
-              className="mt-4 min-h-[44px] w-full rounded-xl bg-date2-midnight px-4 text-sm font-bold text-date2-white hover:bg-date2-deepIndigo disabled:opacity-50"
+              className="mt-4 min-h-[44px] w-full rounded-[10px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
             >
               {savingCrop ? "Saving Crop..." : "Save Crop"}
             </button>

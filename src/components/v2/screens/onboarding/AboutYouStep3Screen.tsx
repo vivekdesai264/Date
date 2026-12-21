@@ -100,8 +100,10 @@ export function AboutYouStep3Screen() {
         {/* ── Header ── */}
         <div className="space-y-[24px]">
           <Header
-            accentBar
-            eyebrow="ABOUT YOU · 3 OF 3"
+            stepCurrent={3}
+            stepTotal={4}
+            stepLabel="03 / 04"
+            eyebrow="ABOUT YOU"
             title="What’s your thing?"
             subtitle="Pick at least 3 interests to get started."
             onBack={() => router.push("/onboarding/photos")}
@@ -115,14 +117,7 @@ export function AboutYouStep3Screen() {
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search interests (e.g. coffee, music, hiking)..."
               aria-label="Search interests"
-              style={{
-                minHeight: "var(--touch-min)",
-                backgroundColor: "var(--white)",
-                borderColor: "var(--sky-border)",
-                color: "var(--ink)",
-                borderRadius: "var(--radius-control)",
-              }}
-              className="w-full border px-4 text-[0.9375rem] placeholder:text-[var(--muted)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-purple)]"
+              className="date2-input-base"
             />
           </div>
 
@@ -160,14 +155,13 @@ export function AboutYouStep3Screen() {
                           onClick={() => toggle(item)}
                           style={{
                             backgroundColor: isSelected
-                              ? "var(--accent-purple)"
-                              : "var(--white)",
-                            color: isSelected ? "var(--white)" : "var(--ink)",
+                              ? "var(--lime)"
+                              : "var(--sage)",
+                            color: "var(--ink)",
                             border: isSelected
-                              ? "1.5px solid var(--accent-purple)"
-                              : "1px solid var(--sky-border)",
+                              ? "1.5px solid var(--ink)"
+                              : "1px solid var(--line)",
                             borderRadius: "var(--radius-control)",
-                            // Chip-sized — height ≥ 48 for touch target
                             minHeight: "var(--touch-min)",
                             minWidth: "var(--touch-min)",
                             fontFamily: "var(--font-v2)",

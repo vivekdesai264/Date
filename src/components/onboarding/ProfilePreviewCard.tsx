@@ -49,14 +49,14 @@ export function ProfilePreviewCard({
   return (
     <aside
       aria-label="Live profile preview"
-      className="rounded-[24px] border border-date2-border bg-date2-white p-6 font-helvetica shadow-indigoCard lg:sticky lg:top-8"
+      className="rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 lg:sticky lg:top-8"
     >
-      <div className="flex items-center justify-between gap-2 rounded-2xl bg-date2-midnight p-4 text-date2-white">
+      <div className="flex items-center justify-between gap-2 rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] p-4 text-[var(--ink)]">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.11em] text-date2-lightPeriwinkle">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             Profile Preview
           </p>
-          <p className="mt-0.5 truncate text-lg font-bold text-date2-white">
+          <p className="mt-0.5 truncate text-lg font-extrabold text-[var(--ink)]">
             {username ? `@${username}` : "@your_username"}
           </p>
         </div>
@@ -64,25 +64,23 @@ export function ProfilePreviewCard({
         <span
           className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold ${
             visibility.showInDiscovery
-              ? "bg-date2-white/15 text-date2-limeMark"
-              : "bg-date2-charcoal text-date2-softBorder"
+              ? "bg-[var(--lime)] text-[var(--ink)]"
+              : "bg-[var(--sage)] text-[var(--muted)]"
           }`}
         >
           <span
             aria-hidden="true"
             className={`h-1.5 w-1.5 rounded-full ${
-              visibility.showInDiscovery
-                ? "bg-date2-limeMark"
-                : "bg-date2-softBorder"
+              visibility.showInDiscovery ? "bg-[var(--ink)]" : "bg-[var(--muted)]"
             }`}
           />
           {visibility.showInDiscovery ? "Visible" : "Hidden"}
         </span>
       </div>
 
-      <div className="mt-4 space-y-3.5 text-sm">
+      <div className="mt-4 space-y-3 text-sm">
         {/* Main Photo Preview */}
-        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[18px] border border-date2-border bg-date2-surface">
+        <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--sage)]">
           {photos[0] ? (
             /* eslint-disable-next-line @next/next/no-img-element */
             <img
@@ -92,25 +90,25 @@ export function ProfilePreviewCard({
             />
           ) : (
             <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 px-4 text-center">
-              <span className="text-xs font-bold text-date2-deepIndigo">
+              <span className="text-xs font-bold text-[var(--ink)]">
                 No photos added yet
               </span>
-              <span className="text-[11px] text-date2-slate">
+              <span className="text-[11px] text-[var(--muted)]">
                 Upload or capture a photo to preview your Match card.
               </span>
             </div>
           )}
-          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-date2-midnight/90 px-2.5 py-1 text-[11px] font-bold text-date2-white shadow-sm">
+          <span className="absolute bottom-2.5 right-2.5 rounded-full bg-[var(--ink)]/85 px-2.5 py-1 text-[11px] font-bold text-[var(--white)]">
             {photos.length} {photos.length === 1 ? "photo" : "photos"}
           </span>
         </div>
 
         {/* Sex */}
-        <div className="rounded-[16px] border border-date2-border bg-date2-surface p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-date2-muted">
+        <div className="rounded-[12px] border border-[var(--line)] bg-[var(--sage)] p-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             About You
           </p>
-          <p className="mt-1 font-bold text-date2-ink">
+          <p className="mt-1 font-bold text-[var(--ink)]">
             {!sexLabel
               ? "Not selected yet"
               : visibility.showSexOnProfile
@@ -120,12 +118,12 @@ export function ProfilePreviewCard({
         </div>
 
         {/* Discovery Preferences */}
-        <div className="rounded-[16px] border border-date2-border bg-date2-surface p-3.5">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-date2-muted">
+        <div className="rounded-[12px] border border-[var(--line)] bg-[var(--sage)] p-3.5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
             Interested In
           </p>
           {interestedInLabels.length === 0 ? (
-            <p className="mt-1 text-xs text-date2-slate">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               No discovery preferences selected yet
             </p>
           ) : (
@@ -133,7 +131,7 @@ export function ProfilePreviewCard({
               {interestedInLabels.map((label) => (
                 <span
                   key={label}
-                  className="rounded-full border border-date2-paleLavender bg-date2-white px-2.5 py-0.5 text-xs font-bold text-date2-deepIndigo"
+                  className="rounded-full border border-[var(--line)] bg-[var(--white)] px-2.5 py-0.5 text-xs font-bold text-[var(--ink)]"
                 >
                   {label}
                 </span>
@@ -143,24 +141,24 @@ export function ProfilePreviewCard({
         </div>
 
         {/* Selected Interests */}
-        <div className="rounded-[16px] border border-date2-border bg-date2-surface p-3.5">
+        <div className="rounded-[12px] border border-[var(--line)] bg-[var(--sage)] p-3.5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-date2-muted">
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
               Selected Interests
             </p>
             {!visibility.showInterestsOnProfile && (
-              <span className="text-[11px] font-bold text-date2-muted">
+              <span className="text-[11px] font-bold text-[var(--muted)]">
                 Hidden on profile
               </span>
             )}
           </div>
 
           {!visibility.showInterestsOnProfile ? (
-            <p className="mt-1 text-xs text-date2-slate">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               Interests are hidden per your visibility settings.
             </p>
           ) : orderedInterestLabels.length === 0 ? (
-            <p className="mt-1 text-xs text-date2-slate">
+            <p className="mt-1 text-xs text-[var(--muted)]">
               Your chosen interests will appear here in order.
             </p>
           ) : (
@@ -168,9 +166,9 @@ export function ProfilePreviewCard({
               {orderedInterestLabels.map((label, idx) => (
                 <span
                   key={selectedInterestIds[idx]}
-                  className="inline-flex items-center gap-1 rounded-full bg-date2-midnight px-2.5 py-1 text-xs font-bold text-date2-white"
+                  className="inline-flex items-center gap-1 rounded-full bg-[var(--lime)] px-2.5 py-1 text-xs font-bold text-[var(--ink)]"
                 >
-                  <span className="text-[10px] text-date2-limeMark">
+                  <span className="text-[10px] text-[var(--ink)]/70">
                     {idx + 1}.
                   </span>
                   <span>{label}</span>

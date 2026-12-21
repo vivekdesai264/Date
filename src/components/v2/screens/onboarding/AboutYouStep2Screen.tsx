@@ -69,8 +69,10 @@ export function AboutYouStep2Screen() {
       <div className="flex flex-1 flex-col justify-between gap-[24px]">
         <div className="space-y-[24px]">
           <Header
-            accentBar
-            eyebrow="ABOUT YOU · 2 OF 3"
+            stepCurrent={2}
+            stepTotal={4}
+            stepLabel="02 / 04"
+            eyebrow="ABOUT YOU"
             title="Who would you meet?"
             subtitle="Choose one or more options."
             onBack={() => router.push("/onboarding/personal-info")}
@@ -92,12 +94,12 @@ export function AboutYouStep2Screen() {
                   onClick={() => toggle(option)}
                   style={{
                     backgroundColor: isSelected
-                      ? "var(--mist)"
-                      : "var(--white)",
+                      ? "var(--lime-soft)"
+                      : "var(--sage)",
                     border: isSelected
                       ? "1.5px solid var(--ink)"
-                      : "1px solid var(--sky-border)",
-                    borderRadius: "var(--radius-card)",
+                      : "1px solid var(--line)",
+                    borderRadius: "12px",
                     minHeight: "var(--h-control)",
                     color: "var(--ink)",
                   }}
