@@ -1,0 +1,192 @@
+/*
+ * Date² Discover & Profile Theme — Strictly scoped to [data-date2-theme="discover"]
+ * Portals (/admin/*, /partner/*) do NOT carry [data-date2-theme="discover"] and remain untouched.
+ */
+
+[data-date2-theme="discover"] {
+  /* Core Discover Palette (Light Mode) */
+  --d2-canvas: #F8F9F4;
+  --d2-card: #FFFFFF;
+  --d2-muted-fill: #F1F2EC;
+  --d2-lime: #E2FA6E;
+  --d2-lime-hover: #D4F052;
+  --d2-pale-lime: #F4FFD4;
+  --d2-dark-surface: #22251E;
+  --d2-ink: #040515;
+  --d2-ink-hover: #1C1E2E;
+  --d2-ink-on-lime: #040515;
+  --d2-pale-lime-ink: #040515;
+  --d2-pale-lime-muted: #454A59;
+  --d2-on-dark: #F8F9F4;
+  --d2-muted-on-dark: #C4C8BC;
+  --d2-blue: #0A47D1;
+  --d2-blue-soft: #E9EFFD;
+  --d2-blue-on-lime: #0A47D1;
+  --d2-hairline: #E2E5EF;
+  --d2-muted: #52566A;
+
+  /* Semantic Status Tokens (WCAG AA compliant) */
+  --d2-danger: #B91C1C;
+  --d2-danger-soft: #FEECEB;
+  --d2-success: #166534;
+  --d2-success-soft: #E6F4EC;
+  --d2-warning: #92400E;
+  --d2-warning-soft: #FEF3C7;
+  --d2-scrim: rgba(4, 5, 21, 0.56);
+
+  /* Typography */
+  --d2-font-sans: Helvetica, "Helvetica Neue", Arial, sans-serif;
+
+  /* Bridge legacy client variables onto Discover tokens inside client shell */
+  --canvas: var(--d2-canvas);
+  --warm-canvas: var(--d2-canvas);
+  --white: var(--d2-card);
+  --sage: var(--d2-muted-fill);
+  --lime: var(--d2-lime);
+  --lime-hover: var(--d2-lime-hover);
+  --lime-soft: var(--d2-pale-lime);
+  --ink: var(--d2-ink);
+  --ink-hover: var(--d2-ink-hover);
+  --blue: var(--d2-blue);
+  --blue-soft: var(--d2-blue-soft);
+  --line: var(--d2-hairline);
+  --muted: var(--d2-muted);
+  --danger: var(--d2-danger);
+  --danger-soft: var(--d2-danger-soft);
+  --success: var(--d2-success);
+  --success-soft: var(--d2-success-soft);
+  --warning: var(--d2-warning);
+  --warning-soft: var(--d2-warning-soft);
+  --pink: var(--d2-danger);
+  --pink-soft: var(--d2-danger-soft);
+  --magenta: var(--d2-danger);
+  --magenta-soft: var(--d2-danger-soft);
+  --scrim: var(--d2-scrim);
+
+  /* Scoped Chat Thread Tokens (solid bubbles, no wallpaper) */
+  --thread-bg: var(--d2-card);
+  --thread-surface: var(--d2-card);
+  --thread-border: var(--d2-hairline);
+  --thread-text: var(--d2-ink);
+  --thread-muted: var(--d2-muted);
+  --thread-bubble-self: var(--d2-lime);
+  --thread-bubble-self-text: var(--d2-ink-on-lime);
+  --thread-bubble-other: var(--d2-muted-fill);
+  --thread-bubble-other-text: var(--d2-ink);
+  --thread-input-bg: var(--d2-card);
+  --thread-accent: var(--d2-lime);
+
+  font-family: var(--d2-font-sans);
+  font-variant-numeric: tabular-nums;
+  background-color: var(--d2-canvas);
+  color: var(--d2-ink);
+}
+
+/* Dark Mode Tokens (activated via html.dark) */
+html.dark [data-date2-theme="discover"] {
+  --d2-canvas: #000000;
+  --d2-card: #121411;
+  --d2-muted-fill: #1C1F1A;
+  --d2-lime: #E2FA6E;
+  --d2-lime-hover: #D4F052;
+  --d2-pale-lime: #1D2512;
+  --d2-dark-surface: #22251E;
+  --d2-ink: #F5F6F0;
+  --d2-ink-hover: #272B24;
+  --d2-ink-on-lime: #040515;
+  --d2-pale-lime-ink: #F5F6F0;
+  --d2-pale-lime-muted: #B6BCAA;
+  --d2-on-dark: #F8F9F4;
+  --d2-muted-on-dark: #C4C8BC;
+  --d2-blue: #6FA0FF;
+  --d2-blue-soft: #14223D;
+  --d2-blue-on-lime: #0A47D1;
+  --d2-hairline: #2A2E27;
+  --d2-muted: #A6ABB8;
+
+  --d2-danger: #FF7B7B;
+  --d2-danger-soft: #361518;
+  --d2-success: #6EE7A0;
+  --d2-success-soft: #122B1C;
+  --d2-warning: #FCD34D;
+  --d2-warning-soft: #33260B;
+  --d2-scrim: rgba(0, 0, 0, 0.72);
+
+  --thread-bg: var(--d2-card);
+  --thread-surface: var(--d2-card);
+  --thread-border: var(--d2-hairline);
+  --thread-text: var(--d2-ink);
+  --thread-muted: var(--d2-muted);
+  --thread-bubble-self: var(--d2-lime);
+  --thread-bubble-self-text: var(--d2-ink-on-lime);
+  --thread-bubble-other: var(--d2-muted-fill);
+  --thread-bubble-other-text: var(--d2-ink);
+  --thread-input-bg: var(--d2-muted-fill);
+  --thread-accent: var(--d2-lime);
+}
+
+/* Ephemeral Vanish Mode overrides (scoped strictly to the active thread container) */
+[data-date2-theme="discover"] [data-vanish="true"] {
+  --thread-bg: #111310;
+  --thread-surface: #1A1D18;
+  --thread-border: #2C3029;
+  --thread-text: #F8F9F4;
+  --thread-muted: #C4C8BC;
+  --thread-bubble-self: #E2FA6E;
+  --thread-bubble-self-text: #040515;
+  --thread-bubble-other: #22251E;
+  --thread-bubble-other-text: #F8F9F4;
+  --thread-input-bg: #1A1D18;
+  --thread-accent: #E2FA6E;
+}
+
+/* Focus rings & accessible controls */
+[data-date2-theme="discover"] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--d2-blue);
+  outline-offset: 2px;
+}
+
+[data-date2-theme="discover"] .date2-input-base,
+[data-date2-theme="discover"] .auth-input-base {
+  background-color: var(--d2-muted-fill);
+  border: 1px solid var(--d2-hairline);
+  color: var(--d2-ink);
+  font-family: var(--d2-font-sans);
+}
+
+[data-date2-theme="discover"] .date2-input-base:focus,
+[data-date2-theme="discover"] .auth-input-base:focus {
+  background-color: var(--d2-card);
+  border-color: var(--d2-ink);
+}
+
+[data-date2-theme="discover"] .v2-btn-primary,
+[data-date2-theme="discover"] .v2-btn-lime {
+  background-color: var(--d2-lime);
+  color: var(--d2-ink-on-lime);
+  border: 1px solid transparent;
+}
+
+[data-date2-theme="discover"] .v2-btn-primary:hover,
+[data-date2-theme="discover"] .v2-btn-lime:hover {
+  background-color: var(--d2-lime-hover);
+}
+
+[data-date2-theme="discover"] .v2-btn-secondary,
+[data-date2-theme="discover"] .v2-btn-sky {
+  background-color: var(--d2-card);
+  color: var(--d2-ink);
+  border: 1px solid var(--d2-hairline);
+}
+
+[data-date2-theme="discover"] .v2-btn-secondary:hover,
+[data-date2-theme="discover"] .v2-btn-sky:hover {
+  background-color: var(--d2-muted-fill);
+}
+
+[data-date2-theme="discover"] .v2-card,
+[data-date2-theme="discover"] .v2-sheet {
+  background-color: var(--d2-card);
+  border-color: var(--d2-hairline);
+  color: var(--d2-ink);
+}

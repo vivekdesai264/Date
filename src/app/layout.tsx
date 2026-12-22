@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "@/styles/clientTheme.css";
+import "@/styles/date2-discover-theme.css";
 
 export const metadata: Metadata = {
   title: {
