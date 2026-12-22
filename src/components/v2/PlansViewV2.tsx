@@ -1,7 +1,15 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { CreditCard, Receipt, Zap } from "lucide-react";
+import React, { useCallback, useEffect, useState } from "react";
+import {
+  Check,
+  ChevronRight,
+  CreditCard,
+  HelpCircle,
+  Receipt,
+  Zap,
+} from "lucide-react";
+import { HelpSafetyDialog } from "@/components/auth/ProfileAccountMenu";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import {
@@ -42,17 +50,29 @@ export function PlansViewV2() {
     clearSelection,
   } = useBillingSync();
   const [history, setHistory] = useState<BillingHistoryEntry[]>([]);
+  const [loadingHistory, setLoadingHistory] = useState(true);
+  const [historyError, setHistoryError] = useState<string | null>(null);
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
+  const [helpOpen, setHelpOpen] = useState(false);
+
+  const loadHistory = useCallback(() => {
+    setLoadingHistory(true);
+    setHistoryError(null);
+    getBillingHistory()
+      .then((entries) => {
+        setHistory(entries);
+      })
+      .catch(() => {
+        setHistoryError("Unable to load billing history right now.");
+      })
+      .finally(() => {
+        setLoadingHistory(false);
+      });
+  }, []);
 
   useEffect(() => {
-    let mounted = true;
-    void getBillingHistory().then((entries) => {
-      if (mounted) setHistory(entries);
-    });
-    return () => {
-      mounted = false;
-    };
-  }, [subscription?.updatedAt]);
+    loadHistory();
+  }, [loadHistory, subscription?.updatedAt]);
 
   const handleSelectTier = (nextTierId: SubscriptionTierId) => {
     selectTier(nextTierId);
@@ -78,75 +98,226 @@ export function PlansViewV2() {
   return (
     <OnboardingGuard requiredStage="completed">
       <AppShellV2
-        activeNav="home"
-        eyebrow="SUBSCRIPTION & BILLING"
-        title="Plans & Passes"
-        subtitle="Paid ₹50 & ₹100 monthly plans and ₹29–₹49 single Date Plan passes (UI-only preview)."
-        backHref="/home"
+        activeNav="plans"
+        topBarTitle="Subscription & billing"
+        eyebrow="YOUR SPACE"
+        title="Subscription & billing"
+        subtitle="Manage your plan, payment methods, and billing history."
       >
-        <div className="mx-auto max-w-3xl space-y-5">
+        <div className="space-y-5">
           {bannerNotice && (
-            <div className="rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
+            <div
+              role="status"
+              aria-live="polite"
+              className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-3 text-xs font-semibold text-[var(--d2-pale-lime-ink)]"
+            >
               {bannerNotice}
             </div>
           )}
 
-          {/* Current Subscription Card (UI-Only Display) */}
-          <section className="rounded-[24px] border border-[var(--ink)] bg-[var(--ink)] p-5 text-[var(--white)] sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--lime)]">
-                  CURRENT SUBSCRIPTION
-                </p>
-                <div className="mt-1 flex flex-wrap items-center gap-2.5">
-                  <h2 className="text-xl font-bold">
-                    {activeTier ? activeTier.name : "No Paid Plan Selected"}
-                  </h2>
-                  {activeTier && (
-                    <span className="rounded-full bg-[var(--blue)] px-2.5 py-0.5 text-xs font-bold text-[var(--white)]">
-                      {activeTier.priceLabel}/mo
-                    </span>
-                  )}
+          {/* Two-column top layout: Plan & History on left, Payment & Help on right */}
+          <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+            {/* Left Column: Current Plan + Billing History */}
+            <div className="min-w-0 space-y-5 lg:col-span-7">
+              {/* Current Plan Pale Lime Card */}
+              <section className="rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-5 sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-pale-lime-muted)]">
+                      CURRENT PLAN
+                    </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-2">
+                      <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--d2-pale-lime-ink)]">
+                        {activeTier ? activeTier.name : "date² Free"}
+                      </h2>
+                      {activeTier && (
+                        <span className="rounded-full bg-[var(--d2-blue-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--d2-blue)]">
+                          {activeTier.priceLabel}/mo
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <span className="rounded-full bg-[var(--d2-lime)] px-3 py-1 text-[11px] font-bold text-[var(--d2-ink-on-lime)]">
+                    Active
+                  </span>
                 </div>
-                <p className="mt-1.5 text-xs text-[var(--line)]">
+
+                <p className="mt-2 text-xs text-[var(--d2-pale-lime-muted)]">
                   {activeTier
                     ? `Preview active · Next renewal placeholder: ${formatDisplayDate(
                         subscription?.nextBillingDate ?? null
                       )}`
-                    : "Choose Plus (₹50/mo) or Premium (₹100/mo) below to preview paid perks across all flows."}
+                    : "Discover matches, send likes, and chat on your current plan. Choose Plus (₹50/mo) or Premium (₹100/mo) below to preview paid perks."}
                 </p>
-                <p className="mt-1 text-xs text-[var(--lime)]">
-                  Date Plan passes available: {datePlanCredits}
-                </p>
-              </div>
 
-              {activeTier && (
-                <div className="flex flex-wrap items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleSelectTier(tierId === "plus" ? "premium" : "plus")
-                    }
-                    className="min-h-[44px] rounded-[12px] bg-[var(--lime)] px-4 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)]"
-                  >
-                    {tierId === "plus" ? "Switch to Premium" : "Switch to Plus"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleClearSelection}
-                    className="min-h-[44px] rounded-[12px] border border-[var(--ink-hover)] bg-[var(--ink-hover)] px-4 text-xs font-semibold text-[var(--white)] hover:opacity-90"
-                  >
-                    Clear Selection
-                  </button>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[var(--d2-pale-lime-ink)]">
+                  <span className="inline-flex items-center gap-1">
+                    <Check className="h-3.5 w-3.5 text-[var(--d2-blue)]" />
+                    Discover matches
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check className="h-3.5 w-3.5 text-[var(--d2-blue)]" />
+                    Send likes
+                  </span>
+                  <span className="inline-flex items-center gap-1">
+                    <Check className="h-3.5 w-3.5 text-[var(--d2-blue)]" />
+                    Date Plan passes: {datePlanCredits}
+                  </span>
                 </div>
-              )}
-            </div>
-          </section>
 
-          {/* Paid Subscription Tiers */}
+                {activeTier && (
+                  <div className="mt-4 flex flex-wrap items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleSelectTier(tierId === "plus" ? "premium" : "plus")
+                      }
+                      className="min-h-[42px] rounded-[10px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
+                    >
+                      {tierId === "plus"
+                        ? "Switch to Premium"
+                        : "Switch to Plus"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleClearSelection}
+                      className="min-h-[42px] rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 text-xs font-semibold text-[var(--d2-ink)] hover:bg-[var(--d2-muted-fill)]"
+                    >
+                      Clear Selection
+                    </button>
+                  </div>
+                )}
+              </section>
+
+              {/* Billing History */}
+              <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5 sm:p-6">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Receipt className="h-4 w-4 text-[var(--d2-blue)]" />
+                    <h2 className="text-base font-bold text-[var(--d2-ink)]">
+                      Billing history
+                    </h2>
+                  </div>
+                  <span className="text-xs font-medium text-[var(--d2-muted)]">
+                    {history.length}{" "}
+                    {history.length === 1 ? "entry" : "entries"}
+                  </span>
+                </div>
+
+                {loadingHistory ? (
+                  <p className="text-xs font-medium text-[var(--d2-muted)]">
+                    Loading billing history...
+                  </p>
+                ) : historyError ? (
+                  <div className="flex items-center justify-between gap-3 rounded-[12px] bg-[var(--d2-danger-soft)] px-4 py-3 text-xs font-semibold text-[var(--d2-danger)]">
+                    <span>{historyError}</span>
+                    <button
+                      type="button"
+                      onClick={loadHistory}
+                      className="underline"
+                    >
+                      Retry
+                    </button>
+                  </div>
+                ) : history.length === 0 ? (
+                  <div className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-4">
+                    <p className="text-xs font-semibold text-[var(--d2-ink)]">
+                      No invoices yet
+                    </p>
+                    <p className="mt-0.5 text-xs text-[var(--d2-muted)]">
+                      Your preview log appears here after you select Plus,
+                      Premium, or a Date Pass below.
+                    </p>
+                  </div>
+                ) : (
+                  <ul className="space-y-2">
+                    {history.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-3 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-semibold text-[var(--d2-ink)]">
+                            {item.title}
+                          </p>
+                          <p className="mt-0.5 text-[var(--d2-muted)]">
+                            {item.method} · {formatDisplayDate(item.createdAt)}{" "}
+                            · <span className="font-mono">{item.referenceId}</span>
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-bold tabular-nums text-[var(--d2-ink)]">
+                            {item.amountInr > 0 ? `₹${item.amountInr}` : "—"}
+                          </span>
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                              item.status === "selected"
+                                ? "bg-[var(--d2-blue-soft)] text-[var(--d2-blue)]"
+                                : "bg-[var(--d2-card)] text-[var(--d2-muted)]"
+                            }`}
+                          >
+                            {item.status}
+                          </span>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+
+            {/* Right Column: Payment Methods + Need Help */}
+            <div className="min-w-0 space-y-5 lg:col-span-5">
+              {/* Payment Methods (No Add payment method; Payments disabled notice) */}
+              <section className="space-y-2.5 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5 sm:p-6">
+                <div className="flex items-center gap-2">
+                  <CreditCard className="h-4 w-4 text-[var(--d2-blue)]" />
+                  <h2 className="text-base font-bold text-[var(--d2-ink)]">
+                    Payment methods
+                  </h2>
+                </div>
+                <div className="rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-3.5">
+                  <p className="text-xs font-semibold text-[var(--d2-ink)]">
+                    Payments are not enabled yet
+                  </p>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--d2-muted)]">
+                    Plan and pass selections run in UI preview mode without
+                    charging a payment method.
+                  </p>
+                </div>
+              </section>
+
+              {/* Need Help? (Reuses Help & Safety Modal) */}
+              <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5 sm:p-6">
+                <h2 className="text-base font-bold text-[var(--d2-ink)]">
+                  Need help?
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => setHelpOpen(true)}
+                  className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-3 text-left transition-colors hover:bg-[var(--d2-pale-lime)]"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <HelpCircle className="h-5 w-5 shrink-0 text-[var(--d2-blue)]" />
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-[var(--d2-ink)]">
+                        Contact support
+                      </p>
+                      <p className="mt-0.5 truncate text-xs text-[var(--d2-muted)]">
+                        Get help with a plan or account question.
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-[var(--d2-muted)]" />
+                </button>
+              </section>
+            </div>
+          </div>
+
+          {/* Monthly Paid Plans */}
           <section className="space-y-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-              MONTHLY PAID PLANS
+            <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+              MONTHLY PAID PLANS (UI PREVIEW)
             </p>
             <PaidPlanSelectorCards
               selectedTierId={tierId}
@@ -155,99 +326,48 @@ export function PlansViewV2() {
           </section>
 
           {/* Pay-Per-Plan Date Plan Passes (₹29 & ₹49) */}
-          <section className="space-y-3 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-5 sm:p-6">
+          <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
                   PAY-PER-PLAN DATE PASSES
                 </p>
-                <h2 className="text-lg font-semibold text-[var(--ink)]">
+                <h2 className="mt-0.5 text-base font-bold text-[var(--d2-ink)]">
                   Single Date Plan Passes (₹29 – ₹49)
                 </h2>
               </div>
-              <Zap className="h-5 w-5 text-[var(--warning)]" />
+              <Zap className="h-5 w-5 text-[var(--d2-blue)]" />
             </div>
 
-            <div className="space-y-2.5">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {PAY_PER_PLAN_OPTIONS.map((pack) => (
                 <div
                   key={pack.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] p-4"
                 >
-                  <div>
-                    <p className="text-sm font-semibold text-[var(--ink)]">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[var(--d2-ink)]">
                       {pack.title}
                     </p>
-                    <p className="text-xs text-[var(--muted)]">{pack.subtitle}</p>
+                    <p className="text-xs text-[var(--d2-muted)]">
+                      {pack.subtitle}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => handleAddPack(pack.id)}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[12px] bg-[var(--ink)] px-4 text-xs font-bold text-[var(--white)] hover:bg-[var(--ink-hover)]"
+                    className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
                   >
-                    <CreditCard className="h-3.5 w-3.5 text-[var(--lime)]" />
+                    <CreditCard className="h-3.5 w-3.5" />
                     <span>Select ₹{pack.priceInr}</span>
                   </button>
                 </div>
               ))}
             </div>
           </section>
-
-          {/* UI Activity Log */}
-          <section className="space-y-3 rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-5 sm:p-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Receipt className="h-4 w-4 text-[var(--blue)]" />
-                <h2 className="text-base font-semibold text-[var(--ink)]">
-                  Billing Preview Log
-                </h2>
-              </div>
-              <span className="text-xs font-medium text-[var(--muted)]">
-                {history.length} {history.length === 1 ? "entry" : "entries"}
-              </span>
-            </div>
-
-            {history.length === 0 ? (
-              <p className="rounded-[14px] border border-dashed border-[var(--line)] bg-[var(--white)] px-4 py-4 text-xs text-[var(--muted)]">
-                No selections yet. Pick Plus, Premium, or a Date Pass above to
-                preview how plan state syncs across all flows.
-              </p>
-            ) : (
-              <ul className="space-y-2">
-                {history.map((item) => (
-                  <li
-                    key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--white)] px-4 py-3 text-xs"
-                  >
-                    <div>
-                      <p className="font-semibold text-[var(--ink)]">
-                        {item.title}
-                      </p>
-                      <p className="mt-0.5 text-[var(--muted)]">
-                        {item.method} · {formatDisplayDate(item.createdAt)} ·{" "}
-                        <span className="font-mono">{item.referenceId}</span>
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-bold text-[var(--ink)]">
-                        {item.amountInr > 0 ? `₹${item.amountInr}` : "—"}
-                      </span>
-                      <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
-                          item.status === "selected"
-                            ? "bg-[var(--blue-soft)] text-[var(--ink)]"
-                            : "bg-[var(--sage)] text-[var(--muted)]"
-                        }`}
-                      >
-                        {item.status}
-                      </span>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
         </div>
+
+        <HelpSafetyDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       </AppShellV2>
     </OnboardingGuard>
   );

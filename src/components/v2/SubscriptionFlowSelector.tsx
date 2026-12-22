@@ -90,10 +90,16 @@ export function PaidPlanSelectorCards({
       {SUBSCRIPTION_TIERS.map((tier) => {
         const isCurrent = selectedTierId === tier.id;
         const cardStyle = isCurrent
-          ? "border-[var(--ink)] bg-[var(--lime)]"
+          ? "border-[var(--d2-ink,var(--ink))] bg-[var(--d2-lime,var(--lime))] text-[var(--d2-ink-on-lime,var(--ink))]"
           : tier.id === "premium"
-            ? "border-[var(--line)] bg-[var(--lime-soft)]"
-            : "border-[var(--line)] bg-[var(--white)]";
+            ? "border-[var(--d2-hairline,var(--line))] bg-[var(--d2-pale-lime,var(--lime-soft))] text-[var(--d2-pale-lime-ink,var(--ink))]"
+            : "border-[var(--d2-hairline,var(--line))] bg-[var(--d2-card,var(--white))] text-[var(--d2-ink,var(--ink))]";
+        const mutedTone = isCurrent
+          ? "text-[var(--d2-ink-on-lime,var(--ink))] opacity-75"
+          : "text-[var(--d2-muted,var(--muted))]";
+        const checkTone = isCurrent
+          ? "text-[var(--d2-blue-on-lime,var(--blue))]"
+          : "text-[var(--d2-blue,var(--blue))]";
 
         return (
           <div
@@ -104,34 +110,34 @@ export function PaidPlanSelectorCards({
           >
             <div>
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-bold text-[var(--ink)]">
+                <h3 className="text-base font-bold">
                   {tier.name}
                 </h3>
                 {isCurrent ? (
-                  <span className="rounded-full bg-[var(--blue)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--white)]">
+                  <span className="rounded-full bg-[var(--d2-blue-on-lime,var(--blue))] px-2.5 py-0.5 text-[10px] font-bold text-[var(--d2-on-dark,var(--white))]">
                     Selected
                   </span>
                 ) : (
                   tier.badge && (
-                    <span className="rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--white)]">
+                    <span className="rounded-full bg-[var(--d2-lime,var(--lime))] px-2.5 py-0.5 text-[10px] font-bold text-[var(--d2-ink-on-lime,var(--ink))]">
                       {tier.badge}
                     </span>
                   )
                 )}
               </div>
 
-              <p className="mt-2 text-2xl font-extrabold text-[var(--ink)]">
+              <p className="mt-2 text-2xl font-extrabold tabular-nums">
                 {tier.priceLabel}
-                <span className="ml-1 text-xs font-medium text-[var(--muted)]">
+                <span className={`ml-1 text-xs font-medium ${mutedTone}`}>
                   {tier.cadence}
                 </span>
               </p>
-              <p className="mt-1 text-xs text-[var(--ink)]">{tier.description}</p>
+              <p className="mt-1 text-xs">{tier.description}</p>
 
-              <ul className="mt-3.5 space-y-1.5 text-xs text-[var(--ink)]">
+              <ul className="mt-3.5 space-y-1.5 text-xs">
                 {tier.features.map((feat) => (
                   <li key={feat} className="flex items-start gap-2">
-                    <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--blue)]" />
+                    <Check className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${checkTone}`} />
                     <span>{feat}</span>
                   </li>
                 ))}
@@ -143,8 +149,8 @@ export function PaidPlanSelectorCards({
               onClick={() => onSelectTier(tier.id)}
               className={`mt-4 min-h-[44px] w-full rounded-[12px] px-4 text-xs font-bold transition-colors ${
                 isCurrent
-                  ? "border border-[var(--ink)] bg-[var(--white)] text-[var(--ink)]"
-                  : "bg-[var(--ink)] text-[var(--white)] hover:bg-[var(--ink-hover)]"
+                  ? "border border-[var(--d2-ink-on-lime,var(--ink))] bg-[var(--d2-card,var(--white))] text-[var(--d2-ink,var(--ink))]"
+                  : "bg-[var(--d2-lime,var(--lime))] text-[var(--d2-ink-on-lime,var(--ink))] hover:bg-[var(--d2-lime-hover,var(--lime-hover))]"
               }`}
             >
               {isCurrent
