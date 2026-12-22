@@ -38,7 +38,6 @@ import { ChatThemeDrawer } from "@/components/home/workspace/ChatThemeDrawer";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
-  CHAT_THEMES,
   readChatThemeMap,
   writeChatThemeForConversation,
   type SavedChatTheme,
@@ -108,6 +107,7 @@ export function ChatsViewV2() {
     null
   );
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [chatSearch, setChatSearch] = useState("");
   const [sheetMode, setSheetMode] = useState<ChatSheetMode>("none");
@@ -201,6 +201,7 @@ export function ChatsViewV2() {
   const loadConversations = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
+      setLoadError(null);
       try {
         const res = await chatService.getConversations(signal);
         const list = res.conversations ?? [];
@@ -223,8 +224,9 @@ export function ChatsViewV2() {
           if (prev && list.some((c) => c.id === prev)) return prev;
           return list[0]?.id ?? null;
         });
-      } catch {
-        // Ignore abort
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setLoadError("Unable to load conversations right now.");
       } finally {
         setLoading(false);
       }
@@ -717,7 +719,7 @@ export function ChatsViewV2() {
                   key={starter}
                   type="button"
                   onClick={() => setDraft(starter)}
-                  className="flex min-h-[72px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-5 py-4 text-left hover:bg-[var(--sage)]"
+                  className="flex min-h-[72px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] px-5 py-4 text-left hover:bg-[var(--sage)]"
                 >
                   <div>
                     <p className="text-sm font-semibold text-[var(--ink)]">
@@ -737,7 +739,7 @@ export function ChatsViewV2() {
                 e.preventDefault();
                 void handleSend();
               }}
-              className="flex items-center gap-2 rounded-[16px] border border-[var(--line)] bg-white p-2"
+              className="flex items-center gap-2 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-2"
             >
               <input
                 type="text"
@@ -754,6 +756,34 @@ export function ChatsViewV2() {
                 <ArrowUp className="h-5 w-5" />
               </button>
             </form>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  if (loadError && !loading && conversations.length === 0) {
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="chats"
+          topBarTitle="Chats"
+          eyebrow="KEEP IN TOUCH"
+          title="Chat"
+          subtitle="Pick up where you left off."
+        >
+          <div className="mx-auto max-w-lg space-y-4 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-6 text-center">
+            <p className="text-base font-bold text-[var(--d2-ink)]">
+              Unable to load conversations
+            </p>
+            <p className="text-sm text-[var(--d2-muted)]">{loadError}</p>
+            <button
+              type="button"
+              onClick={() => void loadConversations()}
+              className="v2-btn-primary"
+            >
+              Try again
+            </button>
           </div>
         </AppShellV2>
       </OnboardingGuard>
@@ -806,8 +836,6 @@ export function ChatsViewV2() {
     (activeConversation && chatThemeMap[activeConversation.id]) || {
       id: "classic",
     };
-  const activePreset =
-    CHAT_THEMES.find((t) => t.id === activeSavedTheme.id) ?? CHAT_THEMES[0];
   const activeFailed = activeConversation
     ? failedMessages[activeConversation.id] ?? []
     : [];
@@ -817,15 +845,21 @@ export function ChatsViewV2() {
     <OnboardingGuard requiredStage="completed">
       <AppShellV2
         activeNav="chats"
+        topBarTitle="Chats"
         fixedViewport
-        eyebrow="CHATS"
+        eyebrow={!mobileShowThread ? "KEEP IN TOUCH" : undefined}
+        title={!mobileShowThread ? "Chat" : undefined}
+        subtitle={!mobileShowThread ? "Pick up where you left off." : undefined}
+        searchValue={chatSearch}
+        onSearchChange={setChatSearch}
+        searchPlaceholder="Search messages"
       >
         <div className="grid h-full min-h-0 flex-1 grid-cols-1 gap-4 overflow-hidden lg:grid-cols-12">
           {/* Left Conversations Rail (unaffected by Vanish Mode) */}
           <aside
             className={`${
               mobileShowThread ? "hidden lg:flex" : "flex"
-            } h-full min-h-0 flex-col overflow-hidden rounded-[20px] border border-[var(--line)] bg-white p-3.5 lg:col-span-4`}
+            } h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-3.5 lg:col-span-4`}
           >
             <div className="shrink-0 space-y-2.5 pb-3">
               <div className="flex min-w-0 items-center justify-between gap-2">
@@ -915,7 +949,7 @@ export function ChatsViewV2() {
                       className={`flex min-h-[68px] w-full items-center gap-3 rounded-[16px] border p-3 text-left transition-all ${
                         selected
                           ? "border-[var(--ink)] bg-[var(--sage)]"
-                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                          : "border-[var(--line)] bg-[var(--d2-card)] hover:bg-[var(--sage)]"
                       }`}
                     >
                       <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-sm font-semibold text-[var(--ink)]">
@@ -983,10 +1017,10 @@ export function ChatsViewV2() {
             data-vanish={vanishOn ? "true" : "false"}
             className={`${
               mobileShowThread ? "flex" : "hidden lg:flex"
-            } h-full min-h-0 flex-col overflow-hidden rounded-[24px] border transition-colors duration-200 lg:col-span-8 ${
+            } h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-[24px] border transition-colors duration-200 lg:col-span-8 ${
               vanishOn
                 ? "border-[var(--ink-hover)] bg-[var(--thread-bg)] text-[var(--thread-text)]"
-                : "border-[var(--line)] bg-white text-[var(--ink)]"
+                : "border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)]"
             }`}
           >
             {activeConversation && partner && (
@@ -996,7 +1030,7 @@ export function ChatsViewV2() {
                   className={`shrink-0 flex min-w-0 items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4 ${
                     vanishOn
                       ? "border-[var(--ink-hover)] bg-[var(--thread-surface)]"
-                      : "border-[var(--sage)] bg-white"
+                      : "border-[var(--sage)] bg-[var(--d2-card)]"
                   }`}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-2.5">
@@ -1111,7 +1145,7 @@ export function ChatsViewV2() {
                       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition-colors sm:h-12 sm:w-12 ${
                         vanishOn
                           ? "bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
-                          : "border border-[var(--line)] bg-white text-[var(--ink)] hover:bg-[var(--sage)]"
+                          : "border border-[var(--line)] bg-[var(--d2-card)] text-[var(--ink)] hover:bg-[var(--sage)]"
                       }`}
                     >
                       <MoreVertical className="h-4 w-4" />
@@ -1151,34 +1185,17 @@ export function ChatsViewV2() {
                   </div>
                 )}
 
-                {/* Scrollable Message List (only this container scrolls) */}
+                {/* Scrollable Message List (Solid bubbles, no wallpaper) */}
                 <div
                   ref={messageScrollRef}
                   onCopy={handleThreadDeterrence}
                   onCut={handleThreadDeterrence}
                   onContextMenu={handleThreadDeterrence}
                   className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 ${
-                    vanishOn ? "select-none bg-[var(--thread-bg)]" : ""
+                    vanishOn
+                      ? "select-none bg-[var(--thread-bg)]"
+                      : "bg-[var(--d2-card)]"
                   }`}
-                  style={
-                    !vanishOn
-                      ? activeSavedTheme.id === "custom" &&
-                        activeSavedTheme.customWallpaperDataUrl
-                        ? {
-                            backgroundImage: `var(--chat-wallpaper-scrim), url(${activeSavedTheme.customWallpaperDataUrl})`,
-                            backgroundSize: "cover",
-                            backgroundPosition: "center",
-                          }
-                        : activePreset.id !== "classic"
-                          ? {
-                              backgroundColor: activePreset.canvasBgColor,
-                              backgroundImage: activePreset.patternDataUri
-                                ? `url(${activePreset.patternDataUri})`
-                                : undefined,
-                            }
-                          : undefined
-                      : undefined
-                  }
                 >
                   {vanishOn ? (
                     <div className="space-y-2.5">
@@ -1255,8 +1272,19 @@ export function ChatsViewV2() {
                     </div>
                   ) : (
                     <div className="space-y-4">
+                      {partner.interests && partner.interests.length > 0 && (
+                        <div className="rounded-[12px] bg-[var(--d2-pale-lime)] px-4 py-2.5 text-center">
+                          <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-pale-lime-muted)]">
+                            YOU MATCHED WITH {partner.name.toUpperCase()}
+                          </p>
+                          <p className="mt-0.5 text-xs font-semibold text-[var(--d2-pale-lime-ink)]">
+                            You both like {partnerInterests.toLowerCase()}.
+                          </p>
+                        </div>
+                      )}
+
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
                           TODAY {isMuted ? "· MUTED" : ""}
                         </p>
                         {isBlocked && (
@@ -1309,12 +1337,6 @@ export function ChatsViewV2() {
 
                           entries.sort((a, b) => a.ts - b.ts);
 
-                          const sentUsesLightText =
-                            activeSavedTheme.id === "love_hearts" ||
-                            activeSavedTheme.id === "cute_cats" ||
-                            activeSavedTheme.id === "mint_breeze" ||
-                            activeSavedTheme.id === "sunset_peach";
-
                           return (
                             <div className="space-y-4">
                               <div>
@@ -1355,7 +1377,7 @@ export function ChatsViewV2() {
                                               (prev) => !prev
                                             )
                                           }
-                                          className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                                          className="flex min-h-[64px] w-full items-center justify-between rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] px-4 py-3 text-left hover:bg-[var(--sage)]"
                                         >
                                           <div>
                                             <p className="text-sm font-semibold text-[var(--ink)]">
@@ -1438,17 +1460,15 @@ export function ChatsViewV2() {
                                       }`}
                                     >
                                       {isGroupStart && (
-                                        <span
-                                          className={`mb-1 px-1 text-[11px] font-semibold ${activePreset.timestampClass}`}
-                                        >
+                                        <span className="mb-1 px-1 text-[11px] font-semibold text-[var(--d2-muted)]">
                                           {isSelf ? "You" : partner.name}
                                         </span>
                                       )}
                                       <div
                                         className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
                                           isSelf
-                                            ? activePreset.sentBubbleClass
-                                            : activePreset.receivedBubbleClass
+                                            ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
+                                            : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
                                         }`}
                                       >
                                         {msg.type === "voice" ? (
@@ -1456,20 +1476,14 @@ export function ChatsViewV2() {
                                             voiceUrl={msg.voiceUrl}
                                             durationSec={msg.voiceDurationSec}
                                             bars={msg.voiceBars}
-                                            isLightBubbleText={
-                                              isSelf
-                                                ? sentUsesLightText
-                                                : Boolean(activePreset.isDark)
-                                            }
+                                            isLightBubbleText={false}
                                           />
                                         ) : (
                                           msg.content
                                         )}
                                       </div>
                                       {isGroupEnd && (
-                                        <span
-                                          className={`mt-1 inline-flex items-center gap-1 px-1 text-[11px] ${activePreset.timestampClass}`}
-                                        >
+                                        <span className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-[var(--d2-muted)]">
                                           <span>
                                             {formatMessageTime(msg.createdAt)}
                                           </span>
@@ -1549,7 +1563,7 @@ export function ChatsViewV2() {
                             {datePlan.stops.map((stop) => (
                               <div
                                 key={stop.id}
-                                className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-3.5"
+                                className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-3.5"
                               >
                                 <div>
                                   <p className="text-sm font-semibold text-[var(--ink)]">
@@ -1606,7 +1620,7 @@ export function ChatsViewV2() {
                                   )}&mode=rain-check`
                                 )
                               }
-                              className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[var(--line)] bg-white px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
+                              className="flex min-h-[48px] items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--d2-card)] px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
                             >
                               Rain check
                             </button>
@@ -1623,7 +1637,7 @@ export function ChatsViewV2() {
                   className={`shrink-0 border-t px-3.5 py-2.5 sm:px-4 ${
                     vanishOn
                       ? "border-[var(--ink-hover)] bg-[var(--thread-surface)]"
-                      : "border-[var(--sage)] bg-white"
+                      : "border-[var(--sage)] bg-[var(--d2-card)]"
                   }`}
                 >
                   {isBlocked ? (
@@ -1684,63 +1698,42 @@ export function ChatsViewV2() {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
-                      {/* Single "KEEP IT GOING" Prompt Box directly above "Write a message…" */}
-                      {(() => {
-                        const firstInterest = (
-                          partner.interests?.[0] ?? ""
-                        ).toLowerCase();
-                        const promptSpec =
-                          partner.name.toLowerCase() === "maya" ||
-                          firstInterest.includes("film") ||
-                          firstInterest.includes("movie")
-                            ? {
-                                label: `Ask ${partner.name} what’s on her watchlist.`,
-                                message: `Hey ${partner.name}, what’s on your watchlist right now?`,
-                              }
-                            : firstInterest.includes("coffee")
-                              ? {
-                                  label: `Ask ${partner.name} about their favorite coffee spot.`,
-                                  message: `What’s your favorite coffee spot around here, ${partner.name}?`,
-                                }
-                              : firstInterest.includes("music") ||
-                                  firstInterest.includes("gig")
-                                ? {
-                                    label: `Ask ${partner.name} about a live show they loved.`,
-                                    message: `What’s the best live music set you’ve caught recently?`,
-                                  }
-                                : {
-                                    label: `Ask ${partner.name} what’s on their watchlist.`,
-                                    message: `Hey ${partner.name}, what’s on your watchlist lately?`,
-                                  };
+                      {/* "KEEP IT GOING" only renders with a shared interest, only fills an empty composer, and never auto-sends */}
+                      {partner.interests && partner.interests.length > 0 && (() => {
+                        const sharedInterest = partner.interests[0];
+                        const suggestedText = `Hey ${partner.name}, what do you love most about ${sharedInterest.toLowerCase()}?`;
+                        const composerEmpty = draft.trim().length === 0;
 
                         return (
                           <button
                             type="button"
+                            disabled={!composerEmpty}
                             onClick={() => {
-                              setDraft(promptSpec.message);
+                              if (draft.trim().length > 0) return;
+                              setDraft(suggestedText);
                               composerInputRef.current?.focus();
                             }}
-                            className={`w-full rounded-[16px] px-4 py-3 text-left transition-colors ${
+                            className={`w-full rounded-[14px] px-4 py-2.5 text-left transition-colors disabled:opacity-60 ${
                               vanishOn
                                 ? "border border-[var(--ink-hover)] bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
-                                : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                                : "border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] text-[var(--d2-ink)] hover:bg-[var(--d2-pale-lime)]"
                             }`}
                           >
                             <p
-                              className={`text-[11px] font-semibold uppercase tracking-[0.08em] ${
+                              className={`text-[10px] font-bold uppercase tracking-[0.08em] ${
                                 vanishOn
                                   ? "text-[var(--lime)]"
-                                  : "text-[var(--muted)]"
+                                  : "text-[var(--d2-muted)]"
                               }`}
                             >
                               KEEP IT GOING
                             </p>
                             <p
-                              className={`mt-1 text-sm font-medium ${
-                                vanishOn ? "text-white" : "text-[var(--ink)]"
+                              className={`mt-0.5 text-xs font-medium sm:text-sm ${
+                                vanishOn ? "text-white" : "text-[var(--d2-ink)]"
                               }`}
                             >
-                              {promptSpec.label}
+                              Ask {partner.name} about {sharedInterest.toLowerCase()}.
                             </p>
                           </button>
                         );
@@ -1789,7 +1782,7 @@ export function ChatsViewV2() {
                         <button
                           type="submit"
                           aria-label="Send message"
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--ink)] text-white hover:bg-[var(--ink-hover)]"
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
                         >
                           <ArrowUp className="h-5 w-5" />
                         </button>
@@ -1809,7 +1802,7 @@ export function ChatsViewV2() {
                   >
                     <div
                       onClick={(e) => e.stopPropagation()}
-                      className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[24px] border border-[var(--line)] bg-white text-[var(--ink)] shadow-2xl"
+                      className="max-h-[88dvh] w-full max-w-md overflow-y-auto rounded-[24px] border border-[var(--line)] bg-[var(--d2-card)] text-[var(--ink)] shadow-2xl"
                     >
                       {sheetMode === "tools" && (
                         <div className="space-y-3 p-6">
@@ -1837,7 +1830,7 @@ export function ChatsViewV2() {
                                   )}`
                                 );
                               }}
-                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
                               <div className="flex min-w-0 items-center gap-3">
                                 <CalendarHeart className="h-5 w-5 shrink-0 text-[var(--blue)]" />
@@ -1863,7 +1856,7 @@ export function ChatsViewV2() {
                                   )}`
                                 );
                               }}
-                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
                               <div className="flex min-w-0 items-center gap-3">
                                 <Gamepad2 className="h-5 w-5 shrink-0 text-[var(--blue)]" />
@@ -1892,7 +1885,7 @@ export function ChatsViewV2() {
                               className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left ${
                                 vanishOn
                                   ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                                  : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                                  : "border-[var(--line)] bg-[var(--d2-card)] hover:bg-[var(--sage)]"
                               }`}
                             >
                               <div className="flex min-w-0 items-center gap-3">
@@ -1932,7 +1925,7 @@ export function ChatsViewV2() {
                             <button
                               type="button"
                               onClick={() => setSheetMode("theme")}
-                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white px-4 py-3 text-left hover:bg-[var(--sage)]"
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] px-4 py-3 text-left hover:bg-[var(--sage)]"
                             >
                               <div className="flex min-w-0 items-center gap-3">
                                 <Palette className="h-5 w-5 shrink-0 text-[var(--blue)]" />
@@ -1957,7 +1950,7 @@ export function ChatsViewV2() {
                               className={`flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border px-4 py-3 text-left ${
                                 simulateOffline
                                   ? "border-[var(--danger)] bg-[var(--danger-soft)]"
-                                  : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                                  : "border-[var(--line)] bg-[var(--d2-card)] hover:bg-[var(--sage)]"
                               }`}
                             >
                               <div className="flex min-w-0 items-center gap-3">
