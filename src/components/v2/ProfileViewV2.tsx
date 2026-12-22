@@ -1,13 +1,16 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
+  ArrowUpRight,
   Check,
   CheckCircle2,
+  Eye,
   PencilLine,
   Save,
-  Sparkles,
+  ShieldCheck,
+  X,
 } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { InterestSelectionSection } from "@/components/onboarding/InterestSelectionSection";
@@ -56,6 +59,19 @@ const DEFAULT_EXTRAS: LocalProfileExtras = {
   connectionIntent: "Open to both",
 };
 
+function computeAge(dob?: string): number | null {
+  if (!dob) return null;
+  const birth = new Date(dob);
+  if (Number.isNaN(birth.getTime())) return null;
+  const now = new Date();
+  let age = now.getFullYear() - birth.getFullYear();
+  const m = now.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < birth.getDate())) {
+    age -= 1;
+  }
+  return age >= 18 && age <= 120 ? age : null;
+}
+
 function ProfileContent({ user }: { user?: AuthUser }) {
   const storageKey = `date2_v1_spectrum_${user?.id ?? "guest"}`;
 
@@ -85,9 +101,12 @@ function ProfileContent({ user }: { user?: AuthUser }) {
   );
 
   const [prompt, setPrompt] = useState<ProfilePromptV2 | null>(null);
+  const [loadingProfile, setLoadingProfile] = useState(true);
+  const [profileLoadError, setProfileLoadError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   const loadInterests = useCallback(async (signal?: AbortSignal) => {
     setLoadingInterests(true);
@@ -95,7 +114,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
     try {
       const res = await profileService.getInterests(signal);
       setCategories(res.categories);
-    } catch {
+    } catch (err) {
+      if (err instanceof DOMException && err.name === "AbortError") return;
       setInterestsLoadError("Unable to load interest categories right now.");
     } finally {
       setLoadingInterests(false);
@@ -124,6 +144,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
       extras?.connectionIntent ?? DEFAULT_EXTRAS.connectionIntent
     );
 
+    setLoadingProfile(true);
+    setProfileLoadError(null);
     profileService
       .getPersonalInfo(controller.signal)
       .then((res) => {
@@ -143,14 +165,27 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           writeSavedProfilePhotos(res.personalInfo.photos);
         }
       })
-      .catch(() => {
-        // Ignore abort
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setProfileLoadError("Some saved profile details could not be loaded.");
+      })
+      .finally(() => {
+        setLoadingProfile(false);
       });
 
     return () => {
       controller.abort();
     };
   }, [loadInterests, storageKey, user?.username]);
+
+  useEffect(() => {
+    if (!previewOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setPreviewOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [previewOpen]);
 
   const toggleInterestedIn = (optionId: DiscoveryPreferenceId) => {
     setInterestedIn((prev) =>
@@ -196,7 +231,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         photos,
       });
 
-      setSaveMessage("Profile saved locally.");
+      setSaveMessage("Profile saved.");
     } catch {
       setSaveError("Could not save profile changes. Please try again.");
     } finally {
@@ -205,88 +240,273 @@ function ProfileContent({ user }: { user?: AuthUser }) {
   };
 
   const headingName = displayName.trim() || user?.username || "Your Profile";
+  const age = computeAge(dob);
+
+  // Strength = 20% each for photos, bio, prompt, interests, personal info
+  const strength = useMemo(() => {
+    const checks = [
+      { label: "Add at least one photo", done: photos.length > 0 },
+      { label: "Write a short bio", done: bio.trim().length > 0 },
+      {
+        label: "Answer a profile prompt",
+        done: Boolean(prompt && prompt.answer.trim().length > 0),
+      },
+      { label: "Pick your interests", done: selectedInterestIds.length > 0 },
+      {
+        label: "Complete personal info",
+        done: Boolean(
+          displayName.trim() && dob && sex && interestedIn.length > 0
+        ),
+      },
+    ];
+    const pct = checks.filter((c) => c.done).length * 20;
+    const nextHint =
+      checks.find((c) => !c.done)?.label ?? "Your profile is 100% complete.";
+    return { pct, nextHint };
+  }, [photos.length, bio, prompt, selectedInterestIds.length, displayName, dob, sex, interestedIn.length]);
+
+  const resolvedInterestLabels = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const cat of categories) {
+      for (const tag of cat.tags) {
+        map.set(tag.id, tag.label);
+      }
+    }
+    return selectedInterestIds.map((id) => map.get(id) ?? id);
+  }, [categories, selectedInterestIds]);
+
+  const scrollToSection = (sectionId: string, focusId?: string) => {
+    const el = document.getElementById(sectionId);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (focusId) {
+      const target = document.getElementById(focusId);
+      target?.focus();
+    }
+  };
 
   return (
     <AppShellV2
       activeNav="profile"
-      eyebrow="PROFILE"
-      title={headingName}
-      subtitle="View and edit your photos, bio, personal info, and interests."
-      backHref="/home"
+      topBarTitle="Profile"
+      eyebrow="YOUR SPACE"
+      title="Profile"
+      subtitle="Make it feel like you."
+      headerRightSlot={
+        <button
+          type="submit"
+          form="profile-edit-form"
+          disabled={saving}
+          className="inline-flex min-h-[42px] items-center gap-2 rounded-[12px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)] disabled:opacity-50"
+        >
+          <Save className="h-3.5 w-3.5" />
+          <span>{saving ? "Saving..." : "Save Profile"}</span>
+        </button>
+      }
     >
-      <div className="mx-auto max-w-2xl space-y-5">
-        {/* Profile Hero Card (Lime fill with Ink text) */}
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[var(--line)] bg-[var(--lime)] p-5">
-          <div className="flex min-w-0 items-center gap-4">
-            {photos[0] ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={photos[0]}
-                alt={headingName}
-                className="h-16 w-16 shrink-0 rounded-full border-2 border-[var(--white)] object-cover"
-              />
-            ) : (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border-2 border-[var(--white)] bg-[var(--white)] text-xl font-semibold text-[var(--ink)]">
-                {headingName.slice(0, 1).toUpperCase()}
-              </div>
-            )}
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-[var(--magenta)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--white)]">
-                  THIS IS YOU
-                </span>
-                <h2 className="truncate text-lg font-semibold text-[var(--ink)]">
-                  {headingName}
-                </h2>
-                <span className="inline-flex items-center gap-1 rounded-full bg-[var(--white)] px-2.5 py-0.5 text-xs font-semibold text-[var(--ink)]">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-[var(--blue)]" />
-                  <span>Verified</span>
-                </span>
-              </div>
-              <p className="mt-1 text-xs text-[var(--ink)]">
-                {pronouns} · {orientation} · {connectionIntent}
-              </p>
-            </div>
+      <div className="space-y-6">
+        {profileLoadError && (
+          <div className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-warning-soft)] px-4 py-3 text-xs font-semibold text-[var(--d2-warning)]">
+            {profileLoadError}
           </div>
-
-          <button
-            type="submit"
-            form="profile-edit-form"
-            disabled={saving}
-            className="inline-flex min-h-[48px] shrink-0 items-center gap-2 rounded-[12px] bg-[var(--white)] px-5 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--sage)] disabled:opacity-50"
-          >
-            <Save className="h-4 w-4 text-[var(--ink)]" />
-            <span>{saving ? "Saving..." : "Save Profile"}</span>
-          </button>
-        </div>
+        )}
 
         {saveMessage && (
-          <div className="rounded-[16px] border border-[var(--blue)] bg-[var(--sage)] px-4 py-3 text-xs font-semibold text-[var(--ink)]">
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-3 text-xs font-semibold text-[var(--d2-pale-lime-ink)]"
+          >
             {saveMessage}
           </div>
         )}
+
         {saveError && (
           <div
             role="alert"
-            className="rounded-[16px] border border-[var(--magenta)] bg-[var(--magenta-soft)] px-4 py-3 text-xs font-semibold text-[var(--danger)]"
+            className="rounded-[14px] border border-[var(--d2-danger)] bg-[var(--d2-danger-soft)] px-4 py-3 text-xs font-semibold text-[var(--d2-danger)]"
           >
             {saveError}
           </div>
         )}
 
+        {/* Top Summary Layout: Identity + Prompt + Preview on left; Strength + Interests on right */}
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          {/* Left Column */}
+          <div className="min-w-0 space-y-4 lg:col-span-7">
+            {/* Lime Identity Card */}
+            <section className="flex flex-col gap-4 rounded-[20px] bg-[var(--d2-lime)] p-5 text-[var(--d2-ink-on-lime)] sm:flex-row sm:items-center sm:p-6">
+              {photos[0] ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={photos[0]}
+                  alt={headingName}
+                  className="h-24 w-24 shrink-0 rounded-[16px] border-2 border-[var(--d2-card)] object-cover sm:h-28 sm:w-28"
+                />
+              ) : (
+                <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-[16px] border-2 border-[var(--d2-card)] bg-[var(--d2-card)] text-2xl font-bold text-[var(--d2-ink)] sm:h-28 sm:w-28">
+                  {headingName.slice(0, 1).toUpperCase()}
+                </div>
+              )}
+
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="rounded-full bg-[var(--d2-ink-on-lime)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.06em] text-[var(--d2-lime)]">
+                    THIS IS YOU
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--d2-card)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--d2-ink)]">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[var(--d2-blue)]" />
+                    <span>Verified</span>
+                  </span>
+                </div>
+
+                <div>
+                  <h2 className="truncate text-2xl font-bold tracking-[-0.02em] text-[var(--d2-ink-on-lime)]">
+                    {headingName}
+                    {age ? `, ${age}` : ""}
+                  </h2>
+                  <p className="mt-0.5 text-xs font-medium text-[var(--d2-ink-on-lime)] opacity-80">
+                    {pronouns} · {orientation} · {connectionIntent}
+                  </p>
+                </div>
+
+                <div className="pt-1">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      scrollToSection("profile-edit-form", "profile-name")
+                    }
+                    className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--d2-card)] px-3.5 text-xs font-bold text-[var(--d2-ink)] transition-opacity hover:opacity-90"
+                  >
+                    <PencilLine className="h-3.5 w-3.5" />
+                    <span>Edit profile</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            {/* Prompt Card */}
+            {prompt ? (
+              <section className="rounded-[18px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-pale-lime-muted)]">
+                      {prompt.question.toUpperCase()} ·{" "}
+                      {prompt.showOnProfile ? "VISIBLE" : "HIDDEN"}
+                    </p>
+                    <p className="mt-1.5 text-base font-semibold leading-snug text-[var(--d2-pale-lime-ink)]">
+                      {prompt.answer}
+                    </p>
+                  </div>
+                  <Link
+                    href="/profile/prompts"
+                    className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 text-xs font-semibold text-[var(--d2-ink)] hover:bg-[var(--d2-muted-fill)]"
+                  >
+                    <PencilLine className="h-3.5 w-3.5" />
+                    <span>Edit prompt</span>
+                  </Link>
+                </div>
+              </section>
+            ) : (
+              <Link
+                href="/profile/prompts"
+                className="flex min-h-[64px] items-center justify-between rounded-[18px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-5 py-4 text-sm font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90"
+              >
+                <span>Add a profile prompt</span>
+                <ArrowUpRight className="h-4 w-4" />
+              </Link>
+            )}
+
+            {/* Preview Profile Button Row */}
+            <button
+              type="button"
+              onClick={() => setPreviewOpen(true)}
+              className="flex min-h-[52px] w-full items-center justify-between rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-5 py-3 text-left transition-colors hover:bg-[var(--d2-muted-fill)]"
+            >
+              <span className="flex items-center gap-2.5 text-sm font-semibold text-[var(--d2-ink)]">
+                <Eye className="h-4 w-4 text-[var(--d2-muted)]" />
+                <span>Preview profile</span>
+              </span>
+              <ArrowUpRight className="h-4 w-4 text-[var(--d2-muted)]" />
+            </button>
+          </div>
+
+          {/* Right Side Column: Profile Strength + Interests */}
+          <div className="min-w-0 space-y-4 lg:col-span-5">
+            {/* Profile Strength */}
+            <section className="rounded-[18px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[var(--d2-ink)]">
+                  Profile strength
+                </h3>
+                <span className="text-sm font-bold tabular-nums text-[var(--d2-ink)]">
+                  {loadingProfile ? "—" : `${strength.pct}%`}
+                </span>
+              </div>
+              <div
+                role="progressbar"
+                aria-valuenow={strength.pct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Profile strength"
+                className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--d2-muted-fill)]"
+              >
+                <div
+                  className="h-full rounded-full bg-[var(--d2-blue)] transition-all duration-300"
+                  style={{ width: `${strength.pct}%` }}
+                />
+              </div>
+              <p className="mt-2.5 text-xs text-[var(--d2-muted)]">
+                {strength.nextHint}
+              </p>
+            </section>
+
+            {/* Interests Summary Card */}
+            <section className="rounded-[18px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-[var(--d2-ink)]">
+                  Interests
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => scrollToSection("profile-interests-section")}
+                  className="text-xs font-semibold text-[var(--d2-blue)] hover:underline"
+                >
+                  Edit
+                </button>
+              </div>
+              {resolvedInterestLabels.length === 0 ? (
+                <p className="mt-3 text-xs text-[var(--d2-muted)]">
+                  No interests selected yet. Pick a few below to improve matches.
+                </p>
+              ) : (
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {resolvedInterestLabels.map((label) => (
+                    <span
+                      key={label}
+                      className="rounded-full bg-[var(--d2-muted-fill)] px-3 py-1 text-xs font-semibold text-[var(--d2-ink)]"
+                    >
+                      {label}
+                    </span>
+                  ))}
+                </div>
+              )}
+            </section>
+          </div>
+        </div>
+
+        {/* Full Editable Profile Form */}
         <form
           id="profile-edit-form"
           onSubmit={(e) => void handleSaveProfile(e)}
           className="space-y-5"
         >
-
           {/* Photos */}
-          <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
+          <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
             <div>
-              <h3 className="text-base font-semibold text-[var(--ink)]">
+              <h3 className="text-base font-bold text-[var(--d2-ink)]">
                 Profile Photos
               </h3>
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-xs text-[var(--d2-muted)]">
                 Upload, reorder, crop, or remove photos shown on your profile.
               </p>
             </div>
@@ -300,8 +520,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           </section>
 
           {/* Name, Bio & Personal Info */}
-          <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-4">
-            <h3 className="text-base font-semibold text-[var(--ink)]">
+          <section className="space-y-4 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
+            <h3 className="text-base font-bold text-[var(--d2-ink)]">
               Name, Bio &amp; Personal Info
             </h3>
 
@@ -309,7 +529,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
               <div>
                 <label
                   htmlFor="profile-name"
-                  className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                  className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
                 >
                   Display Name
                 </label>
@@ -326,7 +546,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
               <div>
                 <label
                   htmlFor="profile-dob"
-                  className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                  className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
                 >
                   Date of Birth
                 </label>
@@ -343,7 +563,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             <div>
               <label
                 htmlFor="profile-bio"
-                className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
               >
                 Bio
               </label>
@@ -362,7 +582,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
               <div>
                 <label
                   htmlFor="profile-pronouns"
-                  className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                  className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
                 >
                   Pronouns
                 </label>
@@ -382,7 +602,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
               <div>
                 <label
                   htmlFor="profile-orientation"
-                  className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                  className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
                 >
                   Orientation
                 </label>
@@ -406,7 +626,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
               <div>
                 <label
                   htmlFor="profile-intent"
-                  className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                  className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
                 >
                   Looking For
                 </label>
@@ -427,10 +647,10 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           </section>
 
           {/* Sex Selector (strictly Male, Female, Trans, Others) */}
-          <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
+          <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
             <div>
-              <h3 className="text-base font-semibold text-[var(--ink)]">Sex</h3>
-              <p className="text-xs text-[var(--muted)]">
+              <h3 className="text-base font-bold text-[var(--d2-ink)]">Sex</h3>
+              <p className="text-xs text-[var(--d2-muted)]">
                 Select one option for your profile.
               </p>
             </div>
@@ -448,13 +668,16 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                     role="radio"
                     aria-checked={selected}
                     onClick={() => setSex(opt.id)}
-                    className={`flex min-h-[52px] items-center justify-center gap-2 rounded-[14px] border px-3 text-sm font-semibold transition-colors ${selected
-                        ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
-                        : "border-[var(--line)] bg-[var(--white)] text-[var(--muted)] hover:bg-[var(--sage)]"
-                      }`}
+                    className={`flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border px-3 text-sm font-semibold transition-colors ${
+                      selected
+                        ? "border-[var(--d2-ink)] bg-[var(--d2-pale-lime)] text-[var(--d2-pale-lime-ink)]"
+                        : "border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)]"
+                    }`}
                   >
                     <span>{opt.label}</span>
-                    {selected && <Check className="h-4 w-4 text-[var(--blue)]" />}
+                    {selected && (
+                      <Check className="h-4 w-4 text-[var(--d2-blue)]" />
+                    )}
                   </button>
                 );
               })}
@@ -462,12 +685,12 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           </section>
 
           {/* Interested In Checkboxes */}
-          <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
+          <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
             <div>
-              <h3 className="text-base font-semibold text-[var(--ink)]">
+              <h3 className="text-base font-bold text-[var(--d2-ink)]">
                 Interested In
               </h3>
-              <p className="text-xs text-[var(--muted)]">
+              <p className="text-xs text-[var(--d2-muted)]">
                 Choose one or more groups you’d like to connect with.
               </p>
             </div>
@@ -477,22 +700,23 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                 return (
                   <label
                     key={opt.id}
-                    className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-[14px] border px-4 py-2.5 text-sm font-semibold transition-colors ${checked
-                        ? "border-[var(--ink)] bg-[var(--sage)] text-[var(--ink)]"
-                        : "border-[var(--line)] bg-white text-[var(--muted)] hover:bg-[var(--white)]"
-                      }`}
+                    className={`flex min-h-[56px] cursor-pointer items-center gap-3 rounded-[12px] border px-4 py-2.5 text-sm font-semibold transition-colors ${
+                      checked
+                        ? "border-[var(--d2-ink)] bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
+                        : "border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-muted)]"
+                    }`}
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleInterestedIn(opt.id)}
-                      className="h-4 w-4 accent-[var(--ink)]"
+                      className="h-4 w-4 accent-[var(--d2-ink)]"
                     />
                     <div>
-                      <p className="text-sm font-semibold text-[var(--ink)]">
+                      <p className="text-sm font-semibold text-[var(--d2-ink)]">
                         {opt.label}
                       </p>
-                      <p className="text-[11px] font-normal text-[var(--muted)]">
+                      <p className="text-[11px] font-normal text-[var(--d2-muted)]">
                         {opt.description}
                       </p>
                     </div>
@@ -503,8 +727,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           </section>
 
           {/* Profile Visibility */}
-          <section className="rounded-[24px] border border-[var(--line)] bg-white p-5 space-y-3">
-            <h3 className="text-base font-semibold text-[var(--ink)]">
+          <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
+            <h3 className="text-base font-bold text-[var(--d2-ink)]">
               Profile Visibility
             </h3>
             <div className="space-y-2.5">
@@ -522,19 +746,22 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                         [opt.key]: !prev[opt.key],
                       }))
                     }
-                    className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--white)] px-4 py-3 text-left hover:bg-[var(--sage)]"
+                    className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 py-3 text-left hover:bg-[var(--d2-muted-fill)]"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-[var(--ink)]">
+                      <p className="text-sm font-semibold text-[var(--d2-ink)]">
                         {opt.label}
                       </p>
-                      <p className="text-xs text-[var(--muted)]">{opt.description}</p>
+                      <p className="text-xs text-[var(--d2-muted)]">
+                        {opt.description}
+                      </p>
                     </div>
                     <span
-                      className={`shrink-0 rounded-[8px] px-3 py-1 text-xs font-semibold ${enabled
-                          ? "bg-[var(--blue-soft)] text-[var(--ink)]"
-                          : "bg-white text-[var(--muted)] border border-[var(--line)]"
-                        }`}
+                      className={`shrink-0 rounded-[8px] px-3 py-1 text-xs font-semibold ${
+                        enabled
+                          ? "bg-[var(--d2-blue-soft)] text-[var(--d2-blue)]"
+                          : "border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-muted)]"
+                      }`}
                     >
                       {enabled ? "On" : "Off"}
                     </span>
@@ -544,35 +771,11 @@ function ProfileContent({ user }: { user?: AuthUser }) {
             </div>
           </section>
 
-          {/* Active Profile Prompt Preview */}
-          {prompt && (
-            <section className="rounded-[24px] border border-[var(--ink)] bg-[var(--lime)] p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
-                    {prompt.question.toUpperCase()} ·{" "}
-                    {prompt.showOnProfile ? "VISIBLE" : "HIDDEN"}
-                  </p>
-                  <p className="mt-1.5 text-base font-semibold leading-relaxed text-[var(--ink)]">
-                    “{prompt.answer}”
-                  </p>
-                </div>
-                <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
-              </div>
-              <div className="mt-3">
-                <Link
-                  href="/profile/prompts"
-                  className="inline-flex min-h-[48px] items-center gap-2 rounded-[10px] border border-[var(--ink)] bg-white px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
-                >
-                  <PencilLine className="h-4 w-4" />
-                  <span>Edit profile prompt</span>
-                </Link>
-              </div>
-            </section>
-          )}
-
           {/* Searchable, Categorized, Reorderable Interest Tags */}
-          <section className="rounded-[24px] border border-[var(--line)] bg-white p-5">
+          <section
+            id="profile-interests-section"
+            className="rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5"
+          >
             <InterestSelectionSection
               categories={categories}
               loading={loadingInterests}
@@ -586,12 +789,111 @@ function ProfileContent({ user }: { user?: AuthUser }) {
           <button
             type="submit"
             disabled={saving}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
+            className="v2-btn-primary w-full"
           >
             <Save className="h-4 w-4" />
             <span>{saving ? "Saving changes..." : "Save Profile Changes"}</span>
           </button>
         </form>
+
+        {/* Read-only Profile Preview Modal */}
+        {previewOpen && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Profile preview"
+            onClick={() => setPreviewOpen(false)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--d2-scrim)] p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] shadow-xl"
+            >
+              <div className="relative aspect-[16/10] w-full bg-[var(--d2-muted-fill)]">
+                {photos[0] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={photos[0]}
+                    alt={headingName}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-center justify-center text-4xl font-bold text-[var(--d2-ink)]">
+                    {headingName.slice(0, 1).toUpperCase()}
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  aria-label="Close preview"
+                  className="absolute right-4 top-4 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[var(--d2-scrim)] text-[var(--d2-on-dark)] hover:opacity-90"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <div className="space-y-4 p-6">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="text-xl font-bold text-[var(--d2-ink)]">
+                      {headingName}
+                      {age ? `, ${age}` : ""}
+                    </h3>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[var(--d2-lime)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--d2-ink-on-lime)]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      Verified
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs font-medium text-[var(--d2-muted)]">
+                    {pronouns} · {orientation} · {connectionIntent}
+                  </p>
+                </div>
+
+                {bio.trim() ? (
+                  <p className="text-sm leading-relaxed text-[var(--d2-ink)]">
+                    {bio}
+                  </p>
+                ) : (
+                  <p className="text-xs italic text-[var(--d2-muted)]">
+                    No bio added yet.
+                  </p>
+                )}
+
+                {prompt && prompt.showOnProfile && prompt.answer.trim() && (
+                  <div className="rounded-[14px] bg-[var(--d2-pale-lime)] p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-pale-lime-muted)]">
+                      {prompt.question}
+                    </p>
+                    <p className="mt-1 text-sm font-semibold text-[var(--d2-pale-lime-ink)]">
+                      {prompt.answer}
+                    </p>
+                  </div>
+                )}
+
+                {resolvedInterestLabels.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {resolvedInterestLabels.map((label) => (
+                      <span
+                        key={label}
+                        className="rounded-full bg-[var(--d2-muted-fill)] px-3 py-1 text-xs font-semibold text-[var(--d2-ink)]"
+                      >
+                        {label}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewOpen(false)}
+                  className="v2-btn-secondary w-full"
+                >
+                  Close preview
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </AppShellV2>
   );
