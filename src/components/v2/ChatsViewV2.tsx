@@ -13,20 +13,35 @@ import {
   ChevronRight,
   CreditCard,
   EyeOff,
+  Flag,
   Gamepad2,
   Heart,
+  ImagePlus,
+  MapPin,
   Mic,
   MoreVertical,
   Music,
   Palette,
   Phone,
   Plus,
+  ShieldAlert,
   ShieldBan,
   Trash2,
+  UserX,
   Video,
   Wifi,
   WifiOff,
+  X,
 } from "lucide-react";
+import {
+  MeetupPinCard,
+  MeetupPinComposerModal,
+} from "@/components/chat/MeetupPinCard";
+import {
+  PhotoAttachmentPreviewModal,
+  prepareResizedChatPhoto,
+  type PreparedPhotoAttachment,
+} from "@/components/chat/PhotoAttachment";
 import {
   VoiceMessageBubble,
   formatVoiceDuration,
@@ -35,6 +50,9 @@ import { useVoiceRecorder } from "@/components/chat/useVoiceRecorder";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AudioCallOverlay } from "@/components/home/workspace/AudioCallOverlay";
 import { ChatThemeDrawer } from "@/components/home/workspace/ChatThemeDrawer";
+import { ReportDialog } from "@/components/safety/ReportDialog";
+import { SosOverlay } from "@/components/safety/SosOverlay";
+import { UnmatchDialog } from "@/components/safety/UnmatchDialog";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
@@ -42,9 +60,12 @@ import {
   writeChatThemeForConversation,
   type SavedChatTheme,
 } from "@/lib/chat/chatThemes";
+import { registerDevFixturesOnWindow } from "@/lib/dev/testFixtures";
 import {
   addClearedChatIdV2,
+  addUnmatchedRecordV2,
   blockUserV2,
+  isConversationUnmatchedV2,
   readBlockedUsersV2,
   readClearedChatIdsV2,
   readDatePlansV2,
@@ -52,6 +73,7 @@ import {
   readGameSummariesV2,
   readMutedChatIdsV2,
   readPendingChatDraftV2,
+  readUnmatchedRecordsV2,
   removeClearedChatIdV2,
   toggleMutedChatIdV2,
   unblockUserV2,
@@ -68,8 +90,12 @@ import {
   type ChatConversation,
   type ChatMessage,
   type ChatSocketConnection,
+  type MeetupPinChatPayload,
 } from "@/services/chat/chatService";
-import { addMockConversationFromMatch } from "@/services/chat/mockChatService";
+import {
+  addMockConversationFromMatch,
+  unmatchMockConversation,
+} from "@/services/chat/mockChatService";
 
 type ChatSheetMode =
   | "none"
@@ -129,10 +155,12 @@ export function ChatsViewV2() {
       fromSelf: boolean;
       text: string;
       createdAt: string;
-      type?: "text" | "voice";
+      type?: "text" | "voice" | "photo" | "meetup_pin";
       voiceUrl?: string;
       voiceDurationSec?: number;
       voiceBars?: number[];
+      photoDataUrl?: string;
+      meetupPin?: MeetupPinChatPayload;
     }[]
   >([]);
 
@@ -145,6 +173,15 @@ export function ChatsViewV2() {
   const [latestGame, setLatestGame] = useState<GameRoundSummaryV2 | null>(null);
   const [showAllGameAnswers, setShowAllGameAnswers] = useState(false);
   const [voiceCallOpen, setVoiceCallOpen] = useState(false);
+  const [sosOpen, setSosOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+  const [unmatchOpen, setUnmatchOpen] = useState(false);
+  const [meetupPinOpen, setMeetupPinOpen] = useState(false);
+  const [pendingPhoto, setPendingPhoto] =
+    useState<PreparedPhotoAttachment | null>(null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [sendingPhoto, setSendingPhoto] = useState(false);
+  const [lightboxPhoto, setLightboxPhoto] = useState<string | null>(null);
   const {
     isRecording,
     elapsedSec: recordingSec,
@@ -157,6 +194,7 @@ export function ChatsViewV2() {
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const messageScrollRef = useRef<HTMLDivElement | null>(null);
   const composerInputRef = useRef<HTMLInputElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
 
   const clearEphemeralVanishData = useCallback(() => {
     setVanishMessages([]);
@@ -204,7 +242,10 @@ export function ChatsViewV2() {
       setLoadError(null);
       try {
         const res = await chatService.getConversations(signal);
-        const list = res.conversations ?? [];
+        const unmatched = readUnmatchedRecordsV2();
+        const list = (res.conversations ?? []).filter(
+          (c) => !isConversationUnmatchedV2(c, unmatched)
+        );
         const clearedIds = readClearedChatIdsV2();
         const hydratedList = list.map((c) =>
           clearedIds.includes(c.id)
@@ -233,6 +274,10 @@ export function ChatsViewV2() {
     },
     [requestedId]
   );
+
+  useEffect(() => {
+    registerDevFixturesOnWindow();
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -614,6 +659,266 @@ export function ChatsViewV2() {
     setSelectedConvId(reopened.id);
     setMobileShowThread(true);
     setFirstMoveOpen(true);
+  };
+
+  const handleSelectPhotoFile = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file || !activeConversation || isBlocked) return;
+
+    setPhotoError(null);
+    try {
+      const prepared = await prepareResizedChatPhoto(file);
+      setPendingPhoto(prepared);
+    } catch (err) {
+      setPendingPhoto(null);
+      setPhotoError(
+        err instanceof Error ? err.message : "Could not load selected photo."
+      );
+    }
+  };
+
+  const handleConfirmSendPhoto = () => {
+    if (!pendingPhoto || !activeConversation || isBlocked || sendingPhoto) {
+      return;
+    }
+
+    const now = new Date().toISOString();
+    const attachment = pendingPhoto;
+
+    if (vanishOn) {
+      setVanishExpired(false);
+      setVanishMessages((prev) => [
+        ...prev,
+        {
+          id: `vm-photo-${Date.now()}`,
+          fromSelf: true,
+          text: "Photo",
+          createdAt: now,
+          type: "photo",
+          photoDataUrl: attachment.dataUrl,
+        },
+      ]);
+      setPendingPhoto(null);
+      setPhotoError(null);
+      return;
+    }
+
+    if (simulateOffline) {
+      setPhotoError(
+        "You are currently offline. Turn off offline mode before sending photos."
+      );
+      return;
+    }
+
+    setSendingPhoto(true);
+    setPhotoError(null);
+    setFirstMoveOpen(false);
+    removeClearedChatIdV2(activeConversation.id);
+
+    const prevLastMessage = activeConversation.lastMessage;
+    const prevLastMessageAt = activeConversation.lastMessageAt;
+    const clientMessageId = `cli-photo-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: clientMessageId,
+      clientMessageId,
+      conversationId: activeConversation.id,
+      senderId: "current-user",
+      content: attachment.dataUrl,
+      type: "photo",
+      createdAt: now,
+      status: "sending",
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: [...(c.messages ?? []), optimistic],
+              lastMessage: "Photo",
+              lastMessageAt: now,
+            }
+          : c
+      )
+    );
+
+    const dispatched = streamRef.current?.sendMessage({
+      conversationId: activeConversation.id,
+      content: attachment.dataUrl,
+      clientMessageId,
+      type: "photo",
+    });
+
+    if (dispatched === false) {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversation.id
+            ? {
+                ...c,
+                messages: (c.messages ?? []).filter(
+                  (m) => m.id !== clientMessageId
+                ),
+                lastMessage: prevLastMessage,
+                lastMessageAt: prevLastMessageAt,
+              }
+            : c
+        )
+      );
+      setPhotoError(
+        "Storage is full on this device. Clear an old chat to free space before sending another photo."
+      );
+      setSendingPhoto(false);
+      return;
+    }
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: (c.messages ?? []).map((m) =>
+                m.id === clientMessageId
+                  ? { ...m, status: dispatched ? "sent" : "sending" }
+                  : m
+              ),
+            }
+          : c
+      )
+    );
+    setPendingPhoto(null);
+    setSendingPhoto(false);
+  };
+
+  const handleSendMeetupPin = (pin: MeetupPinChatPayload) => {
+    if (!activeConversation || isBlocked) return;
+
+    const now = new Date().toISOString();
+    const summaryText = `Meetup pin: ${pin.venue} (${pin.dateTimeLabel})`;
+
+    if (vanishOn) {
+      setVanishExpired(false);
+      setVanishMessages((prev) => [
+        ...prev,
+        {
+          id: `vm-pin-${Date.now()}`,
+          fromSelf: true,
+          text: summaryText,
+          createdAt: now,
+          type: "meetup_pin",
+          meetupPin: pin,
+        },
+      ]);
+      return;
+    }
+
+    if (simulateOffline) {
+      const failedId = `fail-${Date.now()}`;
+      setFailedMessages((prev) => ({
+        ...prev,
+        [activeConversation.id]: [
+          ...(prev[activeConversation.id] ?? []),
+          { id: failedId, text: summaryText },
+        ],
+      }));
+      return;
+    }
+
+    setFirstMoveOpen(false);
+    removeClearedChatIdV2(activeConversation.id);
+
+    const prevLastMessage = activeConversation.lastMessage;
+    const prevLastMessageAt = activeConversation.lastMessageAt;
+    const clientMessageId = `cli-pin-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: clientMessageId,
+      clientMessageId,
+      conversationId: activeConversation.id,
+      senderId: "current-user",
+      content: summaryText,
+      type: "meetup_pin",
+      meetupPin: pin,
+      createdAt: now,
+      status: "sending",
+    };
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: [...(c.messages ?? []), optimistic],
+              lastMessage: `Meetup pin: ${pin.venue}`,
+              lastMessageAt: now,
+            }
+          : c
+      )
+    );
+
+    const dispatched = streamRef.current?.sendMessage({
+      conversationId: activeConversation.id,
+      content: summaryText,
+      clientMessageId,
+      type: "meetup_pin",
+      meetupPin: pin,
+    });
+
+    if (dispatched === false) {
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversation.id
+            ? {
+                ...c,
+                messages: (c.messages ?? []).filter(
+                  (m) => m.id !== clientMessageId
+                ),
+                lastMessage: prevLastMessage,
+                lastMessageAt: prevLastMessageAt,
+              }
+            : c
+        )
+      );
+      return;
+    }
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: (c.messages ?? []).map((m) =>
+                m.id === clientMessageId
+                  ? { ...m, status: dispatched ? "sent" : "sending" }
+                  : m
+              ),
+            }
+          : c
+      )
+    );
+  };
+
+  const handleConfirmUnmatch = () => {
+    if (!activeConversation || !partner) return;
+    const targetConvId = activeConversation.id;
+    addUnmatchedRecordV2({
+      conversationId: targetConvId,
+      partnerId: partner.id,
+      partnerName: partner.name,
+      unmatchedAt: new Date().toISOString(),
+    });
+    unmatchMockConversation(targetConvId);
+
+    const remaining = conversations.filter((c) => c.id !== targetConvId);
+    setConversations(remaining);
+    setSelectedConvId(remaining[0]?.id ?? null);
+    setMobileShowThread(false);
+    setUnmatchOpen(false);
+    setSheetMode("none");
+    if (vanishOn) {
+      exitVanishMode();
+    }
   };
 
   // Best-effort client deterrence: blocks copy/cut/contextmenu inside the Vanish message thread only.
@@ -1086,8 +1391,18 @@ export function ChatsViewV2() {
                     </div>
                   </div>
 
-                  {/* Header Quick Actions (Call, Video Call, 3-dot Menu) */}
-                  <div className="flex shrink-0 items-center gap-1.5">
+                  {/* Header Quick Actions (SOS, Call, Video Call, 3-dot Menu) */}
+                  <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setSosOpen(true)}
+                      aria-label="Emergency SOS"
+                      title="Emergency SOS"
+                      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] border border-[var(--d2-danger,var(--danger))]/40 bg-[var(--d2-danger-soft,var(--danger-soft))] text-[var(--d2-danger,var(--danger))] transition-colors hover:opacity-90 sm:h-12 sm:w-12"
+                    >
+                      <ShieldAlert className="h-4 w-4" />
+                    </button>
+
                     <button
                       type="button"
                       disabled={isBlocked}
@@ -1247,6 +1562,26 @@ export function ChatsViewV2() {
                                       durationSec={vm.voiceDurationSec}
                                       bars={vm.voiceBars}
                                       isLightBubbleText={!vm.fromSelf}
+                                    />
+                                  ) : vm.type === "photo" && vm.photoDataUrl ? (
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setLightboxPhoto(vm.photoDataUrl ?? null)
+                                      }
+                                      className="block overflow-hidden rounded-[12px] text-left focus:outline-none focus:ring-2 focus:ring-[var(--lime)]"
+                                    >
+                                      <img
+                                        src={vm.photoDataUrl}
+                                        alt="Vanish photo attachment"
+                                        className="max-h-60 w-full max-w-[240px] rounded-[12px] object-cover"
+                                      />
+                                    </button>
+                                  ) : vm.type === "meetup_pin" && vm.meetupPin ? (
+                                    <MeetupPinCard
+                                      pin={vm.meetupPin}
+                                      isSelf={vm.fromSelf}
+                                      vanishOn
                                     />
                                   ) : (
                                     vm.text
@@ -1477,6 +1812,27 @@ export function ChatsViewV2() {
                                             durationSec={msg.voiceDurationSec}
                                             bars={msg.voiceBars}
                                             isLightBubbleText={false}
+                                          />
+                                        ) : msg.type === "photo" &&
+                                          msg.content ? (
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setLightboxPhoto(msg.content)
+                                            }
+                                            className="block overflow-hidden rounded-[12px] text-left focus:outline-none focus:ring-2 focus:ring-[var(--d2-ink)]"
+                                          >
+                                            <img
+                                              src={msg.content}
+                                              alt={`Photo shared in chat with ${partner.name}`}
+                                              className="max-h-64 w-full max-w-[260px] rounded-[12px] object-cover"
+                                            />
+                                          </button>
+                                        ) : msg.type === "meetup_pin" &&
+                                          msg.meetupPin ? (
+                                          <MeetupPinCard
+                                            pin={msg.meetupPin}
+                                            isSelf={isSelf}
                                           />
                                         ) : (
                                           msg.content
@@ -1744,12 +2100,46 @@ export function ChatsViewV2() {
                           e.preventDefault();
                           void handleSend();
                         }}
-                        className={`flex items-center gap-2 rounded-[16px] border p-1.5 ${
+                        className={`flex items-center gap-1 rounded-[16px] border p-1 sm:gap-1.5 sm:p-1.5 ${
                           vanishOn
                             ? "border-[var(--ink-hover)] bg-[var(--thread-input-bg)]"
                             : "border-[var(--line)] bg-[var(--white)]"
                         }`}
                       >
+                        <input
+                          ref={photoInputRef}
+                          type="file"
+                          accept="image/*"
+                          onChange={(e) => void handleSelectPhotoFile(e)}
+                          className="hidden"
+                          aria-label="Choose image attachment"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => photoInputRef.current?.click()}
+                          aria-label="Attach photo"
+                          title="Attach photo"
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            vanishOn
+                              ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                              : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                          }`}
+                        >
+                          <ImagePlus className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setMeetupPinOpen(true)}
+                          aria-label="Send meetup pin"
+                          title="Send meetup pin"
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            vanishOn
+                              ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                              : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                          }`}
+                        >
+                          <MapPin className="h-4 w-4" />
+                        </button>
                         <input
                           ref={composerInputRef}
                           type="text"
@@ -1760,7 +2150,7 @@ export function ChatsViewV2() {
                               ? `Message ${partner.name} (Vanish Mode)…`
                               : "Write a message…"
                           }
-                          className={`min-h-[48px] min-w-0 flex-1 bg-transparent px-3 text-[15px] sm:text-base focus:outline-none ${
+                          className={`min-h-[48px] min-w-0 flex-1 bg-transparent px-2 text-[15px] focus:outline-none sm:px-3 sm:text-base ${
                             vanishOn
                               ? "text-white placeholder:text-white/75"
                               : "text-[var(--ink)] placeholder:text-[var(--muted)]"
@@ -1782,7 +2172,7 @@ export function ChatsViewV2() {
                         <button
                           type="submit"
                           aria-label="Send message"
-                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
+                          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)] sm:h-12 sm:w-12"
                         >
                           <ArrowUp className="h-5 w-5" />
                         </button>
@@ -2038,6 +2428,31 @@ export function ChatsViewV2() {
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Clear Chat</span>
                             </button>
+
+                            <div className="grid grid-cols-2 gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSheetMode("none");
+                                  setReportOpen(true);
+                                }}
+                                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-3 text-xs font-semibold text-[var(--ink)] hover:opacity-85"
+                              >
+                                <Flag className="h-3.5 w-3.5" />
+                                <span>Report</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSheetMode("none");
+                                  setUnmatchOpen(true);
+                                }}
+                                className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[14px] border border-[var(--d2-danger,var(--danger))]/40 bg-[var(--d2-danger-soft,var(--danger-soft))] px-3 text-xs font-semibold text-[var(--d2-danger,var(--danger))] hover:opacity-85"
+                              >
+                                <UserX className="h-3.5 w-3.5" />
+                                <span>Unmatch</span>
+                              </button>
+                            </div>
                           </div>
                         </div>
                       )}
@@ -2220,6 +2635,78 @@ export function ChatsViewV2() {
                     conversationId={activeConversation.id}
                     onEndCall={() => setVoiceCallOpen(false)}
                   />
+                )}
+
+                <SosOverlay
+                  open={sosOpen}
+                  partnerName={partner.name}
+                  contextLabel="Chat safety"
+                  onClose={() => setSosOpen(false)}
+                />
+
+                <ReportDialog
+                  open={reportOpen}
+                  partnerId={partner.id}
+                  partnerName={partner.name}
+                  conversationId={activeConversation.id}
+                  onClose={() => setReportOpen(false)}
+                />
+
+                <UnmatchDialog
+                  open={unmatchOpen}
+                  partnerName={partner.name}
+                  onConfirm={handleConfirmUnmatch}
+                  onClose={() => setUnmatchOpen(false)}
+                />
+
+                <PhotoAttachmentPreviewModal
+                  attachment={pendingPhoto}
+                  partnerName={partner.name}
+                  vanishOn={vanishOn}
+                  sending={sendingPhoto}
+                  error={photoError}
+                  onSend={handleConfirmSendPhoto}
+                  onCancel={() => {
+                    setPendingPhoto(null);
+                    setPhotoError(null);
+                  }}
+                />
+
+                <MeetupPinComposerModal
+                  open={meetupPinOpen}
+                  partnerName={partner.name}
+                  vanishOn={vanishOn}
+                  onSend={handleSendMeetupPin}
+                  onClose={() => setMeetupPinOpen(false)}
+                />
+
+                {lightboxPhoto && (
+                  <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Photo preview"
+                    onClick={() => setLightboxPhoto(null)}
+                    className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
+                  >
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="relative max-h-[88dvh] max-w-2xl overflow-hidden rounded-[20px] border border-[var(--line)] bg-[var(--d2-card)] p-2 shadow-2xl"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setLightboxPhoto(null)}
+                        aria-label="Close photo preview"
+                        className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[var(--d2-card)]/90 text-[var(--ink)] shadow-md hover:opacity-90"
+                      >
+                        <X className="h-5 w-5" />
+                      </button>
+                      <img
+                        src={lightboxPhoto}
+                        alt={`Full photo from chat with ${partner.name}`}
+                        className="max-h-[82dvh] w-auto max-w-full rounded-[14px] object-contain"
+                      />
+                    </div>
+                  </div>
                 )}
               </>
             )}

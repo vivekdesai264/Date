@@ -15,6 +15,10 @@ import {
   readDate2Storage,
   writeDate2Storage,
 } from "@/lib/storage/date2Storage";
+import {
+  isConversationUnmatchedV2,
+  readUnmatchedRecordsV2,
+} from "@/lib/v2/date2V2State";
 
 const MOCK_CURRENT_USER_ID = "current-user";
 
@@ -118,12 +122,13 @@ function purgeExpiredMessages(conversations: ChatConversation[]): ChatConversati
 }
 
 function getConversationStore(): ChatConversation[] {
+  const unmatched = readUnmatchedRecordsV2();
   if (!globalForMockChat.__date2MockConversations) {
     const saved = readDate2Storage<ChatConversation[] | null>(
       DATE2_STORAGE_KEYS.chats,
       null
     );
-    if (saved && Array.isArray(saved) && saved.length > 0) {
+    if (saved && Array.isArray(saved)) {
       globalForMockChat.__date2MockConversations = purgeExpiredMessages(saved);
     } else {
       globalForMockChat.__date2MockConversations = initialConversations.map(
@@ -134,16 +139,33 @@ function getConversationStore(): ChatConversation[] {
       );
     }
   }
+  if (unmatched.length > 0) {
+    globalForMockChat.__date2MockConversations =
+      globalForMockChat.__date2MockConversations.filter(
+        (c) => !isConversationUnmatchedV2(c, unmatched)
+      );
+  }
   return globalForMockChat.__date2MockConversations;
 }
 
-function persistConversationStore(): void {
-  if (globalForMockChat.__date2MockConversations) {
-    writeDate2Storage(
-      DATE2_STORAGE_KEYS.chats,
-      globalForMockChat.__date2MockConversations
-    );
-  }
+function persistConversationStore(): boolean {
+  if (!globalForMockChat.__date2MockConversations) return true;
+  return writeDate2Storage(
+    DATE2_STORAGE_KEYS.chats,
+    globalForMockChat.__date2MockConversations
+  );
+}
+
+export function resetMockConversationStoreCache(): void {
+  globalForMockChat.__date2MockConversations = undefined;
+}
+
+export function unmatchMockConversation(conversationId: string): void {
+  const store = getConversationStore();
+  globalForMockChat.__date2MockConversations = store.filter(
+    (c) => c.id !== conversationId
+  );
+  persistConversationStore();
 }
 
 function getListeners(): Set<
@@ -397,6 +419,7 @@ export const mockChatService: ChatService = {
         isEphemeral,
         type = "text",
         datePlan,
+        meetupPin,
         photoDataUrl,
         voiceUrl,
         voiceDurationSec,
@@ -410,6 +433,10 @@ export const mockChatService: ChatService = {
 
         const now = new Date().toISOString();
         const serverId = `msg-${Date.now()}`;
+        const prevMessages = conversation.messages ?? [];
+        const prevLastMessage = conversation.lastMessage;
+        const prevLastMessageAt = conversation.lastMessageAt;
+
         const saved: ChatMessage = {
           id: serverId,
           clientMessageId,
@@ -418,6 +445,7 @@ export const mockChatService: ChatService = {
           content,
           type,
           datePlan,
+          meetupPin,
           photoDataUrl,
           voiceUrl,
           voiceDurationSec,
@@ -427,17 +455,27 @@ export const mockChatService: ChatService = {
           createdAt: now,
           status: "sent",
         };
-        conversation.messages = [...(conversation.messages ?? []), saved];
+        conversation.messages = [...prevMessages, saved];
         if (!isEphemeral) {
           conversation.lastMessage =
             type === "date_plan" && datePlan
               ? `Shared date plan: ${datePlan.planTitle}`
-              : type === "voice"
-                ? `Voice message (${voiceDurationSec ?? 1}s)`
-                : content;
+              : type === "meetup_pin" && meetupPin
+                ? `Meetup pin: ${meetupPin.venue}`
+                : type === "photo"
+                  ? "Sent a photo"
+                  : type === "voice"
+                    ? `Voice message (${voiceDurationSec ?? 1}s)`
+                    : content;
           conversation.lastMessageAt = now;
         }
-        persistConversationStore();
+        const persisted = persistConversationStore();
+        if (!persisted) {
+          conversation.messages = prevMessages;
+          conversation.lastMessage = prevLastMessage;
+          conversation.lastMessageAt = prevLastMessageAt;
+          return false;
+        }
 
         const ackTimer = setTimeout(() => {
           if (closed) return;
@@ -483,9 +521,13 @@ export const mockChatService: ChatService = {
               ? "Got your temporary Vanish message! (Simulated reply)"
               : type === "date_plan"
                 ? "That itinerary looks awesome — let's do it! (Simulated reply)"
-                : type === "voice"
-                  ? "Loved hearing your voice note! (Simulated reply)"
-                  : "Thanks for messaging! (Simulated reply in local test mode)",
+                : type === "meetup_pin" && meetupPin
+                  ? `Saved meetup spot at ${meetupPin.venue}! (Simulated reply)`
+                  : type === "photo"
+                    ? "Great photo! (Simulated reply)"
+                    : type === "voice"
+                      ? "Loved hearing your voice note! (Simulated reply)"
+                      : "Thanks for messaging! (Simulated reply in local test mode)",
             type: "text",
             isEphemeral: Boolean(isEphemeral),
             createdAt: replyTime,

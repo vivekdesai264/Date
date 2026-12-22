@@ -97,10 +97,20 @@ export interface IncomingLikeProfileV2 {
   initial: string;
 }
 
+export type SafetyReportReasonV2 =
+  | "Harassment"
+  | "Inappropriate content"
+  | "Spam or scam"
+  | "Fake profile"
+  | "Safety concern"
+  | "Other";
+
 export interface SafetyReportV2 {
   id: string;
+  partnerId?: string;
   partnerName: string;
-  category: "Harassment" | "Inappropriate content" | "Other";
+  conversationId?: string;
+  category: SafetyReportReasonV2;
   details: string;
   createdAt: string;
 }
@@ -538,6 +548,9 @@ export function readSafetyReportsV2(): SafetyReportV2[] {
 
 export function addSafetyReportV2(report: SafetyReportV2): void {
   const existing = readSafetyReportsV2();
+  if (existing.some((item) => item.id === report.id)) {
+    return;
+  }
   writeDate2Storage(V2_KEYS.safetyReports, [report, ...existing]);
 }
 
@@ -874,6 +887,79 @@ export function subscribeCallHistoryV2(onUpdate: () => void): () => void {
   };
 }
 
+/* -------------------------------------------------------------------------- */
+/* Unmatched Contacts (date2_v2_unmatched_ids, per-user, safe JSON parsing)   */
+/* -------------------------------------------------------------------------- */
+
+export interface UnmatchedRecordV2 {
+  conversationId: string;
+  partnerId: string;
+  partnerName: string;
+  unmatchedAt: string;
+}
+
+const UNMATCHED_BASE_KEY = "date2_v2_unmatched_ids";
+
+function isValidUnmatchedRecord(raw: unknown): raw is UnmatchedRecordV2 {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  return (
+    typeof obj.conversationId === "string" &&
+    obj.conversationId.trim().length > 0 &&
+    typeof obj.partnerId === "string" &&
+    obj.partnerId.trim().length > 0 &&
+    typeof obj.partnerName === "string" &&
+    typeof obj.unmatchedAt === "string"
+  );
+}
+
+export function getUnmatchedStorageKey(): string {
+  return getScopedDate2Key(UNMATCHED_BASE_KEY);
+}
+
+export function readUnmatchedRecordsV2(): UnmatchedRecordV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(getUnmatchedStorageKey());
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidUnmatchedRecord);
+  } catch {
+    return [];
+  }
+}
+
+export function addUnmatchedRecordV2(
+  record: UnmatchedRecordV2
+): UnmatchedRecordV2[] {
+  const current = readUnmatchedRecordsV2();
+  if (
+    current.some(
+      (item) =>
+        item.conversationId === record.conversationId &&
+        item.partnerId === record.partnerId
+    )
+  ) {
+    return current;
+  }
+  const next = [record, ...current];
+  writeDate2Storage(getUnmatchedStorageKey(), next);
+  return next;
+}
+
+export function isConversationUnmatchedV2(
+  conv: { id: string; participant?: { id?: string } },
+  records?: UnmatchedRecordV2[]
+): boolean {
+  const list = records ?? readUnmatchedRecordsV2();
+  return list.some(
+    (item) =>
+      item.conversationId === conv.id ||
+      (conv.participant?.id && item.partnerId === conv.participant.id)
+  );
+}
+
 /**
  * Shared eligibility filter for Video Call match selector & Call History "Call again".
  * Excludes blocked, expired, and unmatched contacts (only active conversations remain).
@@ -881,13 +967,15 @@ export function subscribeCallHistoryV2(onUpdate: () => void): () => void {
 export function getEligibleCallConversations(
   conversations: ChatConversation[],
   blockedUsers: BlockedUserV2[],
-  expiredConversations: ExpiredConversationV2[]
+  expiredConversations: ExpiredConversationV2[],
+  unmatchedRecords?: UnmatchedRecordV2[]
 ): ChatConversation[] {
   const blockedIds = new Set(blockedUsers.map((u) => u.id));
   const expiredConvIds = new Set(expiredConversations.map((e) => e.id));
   const expiredPartnerIds = new Set(
     expiredConversations.map((e) => e.partnerId)
   );
+  const unmatched = unmatchedRecords ?? readUnmatchedRecordsV2();
 
   return conversations.filter((conv) => {
     if (!conv?.id || !conv.participant?.id || !conv.participant?.name) {
@@ -900,6 +988,7 @@ export function getEligibleCallConversations(
     ) {
       return false;
     }
+    if (isConversationUnmatchedV2(conv, unmatched)) return false;
     return true;
   });
 }

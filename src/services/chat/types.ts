@@ -26,6 +26,12 @@ export interface DatePlanChatPayload {
   items: DateItineraryItem[];
 }
 
+export interface MeetupPinChatPayload {
+  venue: string;
+  dateTimeLabel: string;
+  note?: string;
+}
+
 export interface ChatMessage {
   id: string;
   clientMessageId?: string;
@@ -33,9 +39,17 @@ export interface ChatMessage {
   senderId: string;
   senderName?: string;
   content: string;
-  type?: "text" | "game_result" | "date_plan" | "photo" | "voice" | "sticker";
+  type?:
+    | "text"
+    | "game_result"
+    | "date_plan"
+    | "photo"
+    | "voice"
+    | "sticker"
+    | "meetup_pin";
   gameResult?: GameResultChatPayload;
   datePlan?: DatePlanChatPayload;
+  meetupPin?: MeetupPinChatPayload;
   photoDataUrl?: string;
   voiceUrl?: string;
   voiceDurationSec?: number;
@@ -172,8 +186,15 @@ export interface ChatSocketConnection {
     content: string;
     clientMessageId: string;
     isEphemeral?: boolean;
-    type?: "text" | "date_plan" | "photo" | "voice" | "sticker";
+    type?:
+      | "text"
+      | "date_plan"
+      | "photo"
+      | "voice"
+      | "sticker"
+      | "meetup_pin";
     datePlan?: DatePlanChatPayload;
+    meetupPin?: MeetupPinChatPayload;
     photoDataUrl?: string;
     voiceUrl?: string;
     voiceDurationSec?: number;
