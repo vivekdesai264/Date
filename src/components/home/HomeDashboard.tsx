@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Eye,
   Heart,
-  MapPin,
   PauseCircle,
   RotateCcw,
   Search,
@@ -489,51 +488,46 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     <Eye className="h-3.5 w-3.5" />
                     <span>Profile details</span>
                   </button>
+                </div>
 
-                  <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/45 to-transparent p-6 text-white">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="text-2xl font-semibold text-white">
+                <div className="space-y-4 p-5 sm:p-6">
+                  {/* Overline + Optional Vibe Match */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                      TODAY&apos;S PICK
+                      {typeof current.distanceKm === "number"
+                        ? ` · ${current.distanceKm} KM AWAY`
+                        : ""}
+                    </p>
+                    {current.compatibilityScore && (
+                      <span className="rounded-full bg-[var(--lime-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--ink)]">
+                        {current.compatibilityScore}% vibe match
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Name, Age & Verified Pill + Subtitle */}
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h2 className="text-2xl font-extrabold tracking-[-0.02em] text-[var(--ink)] sm:text-[26px]">
                         {current.name}
                         {current.age ? `, ${current.age}` : ""}
                       </h2>
                       {current.verified && (
-                        <span className="inline-flex items-center gap-1 rounded-[8px] bg-[var(--lime)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                        <span className="inline-flex items-center gap-1 rounded-full bg-[var(--lime)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
                           <ShieldCheck className="h-3.5 w-3.5" />
                           Face scan verified
                         </span>
                       )}
                     </div>
-                    <p className="mt-1 flex items-center gap-1.5 text-sm text-[var(--line)]">
-                      <MapPin className="h-4 w-4" />
-                      <span>
-                        {current.location ?? "Nearby"} ·{" "}
-                        {current.distanceKm ?? 2.4} km away
-                      </span>
+                    <p className="mt-1 text-sm text-[var(--muted)]">
+                      {current.location ?? "Nearby"} ·{" "}
+                      {current.occupation ?? "Member"}
+                      {current.pronouns ? ` · ${current.pronouns}` : ""}
                     </p>
                   </div>
-                </div>
 
-                <div className="space-y-4 p-6">
-                  {(current.occupation || current.compatibilityScore) && (
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                        {current.occupation ?? "Member"}
-                        {current.pronouns ? ` · ${current.pronouns}` : ""}
-                      </p>
-                      {current.compatibilityScore && (
-                        <span className="rounded-full bg-[var(--lime-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--ink)]">
-                          {current.compatibilityScore}% vibe match
-                        </span>
-                      )}
-                    </div>
-                  )}
-
-                  {current.bio && (
-                    <p className="text-base leading-6 text-[var(--ink)]">
-                      {current.bio}
-                    </p>
-                  )}
-
+                  {/* Interest Pills: shared interests highlighted using current.sharedInterests */}
                   {current.interests.length > 0 && (
                     <div className="flex flex-wrap gap-2">
                       {current.interests.map((interest) => {
@@ -542,7 +536,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                         return (
                           <span
                             key={interest}
-                            className={`rounded-[8px] px-3 py-1.5 text-xs font-semibold ${
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold ${
                               isShared
                                 ? "bg-[var(--lime-soft)] text-[var(--ink)]"
                                 : "bg-[var(--sage)] text-[var(--muted)]"
@@ -555,14 +549,27 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-3 gap-3 pt-2">
+                  {/* Soft Lime About Box */}
+                  {current.bio && (
+                    <div className="rounded-2xl bg-[var(--lime-soft)] p-4">
+                      <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                        About
+                      </p>
+                      <p className="mt-1.5 text-[15px] font-semibold leading-snug text-[var(--ink)]">
+                        {current.bio}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* 3-Button Action Row (fits cleanly at 320px and scales to 3 columns) */}
+                  <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-3 sm:gap-3">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => void handleAction(current, "DISLIKE")}
-                      className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)] disabled:opacity-50"
+                      className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--sage)] px-3 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--line)]/60 disabled:opacity-50"
                     >
-                      <X className="h-5 w-5" />
+                      <X className="h-4 w-4 shrink-0" />
                       <span>Pass</span>
                     </button>
 
@@ -570,9 +577,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleAction(current, "SUPER_LIKE")}
-                      className="flex min-h-[52px] items-center justify-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--lime-soft)] px-4 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
+                      className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border border-[var(--line)] bg-[var(--lime-soft)] px-3 py-3 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime)] disabled:opacity-50"
                     >
-                      <Sparkles className="h-4 w-4" />
+                      <Sparkles className="h-4 w-4 shrink-0" />
                       <span>Super Like</span>
                     </button>
 
@@ -580,10 +587,10 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                       type="button"
                       disabled={busy}
                       onClick={() => void handleAction(current, "LIKE")}
-                      className="flex min-h-[52px] items-center justify-center gap-2 rounded-[10px] bg-[var(--lime)] px-4 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:opacity-50"
+                      className="col-span-2 flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl bg-[var(--lime)] px-4 py-3 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] disabled:opacity-50 sm:col-span-1"
                     >
-                      <Check className="h-5 w-5 text-[var(--ink)]" />
-                      <span>Like</span>
+                      <Heart className="h-4 w-4 shrink-0" />
+                      <span>Like {current.name.split(" ")[0]}</span>
                     </button>
                   </div>
                 </div>
@@ -681,9 +688,10 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     {detailCandidate.orientation
                       ? ` · ${detailCandidate.orientation}`
                       : ""}
-                    {` · ${detailCandidate.location ?? "Nearby"} (${
-                      detailCandidate.distanceKm ?? 2.4
-                    } km)`}
+                    {` · ${detailCandidate.location ?? "Nearby"}`}
+                    {typeof detailCandidate.distanceKm === "number"
+                      ? ` (${detailCandidate.distanceKm} km)`
+                      : ""}
                   </p>
                 </div>
 
