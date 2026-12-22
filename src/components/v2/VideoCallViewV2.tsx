@@ -761,7 +761,7 @@ export function VideoCallViewV2() {
           )}
 
           <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
-            {/* Dark Video Preview Card (#22251E) + Mic/Camera Controls */}
+            {/* Dark Video Preview Card + Mic/Camera Controls */}
             <div className="min-w-0 overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] lg:col-span-8">
               <div className="relative flex aspect-[16/10] w-full flex-col items-center justify-center overflow-hidden bg-[var(--d2-dark-surface)] text-[var(--d2-on-dark)]">
                 {cameraEnabled ? (
