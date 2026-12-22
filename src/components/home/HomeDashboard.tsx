@@ -67,6 +67,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
 
   const [detailCandidate, setDetailCandidate] =
     useState<CandidateProfile | null>(null);
+  const [brokenPhotoIds, setBrokenPhotoIds] = useState<Record<string, boolean>>(
+    {}
+  );
   const [matchedResult, setMatchedResult] = useState<{
     swipe: SwipeResponse;
     candidate: CandidateProfile;
@@ -335,10 +338,14 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     );
   }
 
+  const useDesktopFit =
+    !isDiscoveryPaused && !loading && !loadError && Boolean(current);
+
   return (
     <AppShellV2
       activeNav="home"
       topBarTitle="Home"
+      desktopFitViewport={useDesktopFit}
       eyebrow="YOUR DAILY EDIT"
       title={
         greetingName
@@ -368,7 +375,13 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         ) : undefined
       }
     >
-      <div className="space-y-5">
+      <div
+        className={
+          useDesktopFit
+            ? "d2-home-stage-lg-fit gap-4 flex flex-col"
+            : "space-y-5"
+        }
+      >
         {isDiscoveryPaused ? (
           <div className="mx-auto max-w-lg space-y-5 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-6 text-center sm:p-8">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--d2-pale-lime)] text-[var(--d2-pale-lime-ink)]">
@@ -481,17 +494,29 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               </div>
             ) : (
               current && (
-                <div className="space-y-3">
-                  {/* Today's Pick Card: side-by-side at lg+, stacked below */}
-                  <article className="overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] lg:grid lg:grid-cols-12">
-                    {/* Photo */}
-                    <div className="relative aspect-[4/3] w-full min-w-0 overflow-hidden bg-[var(--d2-muted-fill)] lg:col-span-6 lg:aspect-auto lg:min-h-[380px]">
-                      {current.photoUrl ? (
+                <div
+                  className={
+                    useDesktopFit
+                      ? "flex min-h-0 flex-1 flex-col gap-2.5"
+                      : "space-y-3"
+                  }
+                >
+                  {/* Today's Pick Card: flex-1 min-h-0 at lg+ (tall enough), stacked below */}
+                  <article className="d2-home-card-lg-fit flex flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)]">
+                    {/* Photo: fills column without setting row height at lg+ */}
+                    <div className="d2-home-photo-lg-fit relative aspect-[4/3] w-full min-w-0 shrink-0 overflow-hidden bg-[var(--d2-muted-fill)]">
+                      {current.photoUrl && !brokenPhotoIds[current.id] ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
                           src={current.photoUrl}
                           alt={current.name}
-                          className="h-full w-full object-cover"
+                          onError={() =>
+                            setBrokenPhotoIds((prev) => ({
+                              ...prev,
+                              [current.id]: true,
+                            }))
+                          }
+                          className="h-full w-full object-cover object-top"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-5xl font-bold text-[var(--d2-ink)]">
@@ -503,16 +528,16 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                         type="button"
                         onClick={() => setDetailCandidate(current)}
                         aria-label={`View ${current.name} full profile`}
-                        className="absolute right-3 top-3 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--d2-scrim)] px-3 text-xs font-semibold text-[var(--d2-on-dark)] backdrop-blur-sm transition-opacity hover:opacity-90"
+                        className="absolute right-3 top-3 z-10 inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-[var(--d2-scrim)] px-3 text-xs font-semibold text-[var(--d2-on-dark)] backdrop-blur-sm transition-opacity hover:opacity-90"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>Profile details</span>
                       </button>
                     </div>
 
-                    {/* Details */}
-                    <div className="flex min-w-0 flex-col justify-between gap-4 p-5 sm:p-6 lg:col-span-6 lg:p-7">
-                      <div className="space-y-4 min-w-0">
+                    {/* Details + Pinned Action Row */}
+                    <div className="d2-home-details-lg-fit flex min-w-0 flex-col justify-between">
+                      <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-5 sm:p-6">
                         {/* Today's Pick + Distance + Compatibility */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex flex-wrap items-center gap-2">
@@ -588,44 +613,36 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                         )}
                       </div>
 
-                      {/* 3-Button Action Row (Pass / Super Like / Like) — fits cleanly at 320px */}
-                      <div className="grid grid-cols-2 gap-2.5 pt-1 sm:grid-cols-3">
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleAction(current, "DISLIKE")}
-                          className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 py-2.5 text-sm font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)] disabled:opacity-50"
-                        >
-                          <X className="h-4 w-4 shrink-0" />
-                          <span>Pass</span>
-                        </button>
+                      {/* 2-Button Action Row (Pass / Like <Name>; Super Like stays in Profile details modal) */}
+                      <div className="shrink-0 border-t border-[var(--d2-hairline)] bg-[var(--d2-card)] px-5 py-3.5 sm:px-6">
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleAction(current, "DISLIKE")}
+                            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 py-2.5 text-sm font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)] disabled:opacity-50"
+                          >
+                            <X className="h-4 w-4 shrink-0" />
+                            <span>Pass</span>
+                          </button>
 
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() =>
-                            void handleAction(current, "SUPER_LIKE")
-                          }
-                          className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-3 py-2.5 text-sm font-semibold text-[var(--d2-pale-lime-ink)] transition-colors hover:opacity-90 disabled:opacity-50"
-                        >
-                          <Sparkles className="h-4 w-4 shrink-0" />
-                          <span>Super Like</span>
-                        </button>
-
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => void handleAction(current, "LIKE")}
-                          className="col-span-2 flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--d2-lime)] px-4 py-2.5 text-sm font-bold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)] disabled:opacity-50 sm:col-span-1"
-                        >
-                          <Heart className="h-4 w-4 shrink-0" />
-                          <span>Like {current.name.split(" ")[0]}</span>
-                        </button>
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void handleAction(current, "LIKE")}
+                            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-[12px] bg-[var(--d2-lime)] px-4 py-2.5 text-sm font-bold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)] disabled:opacity-50"
+                          >
+                            <Heart className="h-4 w-4 shrink-0" />
+                            <span className="truncate">
+                              Like {current.name.split(" ")[0]}
+                            </span>
+                          </button>
+                        </div>
                       </div>
                     </div>
                   </article>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--d2-muted)]">
+                  <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--d2-muted)]">
                     <span>
                       Showing {visibleCandidates.length} nearby{" "}
                       {visibleCandidates.length === 1 ? "profile" : "profiles"}
@@ -646,7 +663,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         {/* Lime Icebreaker Banner (links to /icebreakers) */}
         <Link
           href="/icebreakers"
-          className="flex items-center justify-between gap-4 rounded-[18px] bg-[var(--d2-lime)] px-5 py-4 text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)]"
+          className="flex shrink-0 items-center justify-between gap-4 rounded-[18px] bg-[var(--d2-lime)] px-5 py-3.5 text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)]"
         >
           <div className="min-w-0">
             <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-ink-on-lime)] opacity-75">
@@ -675,12 +692,19 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] shadow-xl"
             >
               <div className="relative aspect-[16/10] w-full bg-[var(--d2-muted-fill)]">
-                {detailCandidate.photoUrl ? (
+                {detailCandidate.photoUrl &&
+                !brokenPhotoIds[detailCandidate.id] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={detailCandidate.photoUrl}
                     alt={detailCandidate.name}
-                    className="h-full w-full object-cover"
+                    onError={() =>
+                      setBrokenPhotoIds((prev) => ({
+                        ...prev,
+                        [detailCandidate.id]: true,
+                      }))
+                    }
+                    className="h-full w-full object-cover object-top"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-4xl font-semibold text-[var(--d2-ink)]">

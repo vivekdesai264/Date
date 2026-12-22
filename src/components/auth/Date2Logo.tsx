@@ -14,6 +14,9 @@ interface Date2LogoProps {
   className?: string;
 }
 
+const INTRINSIC_WIDTH = 183;
+const INTRINSIC_HEIGHT = 90;
+
 /**
  * Official free-standing date² wordmark image across all Date² surfaces.
  */
@@ -22,13 +25,21 @@ export function Date2Logo({
   inverted = false,
   className = "",
 }: Date2LogoProps) {
+  const renderedHeight = Math.max(14, height);
+  const renderedWidth = Math.round(
+    (renderedHeight * INTRINSIC_WIDTH) / INTRINSIC_HEIGHT
+  );
+
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src="/images/date2-script-logo.png"
       alt="date²"
-      style={{ height: Math.max(20, height) }}
-      className={`w-auto object-contain select-none ${
+      width={renderedWidth}
+      height={renderedHeight}
+      decoding="async"
+      style={{ height: renderedHeight, width: "auto", maxWidth: "100%" }}
+      className={`shrink-0 object-contain select-none ${
         inverted ? "brightness-0 invert" : ""
       } ${className}`}
     />

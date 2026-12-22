@@ -1,4 +1,9 @@
-import { readDate2Storage, writeDate2Storage } from "@/lib/storage/date2Storage";
+import {
+  getScopedDate2Key,
+  readDate2Storage,
+  writeDate2Storage,
+} from "@/lib/storage/date2Storage";
+import type { ChatConversation } from "@/services/chat/types";
 import type { CandidateProfile } from "@/services/home/types";
 
 export type DateIntentionOption = "Long-term" | "Short-term" | "Open to both";
@@ -736,4 +741,184 @@ export function subscribeUserPostsV2(onUpdate: () => void): () => void {
     window.removeEventListener(USER_POSTS_EVENT, onUpdate);
     window.removeEventListener("storage", onStorage);
   };
+}
+
+/* -------------------------------------------------------------------------- */
+/* Call History (date2_v2_call_history, per-user, newest first, max 100)      */
+/* -------------------------------------------------------------------------- */
+
+export type CallHistoryDirectionV2 = "outgoing" | "incoming";
+export type CallHistoryMediumV2 = "Video" | "Voice";
+export type CallHistoryOutcomeV2 =
+  | "completed"
+  | "declined"
+  | "cancelled"
+  | "missed";
+
+export interface CallHistoryEntryV2 {
+  id: string;
+  conversationId: string;
+  partnerId: string;
+  partnerName: string;
+  partnerPhotoUrl?: string;
+  direction: CallHistoryDirectionV2;
+  medium: CallHistoryMediumV2;
+  outcome: CallHistoryOutcomeV2;
+  startedAt: string;
+  durationSec: number;
+}
+
+const CALL_HISTORY_BASE_KEY = "date2_v2_call_history";
+const CALL_HISTORY_EVENT = "date2:call-history-updated";
+const MAX_CALL_HISTORY_ENTRIES = 100;
+
+function isValidCallHistoryEntry(raw: unknown): raw is CallHistoryEntryV2 {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.id !== "string" || !obj.id.trim()) return false;
+  if (typeof obj.conversationId !== "string" || !obj.conversationId.trim()) {
+    return false;
+  }
+  if (typeof obj.partnerId !== "string" || !obj.partnerId.trim()) return false;
+  if (typeof obj.partnerName !== "string" || !obj.partnerName.trim()) {
+    return false;
+  }
+  if (obj.direction !== "outgoing" && obj.direction !== "incoming") {
+    return false;
+  }
+  if (obj.medium !== "Video" && obj.medium !== "Voice") return false;
+  if (
+    obj.outcome !== "completed" &&
+    obj.outcome !== "declined" &&
+    obj.outcome !== "cancelled" &&
+    obj.outcome !== "missed"
+  ) {
+    return false;
+  }
+  if (
+    typeof obj.startedAt !== "string" ||
+    Number.isNaN(new Date(obj.startedAt).getTime())
+  ) {
+    return false;
+  }
+  if (
+    typeof obj.durationSec !== "number" ||
+    !Number.isFinite(obj.durationSec) ||
+    obj.durationSec < 0
+  ) {
+    return false;
+  }
+  return true;
+}
+
+export function getCallHistoryStorageKey(): string {
+  return getScopedDate2Key(CALL_HISTORY_BASE_KEY);
+}
+
+export function readCallHistoryV2(): CallHistoryEntryV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(getCallHistoryStorageKey());
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(isValidCallHistoryEntry)
+      .sort(
+        (a, b) =>
+          new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+      )
+      .slice(0, MAX_CALL_HISTORY_ENTRIES);
+  } catch {
+    return [];
+  }
+}
+
+export function appendCallHistoryV2(
+  entry: CallHistoryEntryV2
+): CallHistoryEntryV2[] {
+  const current = readCallHistoryV2();
+  if (current.some((item) => item.id === entry.id)) {
+    return current;
+  }
+  const normalized: CallHistoryEntryV2 = {
+    ...entry,
+    durationSec: Math.max(0, Math.round(entry.durationSec)),
+  };
+  const next = [normalized, ...current]
+    .sort(
+      (a, b) =>
+        new Date(b.startedAt).getTime() - new Date(a.startedAt).getTime()
+    )
+    .slice(0, MAX_CALL_HISTORY_ENTRIES);
+  writeDate2Storage(getCallHistoryStorageKey(), next);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(CALL_HISTORY_EVENT));
+  }
+  return next;
+}
+
+export function subscribeCallHistoryV2(onUpdate: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const expectedKey = getCallHistoryStorageKey();
+  const onStorage = (event: StorageEvent) => {
+    if (!event.key || event.key === expectedKey) {
+      onUpdate();
+    }
+  };
+  window.addEventListener(CALL_HISTORY_EVENT, onUpdate);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(CALL_HISTORY_EVENT, onUpdate);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+/**
+ * Shared eligibility filter for Video Call match selector & Call History "Call again".
+ * Excludes blocked, expired, and unmatched contacts (only active conversations remain).
+ */
+export function getEligibleCallConversations(
+  conversations: ChatConversation[],
+  blockedUsers: BlockedUserV2[],
+  expiredConversations: ExpiredConversationV2[]
+): ChatConversation[] {
+  const blockedIds = new Set(blockedUsers.map((u) => u.id));
+  const expiredConvIds = new Set(expiredConversations.map((e) => e.id));
+  const expiredPartnerIds = new Set(
+    expiredConversations.map((e) => e.partnerId)
+  );
+
+  return conversations.filter((conv) => {
+    if (!conv?.id || !conv.participant?.id || !conv.participant?.name) {
+      return false;
+    }
+    if (conv.blocked || blockedIds.has(conv.participant.id)) return false;
+    if (
+      expiredConvIds.has(conv.id) ||
+      expiredPartnerIds.has(conv.participant.id)
+    ) {
+      return false;
+    }
+    return true;
+  });
+}
+
+export function findEligibleConversationForCall(
+  target: { conversationId?: string; partnerId?: string },
+  eligibleConversations: ChatConversation[]
+): ChatConversation | null {
+  if (target.conversationId) {
+    const byConv = eligibleConversations.find(
+      (c) => c.id === target.conversationId
+    );
+    if (byConv) return byConv;
+  }
+  if (target.partnerId) {
+    const byPartner = eligibleConversations.find(
+      (c) => c.participant.id === target.partnerId
+    );
+    if (byPartner) return byPartner;
+  }
+  return null;
 }

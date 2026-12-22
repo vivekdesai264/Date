@@ -57,6 +57,7 @@ interface AppShellV2Props {
   searchPlaceholder?: string;
   darkSurface?: boolean;
   fixedViewport?: boolean;
+  desktopFitViewport?: boolean;
   wide?: boolean;
   children: React.ReactNode;
 }
@@ -243,6 +244,7 @@ export function AppShellV2({
   searchPlaceholder,
   darkSurface = false,
   fixedViewport = false,
+  desktopFitViewport = false,
   children,
 }: AppShellV2Props) {
   const pathname = usePathname();
@@ -573,7 +575,9 @@ export function AppShellV2({
           className={`flex min-w-0 flex-1 flex-col md:pl-[76px] lg:pl-[240px] ${
             fixedViewport
               ? "h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
-              : "min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8"
+              : desktopFitViewport
+                ? "d2-shell-lg-fit min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6 lg:pb-0"
+                : "min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8"
           }`}
         >
           {/* Sticky Top Bar */}
@@ -714,7 +718,9 @@ export function AppShellV2({
             className={`mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-3 sm:px-5 lg:px-8 ${
               fixedViewport
                 ? "flex min-h-0 flex-col overflow-hidden py-3 sm:py-4"
-                : "py-5 sm:py-6"
+                : desktopFitViewport
+                  ? "d2-main-lg-fit py-4 sm:py-5"
+                  : "py-5 sm:py-6"
             }`}
           >
             {(eyebrow || title || subtitle) && (

@@ -190,3 +190,61 @@ html.dark [data-date2-theme="discover"] {
   border-color: var(--d2-hairline);
   color: var(--d2-ink);
 }
+
+/* Home Discover card desktop viewport fit: flex column with flex-1 min-h-0 card.
+ * Falls back to normal page scrolling below lg or on short viewports (<680px height). */
+@media (min-width: 1024px) and (min-height: 680px) {
+  [data-date2-theme="discover"] .d2-shell-lg-fit {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  [data-date2-theme="discover"] .d2-main-lg-fit {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-date2-theme="discover"] .d2-home-stage-lg-fit {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  [data-date2-theme="discover"] .d2-home-card-lg-fit {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    flex: 1 1 0%;
+    min-height: 0;
+    max-height: 580px;
+    overflow: hidden;
+  }
+
+  [data-date2-theme="discover"] .d2-home-photo-lg-fit {
+    grid-column: span 6 / span 6;
+    position: relative;
+    height: 100%;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  [data-date2-theme="discover"] .d2-home-photo-lg-fit > img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  [data-date2-theme="discover"] .d2-home-details-lg-fit {
+    grid-column: span 6 / span 6;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+}

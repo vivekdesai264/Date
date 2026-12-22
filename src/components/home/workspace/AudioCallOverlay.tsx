@@ -1,11 +1,13 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Mic, MicOff, PhoneOff, Volume2, VolumeX } from "lucide-react";
+import { appendCallHistoryV2 } from "@/lib/v2/date2V2State";
 import { chatService } from "@/services/chat/chatService";
 import { ProfileAvatar } from "../ProfileAvatar";
 
 interface AudioCallOverlayProps {
+  partnerId?: string;
   partnerName: string;
   partnerPhotoUrl?: string;
   conversationId?: string;
@@ -19,6 +21,7 @@ function formatCallDuration(totalSeconds: number): string {
 }
 
 export function AudioCallOverlay({
+  partnerId,
   partnerName,
   partnerPhotoUrl,
   conversationId,
@@ -27,10 +30,42 @@ export function AudioCallOverlay({
   const [seconds, setSeconds] = useState(0);
   const [micMuted, setMicMuted] = useState(false);
   const [speakerOn, setSpeakerOn] = useState(true);
+
   const callIdRef = useRef<string | undefined>(undefined);
   const audioStreamRef = useRef<MediaStream | null>(null);
+  const attemptIdRef = useRef(
+    `voice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
+  );
+  const startedAtRef = useRef(new Date().toISOString());
+  const mountedAtRef = useRef(Date.now());
+  const secondsRef = useRef(0);
+  const loggedRef = useRef(false);
 
   useEffect(() => {
+    secondsRef.current = seconds;
+  }, [seconds]);
+
+  const logVoiceCallOnce = useCallback(() => {
+    if (loggedRef.current) return;
+    loggedRef.current = true;
+    const duration = secondsRef.current;
+    appendCallHistoryV2({
+      id: attemptIdRef.current,
+      conversationId:
+        conversationId ?? `conv-${partnerId ?? partnerName.toLowerCase()}`,
+      partnerId: partnerId ?? partnerName.toLowerCase(),
+      partnerName,
+      partnerPhotoUrl,
+      direction: "outgoing",
+      medium: "Voice",
+      outcome: duration >= 2 ? "completed" : "cancelled",
+      startedAt: startedAtRef.current,
+      durationSec: duration,
+    });
+  }, [conversationId, partnerId, partnerName, partnerPhotoUrl]);
+
+  useEffect(() => {
+    mountedAtRef.current = Date.now();
     const timer = window.setInterval(() => {
       setSeconds((prev) => prev + 1);
     }, 1000);
@@ -69,6 +104,9 @@ export function AudioCallOverlay({
         audioStreamRef.current.getTracks().forEach((t) => t.stop());
         audioStreamRef.current = null;
       }
+      if (!loggedRef.current && Date.now() - mountedAtRef.current > 400) {
+        logVoiceCallOnce();
+      }
       if (conversationId) {
         void chatService
           .sendVcRequest(conversationId, {
@@ -78,7 +116,7 @@ export function AudioCallOverlay({
           .catch(() => {});
       }
     };
-  }, [conversationId]);
+  }, [conversationId, logVoiceCallOnce]);
 
   useEffect(() => {
     if (!audioStreamRef.current) return;
@@ -92,6 +130,7 @@ export function AudioCallOverlay({
       audioStreamRef.current.getTracks().forEach((t) => t.stop());
       audioStreamRef.current = null;
     }
+    logVoiceCallOnce();
     onEndCall();
   };
 

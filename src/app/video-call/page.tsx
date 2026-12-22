@@ -11,7 +11,7 @@ export default function VideoCallPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[100dvh] items-center justify-center bg-[var(--white)] text-sm font-semibold text-[var(--muted)]">
+        <div className="flex min-h-[100dvh] items-center justify-center text-sm font-semibold text-[var(--muted)]">
           Loading video call...
         </div>
       }

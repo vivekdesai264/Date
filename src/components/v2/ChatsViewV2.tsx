@@ -2214,6 +2214,7 @@ export function ChatsViewV2() {
 
                 {voiceCallOpen && (
                   <AudioCallOverlay
+                    partnerId={partner.id}
                     partnerName={partner.name}
                     partnerPhotoUrl={partner.photoUrl}
                     conversationId={activeConversation.id}

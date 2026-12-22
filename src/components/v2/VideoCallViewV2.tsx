@@ -1,16 +1,21 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertCircle,
+  ArrowDownLeft,
+  ArrowUpRight,
   Camera,
   CameraOff,
   Check,
   ChevronRight,
+  Clock,
+  Lock,
   Mic,
   MicOff,
+  Phone,
   PhoneOff,
   RefreshCw,
   ShieldCheck,
@@ -19,12 +24,25 @@ import {
   VolumeX,
 } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
+import { ProfileAvatar } from "@/components/home/ProfileAvatar";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { readSavedProfilePhotos } from "@/lib/profile/photoStorage";
+import { DATE2_STORAGE_KEYS, readDate2Storage } from "@/lib/storage/date2Storage";
 import {
   addSafetyReportV2,
+  appendCallHistoryV2,
+  findEligibleConversationForCall,
+  getEligibleCallConversations,
+  readBlockedUsersV2,
+  readCallHistoryV2,
+  readExpiredConversationsV2,
+  subscribeCallHistoryV2,
+  type CallHistoryDirectionV2,
+  type CallHistoryEntryV2,
+  type CallHistoryOutcomeV2,
   type SafetyReportV2,
 } from "@/lib/v2/date2V2State";
+import type { AuthUser } from "@/services/auth/types";
 import { chatService, type ChatConversation } from "@/services/chat/chatService";
 
 type VideoCallStage =
@@ -52,11 +70,26 @@ function formatTimer(seconds: number): string {
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 
+function formatHistoryTimestamp(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "Just now";
+  return d.toLocaleString([], {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 function stopMediaStream(stream: MediaStream | null): void {
   if (!stream) return;
   for (const track of stream.getTracks()) {
     track.stop();
   }
+}
+
+function makeCallAttemptId(): string {
+  return `video-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
 }
 
 export function VideoCallViewV2() {
@@ -73,11 +106,18 @@ export function VideoCallViewV2() {
 
   const [stage, setStage] = useState<VideoCallStage>(initialStage);
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
-  const [loadingMatches, setLoadingMatches] = useState(!paramName);
+  const [selectedConvId, setSelectedConvId] = useState<string | null>(
+    paramConvId
+  );
+  const [loadingMatches, setLoadingMatches] = useState(true);
   const [matchesError, setMatchesError] = useState<string | null>(null);
+  const [ineligibleNotice, setIneligibleNotice] = useState<string | null>(null);
+
   const [selfPhotoUrl, setSelfPhotoUrl] = useState<string | undefined>(
     undefined
   );
+  const [selfName, setSelfName] = useState<string>("You");
+  const [callHistory, setCallHistory] = useState<CallHistoryEntryV2[]>([]);
 
   // Lobby pre-check toggles (no getUserMedia until user taps!)
   const [micEnabled, setMicEnabled] = useState(false);
@@ -101,6 +141,31 @@ export function VideoCallViewV2() {
   const lobbyStreamRef = useRef<MediaStream | null>(null);
   const activeStreamRef = useRef<MediaStream | null>(null);
 
+  // Single-log call attempt refs
+  const attemptIdRef = useRef<string | null>(
+    initialStage === "requested" ||
+      initialStage === "incoming" ||
+      initialStage === "active"
+      ? makeCallAttemptId()
+      : null
+  );
+  const attemptDirectionRef = useRef<CallHistoryDirectionV2>(
+    initialStage === "incoming" ? "incoming" : "outgoing"
+  );
+  const attemptStartedAtRef = useRef<string>(new Date().toISOString());
+  const attemptLoggedRef = useRef<boolean>(false);
+  const elapsedSecRef = useRef<number>(0);
+  const stageRef = useRef<VideoCallStage>(initialStage);
+  const mountedAtRef = useRef<number>(Date.now());
+
+  useEffect(() => {
+    elapsedSecRef.current = elapsedSec;
+  }, [elapsedSec]);
+
+  useEffect(() => {
+    stageRef.current = stage;
+  }, [stage]);
+
   const stopLobbyStream = useCallback(() => {
     stopMediaStream(lobbyStreamRef.current);
     lobbyStreamRef.current = null;
@@ -117,9 +182,35 @@ export function VideoCallViewV2() {
     }
   }, []);
 
+  const stopAllTracks = useCallback(() => {
+    stopLobbyStream();
+    stopActiveStream();
+  }, [stopLobbyStream, stopActiveStream]);
+
   useEffect(() => {
     const saved = readSavedProfilePhotos();
     setSelfPhotoUrl(saved[0] ?? undefined);
+
+    const sessionUser = readDate2Storage<AuthUser | null>(
+      DATE2_STORAGE_KEYS.session,
+      null
+    );
+    const spectrumKey = `date2_v1_spectrum_${sessionUser?.id ?? "guest"}`;
+    const extras = readDate2Storage<{
+      displayName?: string;
+      firstName?: string;
+    } | null>(spectrumKey, null);
+    const resolvedSelf =
+      extras?.firstName?.trim() ||
+      extras?.displayName?.trim() ||
+      sessionUser?.username ||
+      "You";
+    setSelfName(resolvedSelf);
+
+    setCallHistory(readCallHistoryV2());
+    return subscribeCallHistoryV2(() => {
+      setCallHistory(readCallHistoryV2());
+    });
   }, []);
 
   useEffect(() => {
@@ -127,24 +218,61 @@ export function VideoCallViewV2() {
     if (initialStage === "active") {
       setElapsedSec(0);
     }
+    if (
+      initialStage === "requested" ||
+      initialStage === "incoming" ||
+      initialStage === "active"
+    ) {
+      attemptIdRef.current = makeCallAttemptId();
+      attemptDirectionRef.current =
+        initialStage === "incoming" ? "incoming" : "outgoing";
+      attemptStartedAtRef.current = new Date().toISOString();
+      attemptLoggedRef.current = false;
+    }
   }, [initialStage]);
 
-  const loadMatches = useCallback((signal?: AbortSignal) => {
-    setLoadingMatches(true);
-    setMatchesError(null);
-    chatService
-      .getConversations(signal)
-      .then((res) => {
-        setConversations(res.conversations ?? []);
-      })
-      .catch((err) => {
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        setMatchesError("Unable to load matches right now.");
-      })
-      .finally(() => {
-        setLoadingMatches(false);
-      });
-  }, []);
+  const loadMatches = useCallback(
+    (signal?: AbortSignal) => {
+      setLoadingMatches(true);
+      setMatchesError(null);
+      chatService
+        .getConversations(signal)
+        .then((res) => {
+          const all = res.conversations ?? [];
+          setConversations(all);
+          const blocked = readBlockedUsersV2();
+          const expired = readExpiredConversationsV2();
+          const eligible = getEligibleCallConversations(all, blocked, expired);
+
+          if (paramConvId) {
+            const match = eligible.find((c) => c.id === paramConvId);
+            if (match) {
+              setSelectedConvId(match.id);
+              setIneligibleNotice(null);
+            } else {
+              setSelectedConvId(eligible[0]?.id ?? null);
+              setIneligibleNotice(
+                "That contact is blocked, expired, or no longer matched."
+              );
+            }
+          } else {
+            setSelectedConvId((prev) => {
+              if (prev && eligible.some((c) => c.id === prev)) return prev;
+              return eligible[0]?.id ?? null;
+            });
+            setIneligibleNotice(null);
+          }
+        })
+        .catch((err) => {
+          if (err instanceof DOMException && err.name === "AbortError") return;
+          setMatchesError("Unable to load matches right now.");
+        })
+        .finally(() => {
+          setLoadingMatches(false);
+        });
+    },
+    [paramConvId]
+  );
 
   useEffect(() => {
     const controller = new AbortController();
@@ -152,21 +280,81 @@ export function VideoCallViewV2() {
     return () => controller.abort();
   }, [loadMatches]);
 
-  // Ensure all media tracks stop when leaving lobby or unmounting
+  // Compute eligible matches excluding blocked, expired, and unmatched contacts
+  const eligibleMatches = useMemo(() => {
+    const blocked = readBlockedUsersV2();
+    const expired = readExpiredConversationsV2();
+    return getEligibleCallConversations(conversations, blocked, expired);
+  }, [conversations]);
+
+  const activeMatch = useMemo(() => {
+    if (!eligibleMatches.length) return null;
+    if (selectedConvId) {
+      const found = eligibleMatches.find((c) => c.id === selectedConvId);
+      if (found) return found;
+    }
+    return eligibleMatches[0] ?? null;
+  }, [eligibleMatches, selectedConvId]);
+
+  const hasMatch = Boolean(activeMatch);
+  const convId = activeMatch?.id ?? "";
+  const partnerId = activeMatch?.participant.id ?? "";
+  const partnerName = activeMatch?.participant.name ?? paramName ?? "Match";
+  const partnerAge = activeMatch?.participant.age;
+  const partnerPhoto = activeMatch?.participant.photoUrl;
+
+  const logCurrentVideoAttemptOnce = useCallback(
+    (outcome: CallHistoryOutcomeV2, durationOverride?: number) => {
+      if (!attemptIdRef.current || attemptLoggedRef.current) return;
+      if (!activeMatch && !paramConvId) return;
+      attemptLoggedRef.current = true;
+
+      const nextHistory = appendCallHistoryV2({
+        id: attemptIdRef.current,
+        conversationId: convId || paramConvId || "unknown",
+        partnerId: partnerId || convId || "unknown",
+        partnerName,
+        partnerPhotoUrl: partnerPhoto,
+        direction: attemptDirectionRef.current,
+        medium: "Video",
+        outcome,
+        startedAt: attemptStartedAtRef.current,
+        durationSec: durationOverride ?? elapsedSecRef.current,
+      });
+      setCallHistory(nextHistory);
+    },
+    [activeMatch, convId, paramConvId, partnerId, partnerName, partnerPhoto]
+  );
+
+  // Stop lobby stream when leaving lobby
   useEffect(() => {
     if (stage !== "lobby") {
       stopLobbyStream();
     }
   }, [stage, stopLobbyStream]);
 
+  // Stop all tracks on unmount & log active/ringing call if user navigates away mid-call
   useEffect(() => {
+    mountedAtRef.current = Date.now();
     return () => {
-      stopLobbyStream();
-      stopActiveStream();
+      stopAllTracks();
+      if (
+        !attemptLoggedRef.current &&
+        attemptIdRef.current &&
+        Date.now() - mountedAtRef.current > 400
+      ) {
+        if (stageRef.current === "active") {
+          logCurrentVideoAttemptOnce("completed", elapsedSecRef.current);
+        } else if (stageRef.current === "requested") {
+          logCurrentVideoAttemptOnce("cancelled", 0);
+        } else if (stageRef.current === "incoming") {
+          logCurrentVideoAttemptOnce("missed", 0);
+        }
+      }
     };
-  }, [stopLobbyStream, stopActiveStream]);
+  }, [stopAllTracks, logCurrentVideoAttemptOnce]);
 
-  // Active call timer & optional camera stream (only when active)
+  // Active call timer & optional camera stream (only if cameraEnabled was tapped ON)
   useEffect(() => {
     if (stage !== "active") {
       stopActiveStream();
@@ -192,6 +380,7 @@ export function VideoCallViewV2() {
           }
         })
         .catch(() => {
+          setCameraEnabled(false);
           setMediaError(
             "Camera access was denied. You can continue with audio only."
           );
@@ -204,16 +393,16 @@ export function VideoCallViewV2() {
     };
   }, [stage, cameraEnabled, stopActiveStream]);
 
-  const matchedConv = paramConvId
-    ? conversations.find((c) => c.id === paramConvId) ?? conversations[0] ?? null
-    : conversations[0] ?? null;
-
-  const hasMatch = Boolean(paramName || matchedConv);
-  const convId = paramConvId ?? matchedConv?.id ?? "";
-  const partnerName = paramName ?? matchedConv?.participant.name ?? "Match";
-  const partnerAge = matchedConv?.participant.age;
-  const partnerPhoto = matchedConv?.participant.photoUrl;
-  const partnerInitial = partnerName.slice(0, 1).toUpperCase();
+  const handleSelectMatch = (nextConvId: string) => {
+    if (stage !== "lobby" || nextConvId === selectedConvId) return;
+    // Stop all tracks on contact change
+    stopAllTracks();
+    setMicEnabled(false);
+    setCameraEnabled(false);
+    setMediaError(null);
+    setIneligibleNotice(null);
+    setSelectedConvId(nextConvId);
+  };
 
   const handleToggleLobbyMedia = async (kind: "mic" | "camera") => {
     setMediaError(null);
@@ -263,9 +452,64 @@ export function VideoCallViewV2() {
     }
   };
 
-  const returnToChat = () => {
+  const beginOutgoingVideoCall = (targetConvId?: string) => {
+    if (targetConvId && targetConvId !== selectedConvId) {
+      stopAllTracks();
+      setMicEnabled(false);
+      setCameraEnabled(false);
+      setSelectedConvId(targetConvId);
+    }
     stopLobbyStream();
-    stopActiveStream();
+    attemptIdRef.current = makeCallAttemptId();
+    attemptDirectionRef.current = "outgoing";
+    attemptStartedAtRef.current = new Date().toISOString();
+    attemptLoggedRef.current = false;
+    setElapsedSec(0);
+    setStage("requested");
+  };
+
+  const handleAcceptCall = () => {
+    if (!attemptIdRef.current || attemptLoggedRef.current) {
+      attemptIdRef.current = makeCallAttemptId();
+      attemptDirectionRef.current = "incoming";
+      attemptStartedAtRef.current = new Date().toISOString();
+      attemptLoggedRef.current = false;
+    }
+    setElapsedSec(0);
+    setStage("active");
+  };
+
+  const handleConnectActive = () => {
+    if (!attemptIdRef.current || attemptLoggedRef.current) {
+      attemptIdRef.current = makeCallAttemptId();
+      attemptDirectionRef.current = "outgoing";
+      attemptStartedAtRef.current = new Date().toISOString();
+      attemptLoggedRef.current = false;
+    }
+    setElapsedSec(0);
+    setStage("active");
+  };
+
+  const handleDeclineCall = () => {
+    stopAllTracks();
+    logCurrentVideoAttemptOnce("declined", 0);
+    setStage("declined");
+  };
+
+  const handleCancelRequest = () => {
+    stopAllTracks();
+    logCurrentVideoAttemptOnce("cancelled", 0);
+    setStage("lobby");
+  };
+
+  const handleEndCall = () => {
+    stopAllTracks();
+    logCurrentVideoAttemptOnce("completed", elapsedSecRef.current);
+    setStage("ended");
+  };
+
+  const returnToChat = () => {
+    stopAllTracks();
     if (convId) {
       router.push(`/chats?id=${encodeURIComponent(convId)}`);
     } else {
@@ -398,11 +642,17 @@ export function VideoCallViewV2() {
           eyebrow="VIDEO CALL"
           title={`On call with ${partnerName}`}
           subtitle="Encrypted video call · You can leave at any time."
-          onBack={() => setStage("ended")}
+          onBack={handleEndCall}
           headerRightSlot={
-            <span className="inline-flex items-center rounded-full bg-[var(--d2-pale-lime)] px-3 py-1 text-xs font-bold tabular-nums text-[var(--d2-pale-lime-ink)]">
-              {formatTimer(elapsedSec)}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-2.5 py-1 text-[11px] font-semibold text-[var(--d2-muted)]">
+                <Lock className="h-3 w-3" />
+                <span>Match locked</span>
+              </span>
+              <span className="inline-flex items-center rounded-full bg-[var(--d2-pale-lime)] px-3 py-1 text-xs font-bold tabular-nums text-[var(--d2-pale-lime-ink)]">
+                {formatTimer(elapsedSec)}
+              </span>
+            </div>
           }
         >
           <div className="mx-auto max-w-2xl space-y-5">
@@ -416,18 +666,12 @@ export function VideoCallViewV2() {
             )}
 
             <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-[22px] bg-[var(--d2-dark-surface)] text-[var(--d2-on-dark)]">
-              {partnerPhoto ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={partnerPhoto}
-                  alt={partnerName}
-                  className="h-24 w-24 rounded-full border-2 border-[var(--d2-lime)] object-cover"
-                />
-              ) : (
-                <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--d2-lime)] text-3xl font-bold text-[var(--d2-ink-on-lime)]">
-                  {partnerInitial}
-                </div>
-              )}
+              <ProfileAvatar
+                name={partnerName}
+                photoUrl={partnerPhoto}
+                size="lg"
+                className="!h-24 !w-24 !text-3xl !border-2 !border-[var(--d2-lime)]"
+              />
 
               {/* Self PIP */}
               <div className="absolute bottom-4 right-4 flex h-28 w-24 items-center justify-center overflow-hidden rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] text-xs font-semibold text-[var(--d2-ink)]">
@@ -508,7 +752,11 @@ export function VideoCallViewV2() {
 
               <button
                 type="button"
-                onClick={() => setStage("report")}
+                onClick={() => {
+                  stopAllTracks();
+                  logCurrentVideoAttemptOnce("completed", elapsedSecRef.current);
+                  setStage("report");
+                }}
                 className="flex flex-col items-center gap-1.5"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-danger)] hover:bg-[var(--d2-danger-soft)]">
@@ -522,7 +770,7 @@ export function VideoCallViewV2() {
 
             <button
               type="button"
-              onClick={() => setStage("ended")}
+              onClick={handleEndCall}
               className="flex min-h-[52px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--d2-danger)] px-6 text-sm font-semibold text-[var(--d2-on-dark)] hover:opacity-90"
             >
               <PhoneOff className="h-4 w-4" />
@@ -543,8 +791,8 @@ export function VideoCallViewV2() {
           topBarTitle="Video call"
           eyebrow="VIDEO CALL"
           title="Call ended"
-          subtitle="You can return to your conversation."
-          onBack={returnToChat}
+          subtitle="You can return to your conversation or start another call."
+          onBack={() => setStage("lobby")}
         >
           <div className="mx-auto max-w-lg space-y-5">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--d2-pale-lime)] text-[var(--d2-blue)]">
@@ -567,13 +815,22 @@ export function VideoCallViewV2() {
               <ChevronRight className="h-5 w-5 text-[var(--d2-blue)]" />
             </button>
 
-            <button
-              type="button"
-              onClick={returnToChat}
-              className="v2-btn-primary w-full"
-            >
-              Back to chat
-            </button>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setStage("lobby")}
+                className="v2-btn-secondary w-full"
+              >
+                Video Call Lobby
+              </button>
+              <button
+                type="button"
+                onClick={returnToChat}
+                className="v2-btn-primary w-full"
+              >
+                Back to chat
+              </button>
+            </div>
           </div>
         </AppShellV2>
       </OnboardingGuard>
@@ -590,11 +847,16 @@ export function VideoCallViewV2() {
           eyebrow="VIDEO CALL"
           title="Call didn’t connect"
           subtitle={`${partnerName} declined the request.`}
-          onBack={returnToChat}
+          onBack={() => setStage("lobby")}
         >
           <div className="mx-auto max-w-lg space-y-5">
-            <div className="mx-auto flex h-24 w-24 items-center justify-center rounded-full bg-[var(--d2-muted-fill)] text-3xl font-semibold text-[var(--d2-ink)]">
-              {partnerInitial}
+            <div className="flex justify-center">
+              <ProfileAvatar
+                name={partnerName}
+                photoUrl={partnerPhoto}
+                size="lg"
+                className="!h-24 !w-24 !text-3xl"
+              />
             </div>
 
             <div className="rounded-[16px] bg-[var(--d2-pale-lime)] p-5">
@@ -606,13 +868,22 @@ export function VideoCallViewV2() {
               </p>
             </div>
 
-            <button
-              type="button"
-              onClick={returnToChat}
-              className="v2-btn-primary w-full"
-            >
-              Back to chat
-            </button>
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setStage("lobby")}
+                className="v2-btn-secondary w-full"
+              >
+                Back to lobby
+              </button>
+              <button
+                type="button"
+                onClick={returnToChat}
+                className="v2-btn-primary w-full"
+              >
+                Back to chat
+              </button>
+            </div>
           </div>
         </AppShellV2>
       </OnboardingGuard>
@@ -629,29 +900,29 @@ export function VideoCallViewV2() {
           eyebrow="VIDEO CALL REQUEST"
           title={`${partnerName} wants to call`}
           subtitle="Your camera and mic stay off until you accept."
-          onBack={returnToChat}
+          onBack={handleDeclineCall}
         >
           <div className="mx-auto max-w-lg space-y-5">
             <div className="flex justify-center py-6">
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--d2-muted-fill)] text-3xl font-semibold text-[var(--d2-ink)]">
-                {partnerInitial}
-              </div>
+              <ProfileAvatar
+                name={partnerName}
+                photoUrl={partnerPhoto}
+                size="lg"
+                className="!h-24 !w-24 !text-3xl"
+              />
             </div>
 
             <div className="space-y-2.5">
               <button
                 type="button"
-                onClick={() => {
-                  setElapsedSec(0);
-                  setStage("active");
-                }}
+                onClick={handleAcceptCall}
                 className="v2-btn-primary w-full"
               >
                 Accept video call
               </button>
               <button
                 type="button"
-                onClick={() => setStage("declined")}
+                onClick={handleDeclineCall}
                 className="v2-btn-secondary w-full"
               >
                 Decline
@@ -663,7 +934,7 @@ export function VideoCallViewV2() {
     );
   }
 
-  // Page 34: Outgoing Video Call Requested
+  // Page 34: Outgoing Video Call Requested (selector locked during call)
   if (stage === "requested") {
     return (
       <OnboardingGuard requiredStage="completed">
@@ -673,13 +944,22 @@ export function VideoCallViewV2() {
           eyebrow={`CONVERSATION WITH ${partnerName.toUpperCase()}`}
           title="Video call requested"
           subtitle={`The call connects once ${partnerName} accepts.`}
-          onBack={() => setStage("lobby")}
+          onBack={handleCancelRequest}
+          headerRightSlot={
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-2.5 py-1 text-[11px] font-semibold text-[var(--d2-muted)]">
+              <Lock className="h-3 w-3" />
+              <span>Match locked</span>
+            </span>
+          }
         >
           <div className="mx-auto max-w-lg space-y-5">
             <div className="flex flex-col items-center justify-center gap-4 py-6">
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--d2-muted-fill)] text-3xl font-semibold text-[var(--d2-ink)]">
-                {partnerInitial}
-              </div>
+              <ProfileAvatar
+                name={partnerName}
+                photoUrl={partnerPhoto}
+                size="lg"
+                className="!h-24 !w-24 !text-3xl"
+              />
               <p className="text-base font-semibold text-[var(--d2-ink)]">
                 Waiting for {partnerName}…
               </p>
@@ -692,17 +972,14 @@ export function VideoCallViewV2() {
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <button
                   type="button"
-                  onClick={() => {
-                    setElapsedSec(0);
-                    setStage("active");
-                  }}
+                  onClick={handleConnectActive}
                   className="v2-btn-primary flex-1 text-xs"
                 >
                   Connect call
                 </button>
                 <button
                   type="button"
-                  onClick={() => setStage("declined")}
+                  onClick={handleDeclineCall}
                   className="v2-btn-secondary flex-1 text-xs"
                 >
                   Simulate decline
@@ -712,7 +989,7 @@ export function VideoCallViewV2() {
 
             <button
               type="button"
-              onClick={() => setStage("lobby")}
+              onClick={handleCancelRequest}
               className="v2-btn-secondary w-full"
             >
               Cancel request
@@ -737,7 +1014,7 @@ export function VideoCallViewV2() {
             : "Check your camera and microphone before calling a match."
         }
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           {matchesError && (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-danger-soft)] px-4 py-3 text-xs font-semibold text-[var(--d2-danger)]">
               <span>{matchesError}</span>
@@ -748,6 +1025,15 @@ export function VideoCallViewV2() {
               >
                 Retry
               </button>
+            </div>
+          )}
+
+          {ineligibleNotice && (
+            <div
+              role="status"
+              className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-warning-soft)] px-4 py-3 text-xs font-semibold text-[var(--d2-warning)]"
+            >
+              {ineligibleNotice}
             </div>
           )}
 
@@ -773,18 +1059,12 @@ export function VideoCallViewV2() {
                   />
                 ) : (
                   <div className="flex flex-col items-center gap-3 p-6 text-center">
-                    {selfPhotoUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={selfPhotoUrl}
-                        alt="Your avatar"
-                        className="h-16 w-16 rounded-full border-2 border-[var(--d2-lime)] object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--d2-lime)] text-xl font-bold text-[var(--d2-ink-on-lime)]">
-                        Y
-                      </div>
-                    )}
+                    <ProfileAvatar
+                      name={selfName}
+                      photoUrl={selfPhotoUrl}
+                      size="lg"
+                      className="!h-16 !w-16 !text-xl !border-2 !border-[var(--d2-lime)]"
+                    />
                     <p className="text-sm font-semibold text-[var(--d2-on-dark)]">
                       Your camera is off
                     </p>
@@ -831,20 +1111,20 @@ export function VideoCallViewV2() {
               </div>
             </div>
 
-            {/* Match Panel Beside Preview */}
+            {/* Match Panel & Match Selector Beside Preview */}
             <div className="min-w-0 space-y-4 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5 lg:col-span-4">
               {loadingMatches ? (
                 <p className="text-sm font-medium text-[var(--d2-muted)]">
-                  Loading match details...
+                  Loading eligible matches...
                 </p>
               ) : !hasMatch ? (
                 <div className="space-y-3">
                   <h2 className="text-base font-bold text-[var(--d2-ink)]">
-                    No match selected yet
+                    No eligible matches to call
                   </h2>
                   <p className="text-xs leading-relaxed text-[var(--d2-muted)]">
-                    Match with someone in Explore or Home to start a mutual
-                    video call.
+                    Only active, unblocked, non-expired matches appear here.
+                    Explore profiles to make a match first.
                   </p>
                   <Link href="/explore" className="v2-btn-primary w-full">
                     Explore profiles
@@ -852,26 +1132,49 @@ export function VideoCallViewV2() {
                 </div>
               ) : (
                 <>
-                  <div className="flex items-center gap-3">
-                    {partnerPhoto ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img
-                        src={partnerPhoto}
-                        alt={partnerName}
-                        className="h-12 w-12 shrink-0 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--d2-muted-fill)] text-base font-bold text-[var(--d2-ink)]">
-                        {partnerInitial}
-                      </div>
-                    )}
+                  {/* Match Selector built from eligible conversations */}
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="d2-video-match-select"
+                        className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]"
+                      >
+                        CALL MATCH ({eligibleMatches.length})
+                      </label>
+                    </div>
+                    <select
+                      id="d2-video-match-select"
+                      value={convId}
+                      onChange={(e) => handleSelectMatch(e.target.value)}
+                      className="date2-input-base !min-h-[42px] !py-2 text-xs font-semibold"
+                    >
+                      {eligibleMatches.map((match) => (
+                        <option key={match.id} value={match.id}>
+                          {match.participant.name}
+                          {match.participant.age
+                            ? `, ${match.participant.age}`
+                            : ""}
+                          {match.participant.location
+                            ? ` · ${match.participant.location}`
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="flex items-center gap-3 border-t border-[var(--d2-hairline)] pt-3">
+                    <ProfileAvatar
+                      name={partnerName}
+                      photoUrl={partnerPhoto}
+                      size="md"
+                    />
                     <div className="min-w-0">
                       <h2 className="truncate text-base font-bold text-[var(--d2-ink)]">
                         {partnerName}
                         {partnerAge ? `, ${partnerAge}` : ""}
                       </h2>
-                      <p className="text-xs text-[var(--d2-muted)]">
-                        Your match
+                      <p className="truncate text-xs text-[var(--d2-muted)]">
+                        {activeMatch?.participant.location ?? "Your match"}
                       </p>
                     </div>
                   </div>
@@ -887,10 +1190,7 @@ export function VideoCallViewV2() {
 
                   <button
                     type="button"
-                    onClick={() => {
-                      stopLobbyStream();
-                      setStage("requested");
-                    }}
+                    onClick={() => beginOutgoingVideoCall()}
                     className="v2-btn-primary w-full"
                   >
                     <Video className="h-4 w-4" />
@@ -905,6 +1205,122 @@ export function VideoCallViewV2() {
               )}
             </div>
           </div>
+
+          {/* Call History Section (date2_v2_call_history, per-user, newest first, max 100, no seeded entries) */}
+          <section className="space-y-3 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5 sm:p-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Clock className="h-4 w-4 text-[var(--d2-blue)]" />
+                <h2 className="text-base font-bold text-[var(--d2-ink)]">
+                  Call history
+                </h2>
+              </div>
+              <span className="text-xs font-medium tabular-nums text-[var(--d2-muted)]">
+                {callHistory.length}{" "}
+                {callHistory.length === 1 ? "call" : "calls"}
+              </span>
+            </div>
+
+            {callHistory.length === 0 ? (
+              <div className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-4">
+                <p className="text-xs font-semibold text-[var(--d2-ink)]">
+                  No calls yet
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--d2-muted)]">
+                  Completed, declined, or cancelled video and voice calls will
+                  appear here.
+                </p>
+              </div>
+            ) : (
+              <ul className="space-y-2">
+                {callHistory.map((entry) => {
+                  const eligibleTarget = findEligibleConversationForCall(
+                    {
+                      conversationId: entry.conversationId,
+                      partnerId: entry.partnerId,
+                    },
+                    eligibleMatches
+                  );
+                  const isEligible = Boolean(eligibleTarget);
+                  const DirectionIcon =
+                    entry.direction === "incoming"
+                      ? ArrowDownLeft
+                      : ArrowUpRight;
+
+                  return (
+                    <li
+                      key={entry.id}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-3"
+                    >
+                      <div className="flex min-w-0 items-center gap-3">
+                        <ProfileAvatar
+                          name={entry.partnerName}
+                          photoUrl={entry.partnerPhotoUrl}
+                          size="sm"
+                        />
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="truncate text-sm font-semibold text-[var(--d2-ink)]">
+                              {entry.partnerName}
+                            </p>
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[var(--d2-card)] px-2 py-0.5 text-[10px] font-bold text-[var(--d2-ink)]">
+                              {entry.medium === "Video" ? (
+                                <Video className="h-3 w-3 text-[var(--d2-blue)]" />
+                              ) : (
+                                <Phone className="h-3 w-3 text-[var(--d2-blue)]" />
+                              )}
+                              <span>{entry.medium}</span>
+                            </span>
+                            <span className="inline-flex items-center gap-0.5 text-[11px] font-medium capitalize text-[var(--d2-muted)]">
+                              <DirectionIcon className="h-3 w-3" />
+                              <span>{entry.direction}</span>
+                            </span>
+                          </div>
+                          <p className="mt-0.5 text-xs tabular-nums text-[var(--d2-muted)]">
+                            <span className="capitalize">{entry.outcome}</span>{" "}
+                            · {formatHistoryTimestamp(entry.startedAt)} ·{" "}
+                            {entry.durationSec > 0
+                              ? formatTimer(entry.durationSec)
+                              : "—"}
+                          </p>
+                        </div>
+                      </div>
+
+                      <button
+                        type="button"
+                        disabled={!isEligible}
+                        onClick={() => {
+                          if (!eligibleTarget) return;
+                          if (entry.medium === "Voice") {
+                            router.push(
+                              `/chats?id=${encodeURIComponent(eligibleTarget.id)}`
+                            );
+                            return;
+                          }
+                          beginOutgoingVideoCall(eligibleTarget.id);
+                        }}
+                        title={
+                          isEligible
+                            ? `Call ${entry.partnerName} again`
+                            : "Contact is blocked, expired, or unmatched"
+                        }
+                        className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--d2-lime)] px-3.5 text-xs font-bold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)] disabled:cursor-not-allowed disabled:bg-[var(--d2-card)] disabled:text-[var(--d2-muted)]"
+                      >
+                        {entry.medium === "Video" ? (
+                          <Video className="h-3.5 w-3.5" />
+                        ) : (
+                          <Phone className="h-3.5 w-3.5" />
+                        )}
+                        <span>
+                          {isEligible ? "Call again" : "Unavailable"}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
         </div>
       </AppShellV2>
     </OnboardingGuard>
