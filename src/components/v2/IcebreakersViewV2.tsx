@@ -99,6 +99,10 @@ export function IcebreakersViewV2() {
     useState<IcebreakerGameKey>("would_you_rather");
   const [playMode, setPlayMode] = useState<"solo" | "match">("match");
   const [conversations, setConversations] = useState<ChatConversation[]>([]);
+  const [loadingConversations, setLoadingConversations] = useState(true);
+  const [conversationsError, setConversationsError] = useState<string | null>(
+    null
+  );
   const [selectedConvId, setSelectedConvId] = useState<string>(
     requestedConvId || "conv-maya"
   );
@@ -131,10 +135,11 @@ export function IcebreakersViewV2() {
   );
   const connectionRef = useRef<GameSocketConnection | null>(null);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const loadIcebreakerData = (signal?: AbortSignal) => {
+    setLoadingConversations(true);
+    setConversationsError(null);
     chatService
-      .getConversations(controller.signal)
+      .getConversations(signal)
       .then((res) => {
         const list = res.conversations ?? [];
         setConversations(list);
@@ -144,9 +149,18 @@ export function IcebreakersViewV2() {
           );
         }
       })
-      .catch(() => {
-        // Ignore abort
+      .catch((err) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setConversationsError("Could not load matches for game invites.");
+      })
+      .finally(() => {
+        setLoadingConversations(false);
       });
+  };
+
+  useEffect(() => {
+    const controller = new AbortController();
+    loadIcebreakerData(controller.signal);
 
     setSummaries(readGameSummariesV2());
     setOutgoingInvite(readOutgoingGameInviteV2());
@@ -400,14 +414,14 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow={activeGameMeta.title.toUpperCase()}
           title="Invite sent"
           subtitle={`${partnerName} can accept the invite from your chat.`}
           onBack={() => setStage("setup")}
         >
           <div className="mx-auto max-w-lg space-y-6">
-            <div className="rounded-[24px] border border-[var(--line)] bg-white p-6">
+            <div className="rounded-[24px] border border-[var(--line)] bg-[var(--d2-card)] p-6">
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[var(--magenta-soft)] text-lg font-semibold text-[var(--ink)]">
                   {partnerInit}
@@ -462,7 +476,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow="ICEBREAKERS"
           title={`${activePartner.name}’s game invite`}
           subtitle="Five quick questions to see where you agree."
@@ -514,7 +528,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow={progressText}
           title={currentQuestion.prompt}
           subtitle={
@@ -551,7 +565,7 @@ export function IcebreakersViewV2() {
                       className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 ${
                         selected
                           ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                          : "border-[var(--line)] bg-white"
+                          : "border-[var(--line)] bg-[var(--d2-card)]"
                       }`}
                     >
                       {selected && <Check className="h-3.5 w-3.5" />}
@@ -595,7 +609,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow={progressText}
           title={`Over to ${activePartner.name}.`}
           subtitle="Your answer is locked in."
@@ -615,7 +629,7 @@ export function IcebreakersViewV2() {
             </div>
 
             {latestEntry && (
-              <div className="rounded-[16px] border border-[var(--line)] bg-white p-4">
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
                   LIVE REVEAL READY
                 </p>
@@ -659,7 +673,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow={activeGameMeta.title.toUpperCase()}
           title={activeGameMeta.title}
           subtitle={
@@ -674,7 +688,7 @@ export function IcebreakersViewV2() {
         >
           <div className="mx-auto max-w-2xl space-y-6">
             {!serviceSession ? (
-              <div className="rounded-[24px] border border-[var(--line)] bg-white p-8 text-center">
+              <div className="rounded-[24px] border border-[var(--line)] bg-[var(--d2-card)] p-8 text-center">
                 <p className="text-sm font-semibold text-[var(--muted)]">
                   Connecting your {activeGameMeta.title} session...
                 </p>
@@ -712,7 +726,7 @@ export function IcebreakersViewV2() {
                 </div>
               </div>
             ) : (
-              <div className="rounded-[24px] border border-[var(--line)] bg-white p-6">
+              <div className="rounded-[24px] border border-[var(--line)] bg-[var(--d2-card)] p-6">
                 {selectedGame === "two_truths_lie" ? (
                   <TwoTruthsLieGame
                     session={serviceSession}
@@ -749,7 +763,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow="GAME COMPLETE"
           title={
             playMode === "match"
@@ -765,7 +779,7 @@ export function IcebreakersViewV2() {
         >
           <div className="mx-auto max-w-lg space-y-5">
             <div className="flex flex-col items-center gap-4 rounded-[24px] border border-[var(--lime-soft)] bg-[var(--lime-soft)] p-6 text-center">
-              <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[var(--blue)] bg-white text-2xl font-bold text-[var(--blue)] shadow-sm">
+              <div className="flex h-20 w-20 items-center justify-center rounded-full border-2 border-[var(--blue)] bg-[var(--d2-card)] text-2xl font-bold text-[var(--blue)] shadow-sm">
                 {score}/{total}
               </div>
               <div>
@@ -785,7 +799,7 @@ export function IcebreakersViewV2() {
               {items.map((item, idx) => (
                 <div
                   key={idx}
-                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4"
+                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-4"
                 >
                   <div>
                     <p className="text-sm font-semibold text-[var(--ink)]">
@@ -843,7 +857,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow="ICEBREAKERS"
           title="Run it back?"
           subtitle={`Send a new round to ${activePartner.name}.`}
@@ -897,7 +911,7 @@ export function IcebreakersViewV2() {
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
-          activeNav="home"
+          activeNav="icebreakers"
           eyebrow="GAME SETUP"
           title={activeGameMeta.title}
           subtitle="Five quick questions. Pick what feels right."
@@ -976,7 +990,7 @@ export function IcebreakersViewV2() {
                       className={`flex min-h-[68px] w-full items-center justify-between rounded-[16px] border px-4 py-3 text-left transition-all ${
                         selected
                           ? "border-[var(--ink)] bg-[var(--sage)]"
-                          : "border-[var(--line)] bg-white hover:bg-[var(--sage)]"
+                          : "border-[var(--line)] bg-[var(--d2-card)] hover:bg-[var(--sage)]"
                       }`}
                     >
                       <div className="flex items-center gap-3">
@@ -1012,80 +1026,122 @@ export function IcebreakersViewV2() {
     );
   }
 
-  // Pages 7 & 23: Icebreakers Hub ("Break the ice.")
+  // Pages 7 & 23: Icebreakers Hub
   return (
     <OnboardingGuard requiredStage="completed">
       <AppShellV2
-        activeNav="home"
-        eyebrow="ICEBREAKERS"
-        title="Break the ice."
-        subtitle="Play solo or invite one of your matches."
-        backHref="/home"
+        activeNav="icebreakers"
+        topBarTitle="Icebreakers"
+        eyebrow="MAKE THE FIRST MOVE"
+        title="Icebreakers"
+        subtitle="A good question makes it easier to start a conversation."
       >
-        <div className="mx-auto max-w-2xl space-y-5">
-          {/* Page 55 Incoming Invite Entry */}
-          <button
-            type="button"
-            onClick={() => setStage("incoming_invite")}
-            className="flex w-full items-center justify-between gap-4 rounded-[20px] border border-[var(--ink)] bg-[var(--lime)] p-5 text-left transition-all hover:bg-[var(--lime-hover)]"
-          >
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--ink)]">
-                INVITED BY {activePartner.name.toUpperCase()}
-              </p>
-              <p className="mt-1 text-base font-semibold text-[var(--ink)]">
-                {activePartner.name} sent a Would You Rather? invite
-              </p>
-              <p className="mt-0.5 text-xs text-[var(--ink)]">
-                Five quick questions to see where you agree.
-              </p>
+        <div className="space-y-5">
+          {conversationsError && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-danger-soft)] px-4 py-3 text-xs font-semibold text-[var(--d2-danger)]">
+              <span>{conversationsError}</span>
+              <button
+                type="button"
+                onClick={() => loadIcebreakerData()}
+                className="underline"
+              >
+                Retry
+              </button>
             </div>
-            <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
-          </button>
+          )}
 
-          {/* 3 Game Cards (Pages 7 & 23) */}
-          <div className="space-y-3">
-            {GAME_OPTIONS.map((game) => {
-              const selected = selectedGame === game.id;
-              return (
-                <button
-                  key={game.id}
-                  type="button"
-                  onClick={() => setSelectedGame(game.id)}
-                  className={`flex min-h-[82px] w-full items-center justify-between gap-4 rounded-[18px] border p-5 text-left transition-all ${game.accentBg} ${
-                    selected
-                      ? "border-[var(--ink)] bg-[var(--lime-soft)]"
-                      : "border-[var(--line)] hover:border-[var(--ink)]/30"
-                  }`}
-                >
-                  <div>
-                    <p className="text-base font-semibold text-[var(--ink)]">
-                      {game.title}
-                    </p>
-                    <p className="mt-0.5 text-sm text-[var(--muted)]">
-                      {game.subtitle}
-                    </p>
-                  </div>
-                  <ChevronRight className="h-5 w-5 shrink-0 text-[var(--blue)]" />
-                </button>
-              );
-            })}
+          {/* Featured Pale Lime Banner */}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-5 sm:p-6">
+            <div className="flex min-w-0 items-center gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]">
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-pale-lime-muted)]">
+                  THE ICEBREAKER · INVITED BY {activePartner.name.toUpperCase()}
+                </p>
+                <p className="mt-0.5 text-base font-bold text-[var(--d2-pale-lime-ink)] sm:text-lg">
+                  {activePartner.name} sent a Would You Rather? invite
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--d2-pale-lime-muted)]">
+                  Five quick questions to see where you agree.
+                </p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setStage("incoming_invite")}
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[12px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)]"
+            >
+              <span>Open {activePartner.name}&apos;s invite</span>
+              <ChevronRight className="h-4 w-4" />
+            </button>
           </div>
+
+          {loadingConversations ? (
+            <div className="rounded-[18px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-8 text-center text-sm font-semibold text-[var(--d2-muted)]">
+              Loading icebreaker games...
+            </div>
+          ) : (
+            /* All 4 Interactive Icebreaker Games */
+            <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-[repeat(auto-fill,minmax(240px,1fr))]">
+              {GAME_OPTIONS.map((game) => {
+                const selected = selectedGame === game.id;
+                return (
+                  <div
+                    key={game.id}
+                    className={`flex min-w-0 flex-col justify-between gap-4 rounded-[18px] border p-5 transition-colors ${
+                      selected
+                        ? "border-[var(--d2-ink)] bg-[var(--d2-pale-lime)]"
+                        : "border-[var(--d2-hairline)] bg-[var(--d2-card)]"
+                    }`}
+                  >
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+                        INTERACTIVE GAME
+                      </p>
+                      <h2 className="mt-1.5 text-base font-bold text-[var(--d2-ink)]">
+                        {game.title}
+                      </h2>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--d2-muted)]">
+                        {game.subtitle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedGame(game.id);
+                        setStage("setup");
+                      }}
+                      className={`inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-[10px] px-3 text-xs font-semibold transition-colors ${
+                        selected
+                          ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
+                          : "border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] text-[var(--d2-ink)] hover:bg-[var(--d2-lime)] hover:text-[var(--d2-ink-on-lime)]"
+                      }`}
+                    >
+                      <span>Play {game.title}</span>
+                      <ChevronRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Last Played Summary Card */}
           {latestSummary && (
-            <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--lime-soft)] bg-[var(--lime-soft)] p-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col gap-3 rounded-[18px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-5 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
                   LAST PLAYED WITH {latestSummary.partnerName.toUpperCase()}
                 </p>
-                <p className="mt-1 text-sm font-semibold text-[var(--ink)]">
+                <p className="mt-1 text-sm font-semibold text-[var(--d2-pale-lime-ink)]">
                   {latestSummary.summaryText}
                 </p>
               </div>
               <Link
                 href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
-                className="v2-btn-secondary shrink-0 border border-[var(--line)] bg-white"
+                className="v2-btn-secondary shrink-0"
               >
                 <MessageCircle className="h-4 w-4" />
                 <span>Open in chat</span>
@@ -1093,30 +1149,31 @@ export function IcebreakersViewV2() {
             </div>
           )}
 
-          {/* Subscription & Billing Access */}
-          <Link
-            href="/plans"
-            className="flex items-center justify-between gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)]"
-          >
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--blue)]">
-                SUBSCRIPTION &amp; BILLING
-              </p>
-              <p className="mt-0.5 text-sm font-semibold text-[var(--ink)]">
-                {summaryLabel}
-              </p>
-            </div>
-            <CreditCard className="h-5 w-5 shrink-0 text-[var(--blue)]" />
-          </Link>
+          {/* Subscription & Billing + Primary Start CTA */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Link
+              href="/plans"
+              className="flex min-h-[56px] items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 py-3 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
+            >
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                  SUBSCRIPTION &amp; BILLING
+                </p>
+                <p className="mt-0.5 text-sm font-semibold text-[var(--d2-ink)]">
+                  {summaryLabel}
+                </p>
+              </div>
+              <CreditCard className="h-5 w-5 shrink-0 text-[var(--d2-blue)]" />
+            </Link>
 
-          {/* Primary Start CTA */}
-          <button
-            type="button"
-            onClick={() => setStage("setup")}
-            className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
-          >
-            Start a game
-          </button>
+            <button
+              type="button"
+              onClick={() => setStage("setup")}
+              className="v2-btn-primary w-full"
+            >
+              Start a game
+            </button>
+          </div>
         </div>
       </AppShellV2>
     </OnboardingGuard>
