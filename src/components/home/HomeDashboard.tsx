@@ -378,8 +378,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       <div
         className={
           useDesktopFit
-            ? "d2-home-stage-lg-fit gap-4 flex flex-col"
-            : "space-y-5"
+            ? "d2-home-stage-lg-fit flex flex-col gap-3 py-1 sm:gap-4"
+            : "flex flex-col gap-3 py-1 sm:gap-4"
         }
       >
         {isDiscoveryPaused ? (
@@ -494,15 +494,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               </div>
             ) : (
               current && (
-                <div
-                  className={
-                    useDesktopFit
-                      ? "flex min-h-0 flex-1 flex-col gap-2.5"
-                      : "space-y-3"
-                  }
-                >
-                  {/* Today's Pick Card: flex-1 min-h-0 at lg+ (tall enough), stacked below */}
-                  <article className="d2-home-card-lg-fit flex flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)]">
+                <div className="flex flex-col gap-2.5 sm:gap-3">
+                  {/* Today's Pick Card: 56% photo / 44% details at lg+, stacked below */}
+                  <article className="d2-home-card-lg-fit flex flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] lg:min-h-[460px] lg:h-[min(640px,calc(100dvh-185px))]">
                     {/* Photo: fills column without setting row height at lg+ */}
                     <div className="d2-home-photo-lg-fit relative aspect-[4/3] w-full min-w-0 shrink-0 overflow-hidden bg-[var(--d2-muted-fill)]">
                       {current.photoUrl && !brokenPhotoIds[current.id] ? (
@@ -516,7 +510,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                               [current.id]: true,
                             }))
                           }
-                          className="h-full w-full object-cover object-top"
+                          className="h-full w-full object-cover object-[50%_20%]"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-5xl font-bold text-[var(--d2-ink)]">
@@ -536,7 +530,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                     </div>
 
                     {/* Details + Pinned Action Row */}
-                    <div className="d2-home-details-lg-fit flex min-w-0 flex-col justify-between">
+                    <div className="d2-home-details-lg-fit flex min-w-0 min-h-0 flex-col justify-between gap-3">
                       <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto p-5 sm:p-6">
                         {/* Today's Pick + Distance + Compatibility */}
                         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -704,7 +698,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                         [detailCandidate.id]: true,
                       }))
                     }
-                    className="h-full w-full object-cover object-top"
+                    className="h-full w-full object-cover object-[50%_20%]"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-4xl font-semibold text-[var(--d2-ink)]">
