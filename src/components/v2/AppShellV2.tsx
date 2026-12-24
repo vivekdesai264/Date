@@ -193,19 +193,6 @@ function resolveActiveNav(
   return "home";
 }
 
-function resolveTopBarTitle(
-  currentNav: PrimaryNavKey,
-  topBarTitle?: string,
-  title?: string
-): string {
-  if (topBarTitle) return topBarTitle;
-  const match = [...DISCOVER_NAV_ITEMS, ...YOUR_SPACE_NAV_ITEMS].find(
-    (item) => item.key === currentNav
-  );
-  if (match) return match.label;
-  return title ?? "Home";
-}
-
 function computeAgeFromDob(dob?: string): number | null {
   if (!dob) return null;
   const birth = new Date(dob);
@@ -234,7 +221,7 @@ export function AppShellV2({
   eyebrow,
   title,
   subtitle,
-  topBarTitle,
+  topBarTitle: _unusedTopBarTitle,
   backHref,
   onBack,
   rightSlot,
@@ -391,11 +378,7 @@ export function AppShellV2({
     router.push("/explore?search=1");
   };
 
-  const resolvedTopBarTitle = resolveTopBarTitle(
-    currentNav,
-    topBarTitle,
-    title
-  );
+  void _unusedTopBarTitle;
   const logoInverted = isDarkTheme || darkSurface;
   const isMoreTabActive =
     currentNav === "profile" ||
@@ -602,10 +585,6 @@ export function AppShellV2({
                 >
                   <Date2Logo height={20} inverted={logoInverted} />
                 </Link>
-
-                <span className="hidden truncate text-sm font-semibold text-[var(--d2-ink)] md:inline">
-                  {resolvedTopBarTitle}
-                </span>
               </div>
 
               <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -643,17 +622,7 @@ export function AppShellV2({
                   <Search className="h-4 w-4" />
                 </button>
 
-                {/* Filters Link (always navigates to /discovery-preferences) */}
-                <Link
-                  href="/discovery-preferences"
-                  aria-label="Filters"
-                  className="inline-flex h-10 sm:h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-2.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
-                >
-                  <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
-                  <span className="hidden sm:inline">Filters</span>
-                </Link>
-
-                {/* Theme Toggle Button */}
+                {/* Theme Toggle Button (accessible everywhere) */}
                 <button
                   type="button"
                   onClick={handleToggleDark}
@@ -661,7 +630,7 @@ export function AppShellV2({
                     isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
                   }
                   title={isDarkTheme ? "Light mode" : "Dark mode"}
-                  className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)] md:inline-flex"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)] sm:h-9 sm:w-9"
                 >
                   {isDarkTheme ? (
                     <Sun className="h-4 w-4" />

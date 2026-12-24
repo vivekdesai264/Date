@@ -12,6 +12,7 @@ import {
   PauseCircle,
   RotateCcw,
   ShieldCheck,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from "lucide-react";
@@ -424,6 +425,16 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
       searchValue={searchQuery}
       onSearchChange={setSearchQuery}
       searchPlaceholder="Search"
+      headerRightSlot={
+        <Link
+          href="/discovery-preferences"
+          aria-label="Filters"
+          className="inline-flex h-10 sm:h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" />
+          <span>Filters</span>
+        </Link>
+      }
       rightSlot={
         lastPassed ? (
           <button

@@ -7,7 +7,6 @@ import {
   ArrowLeftRight,
   Check,
   ChevronRight,
-  CreditCard,
   Gamepad2,
   MessageCircle,
   Sparkles,
@@ -18,7 +17,6 @@ import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { TwoTruthsLieGame } from "@/components/home/games/TwoTruthsLieGame";
 import { TriviaGame } from "@/components/home/games/TriviaGame";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
   THIS_OR_THAT_QUESTIONS_V2,
   WOULD_YOU_RATHER_QUESTIONS_V2,
@@ -127,7 +125,6 @@ export function IcebreakersViewV2() {
   >([]);
   const [lastCompletedSummary, setLastCompletedSummary] =
     useState<GameRoundSummaryV2 | null>(null);
-  const { summaryLabel } = useBillingStatus();
 
   // Realtime service session for 2 Truths & Trivia
   const [serviceSession, setServiceSession] = useState<GameSessionState | null>(
@@ -1149,23 +1146,8 @@ export function IcebreakersViewV2() {
             </div>
           )}
 
-          {/* Subscription & Billing + Primary Start CTA */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Link
-              href="/plans"
-              className="flex min-h-[56px] items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 py-3 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
-            >
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
-                  SUBSCRIPTION &amp; BILLING
-                </p>
-                <p className="mt-0.5 text-sm font-semibold text-[var(--d2-ink)]">
-                  {summaryLabel}
-                </p>
-              </div>
-              <CreditCard className="h-5 w-5 shrink-0 text-[var(--d2-blue)]" />
-            </Link>
-
+          {/* Primary Start CTA */}
+          <div>
             <button
               type="button"
               onClick={() => setStage("setup")}
