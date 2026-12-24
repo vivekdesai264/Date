@@ -41,6 +41,14 @@ export type PrimaryNavKey =
   | "privacy"
   | "plans";
 
+export type SidebarBehaviorMode = "hover-expand" | "static";
+
+/**
+ * Toggle to "static" (or pass sidebarMode="static" to AppShellV2) to restore
+ * the fixed 240px desktop sidebar at lg+ without hover-expand overlay.
+ */
+export const DEFAULT_SIDEBAR_MODE: SidebarBehaviorMode = "hover-expand";
+
 interface AppShellV2Props {
   activeNav?: PrimaryNavKey;
   eyebrow?: string;
@@ -57,6 +65,7 @@ interface AppShellV2Props {
   darkSurface?: boolean;
   fixedViewport?: boolean;
   desktopFitViewport?: boolean;
+  sidebarMode?: SidebarBehaviorMode;
   wide?: boolean;
   children: React.ReactNode;
 }
@@ -231,6 +240,7 @@ export function AppShellV2({
   darkSurface = false,
   fixedViewport = false,
   desktopFitViewport = false,
+  sidebarMode = DEFAULT_SIDEBAR_MODE,
   children,
 }: AppShellV2Props) {
   const pathname = usePathname();
@@ -358,6 +368,7 @@ export function AppShellV2({
   return (
     <div
       data-date2-theme="discover"
+      data-sidebar-mode={sidebarMode}
       data-client-theme=""
       className={`${
         fixedViewport
@@ -372,35 +383,35 @@ export function AppShellV2({
             : "flex min-h-[100dvh] w-full min-w-0 overflow-x-hidden"
         }
       >
-        {/* Desktop (lg+) & Collapsed Tablet (md) Fixed Left Rail */}
+        {/* Desktop (md+) Collapsible Left Rail (hover-expand overlay or static via data-sidebar-mode) */}
         <aside
           aria-label="Primary navigation"
-          className="hidden md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:w-[76px] lg:w-[240px] md:flex-col md:justify-between md:overflow-y-auto border-r border-[var(--d2-hairline)] bg-[var(--d2-card)] px-2.5 py-5 lg:px-4"
+          className="d2-rail hidden md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:flex-col md:justify-between md:overflow-y-auto md:overflow-x-hidden border-r border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 py-5"
         >
           <div className="space-y-5">
             {/* Brand Logo */}
-            <div className="flex items-center justify-center lg:justify-start lg:px-2">
+            <div className="flex items-center justify-start px-2">
               <Link
                 href="/home"
                 aria-label="Date² Home"
-                className="inline-flex min-h-[44px] items-center rounded-[10px] px-1"
+                className="relative inline-flex min-h-[44px] w-full items-center"
               >
-                <Date2Logo
-                  height={24}
-                  inverted={logoInverted}
-                  className="hidden lg:block"
-                />
                 <Date2Logo
                   height={16}
                   inverted={logoInverted}
-                  className="block lg:hidden"
+                  className="d2-rail-logo-compact"
+                />
+                <Date2Logo
+                  height={24}
+                  inverted={logoInverted}
+                  className="d2-rail-logo-full absolute left-0"
                 />
               </Link>
             </div>
 
             {/* DISCOVER Section */}
-            <div className="space-y-1.5">
-              <p className="hidden px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)] lg:block">
+            <div className="space-y-1">
+              <p className="d2-rail-section-label px-[17px] text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
                 DISCOVER
               </p>
               <nav aria-label="Discover" className="space-y-1">
@@ -415,25 +426,23 @@ export function AppShellV2({
                       title={item.label}
                       aria-label={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      className={`relative flex min-h-[44px] items-center justify-center gap-3 rounded-[10px] px-2.5 py-2 text-sm transition-colors lg:justify-between lg:px-3 ${
+                      className={`relative flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-[17px] py-2 text-sm transition-colors ${
                         isActive
                           ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)]"
                           : "font-medium text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
                       }`}
                     >
-                      <span className="flex min-w-0 items-center gap-3">
-                        <Icon
-                          className={`h-[18px] w-[18px] shrink-0 ${
-                            isActive ? "text-[var(--d2-ink-on-lime)]" : ""
-                          }`}
-                        />
-                        <span className="hidden truncate lg:inline">
-                          {item.label}
-                        </span>
+                      <Icon
+                        className={`h-[18px] w-[18px] shrink-0 ${
+                          isActive ? "text-[var(--d2-ink-on-lime)]" : ""
+                        }`}
+                      />
+                      <span className="d2-rail-label flex-1">
+                        {item.label}
                       </span>
                       {showBadge && (
                         <span
-                          className={`hidden rounded-full px-1.5 py-0.5 text-[10px] font-bold lg:inline-flex ${
+                          className={`d2-rail-badge-pill inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                             isActive
                               ? "bg-[var(--d2-card)] text-[var(--d2-ink)]"
                               : "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
@@ -445,7 +454,7 @@ export function AppShellV2({
                       {showBadge && (
                         <span
                           aria-hidden="true"
-                          className="absolute right-2.5 top-2.5 h-2 w-2 rounded-full bg-[var(--d2-blue)] lg:hidden"
+                          className="d2-rail-badge-dot absolute right-3 top-2.5 h-2 w-2 rounded-full bg-[var(--d2-blue)]"
                         />
                       )}
                     </Link>
@@ -455,8 +464,8 @@ export function AppShellV2({
             </div>
 
             {/* YOUR SPACE Section */}
-            <div className="space-y-1.5 border-t border-[var(--d2-hairline)] pt-4">
-              <p className="hidden px-3 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)] lg:block">
+            <div className="space-y-1 border-t border-[var(--d2-hairline)] pt-4">
+              <p className="d2-rail-section-label px-[17px] text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
                 YOUR SPACE
               </p>
               <nav aria-label="Your space" className="space-y-1">
@@ -470,7 +479,7 @@ export function AppShellV2({
                       title={item.label}
                       aria-label={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex min-h-[44px] items-center justify-center gap-3 rounded-[10px] px-2.5 py-2 text-sm transition-colors lg:justify-start lg:px-3 ${
+                      className={`flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-[17px] py-2 text-sm transition-colors ${
                         isActive
                           ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)]"
                           : "font-medium text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
@@ -481,7 +490,7 @@ export function AppShellV2({
                           isActive ? "text-[var(--d2-ink-on-lime)]" : ""
                         }`}
                       />
-                      <span className="hidden truncate lg:inline">
+                      <span className="d2-rail-label flex-1">
                         {item.label}
                       </span>
                     </Link>
@@ -491,17 +500,17 @@ export function AppShellV2({
             </div>
           </div>
 
-          {/* Rail Footer: Discovery Pause Notice + User Card */}
+          {/* Rail Footer: Discovery Pause Notice, Dark Mode + User Card */}
           <div className="mt-4 space-y-2.5 border-t border-[var(--d2-hairline)] pt-3">
             {discoveryPaused && (
               <Link
                 href="/privacy"
                 title="Discovery paused · Resume"
                 aria-label="Discovery paused · Resume"
-                className="flex min-h-[40px] items-center justify-center gap-2 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-2.5 py-1.5 text-xs font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90 lg:justify-start"
+                className="flex min-h-[40px] w-full items-center justify-start gap-2.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-[18px] py-1.5 text-xs font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90"
               >
                 <PauseCircle className="h-4 w-4 shrink-0" />
-                <span className="hidden truncate lg:inline">
+                <span className="d2-rail-label flex-1">
                   Discovery paused
                 </span>
               </Link>
@@ -514,14 +523,14 @@ export function AppShellV2({
                 isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
               }
               title={isDarkTheme ? "Light mode" : "Dark mode"}
-              className="flex min-h-[40px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-2.5 py-1.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)] lg:justify-start lg:px-3"
+              className="flex min-h-[40px] w-full items-center justify-start gap-2.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-[18px] py-1.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)]"
             >
               {isDarkTheme ? (
                 <Sun className="h-4 w-4 shrink-0" />
               ) : (
                 <Moon className="h-4 w-4 shrink-0" />
               )}
-              <span className="hidden truncate lg:inline">
+              <span className="d2-rail-label flex-1 text-left">
                 {isDarkTheme ? "Light mode" : "Dark mode"}
               </span>
             </button>
@@ -540,9 +549,9 @@ export function AppShellV2({
           </div>
         </aside>
 
-        {/* Main Column */}
+        {/* Main Column (always stays padded at collapsed width in hover-expand mode so content never jumps) */}
         <div
-          className={`flex min-w-0 flex-1 flex-col md:pl-[76px] lg:pl-[240px] ${
+          className={`d2-main-column flex min-w-0 flex-1 flex-col ${
             fixedViewport
               ? "h-[100dvh] overflow-hidden"
               : desktopFitViewport

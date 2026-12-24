@@ -242,3 +242,187 @@ html.dark [data-date2-theme="discover"] {
     overflow: hidden;
   }
 }
+
+/* -------------------------------------------------------------------------- */
+/* Instagram-Style Hover-Expand Left Rail (Reversible via data-sidebar-mode)  */
+/* -------------------------------------------------------------------------- */
+
+[data-date2-theme="discover"] {
+  --d2-rail-collapsed-w: 76px;
+  --d2-rail-expanded-w: 240px;
+  --d2-rail-shadow: 12px 0 32px -12px rgba(4, 5, 21, 0.16);
+}
+
+html.dark [data-date2-theme="discover"] {
+  --d2-rail-shadow: 12px 0 32px -8px rgba(0, 0, 0, 0.72);
+}
+
+@media (min-width: 768px) {
+  [data-date2-theme="discover"] .d2-main-column {
+    padding-left: var(--d2-rail-collapsed-w);
+    transition: padding-left 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  [data-date2-theme="discover"] .d2-rail {
+    width: var(--d2-rail-collapsed-w);
+    transition:
+      width 220ms cubic-bezier(0.2, 0.8, 0.2, 1),
+      box-shadow 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    will-change: width;
+  }
+
+  [data-date2-theme="discover"] .d2-rail .d2-rail-label {
+    opacity: 0;
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    pointer-events: none;
+    transition:
+      opacity 160ms ease,
+      max-width 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  [data-date2-theme="discover"] .d2-rail .d2-rail-section-label {
+    opacity: 0;
+    max-height: 0;
+    margin-bottom: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition:
+      opacity 150ms ease,
+      max-height 180ms ease;
+  }
+
+  [data-date2-theme="discover"] .d2-rail .d2-rail-badge-pill {
+    opacity: 0;
+    max-width: 0;
+    padding-left: 0;
+    padding-right: 0;
+    overflow: hidden;
+    pointer-events: none;
+    transition:
+      opacity 160ms ease,
+      max-width 200ms ease;
+  }
+
+  [data-date2-theme="discover"] .d2-rail .d2-rail-badge-dot {
+    opacity: 1;
+    transition: opacity 150ms ease;
+  }
+
+  [data-date2-theme="discover"] .d2-rail .d2-rail-logo-compact {
+    opacity: 1;
+    transition: opacity 160ms ease;
+  }
+
+  [data-date2-theme="discover"] .d2-rail .d2-rail-logo-full {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 160ms ease;
+  }
+
+  /* Hover-expand mode: float/overlay expanded rail over <main> without reflowing content */
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within {
+    width: var(--d2-rail-expanded-w);
+    box-shadow: var(--d2-rail-shadow);
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover .d2-rail-label,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within .d2-rail-label {
+    opacity: 1;
+    max-width: 170px;
+    pointer-events: auto;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover .d2-rail-section-label,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within .d2-rail-section-label {
+    opacity: 1;
+    max-height: 20px;
+    margin-bottom: 0.375rem;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover .d2-rail-badge-pill,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within .d2-rail-badge-pill {
+    opacity: 1;
+    max-width: 48px;
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+    pointer-events: auto;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover .d2-rail-badge-dot,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within .d2-rail-badge-dot {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover .d2-rail-logo-compact,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within .d2-rail-logo-compact {
+    opacity: 0;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:hover .d2-rail-logo-full,
+  [data-date2-theme="discover"][data-sidebar-mode="hover-expand"] .d2-rail:focus-within .d2-rail-logo-full {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (min-width: 1024px) {
+  /* Reversible static sidebar fallback mode */
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail {
+    width: var(--d2-rail-expanded-w);
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-main-column {
+    padding-left: var(--d2-rail-expanded-w);
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail .d2-rail-label {
+    opacity: 1;
+    max-width: 170px;
+    pointer-events: auto;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail .d2-rail-section-label {
+    opacity: 1;
+    max-height: 20px;
+    margin-bottom: 0.375rem;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail .d2-rail-badge-pill {
+    opacity: 1;
+    max-width: 48px;
+    padding-left: 0.375rem;
+    padding-right: 0.375rem;
+    pointer-events: auto;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail .d2-rail-badge-dot {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail .d2-rail-logo-compact {
+    opacity: 0;
+  }
+
+  [data-date2-theme="discover"][data-sidebar-mode="static"] .d2-rail .d2-rail-logo-full {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-date2-theme="discover"] .d2-rail,
+  [data-date2-theme="discover"] .d2-main-column,
+  [data-date2-theme="discover"] .d2-rail .d2-rail-label,
+  [data-date2-theme="discover"] .d2-rail .d2-rail-section-label,
+  [data-date2-theme="discover"] .d2-rail .d2-rail-badge-pill,
+  [data-date2-theme="discover"] .d2-rail .d2-rail-badge-dot,
+  [data-date2-theme="discover"] .d2-rail .d2-rail-logo-compact,
+  [data-date2-theme="discover"] .d2-rail .d2-rail-logo-full {
+    transition-duration: 0ms;
+  }
+}

@@ -202,15 +202,16 @@ export function ProfileAccountMenu({
             aria-expanded={menuOpen}
             aria-label={`${nameWithAge} account menu`}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="flex min-h-[48px] w-full items-center justify-center gap-2.5 rounded-[12px] px-1.5 py-1.5 text-left transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))] lg:justify-between lg:px-2"
+            className="flex min-h-[48px] w-full items-center justify-start gap-2.5 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))]"
           >
-            <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <ProfileAvatar
                 name={primaryName}
                 photoUrl={mainPhotoUrl}
                 size="sm"
+                className="shrink-0"
               />
-              <div className="hidden min-w-0 lg:block">
+              <div className="d2-rail-label min-w-0 flex-1">
                 <p className="truncate text-xs font-bold text-[var(--d2-ink,var(--ink))]">
                   {nameWithAge}
                 </p>
@@ -223,7 +224,7 @@ export function ProfileAccountMenu({
               aria-hidden="true"
               viewBox="0 0 20 20"
               fill="currentColor"
-              className={`hidden h-4 w-4 shrink-0 text-[var(--d2-muted,var(--muted))] transition-transform lg:block ${
+              className={`d2-rail-label h-4 w-4 shrink-0 text-[var(--d2-muted,var(--muted))] transition-transform ${
                 menuOpen ? "rotate-180" : ""
               }`}
             >
