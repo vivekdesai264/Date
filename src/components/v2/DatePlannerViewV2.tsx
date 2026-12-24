@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Ticket } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
@@ -14,6 +14,7 @@ import {
 } from "@/lib/v2/date2V2State";
 import { consumeDatePlanCredit } from "@/services/billing";
 import { chatService, type ChatConversation } from "@/services/chat/chatService";
+import { ensureVoucherForDatePlan } from "@/services/vouchers/voucherService";
 
 type PlannerStep = "builder" | "preview" | "refine" | "confirmed" | "rain-check";
 
@@ -350,6 +351,20 @@ export function DatePlannerViewV2() {
                 </div>
               ))}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const voucher = ensureVoucherForDatePlan(confirmedPlan);
+                router.push(
+                  `/vouchers?planId=${encodeURIComponent(voucher.planId)}`
+                );
+              }}
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] border border-[var(--ink)] bg-[var(--sage)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-soft)]"
+            >
+              <Ticket className="h-4 w-4 text-[var(--blue)]" />
+              <span>View 10% Partner Voucher (Demo)</span>
+            </button>
 
             <button
               type="button"
