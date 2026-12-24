@@ -75,13 +75,9 @@ export function ClientRouteGuard({
     const onboarding = readLocalOnboarding(user.id);
     if (!onboarding.completed) {
       setAllowed(false);
-      if (!onboarding.step1Complete) {
+      if (!onboarding.step1Complete || !onboarding.step2Complete) {
         if (pathname !== "/onboarding/personal-info") {
           router.replace("/onboarding/personal-info");
-        }
-      } else if (!onboarding.step2Complete) {
-        if (pathname !== "/onboarding/photos") {
-          router.replace("/onboarding/photos");
         }
       } else if (pathname !== "/onboarding/complete") {
         router.replace("/onboarding/complete");

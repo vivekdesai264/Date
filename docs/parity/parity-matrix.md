@@ -57,7 +57,7 @@ Flutter wins on features and limits; web keeps existing tier IDs (`"plus"` → d
 | Verification | Biometric Face Scan (`BiometricVerificationScreen`) | Yes | `/security-check/face-scan` | MATCH | none | J |
 | Verification | Government ID Capture & Quality (`GovernmentIdVerificationScreen`) | Yes | `/security-check/document-verification` | MATCH | none | J |
 | Verification | Verification Result & Status (`VerificationResultScreen`) | Yes | `/security-check/status` | MATCH | none | J |
-| Verification | Web-only V2 duplicate verification flow | No | `/v2/verification` | EXTRA | remove | Stage 3 |
+| Verification | Web-only V2 duplicate verification flow | No | `/v2/verification` (redirects to `/security-check/document-verification`) | REMOVED | remove | Stage 3 |
 | Onboarding | Basic Profile (name, DOB 18+, bio, photo) | Yes | `/onboarding/personal-info` | MATCH | none | — |
 | Onboarding | Gender Identity spectrum + custom self-describe + visibility | Yes | `/onboarding/personal-info` | MATCH | none | I |
 | Onboarding | Pronouns (`She/Her`, `He/Him`, `They/Them`, `Custom pronouns`) | Yes | `/onboarding/personal-info` | MATCH | none | I |
@@ -67,7 +67,7 @@ Flutter wins on features and limits; web keeps existing tier IDs (`"plus"` → d
 | Onboarding | Matching Preferences (Sex 4-opt, Distance, Age, Intent) | Yes | `/onboarding/personal-info`, `/discovery-preferences` | MATCH | none | — |
 | Onboarding | Review Profile step (`ReviewProfileScreen`) + inline edit | Yes | `/onboarding/personal-info` (Step 4) | MATCH | none | I |
 | Onboarding | Profile Completion Success (`ProfileCompletionSuccessScreen`) + Reset | Yes | `/onboarding/complete` | MATCH | none | I |
-| Onboarding | Static duplicate `/onboarding/photos` | No | `/onboarding/photos` | EXTRA | remove | Stage 3 |
+| Onboarding | Static duplicate `/onboarding/photos` | No | `/onboarding/photos` (redirects to `/onboarding/personal-info`) | REMOVED | remove | Stage 3 |
 | Feed & Home | Social Feed (`/feed`: posts, comments, save, report, share to chat) | Yes (`HomeFeedScreen`) | `/feed` | MATCH | none | A |
 | Feed & Home | Stories / Moments rail + 24h expiry + Story viewer + create own | Yes (`HomeFeedScreen`) | `/feed` | MATCH | none | A |
 | Feed & Home | Active Friends Rail (from real matches only, no fake online) | Yes (`ActiveFriendsRail`) | `/home` (`ActiveFriendsRail`) | MATCH | none | A |
@@ -78,9 +78,9 @@ Flutter wins on features and limits; web keeps existing tier IDs (`"plus"` → d
 | Discovery & Match | Incognito Privacy Shield Dialog (Pro-gated isolation explanation) | Yes (`IncognitoPrivacyShieldSheet`) | `/home` + `/privacy` | MATCH | none | B |
 | Discovery & Match | Incoming Likes reveal (gated by Basic/Pro `canSeeAllLikes`) | Yes (plan perk) | `/home` (`SeeLikesDrawer`) | MATCH | none | B |
 | Discovery & Match | Daily Swipe Limit (`15` Free, Unlimited Basic/Pro) + Undo limit | Yes | `/home` | MATCH | none | B |
-| Discovery & Match | Web-only `/explore` & `/explore/undo` | No | `/explore`, `/explore/undo` | EXTRA | remove | Stage 3 |
-| Discovery & Match | Web-only standalone `/likes` route | No | `/likes` | EXTRA | remove | Stage 3 |
-| Discovery & Match | Web-only static `/match` & `/match/opener` | No | `/match`, `/match/opener` | EXTRA | remove | Stage 3 |
+| Discovery & Match | Web-only `/explore` & `/explore/undo` | No | `/explore`, `/explore/undo` (redirect to `/home`) | REMOVED | remove | Stage 3 |
+| Discovery & Match | Web-only standalone `/likes` route | No | `/likes` (redirect to `/home`) | REMOVED | remove | Stage 3 |
+| Discovery & Match | Web-only static `/match` & `/match/opener` | No | `/match`, `/match/opener` (redirect to `/home`) | REMOVED | remove | Stage 3 |
 | Chat | Matches & Chats list, search, new matches strip | Yes (`MatchesScreen`) | `/chats` | MATCH | none | — |
 | Chat | Stage 1 additions: SOS (`tel:112`), Report, Unmatch, Photo attach, Meetup pin | Yes | `/chats` | MATCH | none | — |
 | Chat | Message selection mode: Copy text, Reply quote, Delete for me / Delete for everyone (15m) + tombstones | Yes (`ChatScreen`) | `/chats` | MATCH | none | C |
