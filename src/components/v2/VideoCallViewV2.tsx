@@ -18,6 +18,7 @@ import {
   Phone,
   PhoneOff,
   RefreshCw,
+  ShieldAlert,
   ShieldCheck,
   Video,
   Volume2,
@@ -52,6 +53,7 @@ type VideoCallStage =
   | "active"
   | "ended"
   | "declined"
+  | "moderated"
   | "report";
 
 const VALID_STAGES = new Set<VideoCallStage>([
@@ -61,6 +63,7 @@ const VALID_STAGES = new Set<VideoCallStage>([
   "active",
   "ended",
   "declined",
+  "moderated",
   "report",
 ]);
 
@@ -135,6 +138,12 @@ export function VideoCallViewV2() {
     useState<SafetyReportV2["category"]>("Harassment");
   const [reportDetails, setReportDetails] = useState("");
   const [reportSubmitted, setReportSubmitted] = useState(false);
+
+  // Batch D: Mutual consent modal & AI moderation lock (Demo)
+  const [consentModalOpen, setConsentModalOpen] = useState(false);
+  const [moderationLockedConvIds, setModerationLockedConvIds] = useState<
+    string[]
+  >([]);
 
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
   const selfVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -508,6 +517,26 @@ export function VideoCallViewV2() {
     setStage("ended");
   };
 
+  // TODO(backend): POST /v1/calls/:id/moderation-lock
+  const handleTriggerModerationLock = () => {
+    stopAllTracks();
+    logCurrentVideoAttemptOnce("completed", elapsedSecRef.current);
+    if (convId) {
+      setModerationLockedConvIds((prev) =>
+        prev.includes(convId) ? prev : [...prev, convId]
+      );
+    }
+    addSafetyReportV2({
+      id: `rep-mod-${Date.now()}`,
+      partnerName,
+      category: "Inappropriate content",
+      details:
+        "Session terminated by simulated on-device AI safety moderation check (Demo).",
+      createdAt: new Date().toISOString(),
+    });
+    setStage("moderated");
+  };
+
   const returnToChat = () => {
     stopAllTracks();
     if (convId) {
@@ -689,12 +718,12 @@ export function VideoCallViewV2() {
               </div>
             </div>
 
-            {/* 4 Controls: Mute, Flip, Speaker, Report */}
-            <div className="grid grid-cols-4 gap-3 text-center">
+            {/* 5 Controls: Mute, Camera, Flip, Speaker, Report */}
+            <div className="grid grid-cols-3 gap-3 text-center sm:grid-cols-5">
               <button
                 type="button"
                 onClick={() => setMuted((m) => !m)}
-                className="flex flex-col items-center gap-1.5"
+                className="flex min-h-[48px] flex-col items-center gap-1.5"
               >
                 <span
                   className={`flex h-12 w-12 items-center justify-center rounded-full border border-[var(--d2-hairline)] ${
@@ -716,8 +745,38 @@ export function VideoCallViewV2() {
 
               <button
                 type="button"
+                onClick={() => {
+                  if (cameraEnabled) {
+                    stopActiveStream();
+                    setCameraEnabled(false);
+                  } else {
+                    setCameraEnabled(true);
+                  }
+                }}
+                className="flex min-h-[48px] flex-col items-center gap-1.5"
+              >
+                <span
+                  className={`flex h-12 w-12 items-center justify-center rounded-full border border-[var(--d2-hairline)] ${
+                    cameraEnabled
+                      ? "bg-[var(--d2-card)] text-[var(--d2-ink)]"
+                      : "bg-[var(--d2-muted-fill)] text-[var(--d2-muted)]"
+                  }`}
+                >
+                  {cameraEnabled ? (
+                    <Camera className="h-5 w-5" />
+                  ) : (
+                    <CameraOff className="h-5 w-5" />
+                  )}
+                </span>
+                <span className="text-xs font-medium text-[var(--d2-muted)]">
+                  {cameraEnabled ? "Camera on" : "Camera off"}
+                </span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setFlipped((f) => !f)}
-                className="flex flex-col items-center gap-1.5"
+                className="flex min-h-[48px] flex-col items-center gap-1.5"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)]">
                   <RefreshCw className="h-5 w-5" />
@@ -730,7 +789,7 @@ export function VideoCallViewV2() {
               <button
                 type="button"
                 onClick={() => setSpeakerOn((s) => !s)}
-                className="flex flex-col items-center gap-1.5"
+                className="flex min-h-[48px] flex-col items-center gap-1.5"
               >
                 <span
                   className={`flex h-12 w-12 items-center justify-center rounded-full border border-[var(--d2-hairline)] ${
@@ -757,7 +816,7 @@ export function VideoCallViewV2() {
                   logCurrentVideoAttemptOnce("completed", elapsedSecRef.current);
                   setStage("report");
                 }}
-                className="flex flex-col items-center gap-1.5"
+                className="flex min-h-[48px] flex-col items-center gap-1.5"
               >
                 <span className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-danger)] hover:bg-[var(--d2-danger-soft)]">
                   <AlertCircle className="h-5 w-5" />
@@ -765,6 +824,19 @@ export function VideoCallViewV2() {
                 <span className="text-xs font-medium text-[var(--d2-muted)]">
                   Report
                 </span>
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-2.5 text-xs">
+              <span className="text-[var(--d2-muted)]">
+                On-device AI moderation preview
+              </span>
+              <button
+                type="button"
+                onClick={handleTriggerModerationLock}
+                className="min-h-[36px] rounded-[8px] border border-[var(--d2-danger)]/40 bg-[var(--d2-danger-soft)] px-3 font-semibold text-[var(--d2-danger)] hover:opacity-90"
+              >
+                Simulate NSFW Lock (Demo)
               </button>
             </div>
 
@@ -776,6 +848,54 @@ export function VideoCallViewV2() {
               <PhoneOff className="h-4 w-4" />
               <span>End call</span>
             </button>
+          </div>
+        </AppShellV2>
+      </OnboardingGuard>
+    );
+  }
+
+  // Terminated by AI Moderation (Demo)
+  if (stage === "moderated") {
+    return (
+      <OnboardingGuard requiredStage="completed">
+        <AppShellV2
+          activeNav="video-call"
+          topBarTitle="Video call"
+          eyebrow="SAFETY GUARDRAIL"
+          title="Terminated by AI Moderation"
+          subtitle="Live video and audio streams were disconnected immediately."
+          onBack={() => setStage("lobby")}
+        >
+          <div className="mx-auto max-w-lg space-y-5">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[var(--d2-danger-soft)] text-[var(--d2-danger)]">
+              <ShieldAlert className="h-8 w-8" />
+            </div>
+
+            <div className="rounded-[18px] border border-[var(--d2-danger)]/35 bg-[var(--d2-danger-soft)] p-5">
+              <p className="text-sm font-bold text-[var(--d2-danger)]">
+                Moderation lock active (Demo)
+              </p>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--d2-ink)]">
+                Our safety guardrail paused this video session with {partnerName} and saved a local safety record on this device. No external authorities or servers were notified in Demo mode.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setStage("lobby")}
+                className="v2-btn-secondary w-full"
+              >
+                Back to lobby
+              </button>
+              <button
+                type="button"
+                onClick={returnToChat}
+                className="v2-btn-primary w-full"
+              >
+                Back to chat
+              </button>
+            </div>
           </div>
         </AppShellV2>
       </OnboardingGuard>
@@ -1188,14 +1308,36 @@ export function VideoCallViewV2() {
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => beginOutgoingVideoCall()}
-                    className="v2-btn-primary w-full"
-                  >
-                    <Video className="h-4 w-4" />
-                    <span>Start video call</span>
-                  </button>
+                  <div className="space-y-2">
+                    <button
+                      type="button"
+                      disabled={moderationLockedConvIds.includes(convId)}
+                      onClick={() => setConsentModalOpen(true)}
+                      className="v2-btn-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                      <Video className="h-4 w-4" />
+                      <span>
+                        {moderationLockedConvIds.includes(convId)
+                          ? "Call locked by moderation"
+                          : "Start video call"}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      disabled={moderationLockedConvIds.includes(convId)}
+                      onClick={() => {
+                        stopLobbyStream();
+                        attemptIdRef.current = makeCallAttemptId();
+                        attemptDirectionRef.current = "incoming";
+                        attemptStartedAtRef.current = new Date().toISOString();
+                        attemptLoggedRef.current = false;
+                        setStage("incoming");
+                      }}
+                      className="v2-btn-secondary w-full text-xs disabled:opacity-50"
+                    >
+                      Preview incoming call request
+                    </button>
+                  </div>
 
                   <div className="flex items-center gap-2 rounded-[12px] bg-[var(--d2-pale-lime)] px-3.5 py-2.5 text-xs font-medium text-[var(--d2-pale-lime-ink)]">
                     <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--d2-blue)]" />
@@ -1321,6 +1463,50 @@ export function VideoCallViewV2() {
               </ul>
             )}
           </section>
+
+          {consentModalOpen && hasMatch && (
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mutual video call consent"
+              onClick={() => setConsentModalOpen(false)}
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
+            >
+              <div
+                onClick={(e) => e.stopPropagation()}
+                className="w-full max-w-md space-y-4 rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-6 shadow-2xl"
+              >
+                <div className="flex items-center gap-2.5">
+                  <ShieldCheck className="h-5 w-5 text-[var(--d2-blue)]" />
+                  <h2 className="text-lg font-bold text-[var(--d2-ink)]">
+                    Mutual consent check
+                  </h2>
+                </div>
+                <p className="text-sm leading-relaxed text-[var(--d2-muted)]">
+                  Calls connect with {partnerName} only after both people opt in. Keep cameras appropriate—on-device AI moderation (Demo) automatically disconnects flagged streams.
+                </p>
+                <div className="flex flex-col gap-2 sm:flex-row-reverse">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setConsentModalOpen(false);
+                      beginOutgoingVideoCall();
+                    }}
+                    className="v2-btn-primary flex-1"
+                  >
+                    Agree &amp; ring {partnerName}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setConsentModalOpen(false)}
+                    className="v2-btn-secondary flex-1"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </AppShellV2>
     </OnboardingGuard>
