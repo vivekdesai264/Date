@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  CalendarHeart,
   ChevronLeft,
   Compass,
   CreditCard,
@@ -22,11 +21,13 @@ import {
   Sparkles,
   Sun,
   User,
+  Users,
   Video,
   X,
 } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
+import { SafetyHudWidget } from "@/components/companions/SafetyHudWidget";
 import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import { DATE2_STORAGE_KEYS, readDate2Storage } from "@/lib/storage/date2Storage";
 import { chatService } from "@/services/chat/chatService";
@@ -40,6 +41,7 @@ export type PrimaryNavKey =
   | "chats"
   | "profile"
   | "icebreakers"
+  | "companions"
   | "video-call"
   | "privacy"
   | "plans";
@@ -85,6 +87,7 @@ const YOUR_SPACE_NAV_ITEMS: readonly {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { key: "icebreakers", label: "Icebreakers", href: "/icebreakers", icon: Sparkles },
+  { key: "companions", label: "Companions", href: "/companions", icon: Users },
   { key: "video-call", label: "Video Call", href: "/video-call", icon: Video },
   { key: "privacy", label: "Privacy", href: "/privacy", icon: ShieldCheck },
   {
@@ -120,10 +123,10 @@ const MORE_DRAWER_ITEMS: readonly {
     icon: User,
   },
   {
-    label: "Icebreakers",
-    description: "Prompts & two-player games",
-    href: "/icebreakers",
-    icon: Sparkles,
+    label: "Companions",
+    description: "Safety-escrow companions (Demo)",
+    href: "/companions",
+    icon: Users,
   },
   {
     label: "Video Call",
@@ -148,12 +151,6 @@ const MORE_DRAWER_ITEMS: readonly {
     description: "Distance, age range & intention",
     href: "/discovery-preferences",
     icon: SlidersHorizontal,
-  },
-  {
-    label: "Date Planner",
-    description: "Plan shared dates & itineraries",
-    href: "/date-planner",
-    icon: CalendarHeart,
   },
   {
     label: "Profile Prompts",
@@ -735,6 +732,9 @@ export function AppShellV2({
                   : "py-5 sm:py-6"
             }`}
           >
+            <div className="mb-3 shrink-0 empty:hidden">
+              <SafetyHudWidget />
+            </div>
             {(eyebrow || title || subtitle) && (
               <div className="mb-5 flex min-w-0 shrink-0 flex-wrap items-end justify-between gap-3">
                 <div className="min-w-0">

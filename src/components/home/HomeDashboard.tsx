@@ -753,7 +753,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         {/* Home Dashboard Quick Hub Widgets (Flutter HomeDashboardScreen parity) */}
         <section
           aria-label="Quick spaces"
-          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
         >
           <Link
             href="/feed"
@@ -768,6 +768,21 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               </p>
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--d2-muted)]" />
+          </Link>
+
+          <Link
+            href="/companions"
+            className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-4 transition-colors hover:bg-[var(--d2-pale-lime)]"
+          >
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                SAFETY ESCROW · DEMO
+              </p>
+              <p className="mt-0.5 truncate text-sm font-bold text-[var(--d2-ink)]">
+                Trusted Companions
+              </p>
+            </div>
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--d2-blue)]" />
           </Link>
 
           <Link

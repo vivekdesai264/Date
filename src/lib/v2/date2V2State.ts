@@ -1457,3 +1457,153 @@ export function addDeletedForMeMessageIdsV2(messageIds: string[]): string[] {
   writeDate2Storage(getScopedDate2Key(DELETED_FOR_ME_MSG_BASE_KEY), merged);
   return merged;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Batch F: Companions Bookings (Demo Escrow) & Companion KYC Status Only     */
+/* -------------------------------------------------------------------------- */
+
+export type CompanionEscrowStatusV2 =
+  | "held_in_escrow"
+  | "released_to_companion"
+  | "refunded";
+
+export type CompanionBookingStateV2 =
+  | "confirmed"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "sos_triggered";
+
+export interface CompanionBookingV2 {
+  id: string;
+  companionId: string;
+  companionName: string;
+  companionAvatar: string;
+  scheduledDateTime: string;
+  durationHours: number;
+  eventCategory: string;
+  publicVenueName: string;
+  publicVenueAddress: string;
+  hourlyRate: number;
+  baseFare: number;
+  safetyFee: number;
+  platformFee: number;
+  totalAmount: number;
+  escrowStatus: CompanionEscrowStatusV2;
+  bookingState: CompanionBookingStateV2;
+  checkInOtp: string;
+  qrCodeToken: string;
+  checkInTime?: string;
+  createdAt: string;
+}
+
+export interface CompanionKycStatusV2 {
+  status: "not_started" | "demo_review" | "verified_demo";
+  referenceId?: string;
+  country?: string;
+  idType?: string;
+  submittedAt?: string;
+}
+
+const COMPANION_BOOKINGS_BASE_KEY = "date2_v2_companion_bookings";
+const COMPANION_KYC_STATUS_BASE_KEY = "date2_v2_companion_kyc_status";
+export const COMPANION_BOOKING_EVENT = "date2:companion-booking-updated";
+
+function notifyCompanionBookingChange() {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(COMPANION_BOOKING_EVENT));
+  }
+}
+
+export function readCompanionBookingsV2(): CompanionBookingV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(
+      getScopedDate2Key(COMPANION_BOOKINGS_BASE_KEY)
+    );
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (b): b is CompanionBookingV2 =>
+        Boolean(b) &&
+        typeof b === "object" &&
+        typeof (b as CompanionBookingV2).id === "string" &&
+        typeof (b as CompanionBookingV2).companionId === "string" &&
+        typeof (b as CompanionBookingV2).companionName === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function writeCompanionBookingsV2(bookings: CompanionBookingV2[]): boolean {
+  const saved = writeDate2Storage(
+    getScopedDate2Key(COMPANION_BOOKINGS_BASE_KEY),
+    bookings.slice(0, 50)
+  );
+  if (saved) notifyCompanionBookingChange();
+  return saved;
+}
+
+export function readActiveCompanionBookingV2(): CompanionBookingV2 | null {
+  const list = readCompanionBookingsV2();
+  return (
+    list.find(
+      (b) =>
+        b.bookingState === "sos_triggered" ||
+        b.bookingState === "in_progress" ||
+        b.bookingState === "confirmed"
+    ) ?? null
+  );
+}
+
+export function readCompanionKycStatusV2(): CompanionKycStatusV2 {
+  if (typeof window === "undefined") return { status: "not_started" };
+  try {
+    const raw = window.localStorage.getItem(
+      getScopedDate2Key(COMPANION_KYC_STATUS_BASE_KEY)
+    );
+    if (!raw) return { status: "not_started" };
+    const parsed: unknown = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return { status: "not_started" };
+    const obj = parsed as Partial<CompanionKycStatusV2>;
+    if (
+      obj.status === "not_started" ||
+      obj.status === "demo_review" ||
+      obj.status === "verified_demo"
+    ) {
+      return {
+        status: obj.status,
+        referenceId:
+          typeof obj.referenceId === "string" ? obj.referenceId : undefined,
+        country: typeof obj.country === "string" ? obj.country : undefined,
+        idType: typeof obj.idType === "string" ? obj.idType : undefined,
+        submittedAt:
+          typeof obj.submittedAt === "string" ? obj.submittedAt : undefined,
+      };
+    }
+    return { status: "not_started" };
+  } catch {
+    return { status: "not_started" };
+  }
+}
+
+/**
+ * Stores Companion KYC workflow status metadata ONLY.
+ * Never persists government ID numbers, document photos, or biometric selfies.
+ */
+// TODO(backend): POST /v1/companions/kyc
+export function writeCompanionKycStatusV2(next: CompanionKycStatusV2): boolean {
+  const clean: CompanionKycStatusV2 = {
+    status: next.status,
+    ...(next.referenceId ? { referenceId: next.referenceId } : {}),
+    ...(next.country ? { country: next.country } : {}),
+    ...(next.idType ? { idType: next.idType } : {}),
+    ...(next.submittedAt ? { submittedAt: next.submittedAt } : {}),
+  };
+  return writeDate2Storage(
+    getScopedDate2Key(COMPANION_KYC_STATUS_BASE_KEY),
+    clean
+  );
+}
