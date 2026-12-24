@@ -35,21 +35,39 @@ export function HeroMeadowLanding() {
         className="pointer-events-none absolute inset-0 sm:hidden"
       />
 
-      {/* Reversible Bottom-Right Corner Watermark Softener */}
+      {/* Reversible Pure-CSS Bottom-Right Watermark Grass Blend */}
       <div
         aria-hidden="true"
-        style={{
-          background:
-            "radial-gradient(ellipse 66% 66% at 62% 58%, color-mix(in srgb, var(--lime) 72%, var(--ink) 18%) 0%, color-mix(in srgb, var(--lime-soft) 55%, transparent) 48%, transparent 76%)",
-          backdropFilter: "blur(12px)",
-          WebkitBackdropFilter: "blur(12px)",
-          maskImage:
-            "radial-gradient(ellipse 66% 66% at 62% 58%, black 28%, transparent 75%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 66% 66% at 62% 58%, black 28%, transparent 75%)",
-        }}
-        className="pointer-events-none absolute bottom-0 right-0 h-[28%] min-h-[160px] max-h-[260px] w-[30%] min-w-[200px] max-w-[380px]"
-      />
+        className="pointer-events-none absolute inset-0 overflow-hidden [container-type:size] [--hero-pos-x:0.72] md:[--hero-pos-x:0.5]"
+      >
+        <div
+          style={{
+            width: "max(100cqw, calc(100cqh * 1024 / 571))",
+            height: "max(100cqh, calc(100cqw * 571 / 1024))",
+            left: "calc((100cqw - max(100cqw, calc(100cqh * 1024 / 571))) * var(--hero-pos-x))",
+            top: "calc((100cqh - max(100cqh, calc(100cqw * 571 / 1024))) * 0.5)",
+          }}
+          className="absolute"
+        >
+          <div
+            style={{
+              left: "88.6%",
+              top: "79.4%",
+              width: "5.6%",
+              height: "9.6%",
+              backgroundImage: "url('/images/hero-meadow.jpg')",
+              backgroundRepeat: "no-repeat",
+              backgroundSize: "1785.714% 1041.667%",
+              backgroundPosition: "88.14% 88.14%",
+              maskImage:
+                "radial-gradient(closest-side, black 46%, rgba(0, 0, 0, 0.65) 72%, transparent 100%)",
+              WebkitMaskImage:
+                "radial-gradient(closest-side, black 46%, rgba(0, 0, 0, 0.65) 72%, transparent 100%)",
+            }}
+            className="absolute"
+          />
+        </div>
+      </div>
 
       {/* Left-Aligned Hero Content Stack */}
       <main className="relative z-10 flex min-h-screen w-full items-center">
