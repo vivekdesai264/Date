@@ -35,6 +35,22 @@ export function HeroMeadowLanding() {
         className="pointer-events-none absolute inset-0 sm:hidden"
       />
 
+      {/* Reversible Bottom-Right Corner Watermark Softener */}
+      <div
+        aria-hidden="true"
+        style={{
+          background:
+            "radial-gradient(ellipse 66% 66% at 62% 58%, color-mix(in srgb, var(--lime) 72%, var(--ink) 18%) 0%, color-mix(in srgb, var(--lime-soft) 55%, transparent) 48%, transparent 76%)",
+          backdropFilter: "blur(12px)",
+          WebkitBackdropFilter: "blur(12px)",
+          maskImage:
+            "radial-gradient(ellipse 66% 66% at 62% 58%, black 28%, transparent 75%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 66% 66% at 62% 58%, black 28%, transparent 75%)",
+        }}
+        className="pointer-events-none absolute bottom-0 right-0 h-[28%] min-h-[160px] max-h-[260px] w-[30%] min-w-[200px] max-w-[380px]"
+      />
+
       {/* Left-Aligned Hero Content Stack */}
       <main className="relative z-10 flex min-h-screen w-full items-center">
         <div className="flex w-full max-w-xl flex-col items-start py-12 pl-8 pr-6 text-left md:pl-16 lg:pl-24">
