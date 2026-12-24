@@ -46,6 +46,7 @@ interface LocalProfileExtras {
   bio: string;
   dob: string;
   pronouns: string;
+  genderIdentity?: string;
   orientation: string;
   connectionIntent: DateIntentionOption;
 }
@@ -80,6 +81,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
   const [bio, setBio] = useState("");
   const [dob, setDob] = useState("2000-05-15");
   const [pronouns, setPronouns] = useState("They/Them");
+  const [customPronouns, setCustomPronouns] = useState("");
+  const [genderIdentity, setGenderIdentity] = useState("");
   const [orientation, setOrientation] = useState("Queer");
   const [connectionIntent, setConnectionIntent] =
     useState<DateIntentionOption>("Open to both");
@@ -138,7 +141,13 @@ function ProfileContent({ user }: { user?: AuthUser }) {
     );
     setBio(extras?.bio ?? DEFAULT_EXTRAS.bio);
     setDob(extras?.dob ?? DEFAULT_EXTRAS.dob);
-    setPronouns(extras?.pronouns ?? DEFAULT_EXTRAS.pronouns);
+    const loadedPronouns = extras?.pronouns ?? DEFAULT_EXTRAS.pronouns;
+    const isPresetPronoun = ["She/Her", "He/Him", "They/Them", "Ask me"].includes(
+      loadedPronouns
+    );
+    setPronouns(isPresetPronoun ? loadedPronouns : "Custom");
+    setCustomPronouns(isPresetPronoun ? "" : loadedPronouns);
+    setGenderIdentity(extras?.genderIdentity ?? "");
     setOrientation(extras?.orientation ?? DEFAULT_EXTRAS.orientation);
     setConnectionIntent(
       extras?.connectionIntent ?? DEFAULT_EXTRAS.connectionIntent
@@ -209,6 +218,11 @@ function ProfileContent({ user }: { user?: AuthUser }) {
       return;
     }
 
+    const resolvedPronouns =
+      pronouns === "Custom" && customPronouns.trim()
+        ? customPronouns.trim()
+        : pronouns;
+
     setSaving(true);
     try {
       writeSavedProfilePhotos(photos);
@@ -218,7 +232,8 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         bio: bio.trim(),
         shortBio: bio.trim(),
         dob,
-        pronouns,
+        pronouns: resolvedPronouns,
+        genderIdentity: genderIdentity.trim(),
         orientation,
         connectionIntent,
       });
@@ -596,7 +611,18 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                   <option value="He/Him">He/Him</option>
                   <option value="They/Them">They/Them</option>
                   <option value="Ask me">Ask me</option>
+                  <option value="Custom">Custom pronouns</option>
                 </select>
+                {pronouns === "Custom" && (
+                  <input
+                    type="text"
+                    value={customPronouns}
+                    onChange={(e) => setCustomPronouns(e.target.value)}
+                    placeholder="e.g. Ze/Zir"
+                    aria-label="Custom pronouns"
+                    className="date2-input-base mt-2"
+                  />
+                )}
               </div>
 
               <div>
@@ -619,6 +645,9 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                   <option value="Pansexual">Pansexual</option>
                   <option value="Queer">Queer</option>
                   <option value="Asexual">Asexual</option>
+                  <option value="Prefer to self-describe">
+                    Prefer to self-describe
+                  </option>
                   <option value="Prefer not to say">Prefer not to say</option>
                 </select>
               </div>

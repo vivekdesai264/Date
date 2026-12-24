@@ -105,9 +105,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
   const [dob, setDob] = useState("2000-05-15");
   const [dobError, setDobError] = useState<string | null>(null);
   const [pronouns, setPronouns] = useState("They/Them");
+  const [customPronouns, setCustomPronouns] = useState("");
+  const [genderIdentityLabel, setGenderIdentityLabel] = useState("");
   const [orientation, setOrientation] = useState("Queer");
+  const [customOrientation, setCustomOrientation] = useState("");
   const [connectionIntent, setConnectionIntent] =
     useState<DateIntentionOption>("Open to both");
+  const [connectionGoals, setConnectionGoals] = useState<string[]>([
+    "Long-term relationship",
+  ]);
   const [distanceKm, setDistanceKm] = useState(15);
   const [ageMin, setAgeMin] = useState(23);
   const [ageMax, setAgeMax] = useState(31);
@@ -251,14 +257,27 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
       return;
     }
 
+    const resolvedPronouns =
+      pronouns === "Custom" && customPronouns.trim()
+        ? customPronouns.trim()
+        : pronouns;
+    const resolvedOrientation =
+      orientation === "Prefer to self-describe" && customOrientation.trim()
+        ? customOrientation.trim()
+        : orientation;
+
     setIsCompleting(true);
     writeDate2Storage(`date2_v1_spectrum_${user?.id ?? "guest"}`, {
       firstName,
+      displayName: firstName,
       shortBio,
+      bio: shortBio,
       dob,
-      pronouns,
-      orientation,
+      pronouns: resolvedPronouns,
+      genderIdentity: genderIdentityLabel.trim(),
+      orientation: resolvedOrientation,
       connectionIntent,
+      connectionIntents: connectionGoals,
     });
     const currentPrefs = readDiscoveryPreferencesV2();
     writeDiscoveryPreferencesV2({
@@ -435,21 +454,49 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     Pronouns
                   </label>
                   <div className="flex flex-wrap gap-1.5">
-                    {["She/Her", "He/Him", "They/Them", "Ask me"].map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => setPronouns(p)}
-                        className={`min-h-[40px] rounded-full border px-3 text-xs font-semibold ${
-                          pronouns === p
-                            ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                            : "border-[var(--line)] bg-white text-[var(--ink)]"
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    ))}
+                    {["She/Her", "He/Him", "They/Them", "Ask me", "Custom"].map(
+                      (p) => (
+                        <button
+                          key={p}
+                          type="button"
+                          onClick={() => setPronouns(p)}
+                          className={`min-h-[40px] rounded-full border px-3 text-xs font-semibold ${
+                            pronouns === p
+                              ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                              : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)]"
+                          }`}
+                        >
+                          {p}
+                        </button>
+                      )
+                    )}
                   </div>
+                  {pronouns === "Custom" && (
+                    <input
+                      type="text"
+                      value={customPronouns}
+                      onChange={(e) => setCustomPronouns(e.target.value)}
+                      placeholder="Enter custom pronouns (e.g. Ze/Zir)"
+                      className="mt-2 min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-3 text-sm text-[var(--ink)]"
+                    />
+                  )}
+                </div>
+
+                <div className="sm:col-span-2">
+                  <label
+                    htmlFor="onboarding-gender-self"
+                    className="mb-1 block text-xs font-semibold text-[var(--ink)]"
+                  >
+                    Self-described gender identity (optional)
+                  </label>
+                  <input
+                    id="onboarding-gender-self"
+                    type="text"
+                    value={genderIdentityLabel}
+                    onChange={(e) => setGenderIdentityLabel(e.target.value)}
+                    placeholder="e.g. Non-binary, Genderqueer, Woman, Man"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-3 text-sm text-[var(--ink)]"
+                  />
                 </div>
               </div>
 
@@ -570,28 +617,80 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     Orientation
                   </p>
                   <div className="flex flex-wrap gap-2">
-                    {["Straight", "Queer", "Bisexual", "Pansexual", "Gay", "Lesbian"].map(
-                      (opt) => (
-                        <button
-                          key={opt}
-                          type="button"
-                          onClick={() => setOrientation(opt)}
-                          className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
-                            orientation === opt
-                              ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                              : "border-[var(--line)] bg-white text-[var(--ink)]"
-                          }`}
-                        >
-                          {opt}
-                        </button>
-                      )
-                    )}
+                    {[
+                      "Straight",
+                      "Queer",
+                      "Bisexual",
+                      "Pansexual",
+                      "Gay",
+                      "Lesbian",
+                      "Prefer to self-describe",
+                    ].map((opt) => (
+                      <button
+                        key={opt}
+                        type="button"
+                        onClick={() => setOrientation(opt)}
+                        className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
+                          orientation === opt
+                            ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                            : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)]"
+                        }`}
+                      >
+                        {opt}
+                      </button>
+                    ))}
                   </div>
+                  {orientation === "Prefer to self-describe" && (
+                    <input
+                      type="text"
+                      value={customOrientation}
+                      onChange={(e) => setCustomOrientation(e.target.value)}
+                      placeholder="Describe your orientation"
+                      className="mt-2 min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-[var(--white)] px-3 text-sm text-[var(--ink)]"
+                    />
+                  )}
                 </div>
 
                 <div>
                   <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
-                    Connection Intent
+                    Connection Preferences (Multi-select)
+                  </p>
+                  <div className="mb-3 flex flex-wrap gap-2">
+                    {[
+                      "Long-term relationship",
+                      "Casual dating",
+                      "New friends",
+                      "Event / Social Companion",
+                      "Still figuring it out",
+                    ].map((goal) => {
+                      const active = connectionGoals.includes(goal);
+                      return (
+                        <button
+                          key={goal}
+                          type="button"
+                          onClick={() => {
+                            setConnectionGoals((prev) =>
+                              prev.includes(goal)
+                                ? prev.length > 1
+                                  ? prev.filter((g) => g !== goal)
+                                  : prev
+                                : [...prev, goal]
+                            );
+                          }}
+                          className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
+                            active
+                              ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                              : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)]"
+                          }`}
+                        >
+                          {goal}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
+                    Primary Match Intent
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {(["Long-term", "Short-term", "Open to both"] as const).map(
@@ -603,7 +702,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                           className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
                             connectionIntent === intent
                               ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
-                              : "border-[var(--line)] bg-white text-[var(--ink)]"
+                              : "border-[var(--line)] bg-[var(--white)] text-[var(--ink)]"
                           }`}
                         >
                           {intent}
@@ -825,11 +924,56 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 </div>
               </div>
 
-              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--muted)] space-y-1">
-                <p className="font-semibold text-[var(--ink)]">Review Draft</p>
+              <div className="space-y-2 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--muted)]">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-semibold text-[var(--ink)]">
+                    Review Your Profile Summary
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setStep(1)}
+                      className="font-semibold text-[var(--blue)] hover:underline"
+                    >
+                      Edit Identity
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStep(2)}
+                      className="font-semibold text-[var(--blue)] hover:underline"
+                    >
+                      Edit Preferences
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStep(3)}
+                      className="font-semibold text-[var(--blue)] hover:underline"
+                    >
+                      Edit Interests
+                    </button>
+                  </div>
+                </div>
                 <p>
-                  Identifying as <strong>{sexLabel || "—"}</strong> ({pronouns}) · Orientation:{" "}
-                  <strong>{orientation}</strong> · Intent: <strong>{connectionIntent}</strong>
+                  Identifying as <strong>{sexLabel || "—"}</strong>
+                  {genderIdentityLabel.trim()
+                    ? ` (${genderIdentityLabel.trim()})`
+                    : ""}{" "}
+                  · Pronouns:{" "}
+                  <strong>
+                    {pronouns === "Custom"
+                      ? customPronouns.trim() || "Custom"
+                      : pronouns}
+                  </strong>{" "}
+                  · Orientation:{" "}
+                  <strong>
+                    {orientation === "Prefer to self-describe"
+                      ? customOrientation.trim() || "Self-described"
+                      : orientation}
+                  </strong>
+                </p>
+                <p>
+                  Looking for: <strong>{connectionGoals.join(", ")}</strong> (
+                  {connectionIntent})
                 </p>
                 <p>
                   Open to <strong>{discoveryLabels.join(", ") || "—"}</strong> ·{" "}
