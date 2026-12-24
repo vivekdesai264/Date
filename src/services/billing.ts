@@ -297,3 +297,55 @@ export function getDisplayTargetTitle(targetId: CheckoutTargetId): string {
   }
   return getTierConfig(targetId).name;
 }
+
+// TODO(backend): POST /v1/billing/mandate
+export function toggleAutoPayMandate(enabled: boolean): BillingStoreState {
+  const store = readStore();
+  const now = new Date().toISOString();
+  const mandateId = enabled
+    ? store.subscription.mandateId || `MND-${Date.now().toString().slice(-6)}`
+    : undefined;
+
+  const nextSub: SubscriptionRecord = {
+    ...store.subscription,
+    mandateId,
+    updatedAt: now,
+  };
+
+  const entry: BillingHistoryEntry = {
+    id: `mnd_${Date.now()}`,
+    referenceId: mandateId ?? `MND-OFF-${Date.now().toString().slice(-4)}`,
+    title: enabled
+      ? "UPI AutoPay mandate enabled (Demo)"
+      : "UPI AutoPay mandate cancelled (Demo)",
+    kind: enabled ? "subscription" : "cancellation",
+    amountInr: 0,
+    status: enabled ? "selected" : "cancelled",
+    method: "UI Preview · UPI AutoPay",
+    createdAt: now,
+  };
+
+  const next: BillingStoreState = {
+    subscription: nextSub,
+    history: [entry, ...store.history.slice(0, 14)],
+  };
+  writeStore(next);
+  return next;
+}
+
+// TODO(backend): POST /v1/billing/grace-demo
+export function setGracePeriodDemo(active: boolean): BillingStoreState {
+  const store = readStore();
+  const now = new Date().toISOString();
+  const nextSub: SubscriptionRecord = {
+    ...store.subscription,
+    gracePeriodEndsAt: active ? addDaysIso(2) : null,
+    updatedAt: now,
+  };
+  const next: BillingStoreState = {
+    ...store,
+    subscription: nextSub,
+  };
+  writeStore(next);
+  return next;
+}

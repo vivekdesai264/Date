@@ -2,11 +2,14 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import {
+  AlertTriangle,
   Check,
+  CheckCircle2,
   ChevronRight,
   CreditCard,
   HelpCircle,
   Receipt,
+  RefreshCw,
   Zap,
 } from "lucide-react";
 import { HelpSafetyDialog } from "@/components/auth/ProfileAccountMenu";
@@ -25,6 +28,8 @@ import {
 } from "@/config/plans";
 import {
   getBillingHistory,
+  setGracePeriodDemo,
+  toggleAutoPayMandate,
   type BillingHistoryEntry,
 } from "@/services/billing";
 
@@ -54,6 +59,18 @@ export function PlansViewV2() {
   const [historyError, setHistoryError] = useState<string | null>(null);
   const [bannerNotice, setBannerNotice] = useState<string | null>(null);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [upiApp, setUpiApp] = useState<"Google Pay" | "PhonePe" | "Paytm">(
+    "Google Pay"
+  );
+  const [demoReceipt, setDemoReceipt] = useState<{
+    title: string;
+    amountInr: number;
+    referenceId: string;
+    method: string;
+    createdAt: string;
+  } | null>(null);
+  const [graceActive, setGraceActive] = useState(false);
+  const [mandateId, setMandateId] = useState<string | undefined>(undefined);
 
   const loadHistory = useCallback(() => {
     setLoadingHistory(true);
@@ -72,14 +89,27 @@ export function PlansViewV2() {
 
   useEffect(() => {
     loadHistory();
-  }, [loadHistory, subscription?.updatedAt]);
+    setGraceActive(Boolean(subscription?.gracePeriodEndsAt));
+    setMandateId(subscription?.mandateId);
+  }, [
+    loadHistory,
+    subscription?.gracePeriodEndsAt,
+    subscription?.mandateId,
+    subscription?.updatedAt,
+  ]);
 
   const handleSelectTier = (nextTierId: SubscriptionTierId) => {
     selectTier(nextTierId);
     const chosen = getTierConfig(nextTierId);
-    setBannerNotice(
-      `${chosen.name} (${chosen.priceLabel}/mo) selected in UI preview state. Payment gateway execution is disabled.`
-    );
+    const msg = `${chosen.name} (${chosen.priceLabel}/mo) selected in UI preview state. Payment gateway execution is disabled.`;
+    setBannerNotice(msg);
+    setDemoReceipt({
+      title: `${chosen.name} Membership (Demo Preview)`,
+      amountInr: chosen.priceInr,
+      referenceId: `DEMO-${chosen.id.toUpperCase()}-${Date.now().toString().slice(-4)}`,
+      method: `UPI · ${upiApp} (Demo)`,
+      createdAt: new Date().toISOString(),
+    });
   };
 
   const handleAddPack = (packId: DatePlanPackId) => {
@@ -88,6 +118,13 @@ export function PlansViewV2() {
     setBannerNotice(
       `${pack.title} (₹${pack.priceInr}) preview pass added to your session.`
     );
+    setDemoReceipt({
+      title: `${pack.title} (Demo Preview)`,
+      amountInr: pack.priceInr,
+      referenceId: `DEMO-PASS-${Date.now().toString().slice(-4)}`,
+      method: `UPI · ${upiApp} (Demo)`,
+      createdAt: new Date().toISOString(),
+    });
   };
 
   const handleClearSelection = () => {
@@ -112,6 +149,34 @@ export function PlansViewV2() {
               className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-3 text-xs font-semibold text-[var(--d2-pale-lime-ink)]"
             >
               {bannerNotice}
+            </div>
+          )}
+
+          {graceActive && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[16px] border border-[var(--d2-warning)] bg-[var(--d2-warning-soft)] p-4 text-xs">
+              <div className="flex items-start gap-2.5">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--d2-warning)]" />
+                <div>
+                  <p className="font-bold text-[var(--d2-ink)]">
+                    48-Hour Renewal Grace Period Active (Demo)
+                  </p>
+                  <p className="mt-0.5 text-[var(--d2-muted)]">
+                    Simulated AutoPay retry window. No real payment method is
+                    charged in preview mode.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const res = setGracePeriodDemo(false);
+                  setGraceActive(Boolean(res.subscription.gracePeriodEndsAt));
+                  setBannerNotice("Demo 48-hour grace alert cleared.");
+                }}
+                className="min-h-[38px] rounded-[10px] bg-[var(--d2-ink)] px-3.5 text-xs font-bold text-[var(--d2-card)]"
+              >
+                Resolve Renewal (Demo)
+              </button>
             </div>
           )}
 
@@ -177,6 +242,27 @@ export function PlansViewV2() {
                       {tierId === "plus"
                         ? "Switch to Premium"
                         : "Switch to Plus"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const res = toggleAutoPayMandate(!mandateId);
+                        setMandateId(res.subscription.mandateId);
+                        loadHistory();
+                        setBannerNotice(
+                          res.subscription.mandateId
+                            ? `UPI AutoPay Demo Mandate ${res.subscription.mandateId} enabled.`
+                            : "UPI AutoPay Demo Mandate cancelled."
+                        );
+                      }}
+                      className="inline-flex min-h-[42px] items-center gap-1.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 text-xs font-semibold text-[var(--d2-ink)] hover:bg-[var(--d2-muted-fill)]"
+                    >
+                      <RefreshCw className="h-3.5 w-3.5" />
+                      <span>
+                        {mandateId
+                          ? `Cancel Mandate (${mandateId})`
+                          : "Enable AutoPay Mandate (Demo)"}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -263,6 +349,38 @@ export function PlansViewV2() {
                     ))}
                   </ul>
                 )}
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                  <div className="flex items-center gap-1.5 text-xs">
+                    <span className="text-[var(--d2-muted)]">Demo UPI:</span>
+                    {(["Google Pay", "PhonePe", "Paytm"] as const).map((app) => (
+                      <button
+                        key={app}
+                        type="button"
+                        onClick={() => setUpiApp(app)}
+                        className={`rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                          upiApp === app
+                            ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
+                            : "bg-[var(--d2-muted-fill)] text-[var(--d2-muted)]"
+                        }`}
+                      >
+                        {app}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const res = setGracePeriodDemo(!graceActive);
+                      setGraceActive(Boolean(res.subscription.gracePeriodEndsAt));
+                    }}
+                    className="text-xs font-semibold text-[var(--d2-blue)] hover:underline"
+                  >
+                    {graceActive
+                      ? "Clear 48h Grace Alert (Demo)"
+                      : "Simulate 48h Grace Alert (Demo)"}
+                  </button>
+                </div>
               </section>
             </div>
 
@@ -368,6 +486,60 @@ export function PlansViewV2() {
         </div>
 
         <HelpSafetyDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
+
+        {demoReceipt && (
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Demo payment confirmation"
+            onClick={() => setDemoReceipt(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--d2-scrim)] p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-sm space-y-4 rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-6 text-[var(--d2-ink)] shadow-xl"
+            >
+              <div className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-6 w-6 text-[var(--d2-blue)]" />
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                    PAYMENT CONFIRMATION · DEMO
+                  </p>
+                  <h3 className="text-base font-bold">{demoReceipt.title}</h3>
+                </div>
+              </div>
+
+              <div className="space-y-2 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] p-4 text-xs">
+                <div className="flex justify-between">
+                  <span className="text-[var(--d2-muted)]">Reference</span>
+                  <span className="font-mono font-bold">
+                    {demoReceipt.referenceId}
+                  </span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--d2-muted)]">Amount</span>
+                  <span className="font-bold">₹{demoReceipt.amountInr}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-[var(--d2-muted)]">Method</span>
+                  <span className="font-semibold">{demoReceipt.method}</span>
+                </div>
+              </div>
+
+              <p className="text-[11px] text-[var(--d2-muted)]">
+                Demo preview receipt only. No real charge was processed.
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setDemoReceipt(null)}
+                className="min-h-[44px] w-full rounded-[12px] bg-[var(--d2-lime)] text-xs font-bold text-[var(--d2-ink-on-lime)]"
+              >
+                Done
+              </button>
+            </div>
+          </div>
+        )}
       </AppShellV2>
     </OnboardingGuard>
   );
