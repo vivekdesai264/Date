@@ -94,6 +94,13 @@ export function HeroMeadowLanding() {
               Log in
             </Link>
           </p>
+
+          <a
+            href="#get-app"
+            className="mt-2 inline-block text-sm font-medium text-[var(--ink)]/85 underline underline-offset-4 hover:opacity-80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+          >
+            Get app
+          </a>
         </div>
       </main>
     </div>
