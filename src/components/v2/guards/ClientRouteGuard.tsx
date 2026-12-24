@@ -61,10 +61,7 @@ export function ClientRouteGuard({
     const verification = readLocalVerification(user.id);
     if (verification.status !== "verified") {
       setAllowed(false);
-      if (
-        pathname !== "/security-check/document-verification" &&
-        pathname !== "/v2/verification"
-      ) {
+      if (pathname !== "/security-check/document-verification") {
         router.replace("/security-check/document-verification");
       }
       return;
