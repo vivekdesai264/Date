@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -75,6 +75,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     swipe: SwipeResponse;
     candidate: CandidateProfile;
   } | null>(null);
+  const [swipeOffsetX, setSwipeOffsetX] = useState(0);
+  const dragStartXRef = useRef<number | null>(null);
 
   const loadCandidates = useCallback(
     async (signal?: AbortSignal) => {
@@ -164,75 +166,109 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
 
   const current = visibleCandidates[0] ?? null;
 
-  const showTransientNotice = (msg: string) => {
+  const showTransientNotice = useCallback((msg: string) => {
     setStatusNotice(msg);
     window.setTimeout(() => {
       setStatusNotice((prev) => (prev === msg ? null : prev));
     }, 3200);
-  };
+  }, []);
 
-  const handleAction = async (
-    target: CandidateProfile,
-    action: SwipeAction
-  ) => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      const result = await matchService.swipe({
-        candidateId: target.id,
-        action,
-      });
+  const handleAction = useCallback(
+    async (target: CandidateProfile, action: SwipeAction) => {
+      if (busy) return;
+      setBusy(true);
+      try {
+        const result = await matchService.swipe({
+          candidateId: target.id,
+          action,
+        });
 
-      if (action === "DISLIKE") {
-        writeLastPassedCandidateV2(target);
-        setLastPassed(target);
-        showTransientNotice(`Passed on ${target.name}.`);
-      } else if (!result.matched) {
-        const existingLikes = readIncomingLikesV2();
-        if (!existingLikes.some((item) => item.id === target.id)) {
-          writeIncomingLikesV2([
-            {
-              id: target.id,
-              name: target.name,
-              age: target.age ?? 25,
-              location: target.location ?? "Nearby",
-              distanceKm: target.distanceKm ?? 0,
-              verified: Boolean(target.verified),
-              sharedInterests:
-                target.sharedInterests && target.sharedInterests.length > 0
-                  ? target.sharedInterests
-                  : target.interests.slice(0, 2),
-              icebreaker:
-                target.bio ?? "Would love to plan coffee nearby sometime.",
-              photoUrl: target.photoUrl,
-              likedAtLabel:
-                action === "SUPER_LIKE"
-                  ? "Super Liked from Home"
-                  : "Liked from Home",
-              initial: target.name.slice(0, 1).toUpperCase(),
-            },
-            ...existingLikes,
-          ]);
+        if (action === "DISLIKE") {
+          writeLastPassedCandidateV2(target);
+          setLastPassed(target);
+          showTransientNotice(`Passed on ${target.name}.`);
+        } else if (!result.matched) {
+          const existingLikes = readIncomingLikesV2();
+          if (!existingLikes.some((item) => item.id === target.id)) {
+            writeIncomingLikesV2([
+              {
+                id: target.id,
+                name: target.name,
+                age: target.age ?? 25,
+                location: target.location ?? "Nearby",
+                distanceKm: target.distanceKm ?? 0,
+                verified: Boolean(target.verified),
+                sharedInterests:
+                  target.sharedInterests && target.sharedInterests.length > 0
+                    ? target.sharedInterests
+                    : target.interests.slice(0, 2),
+                icebreaker:
+                  target.bio ?? "Would love to plan coffee nearby sometime.",
+                photoUrl: target.photoUrl,
+                likedAtLabel:
+                  action === "SUPER_LIKE"
+                    ? "Super Liked from Home"
+                    : "Liked from Home",
+                initial: target.name.slice(0, 1).toUpperCase(),
+              },
+              ...existingLikes,
+            ]);
+          }
+          showTransientNotice(
+            action === "SUPER_LIKE"
+              ? `Sent Priority Super Like to ${target.name}.`
+              : `Liked ${target.name} — added to Likes.`
+          );
         }
-        showTransientNotice(
-          action === "SUPER_LIKE"
-            ? `Sent Priority Super Like to ${target.name}.`
-            : `Liked ${target.name} — added to Likes.`
-        );
-      }
 
-      setCandidates((prev) => prev.filter((c) => c.id !== target.id));
-      if (detailCandidate?.id === target.id) {
-        setDetailCandidate(null);
-      }
+        setCandidates((prev) => prev.filter((c) => c.id !== target.id));
+        if (detailCandidate?.id === target.id) {
+          setDetailCandidate(null);
+        }
 
-      if (result.matched) {
-        setMatchedResult({ swipe: result, candidate: target });
+        if (result.matched) {
+          setMatchedResult({ swipe: result, candidate: target });
+        }
+      } finally {
+        setBusy(false);
+        setSwipeOffsetX(0);
+        dragStartXRef.current = null;
       }
-    } finally {
-      setBusy(false);
+    },
+    [busy, detailCandidate?.id, showTransientNotice]
+  );
+
+  useEffect(() => {
+    setSwipeOffsetX(0);
+    dragStartXRef.current = null;
+  }, [current?.id]);
+
+  useEffect(() => {
+    if (!current || busy || matchedResult || detailCandidate || isDiscoveryPaused) {
+      return;
     }
-  };
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        void handleAction(current, "DISLIKE");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        void handleAction(current, "LIKE");
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [busy, current, detailCandidate, handleAction, isDiscoveryPaused, matchedResult]);
 
   const handleUndoPass = () => {
     if (!lastPassed) return;
@@ -507,9 +543,58 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               current && (
                 <div className="flex flex-col gap-2.5 sm:gap-3">
                   {/* Today's Pick Card: 56% photo / 44% details at lg+, stacked below */}
-                  <article className="d2-home-card-lg-fit flex flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] lg:min-h-[460px] lg:h-[min(640px,calc(100dvh-185px))]">
-                    {/* Photo: fills column without setting row height at lg+ */}
-                    <div className="d2-home-photo-lg-fit relative aspect-[4/3] w-full min-w-0 shrink-0 overflow-hidden bg-[var(--d2-muted-fill)]">
+                  <article
+                    style={
+                      swipeOffsetX !== 0
+                        ? {
+                            transform: `translateX(${swipeOffsetX}px) rotate(${(swipeOffsetX / 24).toFixed(2)}deg)`,
+                            transition: "none",
+                          }
+                        : undefined
+                    }
+                    className="d2-home-card-lg-fit flex flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] transition-transform duration-150 lg:min-h-[460px] lg:h-[min(640px,calc(100dvh-185px))]"
+                  >
+                    {/* Photo: fills column without setting row height at lg+, supports horizontal swipe drag */}
+                    <div
+                      onPointerDown={(e) => {
+                        if (busy || (e.target as HTMLElement).closest("button")) {
+                          return;
+                        }
+                        dragStartXRef.current = e.clientX;
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                      }}
+                      onPointerMove={(e) => {
+                        if (dragStartXRef.current === null || busy) return;
+                        setSwipeOffsetX(e.clientX - dragStartXRef.current);
+                      }}
+                      onPointerUp={(e) => {
+                        if (dragStartXRef.current === null) return;
+                        const delta = e.clientX - dragStartXRef.current;
+                        dragStartXRef.current = null;
+                        if (delta >= 90 && !busy) {
+                          void handleAction(current, "LIKE");
+                        } else if (delta <= -90 && !busy) {
+                          void handleAction(current, "DISLIKE");
+                        } else {
+                          setSwipeOffsetX(0);
+                        }
+                      }}
+                      onPointerCancel={() => {
+                        dragStartXRef.current = null;
+                        setSwipeOffsetX(0);
+                      }}
+                      className="d2-home-photo-lg-fit relative aspect-[4/3] w-full min-w-0 shrink-0 touch-pan-y select-none overflow-hidden bg-[var(--d2-muted-fill)] cursor-grab active:cursor-grabbing"
+                    >
+                      {swipeOffsetX > 28 && (
+                        <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-[var(--d2-lime)] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--d2-ink-on-lime)]">
+                          LIKE
+                        </span>
+                      )}
+                      {swipeOffsetX < -28 && (
+                        <span className="pointer-events-none absolute left-4 top-4 z-10 rounded-full bg-[var(--d2-danger-soft)] px-3 py-1 text-xs font-extrabold uppercase tracking-[0.08em] text-[var(--d2-danger)]">
+                          PASS
+                        </span>
+                      )}
                       {current.photoUrl && !brokenPhotoIds[current.id] ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
