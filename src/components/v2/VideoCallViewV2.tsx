@@ -1246,8 +1246,8 @@ export function VideoCallViewV2() {
                     Only active, unblocked, non-expired matches appear here.
                     Explore profiles to make a match first.
                   </p>
-                  <Link href="/explore" className="v2-btn-primary w-full">
-                    Explore profiles
+                  <Link href="/home" className="v2-btn-primary w-full">
+                    Discover matches
                   </Link>
                 </div>
               ) : (

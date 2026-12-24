@@ -1,11 +1,5 @@
-import type { Metadata } from "next";
-import { ProtectedExplore } from "@/components/v2/ProtectedExplore";
-
-export const metadata: Metadata = {
-  title: "Explore",
-  description: "Discover verified people nearby on Date².",
-};
+import { redirect } from "next/navigation";
 
 export default function ExplorePage() {
-  return <ProtectedExplore />;
+  redirect("/home");
 }

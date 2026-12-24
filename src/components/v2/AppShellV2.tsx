@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronLeft,
-  Compass,
   CreditCard,
   Flame,
   Heart,
@@ -37,7 +36,6 @@ import type { AuthUser } from "@/services/auth/types";
 export type PrimaryNavKey =
   | "feed"
   | "home"
-  | "explore"
   | "likes"
   | "chats"
   | "profile"
@@ -76,7 +74,6 @@ const DISCOVER_NAV_ITEMS: readonly {
 }[] = [
   { key: "feed", label: "Feed", href: "/feed", icon: Flame },
   { key: "home", label: "Match", href: "/home", icon: Home },
-  { key: "explore", label: "Explore", href: "/explore", icon: Compass },
   { key: "likes", label: "Likes", href: "/likes", icon: Heart },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
   { key: "profile", label: "Profile", href: "/profile", icon: User },
@@ -195,11 +192,8 @@ function resolveActiveNav(
     return "plans";
   }
   if (explicit) return explicit;
-  if (
-    pathname.startsWith("/explore") ||
-    pathname.startsWith("/discovery-preferences")
-  ) {
-    return "explore";
+  if (pathname.startsWith("/discovery-preferences")) {
+    return "home";
   }
   if (pathname.startsWith("/likes")) return "likes";
   if (pathname.startsWith("/chats") || pathname.startsWith("/date-planner")) {
@@ -396,8 +390,8 @@ export function AppShellV2({
     if (isLocalSearchControlled) return;
     const trimmed = globalSearchDraft.trim();
     const target = trimmed
-      ? `/explore?search=1&q=${encodeURIComponent(trimmed)}`
-      : "/explore?search=1";
+      ? `/home?search=1&q=${encodeURIComponent(trimmed)}`
+      : "/home?search=1";
     router.push(target);
   };
 
@@ -406,7 +400,7 @@ export function AppShellV2({
       setMobileSearchOpen((o) => !o);
       return;
     }
-    router.push("/explore?search=1");
+    router.push("/home?search=1");
   };
 
   const resolvedTopBarTitle = resolveTopBarTitle(

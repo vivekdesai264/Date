@@ -135,7 +135,7 @@ function ChatsV2Content() {
           </div>
 
           <div className="space-y-[12px]">
-            <Button variant="sky" onClick={() => router.push("/explore")}>
+            <Button variant="sky" onClick={() => router.push("/home")}>
               Explore profiles
             </Button>
             {state.threads.length > 0 && (

@@ -146,8 +146,8 @@ export function LikesV2Screen() {
                     <span>Like back</span>
                   </Button>
                 ) : (
-                  <Button variant="mist" onClick={() => router.push("/explore")}>
-                    Keep exploring
+                  <Button variant="mist" onClick={() => router.push("/home")}>
+                    Discover matches
                   </Button>
                 )}
               </Card>

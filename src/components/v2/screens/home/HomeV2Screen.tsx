@@ -20,7 +20,7 @@ export function HomeV2Screen() {
       id: "match",
       title: "Match",
       subtitle: "Browse profiles with shared interests.",
-      href: "/explore",
+      href: "/home",
       highlighted: true,
     },
     {

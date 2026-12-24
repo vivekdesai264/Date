@@ -152,7 +152,7 @@ export function AppNavShell({
           <Link
             href="/chats"
             className={`relative min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-semibold ${
-              isActive("/chats") || isActive("/explore")
+              isActive("/chats") || isActive("/home")
                 ? "text-[#F43F5E]"
                 : "text-[#6E6570]"
             }`}

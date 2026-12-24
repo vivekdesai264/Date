@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Compass, CreditCard, Heart, Home, MessageCircle, User } from "lucide-react";
+import { CreditCard, Heart, Home, MessageCircle, User } from "lucide-react";
 import { ClientRouteGuard } from "@/components/v2/guards/ClientRouteGuard";
 import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import { Logo } from "@/components/v2/ui/Logo";
@@ -22,7 +22,6 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "home", label: "Home", href: "/home", icon: Home },
-  { id: "explore", label: "Explore", href: "/explore", icon: Compass },
   { id: "likes", label: "Likes", href: "/likes", icon: Heart },
   { id: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
   { id: "profile", label: "Profile", href: "/profile", icon: User },

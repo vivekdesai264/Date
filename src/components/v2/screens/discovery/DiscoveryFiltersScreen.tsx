@@ -86,7 +86,7 @@ export function DiscoveryFiltersScreen() {
         showEndState: false,
       },
     }));
-    router.push("/explore");
+    router.push("/home");
   };
 
   return (
@@ -97,8 +97,8 @@ export function DiscoveryFiltersScreen() {
             accentBar
             eyebrow="DISCOVERY"
             title="Find your kind."
-            subtitle="Fine-tune who shows up in Explore."
-            onBack={() => router.push("/explore")}
+            subtitle="Fine-tune who shows up in Match."
+            onBack={() => router.push("/home")}
           />
 
           <div className="space-y-[12px]">

@@ -53,17 +53,17 @@ export function DiscoveryPreferencesViewV2() {
 
   const handleApply = () => {
     writeDiscoveryPreferencesV2(prefs);
-    router.push("/explore");
+    router.push("/home");
   };
 
   return (
     <OnboardingGuard requiredStage="completed">
       <AppShellV2
-        activeNav="explore"
+        activeNav="home"
         eyebrow="DISCOVERY"
         title="Find your kind."
-        subtitle="Fine-tune who shows up in Explore."
-        backHref="/explore"
+        subtitle="Fine-tune who shows up in Match."
+        backHref="/home"
       >
         <div className="mx-auto max-w-lg space-y-5">
           {/* Distance Row */}

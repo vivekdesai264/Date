@@ -40,7 +40,7 @@ export function MatchClickedScreen({
           eyebrow="DISCOVERY"
           title="You two clicked."
           subtitle={`You and ${resolvedMatchName} liked each other.`}
-          onBack={() => router.push("/explore")}
+          onBack={() => router.push("/home")}
         />
 
         <div className="space-y-[16px]">
@@ -111,8 +111,8 @@ export function MatchClickedScreen({
           <Button variant="sky" onClick={() => router.push("/match/opener")}>
             Start chat
           </Button>
-          <Button variant="mist" onClick={() => router.push("/explore")}>
-            Keep exploring
+          <Button variant="mist" onClick={() => router.push("/home")}>
+            Keep matching
           </Button>
         </div>
       </div>

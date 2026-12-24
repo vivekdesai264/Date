@@ -1160,10 +1160,10 @@ export function ChatsViewV2() {
             </div>
 
             <Link
-              href="/explore"
+              href="/home"
               className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
             >
-              Explore profiles
+              Discover matches
             </Link>
           </div>
         </AppShellV2>

@@ -141,8 +141,8 @@ export function LikesViewV2() {
                 Head to Explore to discover more verified people nearby.
               </p>
             </div>
-            <Link href="/explore" className="v2-btn-primary w-full">
-              Explore profiles
+            <Link href="/home" className="v2-btn-primary w-full">
+              Discover matches
             </Link>
           </div>
         ) : (
