@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import {
   Check,
   ChevronRight,
@@ -214,7 +215,13 @@ export function PlansViewV2() {
                   </div>
                   <span className="text-xs font-medium text-[var(--d2-muted)]">
                     {history.length}{" "}
-                    {history.length === 1 ? "entry" : "entries"}
+                    {history.length === 1 ? "entry" : "entries"} ·{" "}
+                    <Link
+                      href="/plans/ledger"
+                      className="font-semibold text-[var(--d2-blue)] hover:underline"
+                    >
+                      Open ledger &amp; mandates
+                    </Link>
                   </span>
                 </div>
 
@@ -298,6 +305,22 @@ export function PlansViewV2() {
                     Plan and pass selections run in local Demo preview mode
                     without charging a payment method.
                   </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <Link href="/plans/ledger" className="v2-btn-secondary text-xs">
+                      <Receipt className="h-3.5 w-3.5" />
+                      <span>Billing Ledger &amp; Mandates</span>
+                    </Link>
+                    {history[0] && (
+                      <Link
+                        href={`/plans/confirmation?ref=${encodeURIComponent(
+                          history[0].referenceId
+                        )}`}
+                        className="v2-btn-secondary text-xs"
+                      >
+                        <span>Latest Demo Receipt</span>
+                      </Link>
+                    )}
+                  </div>
                 </div>
               </section>
 

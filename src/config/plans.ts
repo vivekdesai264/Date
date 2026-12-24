@@ -12,6 +12,7 @@ export interface SubscriptionTierLimits {
   weeklyAiDatePlans: number;
   /** -1 means unlimited */
   companionBookingsPerMonth: number;
+  monthlyRewinds: number;
   incognitoAccess: boolean;
   customChatThemes: boolean;
 }
@@ -47,6 +48,7 @@ export const DEFAULT_UNSUBSCRIBED_LIMITS: SubscriptionTierLimits = {
   dailyUndoPasses: 1,
   weeklyAiDatePlans: 1,
   companionBookingsPerMonth: 1,
+  monthlyRewinds: 0,
   incognitoAccess: false,
   customChatThemes: false,
 };
@@ -73,12 +75,13 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
     cadence: "/ month · Demo UI",
     autopay: true,
     badge: "Popular",
-    description: "Unlock Likes visibility, more undo passes, and unlimited AI Date Plans.",
+    description:
+      "Unlimited swipes, 3 Companion bookings/mo, 5 AI Date Plans, and Likes visibility.",
     features: [
-      "See everyone who liked your profile",
-      "Unlimited AI Date Planner itineraries",
-      "5 Undo Passes per day",
-      "Priority First Move icebreakers",
+      "Unlimited swipes & see who liked you",
+      "Up to 3 Companion bookings per month",
+      "Up to 5 AI Date Plans per week",
+      "5 Undo Passes/day & instant partner discounts",
     ],
     limits: {
       canSeeAllLikes: true,
@@ -86,6 +89,7 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
       dailyUndoPasses: 5,
       weeklyAiDatePlans: 5,
       companionBookingsPerMonth: 3,
+      monthlyRewinds: 0,
       incognitoAccess: false,
       customChatThemes: false,
     },
@@ -98,12 +102,13 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
     cadence: "/ month · Demo UI",
     autopay: true,
     badge: "Best Value",
-    description: "Full privacy shields, unlimited passes, boosts, and custom chat themes.",
+    description:
+      "Full Incognito Shield, unlimited AI plans + 10% vouchers, priority Companion escrow, and Rewinds.",
     features: [
-      "Everything in Basic",
-      "Unlimited Undo Passes + Incognito Shield",
-      "2x weekly Spotlight Boosts",
-      "Custom chat themes & wallpapers",
+      "Everything in Basic + Incognito Privacy Shield",
+      "Unlimited AI Date Plans & 10% partner vouchers",
+      "Priority Companion Escrow (unlimited) & concierge",
+      "5 monthly Rewinds, unlimited video calls & custom chat themes",
     ],
     limits: {
       canSeeAllLikes: true,
@@ -111,6 +116,7 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
       dailyUndoPasses: -1,
       weeklyAiDatePlans: -1,
       companionBookingsPerMonth: -1,
+      monthlyRewinds: 5,
       incognitoAccess: true,
       customChatThemes: true,
     },

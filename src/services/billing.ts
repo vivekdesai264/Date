@@ -20,6 +20,7 @@ export interface SubscriptionRecord {
   status: SubscriptionStatus;
   upiId?: string;
   mandateId?: string;
+  autoPayMandateActive?: boolean;
   nextBillingDate: string | null;
   gracePeriodEndsAt: string | null;
   datePlanCredits: number;
@@ -179,6 +180,8 @@ export function selectSubscriptionPlan(
     ...store.subscription,
     tierId,
     status: "active",
+    mandateId: `MND-DEMO-${Date.now().toString().slice(-4)}`,
+    autoPayMandateActive: true,
     nextBillingDate: addDaysIso(30),
     gracePeriodEndsAt: null,
     updatedAt: now,
@@ -249,6 +252,8 @@ export function clearSelectedSubscription(): BillingStoreState {
     ...store.subscription,
     tierId: null,
     status: "none",
+    autoPayMandateActive: false,
+    mandateId: undefined,
     nextBillingDate: null,
     gracePeriodEndsAt: null,
     updatedAt: now,
@@ -296,4 +301,48 @@ export function getDisplayTargetTitle(targetId: CheckoutTargetId): string {
     return getDatePlanPackConfig(targetId).title;
   }
   return getTierConfig(targetId).name;
+}
+
+// TODO(backend): POST /v1/billing/grace-demo
+export function toggleGracePeriodDemo(active: boolean): BillingStoreState {
+  const store = readStore();
+  const now = new Date().toISOString();
+  const nextSub: SubscriptionRecord = {
+    ...store.subscription,
+    gracePeriodEndsAt: active ? addDaysIso(2) : null,
+    updatedAt: now,
+  };
+  const next: BillingStoreState = {
+    subscription: nextSub,
+    history: store.history,
+  };
+  writeStore(next);
+  return next;
+}
+
+// TODO(backend): DELETE /v1/billing/mandate
+export function cancelAutoPayMandate(): BillingStoreState {
+  const store = readStore();
+  const now = new Date().toISOString();
+  const entry: BillingHistoryEntry = {
+    id: `mnd_${Date.now()}`,
+    referenceId: `UI-MND-${Date.now().toString().slice(-4)}`,
+    title: "UPI AutoPay Mandate paused (Demo)",
+    kind: "cancellation",
+    amountInr: 0,
+    status: "cancelled",
+    method: "UI Preview · Payment not connected",
+    createdAt: now,
+  };
+  const next: BillingStoreState = {
+    subscription: {
+      ...store.subscription,
+      autoPayMandateActive: false,
+      mandateId: undefined,
+      updatedAt: now,
+    },
+    history: [entry, ...store.history.slice(0, 14)],
+  };
+  writeStore(next);
+  return next;
 }
