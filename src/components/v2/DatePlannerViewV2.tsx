@@ -200,7 +200,7 @@ export function DatePlannerViewV2() {
         consumeDatePlanCredit();
       } else {
         setQuotaError(
-          `Weekly limit of ${weeklyLimit} AI Date Plan reached. Select Plus (₹50/mo) or add a ₹29/₹49 Single Date Plan pass via Subscription & Billing.`
+          `Weekly limit of ${weeklyLimit} AI Date Plan reached. Select Basic (₹50/mo) or add a ₹29/₹49 Single Date Plan Demo pass via Subscription & Billing.`
         );
         return;
       }

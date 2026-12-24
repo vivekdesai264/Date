@@ -45,16 +45,26 @@ export const DEFAULT_UNSUBSCRIBED_LIMITS: SubscriptionTierLimits = {
   customChatThemes: false,
 };
 
+export interface DemoMicroUnlockItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  priceInr: number;
+  disabled: true;
+  badge: "Demo";
+}
+
 /**
  * Paid-only Date² subscription tiers and pay-per-plan date itinerary passes.
+ * Internal IDs ("plus", "premium") and limits remain unchanged so stored state stays compatible.
  */
 export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
   {
     id: "plus",
-    name: "Plus",
+    name: "Basic",
     priceInr: 50,
     priceLabel: "₹50",
-    cadence: "/ month · UPI AutoPay",
+    cadence: "/ month · Demo UI",
     autopay: true,
     badge: "Popular",
     description: "Unlock Likes visibility, more undo passes, and unlimited AI Date Plans.",
@@ -74,15 +84,15 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
   },
   {
     id: "premium",
-    name: "Premium",
+    name: "Pro",
     priceInr: 100,
     priceLabel: "₹100",
-    cadence: "/ month · UPI AutoPay",
+    cadence: "/ month · Demo UI",
     autopay: true,
     badge: "Best Value",
     description: "Full privacy shields, unlimited passes, boosts, and custom chat themes.",
     features: [
-      "Everything in Plus",
+      "Everything in Basic",
       "Unlimited Undo Passes + Incognito Shield",
       "2x weekly Spotlight Boosts",
       "Custom chat themes & wallpapers",
@@ -101,7 +111,7 @@ export const PAY_PER_PLAN_OPTIONS: readonly DatePlanPackConfig[] = [
   {
     id: "date_plan_29",
     title: "Single Date Plan",
-    subtitle: "Unlock 1 curated AI date itinerary with stop voting",
+    subtitle: "Unlock 1 curated AI date itinerary with stop voting (Demo)",
     priceInr: 29,
     credits: 1,
     includesVenuePerks: false,
@@ -109,10 +119,29 @@ export const PAY_PER_PLAN_OPTIONS: readonly DatePlanPackConfig[] = [
   {
     id: "date_plan_49",
     title: "Curated Date Plan + Venue Perks",
-    subtitle: "Unlock 1 itinerary with partner venue perks & refinements",
+    subtitle: "Unlock 1 itinerary with partner venue perks & refinements (Demo)",
     priceInr: 49,
     credits: 1,
     includesVenuePerks: true,
+  },
+] as const;
+
+export const DISABLED_DEMO_MICRO_UNLOCKS: readonly DemoMicroUnlockItem[] = [
+  {
+    id: "boost_29",
+    title: "Profile Boost",
+    subtitle: "Place your card higher in local discovery for 60 minutes (Demo — not active on web).",
+    priceInr: 29,
+    disabled: true,
+    badge: "Demo",
+  },
+  {
+    id: "rewind_49",
+    title: "Rewind Pass",
+    subtitle: "Undo past swipes and revisit missed connections (Demo — not active on web).",
+    priceInr: 49,
+    disabled: true,
+    badge: "Demo",
   },
 ] as const;
 

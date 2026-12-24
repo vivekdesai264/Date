@@ -158,6 +158,12 @@ const MORE_DRAWER_ITEMS: readonly {
     href: "/profile/prompts",
     icon: PencilLine,
   },
+  {
+    label: "Settings",
+    description: "Notifications, help, about & legal",
+    href: "/profile/settings",
+    icon: SlidersHorizontal,
+  },
 ];
 
 function resolveActiveNav(
@@ -170,7 +176,7 @@ function resolveActiveNav(
   if (pathname.startsWith("/video-call") || pathname.startsWith("/chats/call")) {
     return "video-call";
   }
-  if (pathname.startsWith("/privacy")) {
+  if (pathname === "/privacy" || pathname.startsWith("/privacy/")) {
     return "privacy";
   }
   if (pathname.startsWith("/plans")) {

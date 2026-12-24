@@ -152,8 +152,8 @@ export function LikesViewV2() {
                 <div className="flex items-center gap-2.5">
                   <Lock className="h-4 w-4 shrink-0 text-[var(--d2-blue)]" />
                   <span>
-                    Select <strong>Plus (₹50/mo)</strong> or{" "}
-                    <strong>Premium (₹100/mo)</strong> in Subscription &amp;
+                    Select <strong>Basic (₹50/mo)</strong> or{" "}
+                    <strong>Pro (₹100/mo)</strong> in Subscription &amp;
                     Billing to reveal all {likes.length} likes.
                   </span>
                 </div>
@@ -240,7 +240,7 @@ export function LikesViewV2() {
 
                     {locked ? (
                       <div className="border-t border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-3 py-2.5 text-center text-[11px] font-semibold text-[var(--d2-ink)]">
-                        Unlock with Plus (₹50/mo)
+                        Unlock with Basic (₹50/mo)
                       </div>
                     ) : (
                       <div className="grid grid-cols-2 gap-1.5 border-t border-[var(--d2-hairline)] px-3 py-2.5">

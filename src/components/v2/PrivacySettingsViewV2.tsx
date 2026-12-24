@@ -288,6 +288,24 @@ export function PrivacySettingsViewV2() {
                 </div>
                 <ChevronRight className="h-4 w-4 shrink-0 text-[var(--d2-muted)]" />
               </button>
+
+              <Link
+                href="/profile/settings"
+                className="flex min-h-[64px] w-full items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-3 text-left transition-colors hover:bg-[var(--d2-pale-lime)]"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <SlidersHorizontal className="h-5 w-5 shrink-0 text-[var(--d2-blue)]" />
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-[var(--d2-ink)]">
+                      App settings &amp; legal pages
+                    </p>
+                    <p className="mt-0.5 truncate text-xs text-[var(--d2-muted)]">
+                      Notifications, Help &amp; FAQs, About, Terms, Privacy Policy.
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--d2-muted)]" />
+              </Link>
             </section>
 
             {/* Existing Biometric & Video Safety Disclosures */}

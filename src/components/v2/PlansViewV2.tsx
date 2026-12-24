@@ -17,12 +17,14 @@ import {
   useBillingSync,
 } from "@/components/v2/SubscriptionFlowSelector";
 import {
+  DISABLED_DEMO_MICRO_UNLOCKS,
   PAY_PER_PLAN_OPTIONS,
   getDatePlanPackConfig,
   getTierConfig,
   type DatePlanPackId,
   type SubscriptionTierId,
 } from "@/config/plans";
+import { pushNotificationV2 } from "@/lib/v2/date2V2State";
 import {
   getBillingHistory,
   type BillingHistoryEntry,
@@ -77,16 +79,28 @@ export function PlansViewV2() {
   const handleSelectTier = (nextTierId: SubscriptionTierId) => {
     selectTier(nextTierId);
     const chosen = getTierConfig(nextTierId);
+    pushNotificationV2({
+      title: `Demo plan selected: ${chosen.name} (${chosen.priceLabel}/mo)`,
+      message: "UI Demo only — no real payment was charged.",
+      category: "system",
+      href: "/plans",
+    });
     setBannerNotice(
-      `${chosen.name} (${chosen.priceLabel}/mo) selected in UI preview state. Payment gateway execution is disabled.`
+      `${chosen.name} (${chosen.priceLabel}/mo) selected in Demo mode. No real payment is charged.`
     );
   };
 
   const handleAddPack = (packId: DatePlanPackId) => {
     addDatePlanPass(packId);
     const pack = getDatePlanPackConfig(packId);
+    pushNotificationV2({
+      title: `Demo pass added: ${pack.title}`,
+      message: `₹${pack.priceInr} Demo pass recorded in local preview state.`,
+      category: "date_plan",
+      href: "/plans",
+    });
     setBannerNotice(
-      `${pack.title} (₹${pack.priceInr}) preview pass added to your session.`
+      `${pack.title} (₹${pack.priceInr}) Demo pass added to your session.`
     );
   };
 
@@ -128,11 +142,11 @@ export function PlansViewV2() {
                     </p>
                     <div className="mt-1 flex flex-wrap items-center gap-2">
                       <h2 className="text-2xl font-bold tracking-[-0.02em] text-[var(--d2-pale-lime-ink)]">
-                        {activeTier ? activeTier.name : "date² Free"}
+                        {activeTier ? activeTier.name : "Free"}
                       </h2>
                       {activeTier && (
                         <span className="rounded-full bg-[var(--d2-blue-soft)] px-2.5 py-0.5 text-xs font-bold text-[var(--d2-blue)]">
-                          {activeTier.priceLabel}/mo
+                          {activeTier.priceLabel}/mo · Demo
                         </span>
                       )}
                     </div>
@@ -144,10 +158,10 @@ export function PlansViewV2() {
 
                 <p className="mt-2 text-xs text-[var(--d2-pale-lime-muted)]">
                   {activeTier
-                    ? `Preview active · Next renewal placeholder: ${formatDisplayDate(
+                    ? `Demo preview active · Next renewal placeholder: ${formatDisplayDate(
                         subscription?.nextBillingDate ?? null
                       )}`
-                    : "Discover matches, send likes, and chat on your current plan. Choose Plus (₹50/mo) or Premium (₹100/mo) below to preview paid perks."}
+                    : "Discover matches, send likes, and chat on the Free tier. Choose Basic (₹50/mo) or Pro (₹100/mo) below to preview Demo perks."}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium text-[var(--d2-pale-lime-ink)]">
@@ -172,16 +186,16 @@ export function PlansViewV2() {
                       onClick={() =>
                         handleSelectTier(tierId === "plus" ? "premium" : "plus")
                       }
-                      className="min-h-[42px] rounded-[10px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
+                      className="min-h-[44px] rounded-[10px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
                     >
                       {tierId === "plus"
-                        ? "Switch to Premium"
-                        : "Switch to Plus"}
+                        ? "Switch to Pro"
+                        : "Switch to Basic"}
                     </button>
                     <button
                       type="button"
                       onClick={handleClearSelection}
-                      className="min-h-[42px] rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 text-xs font-semibold text-[var(--d2-ink)] hover:bg-[var(--d2-muted-fill)]"
+                      className="min-h-[44px] rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 text-xs font-semibold text-[var(--d2-ink)] hover:bg-[var(--d2-muted-fill)]"
                     >
                       Clear Selection
                     </button>
@@ -225,8 +239,8 @@ export function PlansViewV2() {
                       No invoices yet
                     </p>
                     <p className="mt-0.5 text-xs text-[var(--d2-muted)]">
-                      Your preview log appears here after you select Plus,
-                      Premium, or a Date Pass below.
+                      Your Demo log appears here after you select Basic, Pro,
+                      or a Date Pass below.
                     </p>
                   </div>
                 ) : (
@@ -278,11 +292,11 @@ export function PlansViewV2() {
                 </div>
                 <div className="rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-3.5">
                   <p className="text-xs font-semibold text-[var(--d2-ink)]">
-                    Payments are not enabled yet
+                    Payments are not enabled yet (Demo)
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--d2-muted)]">
-                    Plan and pass selections run in UI preview mode without
-                    charging a payment method.
+                    Plan and pass selections run in local Demo preview mode
+                    without charging a payment method.
                   </p>
                 </div>
               </section>
@@ -356,13 +370,49 @@ export function PlansViewV2() {
                   <button
                     type="button"
                     onClick={() => handleAddPack(pack.id)}
-                    className="inline-flex min-h-[42px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
+                    className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-[10px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
                   >
                     <CreditCard className="h-3.5 w-3.5" />
-                    <span>Select ₹{pack.priceInr}</span>
+                    <span>Select Demo ₹{pack.priceInr}</span>
                   </button>
                 </div>
               ))}
+            </div>
+
+            <div className="pt-2">
+              <p className="mb-2.5 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+                ADD-ON PASSES (DEMO PREVIEW)
+              </p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {DISABLED_DEMO_MICRO_UNLOCKS.map((addon) => (
+                  <div
+                    key={addon.id}
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] p-4 opacity-80"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-sm font-semibold text-[var(--d2-ink)]">
+                          {addon.title}
+                        </p>
+                        <span className="rounded-full bg-[var(--d2-card)] px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--d2-muted)]">
+                          {addon.badge}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-[var(--d2-muted)]">
+                        {addon.subtitle}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled
+                      aria-disabled="true"
+                      className="inline-flex min-h-[44px] shrink-0 cursor-not-allowed items-center gap-1.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 text-xs font-bold text-[var(--d2-muted)]"
+                    >
+                      <span>₹{addon.priceInr} · Demo</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
             </div>
           </section>
         </div>

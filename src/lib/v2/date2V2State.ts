@@ -1011,3 +1011,194 @@ export function findEligibleConversationForCall(
   }
   return null;
 }
+
+export type NotificationCategoryV2 =
+  | "match"
+  | "date_plan"
+  | "voucher"
+  | "safety"
+  | "support"
+  | "system";
+
+export interface AppNotificationV2 {
+  id: string;
+  title: string;
+  message: string;
+  category: NotificationCategoryV2;
+  createdAt: string;
+  read: boolean;
+  href?: string;
+}
+
+const NOTIFICATIONS_BASE_KEY = "date2_v2_notifications";
+const NOTIFICATIONS_UPDATED_EVENT = "date2:notifications-updated";
+const MAX_NOTIFICATIONS = 100;
+
+function isValidNotificationV2(raw: unknown): raw is AppNotificationV2 {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  const validCategory =
+    obj.category === "match" ||
+    obj.category === "date_plan" ||
+    obj.category === "voucher" ||
+    obj.category === "safety" ||
+    obj.category === "support" ||
+    obj.category === "system";
+  return (
+    typeof obj.id === "string" &&
+    obj.id.trim().length > 0 &&
+    typeof obj.title === "string" &&
+    typeof obj.message === "string" &&
+    validCategory &&
+    typeof obj.createdAt === "string" &&
+    typeof obj.read === "boolean" &&
+    (obj.href === undefined || typeof obj.href === "string")
+  );
+}
+
+export function getNotificationsStorageKey(): string {
+  return getScopedDate2Key(NOTIFICATIONS_BASE_KEY);
+}
+
+export function readNotificationsV2(): AppNotificationV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(getNotificationsStorageKey());
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidNotificationV2).slice(0, MAX_NOTIFICATIONS);
+  } catch {
+    return [];
+  }
+}
+
+function writeNotificationsV2(items: AppNotificationV2[]): void {
+  writeDate2Storage(getNotificationsStorageKey(), items);
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(NOTIFICATIONS_UPDATED_EVENT));
+  }
+}
+
+export function pushNotificationV2(
+  input: Omit<AppNotificationV2, "id" | "createdAt" | "read"> & {
+    id?: string;
+    createdAt?: string;
+    read?: boolean;
+  }
+): AppNotificationV2[] {
+  const existing = readNotificationsV2();
+  const nextItem: AppNotificationV2 = {
+    id: input.id ?? `notif-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title: input.title,
+    message: input.message,
+    category: input.category,
+    createdAt: input.createdAt ?? new Date().toISOString(),
+    read: input.read ?? false,
+    ...(input.href ? { href: input.href } : {}),
+  };
+  const deduped = existing.filter((item) => item.id !== nextItem.id);
+  const next = [nextItem, ...deduped].slice(0, MAX_NOTIFICATIONS);
+  writeNotificationsV2(next);
+  return next;
+}
+
+export function markNotificationReadV2(id: string): AppNotificationV2[] {
+  const next = readNotificationsV2().map((item) =>
+    item.id === id ? { ...item, read: true } : item
+  );
+  writeNotificationsV2(next);
+  return next;
+}
+
+export function markAllNotificationsReadV2(): AppNotificationV2[] {
+  const next = readNotificationsV2().map((item) => ({ ...item, read: true }));
+  writeNotificationsV2(next);
+  return next;
+}
+
+export function subscribeNotificationsV2(
+  onUpdate: () => void
+): () => void {
+  if (typeof window === "undefined") return () => {};
+  const expectedKey = getNotificationsStorageKey();
+  const onStorage = (e: StorageEvent) => {
+    if (!e.key || e.key === expectedKey) {
+      onUpdate();
+    }
+  };
+  window.addEventListener(NOTIFICATIONS_UPDATED_EVENT, onUpdate);
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(NOTIFICATIONS_UPDATED_EVENT, onUpdate);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+export interface HelpTicketV2 {
+  id: string;
+  subject: string;
+  message: string;
+  createdAt: string;
+  status: "saved_local_not_sent";
+}
+
+const HELP_TICKETS_BASE_KEY = "date2_v2_help_tickets";
+
+function isValidHelpTicketV2(raw: unknown): raw is HelpTicketV2 {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  return (
+    typeof obj.id === "string" &&
+    obj.id.trim().length > 0 &&
+    typeof obj.subject === "string" &&
+    typeof obj.message === "string" &&
+    typeof obj.createdAt === "string" &&
+    obj.status === "saved_local_not_sent"
+  );
+}
+
+export function getHelpTicketsStorageKey(): string {
+  return getScopedDate2Key(HELP_TICKETS_BASE_KEY);
+}
+
+export function readHelpTicketsV2(): HelpTicketV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(getHelpTicketsStorageKey());
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(isValidHelpTicketV2);
+  } catch {
+    return [];
+  }
+}
+
+export function addHelpTicketV2(input: {
+  subject: string;
+  message: string;
+}): { tickets: HelpTicketV2[]; saved: boolean } {
+  const cleanSubject = input.subject.trim();
+  const cleanMessage = input.message.trim();
+  const existing = readHelpTicketsV2();
+  const record: HelpTicketV2 = {
+    id: `ticket-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    subject: cleanSubject,
+    message: cleanMessage,
+    createdAt: new Date().toISOString(),
+    status: "saved_local_not_sent",
+  };
+  const next = [record, ...existing].slice(0, 50);
+  const saved = writeDate2Storage(getHelpTicketsStorageKey(), next);
+  if (saved) {
+    pushNotificationV2({
+      id: `notif-${record.id}`,
+      title: "Support note saved on device (not sent)",
+      message: `${cleanSubject} was stored locally on this device.`,
+      category: "support",
+      href: "/help",
+    });
+  }
+  return { tickets: saved ? next : existing, saved };
+}
