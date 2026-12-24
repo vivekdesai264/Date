@@ -15,7 +15,6 @@ import {
   MoreHorizontal,
   PauseCircle,
   PencilLine,
-  Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -226,9 +225,9 @@ export function AppShellV2({
   onBack,
   rightSlot,
   headerRightSlot,
-  searchValue,
-  onSearchChange,
-  searchPlaceholder,
+  searchValue: _unusedSearchValue,
+  onSearchChange: _unusedOnSearchChange,
+  searchPlaceholder: _unusedSearchPlaceholder,
   darkSurface = false,
   fixedViewport = false,
   desktopFitViewport = false,
@@ -239,8 +238,6 @@ export function AppShellV2({
   const currentNav = resolveActiveNav(pathname, activeNav);
   const { isDiscoveryPaused: discoveryPaused } = useDiscoveryStatus();
 
-  const [globalSearchDraft, setGlobalSearchDraft] = useState("");
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [isDarkTheme, setIsDarkTheme] = useState(false);
@@ -308,7 +305,6 @@ export function AppShellV2({
 
   useEffect(() => {
     setMoreOpen(false);
-    setMobileSearchOpen(false);
   }, [pathname]);
 
   useEffect(() => {
@@ -347,38 +343,10 @@ export function AppShellV2({
     setIsDarkTheme(nextDark);
   };
 
-  const isLocalSearchControlled = typeof onSearchChange === "function";
-  const effectiveSearchValue = isLocalSearchControlled
-    ? searchValue ?? ""
-    : globalSearchDraft;
-
-  const handleSearchInputChange = (next: string) => {
-    if (isLocalSearchControlled) {
-      onSearchChange(next);
-    } else {
-      setGlobalSearchDraft(next);
-    }
-  };
-
-  const handleGlobalSearchSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (isLocalSearchControlled) return;
-    const trimmed = globalSearchDraft.trim();
-    const target = trimmed
-      ? `/explore?search=1&q=${encodeURIComponent(trimmed)}`
-      : "/explore?search=1";
-    router.push(target);
-  };
-
-  const handleMobileSearchTap = () => {
-    if (isLocalSearchControlled) {
-      setMobileSearchOpen((o) => !o);
-      return;
-    }
-    router.push("/explore?search=1");
-  };
-
   void _unusedTopBarTitle;
+  void _unusedSearchValue;
+  void _unusedOnSearchChange;
+  void _unusedSearchPlaceholder;
   const logoInverted = isDarkTheme || darkSurface;
   const isMoreTabActive =
     currentNav === "profile" ||
@@ -539,6 +507,25 @@ export function AppShellV2({
               </Link>
             )}
 
+            <button
+              type="button"
+              onClick={handleToggleDark}
+              aria-label={
+                isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
+              }
+              title={isDarkTheme ? "Light mode" : "Dark mode"}
+              className="flex min-h-[40px] w-full items-center justify-center gap-2.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-2.5 py-1.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)] lg:justify-start lg:px-3"
+            >
+              {isDarkTheme ? (
+                <Sun className="h-4 w-4 shrink-0" />
+              ) : (
+                <Moon className="h-4 w-4 shrink-0" />
+              )}
+              <span className="hidden truncate lg:inline">
+                {isDarkTheme ? "Light mode" : "Dark mode"}
+              </span>
+            </button>
+
             <ProfileAccountMenu
               theme="date2"
               variant="rail-card"
@@ -557,162 +544,64 @@ export function AppShellV2({
         <div
           className={`flex min-w-0 flex-1 flex-col md:pl-[76px] lg:pl-[240px] ${
             fixedViewport
-              ? "h-[100dvh] overflow-hidden pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0"
+              ? "h-[100dvh] overflow-hidden"
               : desktopFitViewport
-                ? "d2-shell-lg-fit min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-6 lg:pb-0"
-                : "min-h-[100dvh] pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-8"
+                ? "d2-shell-lg-fit min-h-[100dvh]"
+                : "min-h-[100dvh]"
           }`}
         >
-          {/* Sticky Top Bar */}
-          <header className="sticky top-0 z-30 shrink-0 border-b border-[var(--d2-hairline)] bg-[var(--d2-card)]">
-            <div className="mx-auto flex min-h-[58px] w-full max-w-[1440px] min-w-0 items-center justify-between gap-2 px-3 sm:gap-3 sm:px-5 lg:px-8">
-              <div className="flex min-w-0 flex-1 items-center gap-2">
-                {(backHref || onBack) && (
-                  <button
-                    type="button"
-                    onClick={handleBackClick}
-                    aria-label="Go back"
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--d2-muted-fill)] text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)]"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </button>
-                )}
-
-                <Link
-                  href="/home"
-                  aria-label="Date² Home"
-                  className="inline-flex min-h-[40px] shrink-0 items-center rounded-[10px] md:hidden"
-                >
-                  <Date2Logo height={20} inverted={logoInverted} />
-                </Link>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-                {rightSlot}
-
-                {/* Desktop / Tablet Search Input */}
-                <form
-                  onSubmit={handleGlobalSearchSubmit}
-                  className="hidden sm:flex sm:items-center"
-                  role="search"
-                >
-                  <label htmlFor="d2-topbar-search" className="sr-only">
-                    {searchPlaceholder ?? "Search"}
-                  </label>
-                  <div className="flex h-9 w-44 items-center gap-2 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-2.5 lg:w-56">
-                    <Search className="h-3.5 w-3.5 shrink-0 text-[var(--d2-muted)]" />
-                    <input
-                      id="d2-topbar-search"
-                      type="search"
-                      value={effectiveSearchValue}
-                      onChange={(e) => handleSearchInputChange(e.target.value)}
-                      placeholder={searchPlaceholder ?? "Search"}
-                      className="min-w-0 flex-1 bg-transparent text-xs text-[var(--d2-ink)] placeholder:text-[var(--d2-muted)] focus:outline-none"
-                    />
-                  </div>
-                </form>
-
-                {/* Mobile Search Button */}
-                <button
-                  type="button"
-                  onClick={handleMobileSearchTap}
-                  aria-label={searchPlaceholder ?? "Search"}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)] sm:hidden"
-                >
-                  <Search className="h-4 w-4" />
-                </button>
-
-                {/* Theme Toggle Button (accessible everywhere) */}
-                <button
-                  type="button"
-                  onClick={handleToggleDark}
-                  aria-label={
-                    isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
-                  }
-                  title={isDarkTheme ? "Light mode" : "Dark mode"}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)] sm:h-9 sm:w-9"
-                >
-                  {isDarkTheme ? (
-                    <Sun className="h-4 w-4" />
-                  ) : (
-                    <Moon className="h-4 w-4" />
-                  )}
-                </button>
-
-                {/* Mobile Account Trigger */}
-                <div className="shrink-0 md:hidden">
-                  <ProfileAccountMenu
-                    theme="date2"
-                    username={userMeta.username}
-                    displayName={userMeta.displayName}
-                    age={userMeta.age}
-                    sublabel={userMeta.sublabel}
-                    isDark={isDarkTheme}
-                    onThemeChange={setIsDarkTheme}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Expandable Mobile Search Row when active on Home / Explore / Chats */}
-            {mobileSearchOpen && isLocalSearchControlled && (
-              <div className="border-t border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 py-2 sm:hidden">
-                <div className="flex items-center gap-2 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-3 py-1.5">
-                  <Search className="h-4 w-4 shrink-0 text-[var(--d2-muted)]" />
-                  <input
-                    type="search"
-                    autoFocus
-                    value={effectiveSearchValue}
-                    onChange={(e) => handleSearchInputChange(e.target.value)}
-                    placeholder={searchPlaceholder ?? "Search"}
-                    className="min-w-0 flex-1 bg-transparent text-sm text-[var(--d2-ink)] placeholder:text-[var(--d2-muted)] focus:outline-none"
-                  />
-                  {effectiveSearchValue && (
-                    <button
-                      type="button"
-                      onClick={() => handleSearchInputChange("")}
-                      aria-label="Clear search"
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[var(--d2-muted)] hover:bg-[var(--d2-card)]"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  )}
-                </div>
-              </div>
-            )}
-          </header>
-
-          {/* Main Page Container */}
+          {/* Main Page Container (no global top header bar) */}
           <main
-            className={`mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-3 sm:px-5 lg:px-8 ${
+            className={`mx-auto w-full max-w-[1440px] min-w-0 flex-1 px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8 ${
               fixedViewport
-                ? "flex min-h-0 flex-col overflow-hidden py-3 sm:py-4"
+                ? "flex min-h-0 flex-col overflow-hidden pb-[calc(4.75rem+env(safe-area-inset-bottom))] md:pb-6"
                 : desktopFitViewport
-                  ? "d2-main-lg-fit py-4 sm:py-5"
-                  : "py-5 sm:py-6"
+                  ? "d2-main-lg-fit pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6 lg:pb-4"
+                  : "pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-6"
             }`}
           >
-            {(eyebrow || title || subtitle) && (
-              <div className="mb-5 flex min-w-0 shrink-0 flex-wrap items-end justify-between gap-3">
-                <div className="min-w-0">
-                  {eyebrow && (
-                    <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
-                      {eyebrow}
-                    </p>
+            {(backHref ||
+              onBack ||
+              eyebrow ||
+              title ||
+              subtitle ||
+              rightSlot ||
+              headerRightSlot) && (
+              <div className="mb-4 flex min-w-0 shrink-0 flex-wrap items-end justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-2.5">
+                  {(backHref || onBack) && (
+                    <button
+                      type="button"
+                      onClick={handleBackClick}
+                      aria-label="Go back"
+                      className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)]"
+                    >
+                      <ChevronLeft className="h-5 w-5" />
+                    </button>
                   )}
-                  {title && (
-                    <h1 className="mt-1 text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--d2-ink)] sm:text-[32px]">
-                      {title}
-                    </h1>
-                  )}
-                  {subtitle && (
-                    <p className="mt-1 text-sm text-[var(--d2-muted)]">
-                      {subtitle}
-                    </p>
-                  )}
+                  <div className="min-w-0">
+                    {eyebrow && (
+                      <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+                        {eyebrow}
+                      </p>
+                    )}
+                    {title && (
+                      <h1 className="mt-1 text-[26px] font-bold leading-[1.15] tracking-[-0.02em] text-[var(--d2-ink)] sm:text-[32px]">
+                        {title}
+                      </h1>
+                    )}
+                    {subtitle && (
+                      <p className="mt-1 text-sm text-[var(--d2-muted)]">
+                        {subtitle}
+                      </p>
+                    )}
+                  </div>
                 </div>
-                {headerRightSlot && (
-                  <div className="shrink-0">{headerRightSlot}</div>
+                {(rightSlot || headerRightSlot) && (
+                  <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    {rightSlot}
+                    {headerRightSlot}
+                  </div>
                 )}
               </div>
             )}
@@ -873,6 +762,20 @@ export function AppShellV2({
                   <span>{isDarkTheme ? "Switch to Light mode" : "Switch to Dark mode"}</span>
                 </span>
               </button>
+
+              <div className="mt-1 rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-2">
+                <ProfileAccountMenu
+                  theme="date2"
+                  variant="rail-card"
+                  username={userMeta.username}
+                  displayName={userMeta.displayName}
+                  age={userMeta.age}
+                  sublabel={userMeta.sublabel}
+                  isDark={isDarkTheme}
+                  menuPlacement="top-left"
+                  onThemeChange={setIsDarkTheme}
+                />
+              </div>
             </div>
           </div>
         </div>

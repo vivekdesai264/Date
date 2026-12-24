@@ -389,8 +389,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       <div
         className={
           useDesktopFit
-            ? "d2-home-stage-lg-fit flex flex-col gap-3 py-1 sm:gap-4"
-            : "flex flex-col gap-3 py-1 sm:gap-4"
+            ? "d2-home-stage-lg-fit flex flex-col gap-3 py-0 sm:gap-4"
+            : "flex flex-col gap-3 py-0 sm:gap-4"
         }
       >
         {isDiscoveryPaused ? (

@@ -11,6 +11,7 @@ import {
   Heart,
   PauseCircle,
   RotateCcw,
+  Search,
   ShieldCheck,
   SlidersHorizontal,
   Sparkles,
@@ -508,12 +509,25 @@ export function ExploreViewV2({ username }: ExploreViewV2Props) {
                 })}
               </div>
 
-              {prefs && (
-                <p className="text-xs text-[var(--d2-muted)]">
-                  Within {prefs.distanceKm} km · Ages {prefs.ageMin}–
-                  {prefs.ageMax}
-                </p>
-              )}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex min-h-[38px] items-center gap-2 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3">
+                  <Search className="h-3.5 w-3.5 shrink-0 text-[var(--d2-muted)]" />
+                  <input
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search people or interests"
+                    aria-label="Search Explore profiles"
+                    className="w-40 bg-transparent text-xs text-[var(--d2-ink)] placeholder:text-[var(--d2-muted)] focus:outline-none sm:w-48"
+                  />
+                </div>
+                {prefs && (
+                  <p className="text-xs text-[var(--d2-muted)]">
+                    Within {prefs.distanceKm} km · Ages {prefs.ageMin}–
+                    {prefs.ageMax}
+                  </p>
+                )}
+              </div>
             </div>
 
             {statusNotice && (
