@@ -457,6 +457,9 @@ export function writeDatePlanV2(plan: DatePlanRecordV2): void {
     ...existing,
     [plan.conversationId]: plan,
   });
+  if (plan.status === "accepted") {
+    ensureVoucherForConfirmedPlanV2(plan);
+  }
 }
 
 export function readGameSummariesV2(): GameRoundSummaryV2[] {
@@ -1606,4 +1609,100 @@ export function writeCompanionKycStatusV2(next: CompanionKycStatusV2): boolean {
     getScopedDate2Key(COMPANION_KYC_STATUS_BASE_KEY),
     clean
   );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Batch G: Partner Date Vouchers (10% Demo Discount per Confirmed Plan)      */
+/* -------------------------------------------------------------------------- */
+
+export interface DateVoucherV2 {
+  id: string;
+  planId: string;
+  conversationId: string;
+  partnerName: string;
+  planTitle: string;
+  neighborhood: string;
+  dateTimeLabel: string;
+  code: string;
+  discountPercent: number;
+  estimatedSavingsInr: number;
+  qrToken: string;
+  isRedeemed: boolean;
+  createdAt: string;
+  redeemedAt?: string;
+}
+
+const DATE_VOUCHERS_BASE_KEY = "date2_v2_vouchers";
+
+export function readVouchersV2(): DateVoucherV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(
+      getScopedDate2Key(DATE_VOUCHERS_BASE_KEY)
+    );
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter(
+      (v): v is DateVoucherV2 =>
+        Boolean(v) &&
+        typeof v === "object" &&
+        typeof (v as DateVoucherV2).id === "string" &&
+        typeof (v as DateVoucherV2).planId === "string" &&
+        typeof (v as DateVoucherV2).code === "string"
+    );
+  } catch {
+    return [];
+  }
+}
+
+// TODO(backend): POST /v1/date-planner/vouchers
+export function ensureVoucherForConfirmedPlanV2(
+  plan: DatePlanRecordV2
+): DateVoucherV2 {
+  const existing = readVouchersV2();
+  const match = existing.find((v) => v.planId === plan.id);
+  if (match) return match;
+
+  const shortSuffix = plan.id
+    .replace(/[^a-zA-Z0-9]/g, "")
+    .slice(-6)
+    .toUpperCase()
+    .padStart(6, "0");
+  const savings = Math.max(
+    50,
+    Math.round((plan.estimatedTotalEach * 2 * 10) / 100)
+  );
+  const created: DateVoucherV2 = {
+    id: `voucher-${plan.id}`,
+    planId: plan.id,
+    conversationId: plan.conversationId,
+    partnerName: plan.partnerName,
+    planTitle: plan.title,
+    neighborhood: plan.neighborhood,
+    dateTimeLabel: plan.dateTimeLabel,
+    code: `DATE2-PARTNER-${shortSuffix}`,
+    discountPercent: 10,
+    estimatedSavingsInr: savings,
+    qrToken: `DATE2-PARTNER-10PCT-${plan.id}`,
+    isRedeemed: false,
+    createdAt: new Date().toISOString(),
+  };
+  writeDate2Storage(
+    getScopedDate2Key(DATE_VOUCHERS_BASE_KEY),
+    [created, ...existing].slice(0, 50)
+  );
+  return created;
+}
+
+// TODO(backend): POST /v1/vouchers/redeem
+export function markVoucherRedeemedDemoV2(voucherId: string): DateVoucherV2[] {
+  const existing = readVouchersV2();
+  const next = existing.map((v) =>
+    v.id === voucherId && !v.isRedeemed
+      ? { ...v, isRedeemed: true, redeemedAt: new Date().toISOString() }
+      : v
+  );
+  writeDate2Storage(getScopedDate2Key(DATE_VOUCHERS_BASE_KEY), next);
+  return next;
 }

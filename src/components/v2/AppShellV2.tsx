@@ -20,6 +20,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Sun,
+  Ticket,
   User,
   Users,
   Video,
@@ -42,6 +43,7 @@ export type PrimaryNavKey =
   | "profile"
   | "icebreakers"
   | "companions"
+  | "vouchers"
   | "video-call"
   | "privacy"
   | "plans";
@@ -88,6 +90,7 @@ const YOUR_SPACE_NAV_ITEMS: readonly {
 }[] = [
   { key: "icebreakers", label: "Icebreakers", href: "/icebreakers", icon: Sparkles },
   { key: "companions", label: "Companions", href: "/companions", icon: Users },
+  { key: "vouchers", label: "Vouchers", href: "/vouchers", icon: Ticket },
   { key: "video-call", label: "Video Call", href: "/video-call", icon: Video },
   { key: "privacy", label: "Privacy", href: "/privacy", icon: ShieldCheck },
   {
@@ -127,6 +130,12 @@ const MORE_DRAWER_ITEMS: readonly {
     description: "Safety-escrow companions (Demo)",
     href: "/companions",
     icon: Users,
+  },
+  {
+    label: "Vouchers",
+    description: "10% Demo date-plan partner passes",
+    href: "/vouchers",
+    icon: Ticket,
   },
   {
     label: "Video Call",

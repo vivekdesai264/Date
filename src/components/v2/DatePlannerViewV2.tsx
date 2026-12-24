@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Check, ChevronRight } from "lucide-react";
+import { Check, ChevronRight, Ticket } from "lucide-react";
 import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
@@ -31,11 +32,12 @@ const BUDGETS = [
 ] as const;
 
 const DIETARY_TAGS = [
+  "Any",
   "Vegetarian",
   "Vegan",
   "Gluten-Free",
   "Halal",
-  "No preference",
+  "Jain",
 ] as const;
 
 const TIMES = [
@@ -332,7 +334,7 @@ export function DatePlannerViewV2() {
               {confirmedPlan.stops.map((stop) => (
                 <div
                   key={stop.id}
-                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-white p-4"
+                  className="flex items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-4"
                 >
                   <div>
                     <p className="text-sm font-semibold text-[var(--ink)]">
@@ -351,15 +353,24 @@ export function DatePlannerViewV2() {
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                router.push(`/chats?id=${encodeURIComponent(selectedConvId)}`)
-              }
-              className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
-            >
-              Back to chat
-            </button>
+            <div className="space-y-2.5">
+              <Link
+                href={`/vouchers?planId=${encodeURIComponent(confirmedPlan.id)}`}
+                className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--lime)] px-6 text-sm font-semibold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
+              >
+                <Ticket className="h-4 w-4" />
+                <span>View 10% Partner Voucher (Demo)</span>
+              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  router.push(`/chats?id=${encodeURIComponent(selectedConvId)}`)
+                }
+                className="v2-btn-secondary w-full"
+              >
+                Back to chat
+              </button>
+            </div>
           </div>
         </AppShellV2>
       </OnboardingGuard>

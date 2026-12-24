@@ -2191,13 +2191,24 @@ export function ChatsViewV2() {
                           </div>
 
                           <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-                            <button
-                              type="button"
-                              onClick={handleAcceptPlan}
-                              className="flex min-h-[48px] items-center justify-center rounded-[12px] bg-[var(--ink)] px-4 text-xs font-semibold text-white hover:bg-[var(--ink-hover)]"
-                            >
-                              Accept plan
-                            </button>
+                            {datePlan.status === "accepted" ? (
+                              <Link
+                                href={`/vouchers?planId=${encodeURIComponent(
+                                  datePlan.id
+                                )}`}
+                                className="flex min-h-[48px] items-center justify-center rounded-[12px] bg-[var(--d2-lime)] px-4 text-xs font-bold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)]"
+                              >
+                                10% Demo Voucher
+                              </Link>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={handleAcceptPlan}
+                                className="flex min-h-[48px] items-center justify-center rounded-[12px] bg-[var(--ink)] px-4 text-xs font-semibold text-white hover:bg-[var(--ink-hover)]"
+                              >
+                                Accept plan
+                              </button>
+                            )}
                             <button
                               type="button"
                               onClick={() =>
