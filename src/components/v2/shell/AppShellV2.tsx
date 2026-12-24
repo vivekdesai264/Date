@@ -2,12 +2,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { CreditCard, Heart, Home, MessageCircle, User } from "lucide-react";
+import { CreditCard, Home, MessageCircle, User } from "lucide-react";
 import { ClientRouteGuard } from "@/components/v2/guards/ClientRouteGuard";
 import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import { Logo } from "@/components/v2/ui/Logo";
 
-export type V2Tab = "home" | "explore" | "likes" | "chats" | "profile";
+export type V2Tab = "home" | "chats" | "profile";
 
 interface AppShellV2Props {
   activeTab: V2Tab;
@@ -22,7 +22,6 @@ const NAV_ITEMS: {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { id: "home", label: "Home", href: "/home", icon: Home },
-  { id: "likes", label: "Likes", href: "/likes", icon: Heart },
   { id: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
   { id: "profile", label: "Profile", href: "/profile", icon: User },
 ];

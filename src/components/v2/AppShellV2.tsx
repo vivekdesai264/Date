@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   CreditCard,
   Flame,
-  Heart,
   Home,
   MessageCircle,
   Moon,
@@ -36,7 +35,6 @@ import type { AuthUser } from "@/services/auth/types";
 export type PrimaryNavKey =
   | "feed"
   | "home"
-  | "likes"
   | "chats"
   | "profile"
   | "icebreakers"
@@ -73,8 +71,8 @@ const DISCOVER_NAV_ITEMS: readonly {
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
   { key: "feed", label: "Feed", href: "/feed", icon: Flame },
+  { key: "icebreakers", label: "Games", href: "/icebreakers", icon: Sparkles },
   { key: "home", label: "Match", href: "/home", icon: Home },
-  { key: "likes", label: "Likes", href: "/likes", icon: Heart },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
   { key: "profile", label: "Profile", href: "/profile", icon: User },
 ];
@@ -85,7 +83,6 @@ const YOUR_SPACE_NAV_ITEMS: readonly {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: "icebreakers", label: "Icebreakers", href: "/icebreakers", icon: Sparkles },
   { key: "companions", label: "Companions", href: "/companions", icon: Users },
   { key: "vouchers", label: "Vouchers", href: "/vouchers", icon: Ticket },
   { key: "video-call", label: "Video Call", href: "/video-call", icon: Video },
@@ -195,7 +192,6 @@ function resolveActiveNav(
   if (pathname.startsWith("/discovery-preferences")) {
     return "home";
   }
-  if (pathname.startsWith("/likes")) return "likes";
   if (pathname.startsWith("/chats") || pathname.startsWith("/date-planner")) {
     return "chats";
   }

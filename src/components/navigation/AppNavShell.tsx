@@ -25,7 +25,7 @@ interface AppNavShellProps {
 
 const DESKTOP_NAV = [
   { href: "/home", label: "Home", icon: Home },
-  { href: "/likes", label: "Likes / Game", icon: Gamepad2 },
+  { href: "/icebreakers", label: "Games", icon: Gamepad2 },
   { href: "/chats", label: "Chat", icon: MessageCircle },
   { href: "/home?tab=companions", label: "Companions", icon: Users },
   { href: "/home?tab=planner", label: "AI Date Planner", icon: CalendarHeart },
@@ -72,7 +72,7 @@ export function AppNavShell({
               const badge =
                 href === "/chats" && unreadChatsCount > 0
                   ? unreadChatsCount
-                  : href === "/likes" && receivedLikesCount > 0
+                  : href === "/icebreakers" && receivedLikesCount > 0
                     ? receivedLikesCount
                     : 0;
 
@@ -132,9 +132,9 @@ export function AppNavShell({
           </Link>
 
           <Link
-            href="/likes"
+            href="/icebreakers"
             className={`min-h-[48px] flex flex-col items-center justify-center gap-0.5 rounded-[14px] text-[11px] font-semibold ${
-              isActive("/likes") ? "text-[#F43F5E]" : "text-[#6E6570]"
+              isActive("/icebreakers") ? "text-[#F43F5E]" : "text-[#6E6570]"
             }`}
           >
             <PlaySquare className="w-5 h-5" />
