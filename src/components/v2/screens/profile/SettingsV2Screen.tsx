@@ -19,6 +19,10 @@ import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
 import { useV2State } from "@/hooks/useV2State";
+import {
+  readIncognitoShieldV2,
+  writeIncognitoShieldV2,
+} from "@/lib/v2/date2V2State";
 import { authService } from "@/services/auth/authService";
 
 const SETTINGS_LINKS: readonly {
@@ -79,11 +83,18 @@ export function SettingsV2Screen() {
   const togglePrivacy = (
     key: "showOnlineStatus" | "readReceipts" | "incognitoMode"
   ) => {
+    const nextValue =
+      key === "incognitoMode"
+        ? !readIncognitoShieldV2()
+        : !state.privacy[key];
+    if (key === "incognitoMode") {
+      writeIncognitoShieldV2(nextValue);
+    }
     updateState((prev) => ({
       ...prev,
       privacy: {
         ...prev.privacy,
-        [key]: !prev.privacy[key],
+        [key]: nextValue,
       },
     }));
   };
@@ -187,7 +198,10 @@ export function SettingsV2Screen() {
                     },
                   ] as const
                 ).map((item) => {
-                  const enabled = state.privacy[item.key];
+                  const enabled =
+                    item.key === "incognitoMode"
+                      ? readIncognitoShieldV2() || state.privacy.incognitoMode
+                      : state.privacy[item.key];
                   return (
                     <button
                       key={item.key}

@@ -323,9 +323,9 @@ export function PrivacySettingsViewV2() {
                     Biometric Liveness Privacy
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--d2-muted)]">
-                    Face scan frames are processed strictly for liveness and
-                    identity matching, encrypted at rest, and never shared with
-                    other members.
+                    In Web Preview (Demo), face scan frames remain strictly in
+                    volatile browser memory during capture and are never uploaded
+                    or saved to storage.
                   </p>
                 </div>
                 <div className="rounded-[14px] bg-[var(--d2-muted-fill)] p-4">

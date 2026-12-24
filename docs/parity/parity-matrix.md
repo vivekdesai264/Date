@@ -54,57 +54,57 @@ Flutter wins on features and limits; web keeps existing tier IDs (`"plus"` → d
 | Auth | Welcome, Register, Login, Forgot, Reset, Verify Email OTP | Yes | `/`, `/welcome`, `/register`, `/login`, `/forgot-password`, `/reset-password`, `/verify-email` | MATCH | none | — |
 | Verification (IN) | India DigiLocker PKCE verification & callback | Web Spec | `/security-check/document-verification`, `/auth/digilocker/callback` | PROTECTED | keep | — |
 | Verification | Security Check Intro (`SecurityCheckIntroScreen`) | Yes | `/security-check` | MATCH | none | — |
-| Verification | Biometric Face Scan (`BiometricVerificationScreen`) | Yes | `/security-check/face-scan` | PARTIAL | complete | J |
-| Verification | Government ID Capture & Quality (`GovernmentIdVerificationScreen`) | Yes | `/security-check/document-verification` | PARTIAL | complete | J |
-| Verification | Verification Result & Status (`VerificationResultScreen`) | Yes | `/security-check/status` | PARTIAL | complete | J |
+| Verification | Biometric Face Scan (`BiometricVerificationScreen`) | Yes | `/security-check/face-scan` | MATCH | none | J |
+| Verification | Government ID Capture & Quality (`GovernmentIdVerificationScreen`) | Yes | `/security-check/document-verification` | MATCH | none | J |
+| Verification | Verification Result & Status (`VerificationResultScreen`) | Yes | `/security-check/status` | MATCH | none | J |
 | Verification | Web-only V2 duplicate verification flow | No | `/v2/verification` | EXTRA | remove | Stage 3 |
 | Onboarding | Basic Profile (name, DOB 18+, bio, photo) | Yes | `/onboarding/personal-info` | MATCH | none | — |
-| Onboarding | Gender Identity spectrum + custom self-describe + visibility | Yes | Partial (Sex + Pronouns only in wizard) | PARTIAL | complete | I |
-| Onboarding | Pronouns (`She/Her`, `He/Him`, `They/Them`, `Custom pronouns`) | Yes | Partial (missing Custom input in onboarding) | PARTIAL | complete | I |
-| Onboarding | Sexual Orientation (`self-describe` option + list alignment) | Yes | `/onboarding/personal-info` | PARTIAL | complete | I |
-| Onboarding | Connection Preferences multi-select (5 intents) | Yes | Single/limited in onboarding | PARTIAL | complete | I |
+| Onboarding | Gender Identity spectrum + custom self-describe + visibility | Yes | `/onboarding/personal-info` | MATCH | none | I |
+| Onboarding | Pronouns (`She/Her`, `He/Him`, `They/Them`, `Custom pronouns`) | Yes | `/onboarding/personal-info` | MATCH | none | I |
+| Onboarding | Sexual Orientation (`self-describe` option + list alignment) | Yes | `/onboarding/personal-info` | MATCH | none | I |
+| Onboarding | Connection Preferences multi-select (5 intents) | Yes | `/onboarding/personal-info` | MATCH | none | I |
 | Onboarding | Categorized Interests (`min 3`, 8 categories, search) | Yes | `/onboarding/personal-info` | MATCH | none | — |
 | Onboarding | Matching Preferences (Sex 4-opt, Distance, Age, Intent) | Yes | `/onboarding/personal-info`, `/discovery-preferences` | MATCH | none | — |
-| Onboarding | Review Profile step (`ReviewProfileScreen`) + inline edit | Yes | None before Complete | MISSING | add | I |
-| Onboarding | Profile Completion Success (`ProfileCompletionSuccessScreen`) + Reset | Yes | `/onboarding/complete` | PARTIAL | complete | I |
+| Onboarding | Review Profile step (`ReviewProfileScreen`) + inline edit | Yes | `/onboarding/personal-info` (Step 4) | MATCH | none | I |
+| Onboarding | Profile Completion Success (`ProfileCompletionSuccessScreen`) + Reset | Yes | `/onboarding/complete` | MATCH | none | I |
 | Onboarding | Static duplicate `/onboarding/photos` | No | `/onboarding/photos` | EXTRA | remove | Stage 3 |
-| Feed & Home | Social Feed (`/feed`: posts, comments, save, report, share to chat) | Yes (`HomeFeedScreen`) | None | MISSING | add | A |
-| Feed & Home | Stories / Moments rail + 24h expiry + Story viewer + create own | Yes (`HomeFeedScreen`) | None | MISSING | add | A |
-| Feed & Home | Active Friends Rail (from real matches only, no fake online) | Yes (`ActiveFriendsRail`) | None | MISSING | add | A |
-| Feed & Home | Home Dashboard quick summary widgets (Verification, Companions, Planner, Matches) | Yes (`HomeDashboardScreen`) | `/home` (Daily Pick only) | PARTIAL | complete | A |
-| Discovery & Match | Swipeable Card (drag left/right, Pass/Like buttons, keyboard shortcuts) | Yes (`SwipeableCard`) | `/home` (buttons only, no drag/keyboard) | PARTIAL | complete | B |
+| Feed & Home | Social Feed (`/feed`: posts, comments, save, report, share to chat) | Yes (`HomeFeedScreen`) | `/feed` | MATCH | none | A |
+| Feed & Home | Stories / Moments rail + 24h expiry + Story viewer + create own | Yes (`HomeFeedScreen`) | `/feed` | MATCH | none | A |
+| Feed & Home | Active Friends Rail (from real matches only, no fake online) | Yes (`ActiveFriendsRail`) | `/home` (`ActiveFriendsRail`) | MATCH | none | A |
+| Feed & Home | Home Dashboard quick summary widgets (Verification, Companions, Planner, Matches) | Yes (`HomeDashboardScreen`) | `/home` | MATCH | none | A |
+| Discovery & Match | Swipeable Card (drag left/right, Pass/Like buttons, keyboard shortcuts) | Yes (`SwipeableCard`) | `/home` | MATCH | none | B |
 | Discovery & Match | Profile Detail Sheet (gallery carousel, identity badges, bio, interests, Pass/Like) | Yes (`ProfileDetailSheet`) | `/home` modal | MATCH | none | — |
-| Discovery & Match | Match Celebration Dialog ("It's a match" → Chat / Break the ice) | Yes (`MatchCelebrationDialog`) | `/home` inline card (add modal dialog + Break the ice CTA) | PARTIAL | complete | B |
-| Discovery & Match | Incognito Privacy Shield Dialog (Pro-gated isolation explanation) | Yes (`IncognitoPrivacyShieldSheet`) | `/privacy` toggle only | PARTIAL | complete | B |
-| Discovery & Match | Incoming Likes reveal (gated by Basic/Pro `canSeeAllLikes`) | Yes (plan perk) | `/likes` (standalone page) | PARTIAL | complete | B |
-| Discovery & Match | Daily Swipe Limit (`15` Free, Unlimited Basic/Pro) + Undo limit | Yes | Undo limit only | PARTIAL | complete | B |
+| Discovery & Match | Match Celebration Dialog ("It's a match" → Chat / Break the ice) | Yes (`MatchCelebrationDialog`) | `/home` modal (`MatchCelebrationDialog`) | MATCH | none | B |
+| Discovery & Match | Incognito Privacy Shield Dialog (Pro-gated isolation explanation) | Yes (`IncognitoPrivacyShieldSheet`) | `/home` + `/privacy` | MATCH | none | B |
+| Discovery & Match | Incoming Likes reveal (gated by Basic/Pro `canSeeAllLikes`) | Yes (plan perk) | `/home` (`SeeLikesDrawer`) | MATCH | none | B |
+| Discovery & Match | Daily Swipe Limit (`15` Free, Unlimited Basic/Pro) + Undo limit | Yes | `/home` | MATCH | none | B |
 | Discovery & Match | Web-only `/explore` & `/explore/undo` | No | `/explore`, `/explore/undo` | EXTRA | remove | Stage 3 |
 | Discovery & Match | Web-only standalone `/likes` route | No | `/likes` | EXTRA | remove | Stage 3 |
 | Discovery & Match | Web-only static `/match` & `/match/opener` | No | `/match`, `/match/opener` | EXTRA | remove | Stage 3 |
 | Chat | Matches & Chats list, search, new matches strip | Yes (`MatchesScreen`) | `/chats` | MATCH | none | — |
 | Chat | Stage 1 additions: SOS (`tel:112`), Report, Unmatch, Photo attach, Meetup pin | Yes | `/chats` | MATCH | none | — |
-| Chat | Message selection mode: Copy text, Reply quote, Delete for me / Delete for everyone (15m) + tombstones | Yes (`ChatScreen`) | Missing copy & delete for me / everyone | MISSING | add | C |
-| Chat | Ephemeral / Vanish Mode w/ TTL selector (`10s/30s/60s`) & screenshot limits (scoped to chat container) | Yes (`ChatScreen`) | `/chats` Vanish without TTL | PARTIAL | complete | C |
-| Chat | AI Chat & Private AI Coach (inside Chat Tools menu only) | Yes (`ChatScreen`) | Separate `/chats/coach` only; missing in `ChatsViewV2` Tools | PARTIAL | complete | C |
+| Chat | Message selection mode: Copy text, Reply quote, Delete for me / Delete for everyone (15m) + tombstones | Yes (`ChatScreen`) | `/chats` | MATCH | none | C |
+| Chat | Ephemeral / Vanish Mode w/ TTL selector (`10s/30s/60s`) & screenshot limits (scoped to chat container) | Yes (`ChatScreen`) | `/chats` | MATCH | none | C |
+| Chat | AI Chat & Private AI Coach (inside Chat Tools menu only) | Yes (`ChatScreen`) | `/chats` (Tools drawer) | MATCH | none | C |
 | Chat | Date Proposal send & accept in chat + queued offline messages + reconnect demo | Yes (`ChatScreen`) | `/chats` | MATCH | none | — |
-| Calls | Video Call lobby, Request, Incoming, Outgoing, Active, Ended, Declined, Report | Yes (`VideoCallScreen`, `Incoming`, `Outgoing`) | `/video-call` + `/chats/call/*` | PARTIAL | complete | D |
-| Calls | NSFW AI Moderation Lock simulation & Termination screen | Yes (`VideoCallScreen`) | Missing | MISSING | add | D |
-| Games | Games Hub (`GamesLobbyScreen`: Solo vs Match, match selector) + 4 Flutter games (`This or That`, `2 Truths & a Lie`, `Compatibility Trivia`, `Would You Rather`) posting scorecard to chat | Yes | `/icebreakers` (has 4 games + scorecard; add `/games` redirect & align round modes/UI polish) | PARTIAL | complete | E |
-| Companions | Marketplace (`/companions`: search, category/rate/language/rating filters, escrow banner) | Yes | Unmounted `CompanionMarketplaceSection.tsx` only | MISSING | add | F |
-| Companions | Companion Detail (`/companions/[id]`: stats, languages, bio, specialties, reviews) | Yes | None | MISSING | add | F |
-| Companions | Companion Booking Flow (`/companions/[id]/book`: category, date/time, duration, public venue + geofence note, escrow breakdown, OTP/QR check-in, cancel) | Yes | Minimal form in `CompanionMarketplaceSection.tsx` | PARTIAL | complete | F |
-| Companions | Persistent Safety HUD & SOS during active booking + plan booking limits (`Free 1/demo, Basic 3/mo, Pro ∞`) | Yes (`SafetyHudWidget`, `sos_dialog`) | None | MISSING | add | F |
-| Companions | Companion KYC (`/security-check/companion-kyc`: 4-step camera/upload, status only, never store ID image/number) | Yes (`CompanionKycScreen`) | Stub link to `/security-check/document-verification` | PARTIAL | complete | F |
-| Date Planner | Date Planner builder + Itinerary Timeline Detail (`/date-planner`) | Yes | `/date-planner` (missing `Vegetarian/Vegan/Halal/Jain` alignment & 10% partner card link) | PARTIAL | complete | G |
-| Date Planner | Digital Partner Voucher (`/vouchers`) + 10% voucher code redemption synced with partner mock (partner portal untouched) | Yes (`VoucherScreen`) | None | MISSING | add | G |
-| Subscription | Plans page (`/plans`: Free / Basic ₹50 / Pro ₹100 + Demo micro-unlocks) | Yes | `/plans` (*aligned in prior stage*) | PARTIAL | complete | H |
-| Subscription | Billing Ledger (`/plans/ledger`: AutoPay mandate cancel, 48h grace demo toggle, history) | Yes (`BillingLedgerScreen`) | Basic history list on `/plans` only | PARTIAL | complete | H |
-| Subscription | Payment Confirmation (`/plans/confirmation` receipt view on Demo UPI selection) | Yes (`PaymentConfirmationScreen`) | Inline toast only | MISSING | add | H |
+| Calls | Video Call lobby, Request, Incoming, Outgoing, Active, Ended, Declined, Report | Yes (`VideoCallScreen`, `Incoming`, `Outgoing`) | `/video-call` + `/chats/call/*` | MATCH | none | D |
+| Calls | NSFW AI Moderation Lock simulation & Termination screen | Yes (`VideoCallScreen`) | `/video-call` | MATCH | none | D |
+| Games | Games Hub (`GamesLobbyScreen`: Solo vs Match, match selector) + 4 Flutter games (`This or That`, `2 Truths & a Lie`, `Compatibility Trivia`, `Would You Rather`) posting scorecard to chat | Yes | `/icebreakers` (`/games` redirects cleanly) | MATCH | none | E |
+| Companions | Marketplace (`/companions`: search, category/rate/language/rating filters, escrow banner) | Yes | `/companions` | MATCH | none | F |
+| Companions | Companion Detail (`/companions/[id]`: stats, languages, bio, specialties, reviews) | Yes | `/companions/[id]` | MATCH | none | F |
+| Companions | Companion Booking Flow (`/companions/[id]/book`: category, date/time, duration, public venue + geofence note, escrow breakdown, OTP/QR check-in, cancel) | Yes | `/companions/[id]/book` | MATCH | none | F |
+| Companions | Persistent Safety HUD & SOS during active booking + plan booking limits (`Free 1/demo, Basic 3/mo, Pro ∞`) | Yes (`SafetyHudWidget`, `sos_dialog`) | `AppShellV2` (`SafetyHudWidget`) | MATCH | none | F |
+| Companions | Companion KYC (`/security-check/companion-kyc`: 4-step camera/upload, status only, never store ID image/number) | Yes (`CompanionKycScreen`) | `/security-check/companion-kyc` | MATCH | none | F |
+| Date Planner | Date Planner builder + Itinerary Timeline Detail (`/date-planner`) | Yes | `/date-planner` | MATCH | none | G |
+| Date Planner | Digital Partner Voucher (`/vouchers`) + 10% voucher code redemption synced with partner mock (partner portal untouched) | Yes (`VoucherScreen`) | `/vouchers` | MATCH | none | G |
+| Subscription | Plans page (`/plans`: Free / Basic ₹50 / Pro ₹100 + Demo micro-unlocks) | Yes | `/plans` | MATCH | none | H |
+| Subscription | Billing Ledger (`/plans/ledger`: AutoPay mandate cancel, 48h grace demo toggle, history) | Yes (`BillingLedgerScreen`) | `/plans/ledger` | MATCH | none | H |
+| Subscription | Payment Confirmation (`/plans/confirmation` receipt view on Demo UPI selection) | Yes (`PaymentConfirmationScreen`) | `/plans/confirmation` | MATCH | none | H |
 | Profile | Profile Overview (`/profile`) + Verified chip + Shortcuts | Yes | `/profile` | MATCH | none | — |
-| Profile | Edit Inclusive Profile & Personal Info screen parity (Name, Age, Custom Pronouns, Gender, Orientation, Intent, Bio, 4-opt Sex, completion meter) | Yes (`EditProfileScreen`, `PersonalInfoScreen`) | `/profile` form | PARTIAL | complete | I |
+| Profile | Edit Inclusive Profile & Personal Info screen parity (Name, Age, Custom Pronouns, Gender, Orientation, Intent, Bio, 4-opt Sex, completion meter) | Yes (`EditProfileScreen`, `PersonalInfoScreen`) | `/profile` | MATCH | none | I |
 | Settings | Notifications (`/notifications`), Help (`/help`), About (`/about`), Terms (`/terms`), Privacy Policy (`/privacy-policy`), `/profile/settings` links | Yes | Present (*done earlier*) | MATCH | none | — |
 | Settings | Privacy & Shields (`/privacy`) — Incognito Shield + Biometric memory & Video safety disclosures + Pause discovery | Yes (`PrivacySettingsScreen`) | `/privacy` | MATCH | none | — |
-| Settings | Missing subtle Settings/Privacy items (Notifications mark-all / empty links, Privacy incognito sync with `useV2State`, Help emergency notice) | Yes | Minor sync check | PARTIAL | complete | K |
+| Settings | Missing subtle Settings/Privacy items (Notifications mark-all / empty links, Privacy incognito sync with `useV2State`, Help emergency notice) | Yes | `/profile/settings` + `/privacy` | MATCH | none | K |
 
 ---
 
