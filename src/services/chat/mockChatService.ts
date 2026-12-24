@@ -233,6 +233,53 @@ export function clearMockConversationMessages(conversationId: string): void {
   }
 }
 
+// TODO(backend): DELETE /v1/chat/messages/everyone
+export function deleteMockMessagesForEveryone(
+  conversationId: string,
+  messageIds: string[],
+  nowMs: number = Date.now()
+): string[] {
+  const idSet = new Set(messageIds);
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (!conv) return [];
+
+  const deletedIds: string[] = [];
+  const fifteenMinsMs = 15 * 60 * 1000;
+
+  conv.messages = (conv.messages ?? []).map((msg) => {
+    if (!idSet.has(msg.id)) return msg;
+    if (msg.senderId !== MOCK_CURRENT_USER_ID) return msg;
+    if (msg.deletedForEveryone) return msg;
+    const createdMs = msg.createdAt ? new Date(msg.createdAt).getTime() : nowMs;
+    if (!Number.isNaN(createdMs) && nowMs - createdMs > fifteenMinsMs) {
+      return msg;
+    }
+    deletedIds.push(msg.id);
+    return {
+      ...msg,
+      content: "You deleted this message",
+      type: "text",
+      photoDataUrl: undefined,
+      voiceUrl: undefined,
+      voiceDurationSec: undefined,
+      voiceBars: undefined,
+      meetupPin: undefined,
+      datePlan: undefined,
+      deletedForEveryone: true,
+    };
+  });
+
+  if (deletedIds.length > 0) {
+    const last = conv.messages[conv.messages.length - 1];
+    if (last && deletedIds.includes(last.id)) {
+      conv.lastMessage = "You deleted a message";
+    }
+    persistConversationStore();
+  }
+  return deletedIds;
+}
+
 export function addMockConversationFromMatch(input: {
   participantId: string;
   name: string;
@@ -425,6 +472,7 @@ export const mockChatService: ChatService = {
         voiceDurationSec,
         voiceBars,
         stickerId,
+        replyTo,
       }) => {
         if (closed) return false;
         const store = getConversationStore();
@@ -451,6 +499,7 @@ export const mockChatService: ChatService = {
           voiceDurationSec,
           voiceBars,
           stickerId,
+          replyTo,
           isEphemeral: Boolean(isEphemeral),
           createdAt: now,
           status: "sent",

@@ -32,6 +32,12 @@ export interface MeetupPinChatPayload {
   note?: string;
 }
 
+export interface ChatMessageReplyPayload {
+  messageId: string;
+  senderName: string;
+  preview: string;
+}
+
 export interface ChatMessage {
   id: string;
   clientMessageId?: string;
@@ -55,6 +61,8 @@ export interface ChatMessage {
   voiceDurationSec?: number;
   voiceBars?: number[];
   stickerId?: string;
+  replyTo?: ChatMessageReplyPayload;
+  deletedForEveryone?: boolean;
   isEphemeral?: boolean;
   createdAt?: string;
   status?: ChatMessageDeliveryStatus;
@@ -200,6 +208,7 @@ export interface ChatSocketConnection {
     voiceDurationSec?: number;
     voiceBars?: number[];
     stickerId?: string;
+    replyTo?: ChatMessageReplyPayload;
   }) => boolean;
   sendTyping: (payload: {
     conversationId: string;

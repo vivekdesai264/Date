@@ -1,9 +1,9 @@
 # Parity Progress Tracker
 
 - **Current Stage**: Stage 2 (Implement Missing and Partial Features)
-- **Current Batch**: Batch B complete (pending commit after build verification)
+- **Current Batch**: Batch C complete
 - **Original Branch**: `feat/web-parity-stage-1`
 - **Original Commit**: `78c619f06ceda713fad8f2f5fbba221f09e8cb00`
 - **Backup Tag**: `backup-pre-flutter-parity-78c619f`
 - **Work Branch**: `feat/flutter-parity`
-- **Last Commit**: `3d8c9a4`
+- **Last Commit**: `21f8453` (Batch B); committing Batch C next

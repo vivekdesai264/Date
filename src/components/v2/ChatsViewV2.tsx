@@ -11,6 +11,8 @@ import {
   CalendarHeart,
   Check,
   ChevronRight,
+  Copy,
+  CornerUpLeft,
   CreditCard,
   EyeOff,
   Flag,
@@ -26,6 +28,9 @@ import {
   Plus,
   ShieldAlert,
   ShieldBan,
+  ShieldCheck,
+  Sparkles,
+  Timer,
   Trash2,
   UserX,
   Video,
@@ -33,6 +38,7 @@ import {
   WifiOff,
   X,
 } from "lucide-react";
+import { AiCoachPanel } from "@/components/chat/AiCoachPanel";
 import {
   MeetupPinCard,
   MeetupPinComposerModal,
@@ -63,12 +69,14 @@ import {
 import { registerDevFixturesOnWindow } from "@/lib/dev/testFixtures";
 import {
   addClearedChatIdV2,
+  addDeletedForMeMessageIdsV2,
   addUnmatchedRecordV2,
   blockUserV2,
   isConversationUnmatchedV2,
   readBlockedUsersV2,
   readClearedChatIdsV2,
   readDatePlansV2,
+  readDeletedForMeMessageIdsV2,
   readExpiredConversationsV2,
   readGameSummariesV2,
   readMutedChatIdsV2,
@@ -89,18 +97,23 @@ import {
   chatService,
   type ChatConversation,
   type ChatMessage,
+  type ChatMessageReplyPayload,
   type ChatSocketConnection,
   type MeetupPinChatPayload,
 } from "@/services/chat/chatService";
 import {
   addMockConversationFromMatch,
+  deleteMockMessagesForEveryone,
   unmatchMockConversation,
 } from "@/services/chat/mockChatService";
 
 type ChatSheetMode =
   | "none"
   | "tools"
+  | "ai_coach"
   | "vanish_confirm"
+  | "capture_limits"
+  | "delete_confirm"
   | "theme"
   | "mute_confirm"
   | "clear_confirm"
@@ -172,6 +185,13 @@ export function ChatsViewV2() {
   const [datePlan, setDatePlan] = useState<DatePlanRecordV2 | null>(null);
   const [latestGame, setLatestGame] = useState<GameRoundSummaryV2 | null>(null);
   const [showAllGameAnswers, setShowAllGameAnswers] = useState(false);
+  const [deletedForMeIds, setDeletedForMeIds] = useState<string[]>([]);
+  const [selectedMsgIds, setSelectedMsgIds] = useState<string[]>([]);
+  const [replyToMsg, setReplyToMsg] = useState<ChatMessageReplyPayload | null>(
+    null
+  );
+  const [vanishTtlSec, setVanishTtlSec] = useState<10 | 30 | 60>(30);
+  const [copyToast, setCopyToast] = useState<string | null>(null);
   const [voiceCallOpen, setVoiceCallOpen] = useState(false);
   const [sosOpen, setSosOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
@@ -257,6 +277,7 @@ export function ChatsViewV2() {
         setChatThemeMap(readChatThemeMap());
         setMutedIds(readMutedChatIdsV2());
         setBlockedUsers(readBlockedUsersV2());
+        setDeletedForMeIds(readDeletedForMeMessageIdsV2());
 
         setSelectedConvId((prev) => {
           if (requestedId && list.some((c) => c.id === requestedId)) {
@@ -360,7 +381,18 @@ export function ChatsViewV2() {
   useEffect(() => {
     exitVanishMode();
     cancelRecording();
+    setSelectedMsgIds([]);
+    setReplyToMsg(null);
   }, [selectedConvId, exitVanishMode, cancelRecording]);
+
+  // Auto-expire Vanish Mode messages after selected TTL
+  useEffect(() => {
+    if (!vanishOn || vanishExpired || vanishMessages.length === 0) return;
+    const timer = setTimeout(() => {
+      setVanishExpired(true);
+    }, vanishTtlSec * 1000);
+    return () => clearTimeout(timer);
+  }, [vanishOn, vanishExpired, vanishMessages.length, vanishTtlSec]);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === selectedConvId) ?? null,
@@ -450,6 +482,9 @@ export function ChatsViewV2() {
     setFirstMoveOpen(false);
     removeClearedChatIdV2(activeConversation.id);
 
+    const activeReply = replyToMsg ?? undefined;
+    setReplyToMsg(null);
+
     const clientMessageId = `cli-${Date.now()}`;
     const optimistic: ChatMessage = {
       id: clientMessageId,
@@ -457,6 +492,7 @@ export function ChatsViewV2() {
       conversationId: activeConversation.id,
       senderId: "current-user",
       content: text,
+      replyTo: activeReply,
       createdAt: new Date().toISOString(),
       status: "sending",
     };
@@ -479,6 +515,7 @@ export function ChatsViewV2() {
       content: text,
       clientMessageId,
       type: "text",
+      replyTo: activeReply,
     });
 
     setConversations((prev) =>
@@ -1144,7 +1181,106 @@ export function ChatsViewV2() {
   const activeFailed = activeConversation
     ? failedMessages[activeConversation.id] ?? []
     : [];
-  const standardMessages = activeConversation?.messages ?? [];
+  const standardMessages = (activeConversation?.messages ?? []).filter(
+    (m) => !deletedForMeIds.includes(m.id)
+  );
+  const selectedMessages = standardMessages.filter((m) =>
+    selectedMsgIds.includes(m.id)
+  );
+  const canDeleteForEveryone =
+    selectedMessages.length > 0 &&
+    selectedMessages.every((m) => {
+      if (m.senderId !== "current-user" || m.deletedForEveryone) return false;
+      if (!m.createdAt) return true;
+      const ms = new Date(m.createdAt).getTime();
+      return Number.isNaN(ms) || Date.now() - ms <= 15 * 60 * 1000;
+    });
+
+  const toggleSelectMessage = (msgId: string) => {
+    setSelectedMsgIds((prev) =>
+      prev.includes(msgId) ? prev.filter((id) => id !== msgId) : [...prev, msgId]
+    );
+  };
+
+  const handleCopySelected = () => {
+    if (vanishOn) {
+      setCopyBlockedNotice(true);
+      return;
+    }
+    const text = selectedMessages
+      .filter((m) => !m.deletedForEveryone && m.type !== "photo")
+      .map((m) => m.content)
+      .join("\n");
+    if (text && typeof navigator !== "undefined" && navigator.clipboard) {
+      void navigator.clipboard.writeText(text);
+      setCopyToast("Copied to clipboard");
+      setTimeout(() => setCopyToast(null), 2000);
+    }
+    setSelectedMsgIds([]);
+  };
+
+  const handleReplySelected = () => {
+    if (selectedMessages.length !== 1) return;
+    const msg = selectedMessages[0];
+    if (msg.deletedForEveryone) return;
+    setReplyToMsg({
+      messageId: msg.id,
+      senderName:
+        msg.senderId === "current-user" ? "You" : partner?.name ?? "Match",
+      preview:
+        msg.type === "photo"
+          ? "Photo attachment"
+          : msg.type === "voice"
+            ? "Voice message"
+            : msg.content.slice(0, 90),
+    });
+    setSelectedMsgIds([]);
+    composerInputRef.current?.focus();
+  };
+
+  const handleDeleteForMe = () => {
+    if (selectedMsgIds.length === 0) return;
+    setDeletedForMeIds(addDeletedForMeMessageIdsV2(selectedMsgIds));
+    setSelectedMsgIds([]);
+    setSheetMode("none");
+  };
+
+  const handleDeleteForEveryone = () => {
+    if (!activeConversation || !canDeleteForEveryone) return;
+    const deleted = deleteMockMessagesForEveryone(
+      activeConversation.id,
+      selectedMsgIds
+    );
+    if (deleted.length > 0) {
+      const delSet = new Set(deleted);
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === activeConversation.id
+            ? {
+                ...c,
+                messages: (c.messages ?? []).map((m) =>
+                  delSet.has(m.id)
+                    ? {
+                        ...m,
+                        content: "You deleted this message",
+                        type: "text",
+                        photoDataUrl: undefined,
+                        voiceUrl: undefined,
+                        voiceDurationSec: undefined,
+                        voiceBars: undefined,
+                        meetupPin: undefined,
+                        deletedForEveryone: true,
+                      }
+                    : m
+                ),
+              }
+            : c
+        )
+      );
+    }
+    setSelectedMsgIds([]);
+    setSheetMode("none");
+  };
 
   return (
     <OnboardingGuard requiredStage="completed">
@@ -1471,10 +1607,36 @@ export function ChatsViewV2() {
                 {/* Scoped Vanish Banner */}
                 {vanishOn && (
                   <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink-hover)] bg-[var(--ink-hover)] px-4 py-2 text-xs text-white">
-                    <span className="font-semibold text-[var(--lime)]">
-                      Vanish Mode is on · Ephemeral messages clear on exit
-                    </span>
-                    <div className="flex items-center gap-3">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[var(--lime)]">
+                        Vanish Mode ({vanishTtlSec}s) · Clears on exit
+                      </span>
+                      <div className="inline-flex items-center gap-1 rounded-full bg-[var(--ink)] p-0.5">
+                        {([10, 30, 60] as const).map((sec) => (
+                          <button
+                            key={sec}
+                            type="button"
+                            onClick={() => setVanishTtlSec(sec)}
+                            className={`min-h-[26px] rounded-full px-2 text-[11px] font-semibold transition-colors ${
+                              vanishTtlSec === sec
+                                ? "bg-[var(--lime)] text-[var(--ink)]"
+                                : "text-white/80 hover:text-white"
+                            }`}
+                          >
+                            {sec}s
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => setSheetMode("capture_limits")}
+                        className="inline-flex items-center gap-1 font-semibold text-white/90 hover:underline"
+                      >
+                        <Timer className="h-3.5 w-3.5" />
+                        Capture Limits
+                      </button>
                       <button
                         type="button"
                         onClick={() => setScreenshotDetected(true)}
@@ -1497,6 +1659,56 @@ export function ChatsViewV2() {
                         Turn off
                       </button>
                     </div>
+                  </div>
+                )}
+
+                {!vanishOn && selectedMsgIds.length > 0 && (
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-[var(--d2-pale-lime)] px-4 py-2.5 text-xs">
+                    <span className="font-semibold text-[var(--ink)]">
+                      {selectedMsgIds.length} selected
+                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {selectedMessages.length === 1 &&
+                        !selectedMessages[0].deletedForEveryone && (
+                          <button
+                            type="button"
+                            onClick={handleReplySelected}
+                            className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--line)] bg-[var(--d2-card)] px-3 font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
+                          >
+                            <CornerUpLeft className="h-3.5 w-3.5" />
+                            Reply
+                          </button>
+                        )}
+                      <button
+                        type="button"
+                        onClick={handleCopySelected}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--line)] bg-[var(--d2-card)] px-3 font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
+                      >
+                        <Copy className="h-3.5 w-3.5" />
+                        Copy
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSheetMode("delete_confirm")}
+                        className="inline-flex min-h-[36px] items-center gap-1 rounded-[10px] border border-[var(--danger)]/40 bg-[var(--danger-soft)] px-3 font-semibold text-[var(--danger)] hover:opacity-90"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMsgIds([])}
+                        className="inline-flex min-h-[36px] items-center px-2 font-semibold text-[var(--muted)] hover:underline"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {copyToast && (
+                  <div className="shrink-0 border-b border-[var(--line)] bg-[var(--d2-pale-lime)] px-4 py-1.5 text-center text-xs font-semibold text-[var(--ink)]">
+                    {copyToast}
                   </div>
                 )}
 
@@ -1800,13 +2012,44 @@ export function ChatsViewV2() {
                                         </span>
                                       )}
                                       <div
-                                        className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
-                                          isSelf
-                                            ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
-                                            : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
+                                        role="button"
+                                        tabIndex={0}
+                                        onClick={() => toggleSelectMessage(msg.id)}
+                                        onKeyDown={(e) => {
+                                          if (e.key === "Enter" || e.key === " ") {
+                                            e.preventDefault();
+                                            toggleSelectMessage(msg.id);
+                                          }
+                                        }}
+                                        aria-pressed={selectedMsgIds.includes(
+                                          msg.id
+                                        )}
+                                        title="Tap to select for Reply, Copy, or Delete"
+                                        className={`max-w-[85%] sm:max-w-[78%] cursor-pointer rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] transition-shadow focus:outline-none focus:ring-2 focus:ring-[var(--blue)] ${
+                                          selectedMsgIds.includes(msg.id)
+                                            ? "ring-2 ring-[var(--blue)] ring-offset-2"
+                                            : ""
+                                        } ${
+                                          msg.deletedForEveryone
+                                            ? "border border-dashed border-[var(--line)] bg-[var(--sage)] text-[var(--muted)] italic"
+                                            : isSelf
+                                              ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
+                                              : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
                                         }`}
                                       >
-                                        {msg.type === "voice" ? (
+                                        {msg.replyTo && !msg.deletedForEveryone && (
+                                          <div className="mb-2 rounded-[10px] border-l-2 border-[var(--blue)] bg-[var(--d2-card)]/65 px-2.5 py-1.5 text-xs">
+                                            <p className="font-semibold text-[var(--ink)]">
+                                              {msg.replyTo.senderName}
+                                            </p>
+                                            <p className="truncate text-[var(--muted)]">
+                                              {msg.replyTo.preview}
+                                            </p>
+                                          </div>
+                                        )}
+                                        {msg.deletedForEveryone ? (
+                                          <span>{msg.content}</span>
+                                        ) : msg.type === "voice" ? (
                                           <VoiceMessageBubble
                                             voiceUrl={msg.voiceUrl}
                                             durationSec={msg.voiceDurationSec}
@@ -1817,9 +2060,10 @@ export function ChatsViewV2() {
                                           msg.content ? (
                                           <button
                                             type="button"
-                                            onClick={() =>
-                                              setLightboxPhoto(msg.content)
-                                            }
+                                            onClick={(e) => {
+                                              e.stopPropagation();
+                                              setLightboxPhoto(msg.content);
+                                            }}
                                             className="block overflow-hidden rounded-[12px] text-left focus:outline-none focus:ring-2 focus:ring-[var(--d2-ink)]"
                                           >
                                             <img
@@ -2095,6 +2339,27 @@ export function ChatsViewV2() {
                         );
                       })()}
 
+                      {!vanishOn && replyToMsg && (
+                        <div className="flex items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-2 text-xs">
+                          <div className="min-w-0 border-l-2 border-[var(--blue)] pl-2.5">
+                            <p className="font-semibold text-[var(--ink)]">
+                              Replying to {replyToMsg.senderName}
+                            </p>
+                            <p className="truncate text-[var(--muted)]">
+                              {replyToMsg.preview}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setReplyToMsg(null)}
+                            aria-label="Cancel reply"
+                            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[var(--muted)] hover:bg-[var(--d2-card)]"
+                          >
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      )}
+
                       <form
                         onSubmit={(e) => {
                           e.preventDefault();
@@ -2210,6 +2475,25 @@ export function ChatsViewV2() {
                           </div>
 
                           <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("ai_coach")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--ink)] bg-[var(--lime)] px-4 py-3 text-left hover:bg-[var(--lime-hover)]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    AI Chat &amp; Private Coach
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--ink)]/80">
+                                    Private reply ideas &amp; dating advice (never auto-sent).
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => {
@@ -2457,6 +2741,85 @@ export function ChatsViewV2() {
                         </div>
                       )}
 
+                      {sheetMode === "ai_coach" && (
+                        <AiCoachPanel
+                          conversationId={activeConversation.id}
+                          partnerId={partner.id}
+                          partnerName={partner.name}
+                          partnerInterests={partner.interests ?? []}
+                          lastPartnerMessage={
+                            [...standardMessages]
+                              .reverse()
+                              .find((m) => m.senderId !== "current-user")?.content
+                          }
+                          onInsertReply={(text) => {
+                            setDraft(text);
+                            setSheetMode("none");
+                            setTimeout(() => composerInputRef.current?.focus(), 60);
+                          }}
+                          onBackToTools={() => setSheetMode("tools")}
+                        />
+                      )}
+
+                      {sheetMode === "delete_confirm" && (
+                        <div className="space-y-4 p-6">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
+                            Delete {selectedMsgIds.length === 1 ? "message" : `${selectedMsgIds.length} messages`}?
+                          </h2>
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
+                            {canDeleteForEveryone
+                              ? "You can remove this for everyone in the chat (available within 15 minutes of sending) or only for yourself."
+                              : "Delete for everyone is available only for your own messages sent within the last 15 minutes."}
+                          </p>
+                          <div className="space-y-2.5">
+                            {canDeleteForEveryone && (
+                              <button
+                                type="button"
+                                onClick={handleDeleteForEveryone}
+                                className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--danger)] px-5 text-sm font-semibold text-white hover:opacity-90"
+                              >
+                                Delete for everyone
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              onClick={handleDeleteForMe}
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-5 text-sm font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                            >
+                              Delete for me
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("none")}
+                              className="v2-btn-secondary w-full"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {sheetMode === "capture_limits" && (
+                        <div className="space-y-4 p-6">
+                          <div className="flex items-center gap-2.5">
+                            <ShieldCheck className="h-5 w-5 text-[var(--blue)]" />
+                            <h2 className="text-xl font-semibold text-[var(--ink)]">
+                              Vanish Mode &amp; Capture Limits
+                            </h2>
+                          </div>
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
+                            Vanish messages auto-expire after {vanishTtlSec} seconds or as soon as you leave this thread. Copy and context menus inside the thread are blocked, and PrintScreen triggers a banner notice—though web browsers cannot prevent hardware or OS screenshots.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setSheetMode("none")}
+                            className="v2-btn-primary w-full"
+                          >
+                            Got it
+                          </button>
+                        </div>
+                      )}
+
                       {sheetMode === "theme" && (
                         <div className="overflow-hidden">
                           <ChatThemeDrawer
@@ -2490,6 +2853,25 @@ export function ChatsViewV2() {
                           <div className="space-y-2.5">
                             <button
                               type="button"
+                              onClick={() => setSheetMode("ai_coach")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--ink)] bg-[var(--lime)] px-4 py-3 text-left hover:bg-[var(--lime-hover)]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    AI Chat &amp; Private Coach
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--ink)]/80">
+                                    Private reply ideas &amp; dating advice (never auto-sent).
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() => {
                                 enterVanishMode();
                                 setSheetMode("none");
@@ -2519,6 +2901,25 @@ export function ChatsViewV2() {
                             conversation will be suppressed until you unmute it.
                           </p>
                           <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("ai_coach")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--ink)] bg-[var(--lime)] px-4 py-3 text-left hover:bg-[var(--lime-hover)]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    AI Chat &amp; Private Coach
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--ink)]/80">
+                                    Private reply ideas &amp; dating advice (never auto-sent).
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => {
@@ -2552,6 +2953,25 @@ export function ChatsViewV2() {
                             in your thread with {partner.name}.
                           </p>
                           <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("ai_coach")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--ink)] bg-[var(--lime)] px-4 py-3 text-left hover:bg-[var(--lime-hover)]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    AI Chat &amp; Private Coach
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--ink)]/80">
+                                    Private reply ideas &amp; dating advice (never auto-sent).
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => {
@@ -2601,6 +3021,25 @@ export function ChatsViewV2() {
                             unblock them.
                           </p>
                           <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("ai_coach")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--ink)] bg-[var(--lime)] px-4 py-3 text-left hover:bg-[var(--lime-hover)]"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Sparkles className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    AI Chat &amp; Private Coach
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--ink)]/80">
+                                    Private reply ideas &amp; dating advice (never auto-sent).
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--ink)]" />
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => {

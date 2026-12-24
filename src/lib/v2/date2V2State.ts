@@ -1426,3 +1426,34 @@ export function hideFeedPostV2(postId: string): string[] {
   writeDate2Storage(getScopedDate2Key(HIDDEN_POSTS_BASE_KEY), next);
   return next;
 }
+
+/* -------------------------------------------------------------------------- */
+/* Batch C: Chat Per-Message Delete-for-Me Persistence                        */
+/* -------------------------------------------------------------------------- */
+
+const DELETED_FOR_ME_MSG_BASE_KEY = "date2_v2_deleted_messages";
+
+export function readDeletedForMeMessageIdsV2(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(
+      getScopedDate2Key(DELETED_FOR_ME_MSG_BASE_KEY)
+    );
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+// TODO(backend): DELETE /v1/chat/messages
+export function addDeletedForMeMessageIdsV2(messageIds: string[]): string[] {
+  if (messageIds.length === 0) return readDeletedForMeMessageIdsV2();
+  const current = readDeletedForMeMessageIdsV2();
+  const merged = Array.from(new Set([...messageIds, ...current])).slice(0, 500);
+  writeDate2Storage(getScopedDate2Key(DELETED_FOR_ME_MSG_BASE_KEY), merged);
+  return merged;
+}
