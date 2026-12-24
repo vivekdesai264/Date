@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeftRight,
   Check,
@@ -26,6 +26,7 @@ import {
   readGameSummariesV2,
   readOutgoingGameInviteV2,
   writeOutgoingGameInviteV2,
+  writePendingChatDraftV2,
   type GameRoundSummaryV2,
 } from "@/lib/v2/date2V2State";
 import { chatService, type ChatConversation } from "@/services/chat/chatService";
@@ -88,6 +89,7 @@ const GAME_OPTIONS: GameCatalogOption[] = [
 ];
 
 export function IcebreakersViewV2() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const requestedMode = searchParams.get("mode");
   const requestedConvId = searchParams.get("convId");
@@ -342,13 +344,7 @@ export function IcebreakersViewV2() {
 
     const updatedAnswers = [...wyrAnswers, entry];
     setWyrAnswers(updatedAnswers);
-
-    if (playMode === "match") {
-      setStage("waiting_turn");
-      return;
-    }
-
-    advanceWyrRound(updatedAnswers);
+    setStage("waiting_turn");
   };
 
   const advanceWyrRound = (
@@ -396,15 +392,33 @@ export function IcebreakersViewV2() {
     setLastCompletedSummary(record);
 
     if (playMode === "match") {
+      const resolvedTitle =
+        selectedGame === "this_or_that" ? "This or That" : "Would You Rather?";
       postMockGameResultToChat(activePartner.convId, {
         gameId: "compatibility_quiz",
-        gameName: "Would You Rather?",
+        gameName: resolvedTitle,
         scoreLabel: `${score} of ${total} in sync`,
         summary: `${score} out of ${total}. In sync with ${activePartner.name}.`,
       });
     }
 
     setStage("scorecard");
+  };
+
+  const handleSendThisOrThatOpening = (entry: {
+    question: string;
+    yourPick: string;
+    partnerPick: string;
+    matched: boolean;
+  }) => {
+    const opener = entry.matched
+      ? `We both picked ${entry.yourPick} on "${entry.question}"! Sounds like we already agree.`
+      : `Opposites attract on "${entry.question}" — I picked ${entry.yourPick} while you picked ${entry.partnerPick}. Ready to debate?`;
+    writePendingChatDraftV2({
+      conversationId: activePartner.convId,
+      text: opener,
+    });
+    router.push(`/chats?id=${encodeURIComponent(activePartner.convId)}`);
   };
 
   // Page 39: Invite Sent
@@ -600,18 +614,25 @@ export function IcebreakersViewV2() {
     );
   }
 
-  // Page 56: Turn-Based Waiting Screen ("Over to Maya.")
+  // Page 56: Turn-Based Waiting / Reveal Screen ("Over to Maya." / Community consensus)
   if (stage === "waiting_turn") {
     const latestEntry = wyrAnswers[wyrAnswers.length - 1];
     const progressText = `${activeQuickPickLabel} · ${wyrIndex + 1} OF ${activeQuickPickDeck.length}`;
     const isLast = wyrIndex + 1 >= activeQuickPickDeck.length;
+    const communitySplits = [58, 64, 47, 52, 61] as const;
+    const percentA = communitySplits[wyrIndex % communitySplits.length];
+    const percentB = 100 - percentA;
 
     return (
       <OnboardingGuard requiredStage="completed">
         <AppShellV2
           activeNav="icebreakers"
           eyebrow={progressText}
-          title={`Over to ${activePartner.name}.`}
+          title={
+            playMode === "match"
+              ? `Over to ${activePartner.name}.`
+              : "Pick locked in."
+          }
           subtitle="Your answer is locked in."
           onBack={() => setStage("hub")}
         >
@@ -623,15 +644,51 @@ export function IcebreakersViewV2() {
               <p className="mt-2 text-xl font-semibold text-[var(--ink)]">
                 {latestEntry?.yourPick}
               </p>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                You’ll see {activePartner.name}’s choice once she answers.
-              </p>
+              {playMode === "match" && (
+                <p className="mt-2 text-sm text-[var(--muted)]">
+                  Compare choices with {activePartner.name} below.
+                </p>
+              )}
             </div>
 
-            {latestEntry && (
+            {selectedGame === "would_you_rather" && currentQuestion && (
+              <div className="space-y-2.5 rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-4">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
+                  COMMUNITY CONSENSUS (DEMO)
+                </p>
+                <div className="space-y-2 text-xs">
+                  <div>
+                    <div className="flex justify-between font-semibold text-[var(--ink)]">
+                      <span>{currentQuestion.optionA.title}</span>
+                      <span className="tabular-nums">{percentA}%</span>
+                    </div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--sage)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--blue)]"
+                        style={{ width: `${percentA}%` }}
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between font-semibold text-[var(--ink)]">
+                      <span>{currentQuestion.optionB.title}</span>
+                      <span className="tabular-nums">{percentB}%</span>
+                    </div>
+                    <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--sage)]">
+                      <div
+                        className="h-full rounded-full bg-[var(--lime)]"
+                        style={{ width: `${percentB}%` }}
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {playMode === "match" && latestEntry && (
               <div className="rounded-[16px] border border-[var(--line)] bg-[var(--d2-card)] p-4">
                 <p className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  LIVE REVEAL READY
+                  THEY ANSWERED
                 </p>
                 <p className="mt-1 text-sm text-[var(--ink)]">
                   {activePartner.name} picked{" "}
@@ -654,6 +711,18 @@ export function IcebreakersViewV2() {
               >
                 {isLast ? "View final scorecard" : "Next question"}
               </button>
+
+              {selectedGame === "this_or_that" &&
+                playMode === "match" &&
+                latestEntry && (
+                  <button
+                    type="button"
+                    onClick={() => handleSendThisOrThatOpening(latestEntry)}
+                    className="v2-btn-secondary w-full"
+                  >
+                    See your opening in chat
+                  </button>
+                )}
 
               <Link
                 href={`/chats?id=${encodeURIComponent(activePartner.convId)}`}
