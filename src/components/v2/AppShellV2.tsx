@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   Compass,
   CreditCard,
+  Flame,
   Heart,
   Home,
   MessageCircle,
@@ -32,6 +33,7 @@ import type { AuthUser } from "@/services/auth/types";
 
 export type PrimaryNavKey =
   | "home"
+  | "feed"
   | "explore"
   | "likes"
   | "chats"
@@ -77,6 +79,7 @@ const DISCOVER_NAV_ITEMS: readonly {
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
   { key: "home", label: "Home", href: "/home", icon: Home },
+  { key: "feed", label: "Feed", href: "/feed", icon: Flame },
   { key: "explore", label: "Explore", href: "/explore", icon: Compass },
   { key: "likes", label: "Likes", href: "/likes", icon: Heart },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
@@ -118,6 +121,12 @@ const MORE_DRAWER_ITEMS: readonly {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
+  {
+    label: "Social Feed",
+    description: "Stories, active friends & moments",
+    href: "/feed",
+    icon: Flame,
+  },
   {
     label: "Profile",
     description: "Photos, bio, prompts & interests",
@@ -172,6 +181,9 @@ function resolveActiveNav(
   pathname: string,
   explicit?: PrimaryNavKey
 ): PrimaryNavKey {
+  if (pathname.startsWith("/feed")) {
+    return "feed";
+  }
   if (pathname.startsWith("/icebreakers") || pathname.startsWith("/games")) {
     return "icebreakers";
   }
