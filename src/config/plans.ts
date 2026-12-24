@@ -5,9 +5,13 @@ export type CheckoutTargetId = SubscriptionTierId | DatePlanPackId;
 export interface SubscriptionTierLimits {
   canSeeAllLikes: boolean;
   /** -1 means unlimited */
+  dailySwipes: number;
+  /** -1 means unlimited */
   dailyUndoPasses: number;
   /** -1 means unlimited */
   weeklyAiDatePlans: number;
+  /** -1 means unlimited */
+  companionBookingsPerMonth: number;
   incognitoAccess: boolean;
   customChatThemes: boolean;
 }
@@ -39,8 +43,10 @@ export interface DatePlanPackConfig {
  */
 export const DEFAULT_UNSUBSCRIBED_LIMITS: SubscriptionTierLimits = {
   canSeeAllLikes: false,
+  dailySwipes: 15,
   dailyUndoPasses: 1,
   weeklyAiDatePlans: 1,
+  companionBookingsPerMonth: 1,
   incognitoAccess: false,
   customChatThemes: false,
 };
@@ -76,8 +82,10 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
     ],
     limits: {
       canSeeAllLikes: true,
+      dailySwipes: -1,
       dailyUndoPasses: 5,
-      weeklyAiDatePlans: -1,
+      weeklyAiDatePlans: 5,
+      companionBookingsPerMonth: 3,
       incognitoAccess: false,
       customChatThemes: false,
     },
@@ -99,8 +107,10 @@ export const SUBSCRIPTION_TIERS: readonly SubscriptionTierConfig[] = [
     ],
     limits: {
       canSeeAllLikes: true,
+      dailySwipes: -1,
       dailyUndoPasses: -1,
       weeklyAiDatePlans: -1,
+      companionBookingsPerMonth: -1,
       incognitoAccess: true,
       customChatThemes: true,
     },

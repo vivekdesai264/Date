@@ -11,21 +11,28 @@ import {
   Heart,
   PauseCircle,
   RotateCcw,
+  Shield,
   ShieldCheck,
   Sparkles,
   X,
 } from "lucide-react";
+import { IncognitoPrivacyShieldDialog } from "@/components/discovery/IncognitoPrivacyShieldDialog";
+import { MatchCelebrationDialog } from "@/components/discovery/MatchCelebrationDialog";
+import { SeeLikesDrawer } from "@/components/discovery/SeeLikesDrawer";
 import { ActiveFriendsRail } from "@/components/feed/ActiveFriendsRail";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits, getTierConfig } from "@/config/plans";
 import { useDiscoveryStatus } from "@/hooks/useDiscoveryStatus";
+import { readSavedProfilePhotos } from "@/lib/profile/photoStorage";
 import { readDate2Storage } from "@/lib/storage/date2Storage";
 import {
   readDiscoveryPreferencesV2,
+  readIncognitoShieldV2,
   readIncomingLikesV2,
   readLastPassedCandidateV2,
   readProfilePromptV2,
+  writeIncognitoShieldV2,
   writeIncomingLikesV2,
   writeLastPassedCandidateV2,
   type DiscoveryPreferencesV2,
@@ -64,6 +71,15 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
 
   const [lastPassed, setLastPassed] = useState<CandidateProfile | null>(null);
   const [undoCountToday, setUndoCountToday] = useState(0);
+  const [swipeCountToday, setSwipeCountToday] = useState(0);
+  const [incognitoEnabled, setIncognitoEnabled] = useState(false);
+  const [incognitoDialogOpen, setIncognitoDialogOpen] = useState(false);
+  const [likesDrawerOpen, setLikesDrawerOpen] = useState(false);
+  const [userAvatarUrl, setUserAvatarUrl] = useState<string | undefined>(
+    undefined
+  );
+  const [dragStartX, setDragStartX] = useState<number | null>(null);
+  const [dragOffsetX, setDragOffsetX] = useState(0);
   const [statusNotice, setStatusNotice] = useState<string | null>(null);
 
   const [detailCandidate, setDetailCandidate] =
@@ -76,6 +92,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     candidate: CandidateProfile;
   } | null>(null);
 
+  const hasProIncognito = getEffectiveLimits(tierId).incognitoAccess;
+
   const loadCandidates = useCallback(
     async (signal?: AbortSignal) => {
       setLoading(true);
@@ -85,6 +103,9 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         setPrefs(currentPrefs);
         setLastPassed(readLastPassedCandidateV2());
         setPromptQuestion(readProfilePromptV2().question);
+        setUserAvatarUrl(readSavedProfilePhotos()[0]);
+        const savedIncognito = readIncognitoShieldV2() && hasProIncognito;
+        setIncognitoEnabled(savedIncognito);
 
         const spectrumKey = `date2_v1_spectrum_${user?.id ?? "guest"}`;
         const extras = readDate2Storage<{
@@ -99,9 +120,15 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         setGreetingName(resolvedName);
 
         if (typeof window !== "undefined") {
-          const key = `date2_v1_undo_${new Date().toISOString().slice(0, 10)}`;
-          const count = Number(window.localStorage.getItem(key) ?? "0");
+          const today = new Date().toISOString().slice(0, 10);
+          const count = Number(
+            window.localStorage.getItem(`date2_v1_undo_${today}`) ?? "0"
+          );
           setUndoCountToday(Number.isFinite(count) ? count : 0);
+          const swipes = Number(
+            window.localStorage.getItem(`date2_v1_swipes_${today}`) ?? "0"
+          );
+          setSwipeCountToday(Number.isFinite(swipes) ? swipes : 0);
         }
 
         if (isDiscoveryPaused) {
@@ -116,7 +143,8 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
           const age = c.age ?? 25;
           const withinAge =
             age >= currentPrefs.ageMin && age <= currentPrefs.ageMax;
-          return withinDistance && withinAge;
+          const passesIncognito = !savedIncognito || !c.isHeteroOnly;
+          return withinDistance && withinAge && passesIncognito;
         });
         setCandidates(filtered);
       } catch (err) {
@@ -126,7 +154,7 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
         setLoading(false);
       }
     },
-    [isDiscoveryPaused, user?.id, user?.username]
+    [hasProIncognito, isDiscoveryPaused, user?.id, user?.username]
   );
 
   useEffect(() => {
@@ -176,12 +204,28 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     action: SwipeAction
   ) => {
     if (busy) return;
+    const dailySwipeLimit = getEffectiveLimits(tierId).dailySwipes;
+    if (dailySwipeLimit !== -1 && swipeCountToday >= dailySwipeLimit) {
+      const planLabel = tierId ? getTierConfig(tierId).name : "Free";
+      showTransientNotice(
+        `Daily swipe limit reached (${swipeCountToday}/${dailySwipeLimit} on ${planLabel}). Switch to Basic or Pro in Subscription & Billing for unlimited swipes.`
+      );
+      return;
+    }
+
     setBusy(true);
     try {
       const result = await matchService.swipe({
         candidateId: target.id,
         action,
       });
+
+      const nextSwipes = swipeCountToday + 1;
+      setSwipeCountToday(nextSwipes);
+      if (typeof window !== "undefined") {
+        const today = new Date().toISOString().slice(0, 10);
+        window.localStorage.setItem(`date2_v1_swipes_${today}`, String(nextSwipes));
+      }
 
       if (action === "DISLIKE") {
         writeLastPassedCandidateV2(target);
@@ -262,90 +306,55 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
     setLastPassed(null);
   };
 
-  if (matchedResult) {
-    const matchName = matchedResult.candidate.name;
-    const matchInitial = matchName.slice(0, 1).toUpperCase();
-    const userInitial = (user?.username?.trim().slice(0, 1) || "Y").toUpperCase();
-    const sharedText =
-      matchedResult.candidate.sharedInterests &&
-      matchedResult.candidate.sharedInterests.length > 0
-        ? matchedResult.candidate.sharedInterests
-            .slice(0, 2)
-            .join(" and ")
-            .toLowerCase()
-        : "coffee and live music";
+  // Keyboard swipe support (ArrowLeft = Pass, ArrowRight = Like, z = Undo)
+  useEffect(() => {
+    if (
+      !current ||
+      detailCandidate ||
+      matchedResult ||
+      incognitoDialogOpen ||
+      likesDrawerOpen ||
+      isDiscoveryPaused
+    ) {
+      return;
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        void handleAction(current, "DISLIKE");
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        void handleAction(current, "LIKE");
+      } else if ((e.key === "z" || e.key === "u") && lastPassed) {
+        e.preventDefault();
+        handleUndoPass();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  });
 
-    return (
-      <AppShellV2
-        activeNav="home"
-        topBarTitle="Home"
-        eyebrow="HOME"
-        title="You two clicked."
-        subtitle={`You and ${matchName} liked each other.`}
-        onBack={() => setMatchedResult(null)}
-      >
-        <div className="mx-auto max-w-lg space-y-5">
-          <div className="relative flex min-h-[200px] items-center justify-center overflow-hidden rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-8">
-            <Sparkles
-              aria-hidden="true"
-              className="absolute left-8 top-8 h-5 w-5 text-[var(--d2-pale-lime-ink)]"
-            />
-            <Sparkles
-              aria-hidden="true"
-              className="absolute bottom-8 right-8 h-5 w-5 text-[var(--d2-pale-lime-ink)]"
-            />
-            <div className="flex items-center justify-center">
-              <div className="flex h-24 w-24 items-center justify-center rounded-full bg-[var(--d2-lime)] text-3xl font-semibold text-[var(--d2-ink-on-lime)]">
-                {userInitial}
-              </div>
-              <div className="-ml-4 flex h-24 w-24 items-center justify-center rounded-full border-4 border-[var(--d2-card)] bg-[var(--d2-muted-fill)] text-3xl font-semibold text-[var(--d2-ink)]">
-                {matchInitial}
-              </div>
-            </div>
-          </div>
-
-          <div className="rounded-[16px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-5">
-            <p className="text-sm font-semibold text-[var(--d2-ink)]">
-              You both like {sharedText}
-            </p>
-            <p className="mt-1 text-sm text-[var(--d2-muted)]">
-              &ldquo;Want to grab a table at a partner spot this week?&rdquo;
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                const convId = matchedResult.swipe.conversationId ?? "conv-maya";
-                router.push(
-                  `/chats?id=${encodeURIComponent(convId)}&firstMove=1`
-                );
-              }}
-              className="v2-btn-primary w-full"
-            >
-              Start chat
-            </button>
-            <button
-              type="button"
-              onClick={() => setMatchedResult(null)}
-              className="v2-btn-secondary w-full"
-            >
-              Keep discovering
-            </button>
-          </div>
-        </div>
-      </AppShellV2>
+  const handleToggleIncognito = (next: boolean) => {
+    writeIncognitoShieldV2(next);
+    setIncognitoEnabled(next);
+    showTransientNotice(
+      next
+        ? "Incognito Shield active: discovery queue filtered."
+        : "Incognito Shield off: full local queue restored."
     );
-  }
+    void loadCandidates();
+  };
 
+  const userInitial = (user?.username?.trim().slice(0, 1) || "Y").toUpperCase();
   const useDesktopFit =
     !isDiscoveryPaused && !loading && !loadError && Boolean(current);
 
   return (
     <AppShellV2
       activeNav="home"
-      topBarTitle="Home"
+      topBarTitle="Match"
       desktopFitViewport={useDesktopFit}
       eyebrow="YOUR DAILY EDIT"
       title={
@@ -362,18 +371,40 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
       onSearchChange={setSearchQuery}
       searchPlaceholder="Search"
       rightSlot={
-        lastPassed ? (
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
-            onClick={handleUndoPass}
-            aria-label="Undo last pass"
-            title="Undo last pass"
-            className="inline-flex h-10 sm:h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-2.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
+            onClick={() => setIncognitoDialogOpen(true)}
+            aria-label="Incognito Privacy Shield"
+            className={`inline-flex h-10 sm:h-9 shrink-0 items-center gap-1.5 rounded-[10px] border px-2.5 text-xs font-semibold transition-colors ${
+              incognitoEnabled
+                ? "border-[var(--d2-ink)] bg-[var(--d2-pale-lime)] text-[var(--d2-pale-lime-ink)]"
+                : "border-[var(--d2-hairline)] bg-[var(--d2-card)] text-[var(--d2-ink)] hover:bg-[var(--d2-muted-fill)]"
+            }`}
           >
-            <RotateCcw className="h-3.5 w-3.5 shrink-0" />
-            <span className="hidden md:inline">Undo</span>
+            {incognitoEnabled ? (
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--d2-blue)]" />
+            ) : (
+              <Shield className="h-3.5 w-3.5" />
+            )}
+            <span className="hidden md:inline">
+              {incognitoEnabled ? "Incognito" : "Shield"}
+            </span>
           </button>
-        ) : undefined
+
+          {lastPassed && (
+            <button
+              type="button"
+              onClick={handleUndoPass}
+              aria-label="Undo last pass"
+              title="Undo last pass"
+              className="inline-flex h-10 sm:h-9 shrink-0 items-center gap-1.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-2.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden md:inline">Undo</span>
+            </button>
+          )}
+        </div>
       }
     >
       <div
@@ -499,8 +530,50 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             ) : (
               current && (
                 <div className="flex flex-col gap-2.5 sm:gap-3">
-                  {/* Today's Pick Card: 56% photo / 44% details at lg+, stacked below */}
-                  <article className="d2-home-card-lg-fit flex flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] lg:min-h-[460px] lg:h-[min(640px,calc(100dvh-185px))]">
+                  {/* Today's Pick Card: 56% photo / 44% details at lg+, swipeable + keyboard accessible */}
+                  <article
+                    onPointerDown={(e) => {
+                      const target = e.target as HTMLElement | null;
+                      if (target?.closest("button, a, input")) return;
+                      setDragStartX(e.clientX);
+                    }}
+                    onPointerMove={(e) => {
+                      if (dragStartX === null) return;
+                      setDragOffsetX(e.clientX - dragStartX);
+                    }}
+                    onPointerUp={() => {
+                      if (dragStartX === null) return;
+                      if (dragOffsetX > 90) {
+                        void handleAction(current, "LIKE");
+                      } else if (dragOffsetX < -90) {
+                        void handleAction(current, "DISLIKE");
+                      }
+                      setDragStartX(null);
+                      setDragOffsetX(0);
+                    }}
+                    onPointerCancel={() => {
+                      setDragStartX(null);
+                      setDragOffsetX(0);
+                    }}
+                    style={
+                      dragOffsetX !== 0
+                        ? {
+                            transform: `translateX(${Math.max(-140, Math.min(140, dragOffsetX))}px) rotate(${(dragOffsetX / 360) * 4}deg)`,
+                          }
+                        : undefined
+                    }
+                    className="d2-home-card-lg-fit relative flex touch-pan-y flex-col overflow-hidden rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] transition-transform lg:min-h-[460px] lg:h-[min(640px,calc(100dvh-185px))]"
+                  >
+                    {dragOffsetX > 36 && (
+                      <span className="pointer-events-none absolute left-4 top-4 z-20 rounded-full bg-[var(--d2-lime)] px-3 py-1 text-xs font-bold text-[var(--d2-ink-on-lime)] shadow">
+                        LIKE
+                      </span>
+                    )}
+                    {dragOffsetX < -36 && (
+                      <span className="pointer-events-none absolute left-4 top-4 z-20 rounded-full bg-[var(--d2-danger)] px-3 py-1 text-xs font-bold text-white shadow">
+                        PASS
+                      </span>
+                    )}
                     {/* Photo: fills column without setting row height at lg+ */}
                     <div className="d2-home-photo-lg-fit relative aspect-[4/3] w-full min-w-0 shrink-0 overflow-hidden bg-[var(--d2-muted-fill)]">
                       {current.photoUrl && !brokenPhotoIds[current.id] ? (
@@ -643,14 +716,15 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
                   <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1 text-xs text-[var(--d2-muted)]">
                     <span>
                       Showing {visibleCandidates.length} nearby{" "}
-                      {visibleCandidates.length === 1 ? "profile" : "profiles"}
+                      {visibleCandidates.length === 1 ? "profile" : "profiles"} · Drag card or use ← / → keys
                     </span>
-                    <Link
-                      href="/likes"
-                      className="font-semibold text-[var(--d2-blue)] hover:underline"
+                    <button
+                      type="button"
+                      onClick={() => setLikesDrawerOpen(true)}
+                      className="min-h-[36px] font-semibold text-[var(--d2-blue)] hover:underline"
                     >
                       View Likes
-                    </Link>
+                    </button>
                   </div>
                 </div>
               )
@@ -859,6 +933,54 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             </div>
           </div>
         )}
+
+        <MatchCelebrationDialog
+          open={Boolean(matchedResult)}
+          userInitial={userInitial}
+          userPhotoUrl={userAvatarUrl}
+          candidate={matchedResult?.candidate ?? null}
+          onStartChat={() => {
+            const convId = matchedResult?.swipe.conversationId ?? "conv-maya";
+            setMatchedResult(null);
+            router.push(`/chats?id=${encodeURIComponent(convId)}&firstMove=1`);
+          }}
+          onBreakTheIce={() => {
+            const convId = matchedResult?.swipe.conversationId ?? "conv-maya";
+            setMatchedResult(null);
+            router.push(`/icebreakers?convId=${encodeURIComponent(convId)}`);
+          }}
+          onKeepSwiping={() => setMatchedResult(null)}
+        />
+
+        <IncognitoPrivacyShieldDialog
+          open={incognitoDialogOpen}
+          enabled={incognitoEnabled}
+          hasProAccess={hasProIncognito}
+          onToggle={handleToggleIncognito}
+          onClose={() => setIncognitoDialogOpen(false)}
+        />
+
+        <SeeLikesDrawer
+          open={likesDrawerOpen}
+          onClose={() => setLikesDrawerOpen(false)}
+          onMatched={(convId, person) => {
+            setMatchedResult({
+              swipe: { matched: true, conversationId: convId },
+              candidate: {
+                id: person.id,
+                name: person.name,
+                age: person.age,
+                location: person.location,
+                distanceKm: person.distanceKm,
+                verified: person.verified,
+                interests: person.sharedInterests,
+                sharedInterests: person.sharedInterests,
+                photoUrl: person.photoUrl,
+                bio: person.icebreaker,
+              },
+            });
+          }}
+        />
       </div>
     </AppShellV2>
   );
