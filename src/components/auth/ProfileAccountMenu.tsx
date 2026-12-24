@@ -330,6 +330,14 @@ export function ProfileAccountMenu({
                 Privacy Settings
               </Link>
               <Link
+                href="/profile/settings"
+                role="menuitem"
+                onClick={() => setMenuOpen(false)}
+                className="block rounded-xl px-3 py-2 text-xs font-semibold text-[var(--d2-ink,var(--ink))] transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))]"
+              >
+                Account Settings
+              </Link>
+              <Link
                 href="/security-check/status"
                 role="menuitem"
                 onClick={() => setMenuOpen(false)}

@@ -45,7 +45,10 @@ interface LocalProfileExtras {
   displayName: string;
   bio: string;
   dob: string;
+  genderIdentity: string;
+  customGenderIdentity: string;
   pronouns: string;
+  customPronouns: string;
   orientation: string;
   connectionIntent: DateIntentionOption;
 }
@@ -54,7 +57,10 @@ const DEFAULT_EXTRAS: LocalProfileExtras = {
   displayName: "",
   bio: "",
   dob: "2000-05-15",
+  genderIdentity: "Non-binary",
+  customGenderIdentity: "",
   pronouns: "They/Them",
+  customPronouns: "",
   orientation: "Queer",
   connectionIntent: "Open to both",
 };
@@ -79,7 +85,10 @@ function ProfileContent({ user }: { user?: AuthUser }) {
   const [displayName, setDisplayName] = useState("");
   const [bio, setBio] = useState("");
   const [dob, setDob] = useState("2000-05-15");
+  const [genderIdentity, setGenderIdentity] = useState("Non-binary");
+  const [customGenderIdentity, setCustomGenderIdentity] = useState("");
   const [pronouns, setPronouns] = useState("They/Them");
+  const [customPronouns, setCustomPronouns] = useState("");
   const [orientation, setOrientation] = useState("Queer");
   const [connectionIntent, setConnectionIntent] =
     useState<DateIntentionOption>("Open to both");
@@ -138,7 +147,12 @@ function ProfileContent({ user }: { user?: AuthUser }) {
     );
     setBio(extras?.bio ?? DEFAULT_EXTRAS.bio);
     setDob(extras?.dob ?? DEFAULT_EXTRAS.dob);
+    setGenderIdentity(extras?.genderIdentity ?? DEFAULT_EXTRAS.genderIdentity);
+    setCustomGenderIdentity(
+      extras?.customGenderIdentity ?? DEFAULT_EXTRAS.customGenderIdentity
+    );
     setPronouns(extras?.pronouns ?? DEFAULT_EXTRAS.pronouns);
+    setCustomPronouns(extras?.customPronouns ?? DEFAULT_EXTRAS.customPronouns);
     setOrientation(extras?.orientation ?? DEFAULT_EXTRAS.orientation);
     setConnectionIntent(
       extras?.connectionIntent ?? DEFAULT_EXTRAS.connectionIntent
@@ -218,7 +232,17 @@ function ProfileContent({ user }: { user?: AuthUser }) {
         bio: bio.trim(),
         shortBio: bio.trim(),
         dob,
-        pronouns,
+        genderIdentity:
+          genderIdentity === "Prefer to self-describe" &&
+          customGenderIdentity.trim()
+            ? customGenderIdentity.trim()
+            : genderIdentity,
+        customGenderIdentity: customGenderIdentity.trim(),
+        pronouns:
+          pronouns === "Custom pronouns" && customPronouns.trim()
+            ? customPronouns.trim()
+            : pronouns,
+        customPronouns: customPronouns.trim(),
         orientation,
         connectionIntent,
       });
@@ -578,7 +602,42 @@ function ProfileContent({ user }: { user?: AuthUser }) {
               />
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <div>
+                <label
+                  htmlFor="profile-gender-identity"
+                  className="mb-1 block text-xs font-semibold text-[var(--d2-ink)]"
+                >
+                  Gender Identity
+                </label>
+                <select
+                  id="profile-gender-identity"
+                  value={genderIdentity}
+                  onChange={(e) => setGenderIdentity(e.target.value)}
+                  className="date2-input-base"
+                >
+                  <option value="Woman">Woman</option>
+                  <option value="Man">Man</option>
+                  <option value="Non-binary">Non-binary</option>
+                  <option value="Transgender">Transgender</option>
+                  <option value="Genderfluid">Genderfluid</option>
+                  <option value="Agender">Agender</option>
+                  <option value="Prefer to self-describe">
+                    Prefer to self-describe
+                  </option>
+                  <option value="Prefer not to say">Prefer not to say</option>
+                </select>
+                {genderIdentity === "Prefer to self-describe" && (
+                  <input
+                    type="text"
+                    value={customGenderIdentity}
+                    onChange={(e) => setCustomGenderIdentity(e.target.value)}
+                    placeholder="Self-describe gender"
+                    className="date2-input-base mt-2"
+                  />
+                )}
+              </div>
+
               <div>
                 <label
                   htmlFor="profile-pronouns"
@@ -596,7 +655,17 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                   <option value="He/Him">He/Him</option>
                   <option value="They/Them">They/Them</option>
                   <option value="Ask me">Ask me</option>
+                  <option value="Custom pronouns">Custom pronouns</option>
                 </select>
+                {pronouns === "Custom pronouns" && (
+                  <input
+                    type="text"
+                    value={customPronouns}
+                    onChange={(e) => setCustomPronouns(e.target.value)}
+                    placeholder="Custom pronouns (e.g. ze/zir)"
+                    className="date2-input-base mt-2"
+                  />
+                )}
               </div>
 
               <div>
@@ -619,6 +688,7 @@ function ProfileContent({ user }: { user?: AuthUser }) {
                   <option value="Pansexual">Pansexual</option>
                   <option value="Queer">Queer</option>
                   <option value="Asexual">Asexual</option>
+                  <option value="Questioning">Questioning</option>
                   <option value="Prefer not to say">Prefer not to say</option>
                 </select>
               </div>

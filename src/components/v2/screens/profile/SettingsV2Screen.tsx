@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FlowShellV2 } from "@/components/v2/shell/FlowShellV2";
@@ -129,6 +130,71 @@ export function SettingsV2Screen() {
                 </button>
               );
             })}
+            {(
+              [
+                {
+                  href: "/notifications",
+                  title: "Notifications",
+                  subtitle: "Matches, safety alerts & billing updates",
+                },
+                {
+                  href: "/help",
+                  title: "Help & 24/7 Safety",
+                  subtitle: "Emergency helpline, FAQs & local support note",
+                },
+                {
+                  href: "/plans",
+                  title: "Subscription & Billing",
+                  subtitle: "Manage plans, UPI AutoPay & billing history",
+                },
+                {
+                  href: "/security-check/status",
+                  title: "Verification Status",
+                  subtitle: "Biometric face scan & Government ID checks",
+                },
+                {
+                  href: "/about",
+                  title: "About Date²",
+                  subtitle: "Version 1.0.0 · Inclusive manifesto",
+                },
+                {
+                  href: "/terms",
+                  title: "Terms of Service",
+                  subtitle: "User safety & platform agreements",
+                },
+                {
+                  href: "/privacy-policy",
+                  title: "Privacy Policy",
+                  subtitle: "Biometric handling & data privacy",
+                },
+              ] as const
+            ).map((navItem) => (
+              <Link
+                key={navItem.href}
+                href={navItem.href}
+                style={{
+                  backgroundColor: "var(--white)",
+                  border: "1px solid var(--sky-border)",
+                  borderRadius: "var(--radius-card)",
+                  minHeight: "var(--h-control)",
+                  color: "var(--ink)",
+                }}
+                className="box-border flex w-full cursor-pointer items-center justify-between gap-[16px] p-[16px] text-left hover:bg-[var(--mist)]"
+              >
+                <div className="space-y-[2px]">
+                  <p className="text-[1rem] font-semibold leading-[1.5rem]">
+                    {navItem.title}
+                  </p>
+                  <p
+                    className="text-[0.875rem] leading-[1.25rem]"
+                    style={{ color: "var(--slate)" }}
+                  >
+                    {navItem.subtitle}
+                  </p>
+                </div>
+                <ChevronRight className="h-4 w-4 shrink-0" />
+              </Link>
+            ))}
           </div>
         </div>
 
