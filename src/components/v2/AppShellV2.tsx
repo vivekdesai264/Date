@@ -74,7 +74,7 @@ const DISCOVER_NAV_ITEMS: readonly {
   key: PrimaryNavKey;
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
   { key: "home", label: "Home", href: "/home", icon: Home },
   { key: "explore", label: "Explore", href: "/explore", icon: Compass },
@@ -87,7 +87,7 @@ const YOUR_SPACE_NAV_ITEMS: readonly {
   key: PrimaryNavKey;
   label: string;
   href: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
   { key: "icebreakers", label: "Icebreakers", href: "/icebreakers", icon: Sparkles },
   { key: "video-call", label: "Video Call", href: "/video-call", icon: Video },
@@ -388,30 +388,25 @@ export function AppShellV2({
           aria-label="Primary navigation"
           className="d2-rail hidden md:fixed md:inset-y-0 md:left-0 md:z-40 md:flex md:flex-col md:justify-between md:overflow-y-auto md:overflow-x-hidden border-r border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 py-5"
         >
-          <div className="space-y-5">
-            {/* Brand Logo */}
-            <div className="flex items-center justify-start px-2">
+          <div className="space-y-4">
+            {/* Brand Logo (full intended 24px height / 49px width — never crushed) */}
+            <div className="flex items-center justify-start pl-[1.5px]">
               <Link
                 href="/home"
                 aria-label="Date² Home"
-                className="relative inline-flex min-h-[44px] w-full items-center"
+                className="inline-flex min-h-[44px] items-center rounded-[10px]"
               >
-                <Date2Logo
-                  height={16}
-                  inverted={logoInverted}
-                  className="d2-rail-logo-compact"
-                />
                 <Date2Logo
                   height={24}
                   inverted={logoInverted}
-                  className="d2-rail-logo-full absolute left-0"
+                  className="!max-w-none shrink-0"
                 />
               </Link>
             </div>
 
             {/* DISCOVER Section */}
-            <div className="space-y-1">
-              <p className="d2-rail-section-label px-[17px] text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+            <div className="space-y-1.5">
+              <p className="d2-rail-section-label h-4 px-4 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
                 DISCOVER
               </p>
               <nav aria-label="Discover" className="space-y-1">
@@ -426,17 +421,20 @@ export function AppShellV2({
                       title={item.label}
                       aria-label={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      className={`relative flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-[17px] py-2 text-sm transition-colors ${
+                      className={`relative flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-4 py-2 text-sm transition-colors ${
                         isActive
                           ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)]"
                           : "font-medium text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
                       }`}
                     >
-                      <Icon
-                        className={`h-[18px] w-[18px] shrink-0 ${
-                          isActive ? "text-[var(--d2-ink-on-lime)]" : ""
-                        }`}
-                      />
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                        <Icon
+                          strokeWidth={1.9}
+                          className={`h-5 w-5 shrink-0 ${
+                            isActive ? "text-[var(--d2-ink-on-lime)]" : ""
+                          }`}
+                        />
+                      </span>
                       <span className="d2-rail-label flex-1">
                         {item.label}
                       </span>
@@ -464,8 +462,8 @@ export function AppShellV2({
             </div>
 
             {/* YOUR SPACE Section */}
-            <div className="space-y-1 border-t border-[var(--d2-hairline)] pt-4">
-              <p className="d2-rail-section-label px-[17px] text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+            <div className="space-y-1.5 border-t border-[var(--d2-hairline)] pt-4">
+              <p className="d2-rail-section-label h-4 px-4 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
                 YOUR SPACE
               </p>
               <nav aria-label="Your space" className="space-y-1">
@@ -479,17 +477,20 @@ export function AppShellV2({
                       title={item.label}
                       aria-label={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-[17px] py-2 text-sm transition-colors ${
+                      className={`flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-4 py-2 text-sm transition-colors ${
                         isActive
                           ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)]"
                           : "font-medium text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
                       }`}
                     >
-                      <Icon
-                        className={`h-[18px] w-[18px] shrink-0 ${
-                          isActive ? "text-[var(--d2-ink-on-lime)]" : ""
-                        }`}
-                      />
+                      <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                        <Icon
+                          strokeWidth={1.9}
+                          className={`h-5 w-5 shrink-0 ${
+                            isActive ? "text-[var(--d2-ink-on-lime)]" : ""
+                          }`}
+                        />
+                      </span>
                       <span className="d2-rail-label flex-1">
                         {item.label}
                       </span>
@@ -501,15 +502,17 @@ export function AppShellV2({
           </div>
 
           {/* Rail Footer: Discovery Pause Notice, Dark Mode + User Card */}
-          <div className="mt-4 space-y-2.5 border-t border-[var(--d2-hairline)] pt-3">
+          <div className="mt-4 space-y-2 border-t border-[var(--d2-hairline)] pt-3">
             {discoveryPaused && (
               <Link
                 href="/privacy"
                 title="Discovery paused · Resume"
                 aria-label="Discovery paused · Resume"
-                className="flex min-h-[40px] w-full items-center justify-start gap-2.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-[18px] py-1.5 text-xs font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90"
+                className="flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-2 text-xs font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90"
               >
-                <PauseCircle className="h-4 w-4 shrink-0" />
+                <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                  <PauseCircle strokeWidth={1.9} className="h-5 w-5 shrink-0" />
+                </span>
                 <span className="d2-rail-label flex-1">
                   Discovery paused
                 </span>
@@ -523,13 +526,15 @@ export function AppShellV2({
                 isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
               }
               title={isDarkTheme ? "Light mode" : "Dark mode"}
-              className="flex min-h-[40px] w-full items-center justify-start gap-2.5 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-[18px] py-1.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)]"
+              className="flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-2 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)]"
             >
-              {isDarkTheme ? (
-                <Sun className="h-4 w-4 shrink-0" />
-              ) : (
-                <Moon className="h-4 w-4 shrink-0" />
-              )}
+              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
+                {isDarkTheme ? (
+                  <Sun strokeWidth={1.9} className="h-5 w-5 shrink-0" />
+                ) : (
+                  <Moon strokeWidth={1.9} className="h-5 w-5 shrink-0" />
+                )}
+              </span>
               <span className="d2-rail-label flex-1 text-left">
                 {isDarkTheme ? "Light mode" : "Dark mode"}
               </span>

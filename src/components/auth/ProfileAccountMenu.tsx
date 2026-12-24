@@ -202,9 +202,9 @@ export function ProfileAccountMenu({
             aria-expanded={menuOpen}
             aria-label={`${nameWithAge} account menu`}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="flex min-h-[48px] w-full items-center justify-start gap-2.5 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))]"
+            className="flex min-h-[48px] w-full items-center justify-start gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))]"
           >
-            <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
               <ProfileAvatar
                 name={primaryName}
                 photoUrl={mainPhotoUrl}
