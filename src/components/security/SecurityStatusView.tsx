@@ -6,6 +6,10 @@ import { useRouter } from "next/navigation";
 import { StatusBanner } from "@/components/auth/StatusBanner";
 import { SubmitButton } from "@/components/auth/SubmitButton";
 import {
+  pushNotificationV2,
+  readCompanionKycStatusV2,
+} from "@/lib/v2/date2V2State";
+import {
   isDevMockSimulationAllowed,
   simulateMockBackendKycApproval,
 } from "@/services/security/mockSecurityService";
@@ -113,6 +117,14 @@ export function SecurityStatusView() {
     try {
       const updated = await simulateMockBackendKycApproval();
       setStatusData(updated);
+      pushNotificationV2({
+        id: `notif-kyc-verified-${Date.now()}`,
+        title: "Identity Verification Approved (Demo)",
+        message:
+          "Your Demo Face Scan and Government ID checks passed. Personal Information is unlocked.",
+        category: "safety",
+        href: "/security-check/status",
+      });
       await fetchStatus();
     } catch (err) {
       setError(
@@ -127,6 +139,7 @@ export function SecurityStatusView() {
 
   const currentOverall = statusData?.overallStatus ?? "NOT_STARTED";
   const isVerified = currentOverall === "VERIFIED";
+  const companionKyc = readCompanionKycStatusV2();
   const canSimulateInDev =
     isDevMockSimulationAllowed() &&
     Boolean(statusData?.isMockResponse) &&
@@ -356,6 +369,32 @@ export function SecurityStatusView() {
         >
           Continue to Personal Information
         </SubmitButton>
+      </div>
+
+      {/* Independent Companion KYC Status Card */}
+      <div className="flex flex-col gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+            OPTIONAL · COMPANION ESCROW PROGRAM
+          </p>
+          <p className="mt-1 text-sm font-bold text-[var(--ink)]">
+            Companion KYC:{" "}
+            {companionKyc.status === "demo_review"
+              ? `Demo review (${companionKyc.referenceId ?? "Submitted"})`
+              : companionKyc.status === "verified_demo"
+                ? "Verified (Demo)"
+                : "Not started"}
+          </p>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
+            Separate from dating onboarding. ID numbers and photos are never persisted.
+          </p>
+        </div>
+        <Link
+          href="/security-check/companion-kyc"
+          className="v2-btn-secondary shrink-0 text-xs"
+        >
+          Open Companion KYC
+        </Link>
       </div>
     </div>
   );
