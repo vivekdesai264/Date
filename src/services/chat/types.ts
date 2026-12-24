@@ -8,7 +8,7 @@ export type ChatConnectionStatus =
   | "reconnecting"
   | "error";
 
-export type ChatMessageDeliveryStatus = "sending" | "sent" | "failed";
+export type ChatMessageDeliveryStatus = "sending" | "sent" | "read" | "failed";
 
 export interface GameResultChatPayload {
   gameId: "trivia" | "two_truths_lie" | "compatibility_quiz";
@@ -42,6 +42,12 @@ export interface ChatMessage {
   voiceBars?: number[];
   stickerId?: string;
   isEphemeral?: boolean;
+  isFlagged?: boolean;
+  isDeletedForEveryone?: boolean;
+  deletedAt?: string;
+  replyToMessageId?: string;
+  replyToSenderName?: string;
+  replyToPreview?: string;
   createdAt?: string;
   status?: ChatMessageDeliveryStatus;
 }
@@ -52,6 +58,7 @@ export interface ChatParticipant {
   photoUrl?: string;
   age?: number;
   location?: string;
+  verified?: boolean;
   interests?: string[];
 }
 
@@ -179,6 +186,9 @@ export interface ChatSocketConnection {
     voiceDurationSec?: number;
     voiceBars?: number[];
     stickerId?: string;
+    replyToMessageId?: string;
+    replyToSenderName?: string;
+    replyToPreview?: string;
   }) => boolean;
   sendTyping: (payload: {
     conversationId: string;

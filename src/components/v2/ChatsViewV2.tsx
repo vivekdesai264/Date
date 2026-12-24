@@ -10,9 +10,12 @@ import {
   BellOff,
   CalendarHeart,
   Check,
+  CheckCheck,
   ChevronRight,
+  Copy,
   CreditCard,
   EyeOff,
+  Flag,
   Gamepad2,
   Heart,
   Mic,
@@ -21,12 +24,17 @@ import {
   Palette,
   Phone,
   Plus,
+  Reply,
   ShieldBan,
+  ShieldCheck,
+  Sparkles,
   Trash2,
   Video,
   Wifi,
   WifiOff,
+  X,
 } from "lucide-react";
+import { AiCoachPanel } from "@/components/chat/AiCoachPanel";
 import {
   VoiceMessageBubble,
   formatVoiceDuration,
@@ -44,6 +52,7 @@ import {
 } from "@/lib/chat/chatThemes";
 import {
   addClearedChatIdV2,
+  addSafetyReportV2,
   blockUserV2,
   readBlockedUsersV2,
   readClearedChatIdsV2,
@@ -62,6 +71,7 @@ import {
   type DatePlanRecordV2,
   type ExpiredConversationV2,
   type GameRoundSummaryV2,
+  type SafetyReportV2,
 } from "@/lib/v2/date2V2State";
 import {
   chatService,
@@ -69,16 +79,25 @@ import {
   type ChatMessage,
   type ChatSocketConnection,
 } from "@/services/chat/chatService";
-import { addMockConversationFromMatch } from "@/services/chat/mockChatService";
+import {
+  addMockConversationFromMatch,
+  deleteMockMessagesForEveryone,
+  deleteMockMessagesForMe,
+  moderateChatContent,
+} from "@/services/chat/mockChatService";
 
 type ChatSheetMode =
   | "none"
   | "tools"
+  | "ai_coach"
   | "vanish_confirm"
   | "theme"
   | "mute_confirm"
   | "clear_confirm"
-  | "block_confirm";
+  | "block_confirm"
+  | "delete_confirm"
+  | "vc_consent_confirm"
+  | "report_incident";
 
 const VANISH_EPHEMERAL_STORAGE_KEY = "date2_vanish_ephemeral_buffer";
 
@@ -120,6 +139,7 @@ export function ChatsViewV2() {
 
   const [firstMoveOpen, setFirstMoveOpen] = useState(requestedFirstMove);
   const [vanishOn, setVanishOn] = useState(false);
+  const [vanishTtlSec, setVanishTtlSec] = useState<10 | 30 | 60>(30);
   const [vanishExpired, setVanishExpired] = useState(false);
   const [screenshotDetected, setScreenshotDetected] = useState(false);
   const [copyBlockedNotice, setCopyBlockedNotice] = useState(false);
@@ -135,6 +155,15 @@ export function ChatsViewV2() {
       voiceBars?: number[];
     }[]
   >([]);
+
+  const [typingByConv, setTypingByConv] = useState<Record<string, boolean>>({});
+  const [selectedMessageIds, setSelectedMessageIds] = useState<string[]>([]);
+  const [replyingTo, setReplyingTo] = useState<ChatMessage | null>(null);
+  const [reportCategory, setReportCategory] =
+    useState<SafetyReportV2["category"]>("Harassment");
+  const [reportDetails, setReportDetails] = useState("");
+  const [chatNotice, setChatNotice] = useState<string | null>(null);
+  const [vcConsentBusy, setVcConsentBusy] = useState(false);
 
   const [simulateOffline, setSimulateOffline] = useState(false);
   const [failedMessages, setFailedMessages] = useState<
@@ -270,6 +299,26 @@ export function ChatsViewV2() {
               ),
             }))
           );
+        } else if (event.type === "typing") {
+          setTypingByConv((prev) => ({
+            ...prev,
+            [event.conversationId]: event.isTyping,
+          }));
+        } else if (event.type === "read") {
+          setConversations((prev) =>
+            prev.map((c) =>
+              c.id === event.conversationId
+                ? {
+                    ...c,
+                    messages: (c.messages ?? []).map((m) =>
+                      m.senderId === "current-user" && m.status === "sent"
+                        ? { ...m, status: "read" }
+                        : m
+                    ),
+                  }
+                : c
+            )
+          );
         }
       },
     });
@@ -311,11 +360,32 @@ export function ChatsViewV2() {
     setLatestGame(games[0] ?? null);
   }, [selectedConvId]);
 
-  // Clear Vanish Mode messages and active recording whenever switching threads
+  // Clear Vanish Mode messages and selection state whenever switching threads
   useEffect(() => {
     exitVanishMode();
     cancelRecording();
+    setSelectedMessageIds([]);
+    setReplyingTo(null);
   }, [selectedConvId, exitVanishMode, cancelRecording]);
+
+  // Auto-expire Vanish Mode messages according to configured TTL
+  useEffect(() => {
+    if (!vanishOn) return;
+    const timer = window.setInterval(() => {
+      const cutoff = Date.now() - vanishTtlSec * 1000;
+      setVanishMessages((prev) => {
+        const remaining = prev.filter((vm) => {
+          const ts = new Date(vm.createdAt).getTime();
+          return Number.isNaN(ts) || ts > cutoff;
+        });
+        if (prev.length > 0 && remaining.length === 0) {
+          setVanishExpired(true);
+        }
+        return remaining;
+      });
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [vanishOn, vanishTtlSec]);
 
   const activeConversation = useMemo(
     () => conversations.find((c) => c.id === selectedConvId) ?? null,
@@ -403,7 +473,20 @@ export function ChatsViewV2() {
 
     setDraft("");
     setFirstMoveOpen(false);
+    const activeReply = replyingTo;
+    setReplyingTo(null);
     removeClearedChatIdV2(activeConversation.id);
+
+    const moderated = moderateChatContent(text);
+    const replyPreview = activeReply
+      ? activeReply.content ||
+        (activeReply.type === "voice" ? "Voice message" : "Attachment")
+      : undefined;
+    const replySender = activeReply
+      ? activeReply.senderId === "current-user"
+        ? "You"
+        : partner?.name ?? "Match"
+      : undefined;
 
     const clientMessageId = `cli-${Date.now()}`;
     const optimistic: ChatMessage = {
@@ -411,7 +494,11 @@ export function ChatsViewV2() {
       clientMessageId,
       conversationId: activeConversation.id,
       senderId: "current-user",
-      content: text,
+      content: moderated.content,
+      isFlagged: moderated.isFlagged,
+      replyToMessageId: activeReply?.id,
+      replyToSenderName: replySender,
+      replyToPreview: replyPreview,
       createdAt: new Date().toISOString(),
       status: "sending",
     };
@@ -422,7 +509,7 @@ export function ChatsViewV2() {
           ? {
               ...c,
               messages: [...(c.messages ?? []), optimistic],
-              lastMessage: text,
+              lastMessage: moderated.content,
               lastMessageAt: optimistic.createdAt,
             }
           : c
@@ -434,6 +521,9 @@ export function ChatsViewV2() {
       content: text,
       clientMessageId,
       type: "text",
+      replyToMessageId: activeReply?.id,
+      replyToSenderName: replySender,
+      replyToPreview: replyPreview,
     });
 
     setConversations((prev) =>
@@ -957,8 +1047,14 @@ export function ChatsViewV2() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <p className="truncate text-sm font-semibold text-[var(--ink)]">
-                            {conv.participant.name}
+                          <p className="inline-flex min-w-0 items-center gap-1 truncate text-sm font-semibold text-[var(--ink)]">
+                            <span className="truncate">{conv.participant.name}</span>
+                            {conv.participant.verified && (
+                              <ShieldCheck
+                                aria-label="Verified profile"
+                                className="h-3.5 w-3.5 shrink-0 text-[var(--blue)]"
+                              />
+                            )}
                           </p>
                           <div className="flex items-center gap-1.5">
                             {convMuted && (
@@ -1058,6 +1154,12 @@ export function ChatsViewV2() {
                         >
                           {partner.name}
                         </p>
+                        {partner.verified && (
+                          <ShieldCheck
+                            aria-label="Verified match"
+                            className="h-4 w-4 shrink-0 text-[var(--blue)]"
+                          />
+                        )}
                         {isMuted && (
                           <span className="shrink-0 rounded-full bg-[var(--sage)] px-2 py-0.5 text-[10px] font-semibold text-[var(--muted)]">
                             Muted
@@ -1080,8 +1182,10 @@ export function ChatsViewV2() {
                         }`}
                       >
                         {vanishOn
-                          ? "Vanish Mode · Ephemeral thread"
-                          : `Online · ${partnerInterests}`}
+                          ? `Vanish Mode · ${vanishTtlSec}s expiry`
+                          : typingByConv[activeConversation.id]
+                            ? `${partner.name} is typing…`
+                            : `Online · ${partnerInterests}`}
                       </p>
                     </div>
                   </div>
@@ -1110,20 +1214,12 @@ export function ChatsViewV2() {
                     <button
                       type="button"
                       disabled={isBlocked}
-                      onClick={() =>
-                        router.push(
-                          `/video-call?convId=${encodeURIComponent(
-                            activeConversation.id
-                          )}&name=${encodeURIComponent(
-                            partner.name
-                          )}&stage=requested`
-                        )
-                      }
+                      onClick={() => setSheetMode("vc_consent_confirm")}
                       aria-label={`Video call ${partner.name}`}
                       title={
                         isBlocked
                           ? "Unblock user to start calls"
-                          : "Video call"
+                          : "Video call (Mutual Consent)"
                       }
                       className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-45 sm:h-12 sm:w-12 ${
                         vanishOn
@@ -1153,12 +1249,82 @@ export function ChatsViewV2() {
                   </div>
                 </div>
 
+                {/* Multi-select Messages Action Bar */}
+                {selectedMessageIds.length > 0 && !vanishOn && (
+                  <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-2 text-xs text-[var(--d2-pale-lime-ink)]">
+                    <span className="font-bold">
+                      {selectedMessageIds.length} message
+                      {selectedMessageIds.length === 1 ? "" : "s"} selected
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {selectedMessageIds.length === 1 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const target = standardMessages.find(
+                              (m) => m.id === selectedMessageIds[0]
+                            );
+                            if (target?.content && typeof navigator !== "undefined") {
+                              void navigator.clipboard?.writeText(target.content);
+                              setChatNotice("Copied message to clipboard.");
+                            }
+                            setSelectedMessageIds([]);
+                          }}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-2.5 font-semibold text-[var(--d2-ink)]"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>Copy</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setSheetMode("delete_confirm")}
+                        className="inline-flex min-h-[34px] items-center gap-1 rounded-[8px] bg-[var(--d2-danger)] px-2.5 font-bold text-[var(--d2-on-dark)]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Delete</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedMessageIds([])}
+                        className="min-h-[34px] px-2 font-semibold hover:underline"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {chatNotice && (
+                  <div className="shrink-0 border-b border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-2 text-xs font-semibold text-[var(--d2-pale-lime-ink)]">
+                    {chatNotice}
+                  </div>
+                )}
+
                 {/* Scoped Vanish Banner */}
                 {vanishOn && (
                   <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ink-hover)] bg-[var(--ink-hover)] px-4 py-2 text-xs text-white">
-                    <span className="font-semibold text-[var(--lime)]">
-                      Vanish Mode is on · Ephemeral messages clear on exit
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-semibold text-[var(--lime)]">
+                        Vanish Mode is on · Auto-expires in {vanishTtlSec}s
+                      </span>
+                      <div className="inline-flex items-center gap-1">
+                        {([10, 30, 60] as const).map((sec) => (
+                          <button
+                            key={sec}
+                            type="button"
+                            onClick={() => setVanishTtlSec(sec)}
+                            className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              vanishTtlSec === sec
+                                ? "bg-[var(--lime)] text-[var(--ink)]"
+                                : "bg-[var(--ink)] text-white"
+                            }`}
+                          >
+                            {sec}s
+                          </button>
+                        ))}
+                      </div>
+                    </div>
                     <div className="flex items-center gap-3">
                       <button
                         type="button"
@@ -1437,6 +1603,9 @@ export function ChatsViewV2() {
                                   const msg = entry.msg;
                                   const isSelf =
                                     msg.senderId === "current-user";
+                                  const isSelected = selectedMessageIds.includes(
+                                    msg.id
+                                  );
                                   const prev = entries[index - 1];
                                   const next = entries[index + 1];
                                   const isGroupStart =
@@ -1453,7 +1622,7 @@ export function ChatsViewV2() {
                                   return (
                                     <div
                                       key={msg.id}
-                                      className={`flex flex-col ${
+                                      className={`group flex flex-col ${
                                         isSelf ? "items-end" : "items-start"
                                       } ${
                                         isGroupStart ? "mt-4 first:mt-0" : "mt-1.5"
@@ -1464,22 +1633,89 @@ export function ChatsViewV2() {
                                           {isSelf ? "You" : partner.name}
                                         </span>
                                       )}
-                                      <div
-                                        className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
-                                          isSelf
-                                            ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
-                                            : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
-                                        }`}
-                                      >
-                                        {msg.type === "voice" ? (
-                                          <VoiceMessageBubble
-                                            voiceUrl={msg.voiceUrl}
-                                            durationSec={msg.voiceDurationSec}
-                                            bars={msg.voiceBars}
-                                            isLightBubbleText={false}
-                                          />
-                                        ) : (
-                                          msg.content
+                                      <div className="flex max-w-full items-center gap-1.5">
+                                        <div
+                                          onClick={() => {
+                                            if (selectedMessageIds.length > 0) {
+                                              setSelectedMessageIds((prevIds) =>
+                                                prevIds.includes(msg.id)
+                                                  ? prevIds.filter(
+                                                      (id) => id !== msg.id
+                                                    )
+                                                  : [...prevIds, msg.id]
+                                              );
+                                            }
+                                          }}
+                                          className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
+                                            msg.isDeletedForEveryone
+                                              ? "border border-dashed border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] italic text-[var(--d2-muted)]"
+                                              : msg.isFlagged
+                                                ? "border border-[var(--d2-danger)] bg-[var(--d2-danger-soft)] text-[var(--d2-danger)]"
+                                                : isSelf
+                                                  ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
+                                                  : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
+                                          } ${
+                                            isSelected
+                                              ? "ring-2 ring-[var(--d2-blue)]"
+                                              : ""
+                                          }`}
+                                        >
+                                          {msg.replyToPreview &&
+                                            !msg.isDeletedForEveryone && (
+                                              <div className="mb-2 rounded-[10px] border-l-2 border-[var(--d2-blue)] bg-[var(--d2-card)]/65 px-2.5 py-1.5 text-xs text-[var(--d2-ink)]">
+                                                <p className="font-bold">
+                                                  {msg.replyToSenderName ?? "Reply"}
+                                                </p>
+                                                <p className="truncate opacity-80">
+                                                  {msg.replyToPreview}
+                                                </p>
+                                              </div>
+                                            )}
+                                          {msg.type === "voice" &&
+                                          !msg.isDeletedForEveryone ? (
+                                            <VoiceMessageBubble
+                                              voiceUrl={msg.voiceUrl}
+                                              durationSec={msg.voiceDurationSec}
+                                              bars={msg.voiceBars}
+                                              isLightBubbleText={false}
+                                            />
+                                          ) : (
+                                            msg.content
+                                          )}
+                                        </div>
+
+                                        {!msg.isDeletedForEveryone && (
+                                          <div className="flex shrink-0 items-center gap-0.5 opacity-80 sm:opacity-0 sm:group-hover:opacity-100">
+                                            <button
+                                              type="button"
+                                              aria-label="Reply to message"
+                                              title="Reply"
+                                              onClick={() => {
+                                                setReplyingTo(msg);
+                                                composerInputRef.current?.focus();
+                                              }}
+                                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
+                                            >
+                                              <Reply className="h-3.5 w-3.5" />
+                                            </button>
+                                            <button
+                                              type="button"
+                                              aria-label="Select message"
+                                              title="Select to delete or copy"
+                                              onClick={() =>
+                                                setSelectedMessageIds((prevIds) =>
+                                                  prevIds.includes(msg.id)
+                                                    ? prevIds.filter(
+                                                        (id) => id !== msg.id
+                                                      )
+                                                    : [...prevIds, msg.id]
+                                                )
+                                              }
+                                              className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-danger)]"
+                                            >
+                                              <Trash2 className="h-3.5 w-3.5" />
+                                            </button>
+                                          </div>
                                         )}
                                       </div>
                                       {isGroupEnd && (
@@ -1490,7 +1726,12 @@ export function ChatsViewV2() {
                                           {isSelf && msg.status && (
                                             <span className="inline-flex items-center gap-0.5">
                                               <span>·</span>
-                                              {msg.status === "sent" ? (
+                                              {msg.status === "read" ? (
+                                                <CheckCheck
+                                                  aria-label="Read"
+                                                  className="h-3.5 w-3.5 text-[var(--d2-blue)]"
+                                                />
+                                              ) : msg.status === "sent" ? (
                                                 <Check
                                                   aria-label="Sent"
                                                   className="h-3 w-3 text-[var(--blue)]"
@@ -1509,6 +1750,12 @@ export function ChatsViewV2() {
                             </div>
                           );
                         })()
+                      )}
+
+                      {typingByConv[activeConversation.id] && !vanishOn && (
+                        <div className="inline-flex items-center gap-2 rounded-full bg-[var(--d2-muted-fill)] px-3 py-1.5 text-xs font-medium text-[var(--d2-muted)]">
+                          <span>{partner.name} is typing…</span>
+                        </div>
                       )}
 
                       {activeFailed.map((f) => (
@@ -1698,6 +1945,30 @@ export function ChatsViewV2() {
                     </div>
                   ) : (
                     <div className="space-y-2.5">
+                      {replyingTo && !vanishOn && (
+                        <div className="flex items-center justify-between gap-3 rounded-[12px] border-l-4 border-[var(--d2-blue)] bg-[var(--d2-muted-fill)] px-3.5 py-2 text-xs">
+                          <div className="min-w-0">
+                            <p className="font-bold text-[var(--d2-ink)]">
+                              Replying to{" "}
+                              {replyingTo.senderId === "current-user"
+                                ? "yourself"
+                                : partner.name}
+                            </p>
+                            <p className="truncate text-[var(--d2-muted)]">
+                              {replyingTo.content || "Attachment"}
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setReplyingTo(null)}
+                            aria-label="Cancel reply"
+                            className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full hover:bg-[var(--d2-card)]"
+                          >
+                            <X className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
+
                       {/* "KEEP IT GOING" only renders with a shared interest, only fills an empty composer, and never auto-sends */}
                       {partner.interests && partner.interests.length > 0 && (() => {
                         const sharedInterest = partner.interests[0];
@@ -1820,6 +2091,25 @@ export function ChatsViewV2() {
                           </div>
 
                           <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("ai_coach")}
+                              className="flex min-h-[60px] w-full items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--d2-pale-lime)] px-4 py-3 text-left hover:opacity-90"
+                            >
+                              <div className="flex min-w-0 items-center gap-3">
+                                <Sparkles className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                                <div className="min-w-0">
+                                  <p className="text-sm font-semibold text-[var(--ink)]">
+                                    AI Conversation Coach
+                                  </p>
+                                  <p className="truncate text-xs text-[var(--muted)]">
+                                    Private reply ideas &amp; openers just for you.
+                                  </p>
+                                </div>
+                              </div>
+                              <ChevronRight className="h-5 w-5 shrink-0 text-[var(--blue)]" />
+                            </button>
+
                             <button
                               type="button"
                               onClick={() => {
@@ -2032,11 +2322,265 @@ export function ChatsViewV2() {
 
                             <button
                               type="button"
+                              onClick={() => setSheetMode("report_incident")}
+                              className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
+                            >
+                              <Flag className="h-3.5 w-3.5" />
+                              <span>Report Incident</span>
+                            </button>
+
+                            <button
+                              type="button"
                               onClick={() => setSheetMode("clear_confirm")}
                               className="flex min-h-[48px] w-full items-center justify-center gap-1.5 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 text-xs font-semibold text-[var(--ink)] hover:bg-[var(--sage)]"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                               <span>Clear Chat</span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {sheetMode === "ai_coach" && (
+                        <AiCoachPanel
+                          conversationId={activeConversation.id}
+                          partnerId={partner.id}
+                          partnerName={partner.name}
+                          partnerInterests={partner.interests ?? []}
+                          lastPartnerMessage={
+                            standardMessages
+                              .filter((m) => m.senderId !== "current-user")
+                              .slice(-1)[0]?.content
+                          }
+                          onInsertReply={(text) => {
+                            setDraft(text);
+                            setSheetMode("none");
+                            composerInputRef.current?.focus();
+                          }}
+                          onBackToTools={() => setSheetMode("tools")}
+                        />
+                      )}
+
+                      {sheetMode === "delete_confirm" && (() => {
+                        const selectedMsgs = standardMessages.filter((m) =>
+                          selectedMessageIds.includes(m.id)
+                        );
+                        const nowMs = Date.now();
+                        const canDeleteAllForEveryone =
+                          selectedMsgs.length > 0 &&
+                          selectedMsgs.every((m) => {
+                            const ts = m.createdAt
+                              ? new Date(m.createdAt).getTime()
+                              : nowMs;
+                            return (
+                              m.senderId === "current-user" &&
+                              !m.isDeletedForEveryone &&
+                              nowMs - ts <= 15 * 60 * 1000
+                            );
+                          });
+
+                        return (
+                          <div className="space-y-4 p-6">
+                            <h2 className="text-xl font-semibold text-[var(--ink)]">
+                              Delete {selectedMsgs.length} message
+                              {selectedMsgs.length === 1 ? "" : "s"}?
+                            </h2>
+                            <p className="text-xs leading-relaxed text-[var(--muted)]">
+                              {canDeleteAllForEveryone
+                                ? "Delete for everyone replaces your recent message with a deleted tombstone. Delete for me removes it only from this thread view."
+                                : "Delete for everyone is only available on your own messages sent within 15 minutes. You can remove these messages from your view."}
+                            </p>
+                            <div className="space-y-2.5">
+                              {canDeleteAllForEveryone && (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    deleteMockMessagesForEveryone(
+                                      activeConversation.id,
+                                      selectedMessageIds
+                                    );
+                                    const nowIso = new Date().toISOString();
+                                    const idSet = new Set(selectedMessageIds);
+                                    setConversations((prev) =>
+                                      prev.map((c) =>
+                                        c.id === activeConversation.id
+                                          ? {
+                                              ...c,
+                                              messages: (c.messages ?? []).map(
+                                                (m) =>
+                                                  idSet.has(m.id)
+                                                    ? {
+                                                        ...m,
+                                                        content:
+                                                          "You deleted this message",
+                                                        isDeletedForEveryone: true,
+                                                        deletedAt: nowIso,
+                                                      }
+                                                    : m
+                                              ),
+                                            }
+                                          : c
+                                      )
+                                    );
+                                    setSelectedMessageIds([]);
+                                    setSheetMode("none");
+                                  }}
+                                  className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--danger)] px-5 text-sm font-semibold text-white hover:opacity-90"
+                                >
+                                  Delete for everyone
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  deleteMockMessagesForMe(
+                                    activeConversation.id,
+                                    selectedMessageIds
+                                  );
+                                  const idSet = new Set(selectedMessageIds);
+                                  setConversations((prev) =>
+                                    prev.map((c) =>
+                                      c.id === activeConversation.id
+                                        ? {
+                                            ...c,
+                                            messages: (c.messages ?? []).filter(
+                                              (m) => !idSet.has(m.id)
+                                            ),
+                                          }
+                                        : c
+                                    )
+                                  );
+                                  setSelectedMessageIds([]);
+                                  setSheetMode("none");
+                                }}
+                                className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] border border-[var(--danger)] bg-[var(--danger-soft)] px-5 text-sm font-semibold text-[var(--danger)]"
+                              >
+                                Delete for me
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setSheetMode("none")}
+                                className="v2-btn-secondary w-full"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })()}
+
+                      {sheetMode === "vc_consent_confirm" && (
+                        <div className="space-y-4 p-6">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
+                            Mutual Video Call Consent
+                          </h2>
+                          <p className="text-sm leading-relaxed text-[var(--muted)]">
+                            Video and audio feeds only start when both you and{" "}
+                            {partner.name} consent. You can toggle camera, mic, or
+                            end the call anytime.
+                          </p>
+                          <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              disabled={vcConsentBusy}
+                              onClick={async () => {
+                                setVcConsentBusy(true);
+                                try {
+                                  await chatService.sendVcRequest(
+                                    activeConversation.id,
+                                    { action: "initiate" }
+                                  );
+                                } finally {
+                                  setVcConsentBusy(false);
+                                  setSheetMode("none");
+                                  router.push(
+                                    `/video-call?convId=${encodeURIComponent(
+                                      activeConversation.id
+                                    )}&name=${encodeURIComponent(
+                                      partner.name
+                                    )}&stage=requested`
+                                  );
+                                }
+                              }}
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--lime)] px-5 text-sm font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-50"
+                            >
+                              {vcConsentBusy
+                                ? "Sending request…"
+                                : `I consent · Call ${partner.name}`}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("none")}
+                              className="v2-btn-secondary w-full"
+                            >
+                              Cancel
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {sheetMode === "report_incident" && (
+                        <div className="space-y-4 p-6">
+                          <h2 className="text-xl font-semibold text-[var(--ink)]">
+                            Report Incident · {partner.name}
+                          </h2>
+                          <p className="text-xs text-[var(--muted)]">
+                            Reports are saved on this device in Demo mode. No
+                            external moderation ticket is transmitted without a
+                            live backend.
+                          </p>
+                          <select
+                            value={reportCategory}
+                            onChange={(e) =>
+                              setReportCategory(
+                                e.target.value as SafetyReportV2["category"]
+                              )
+                            }
+                            className="min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-3 text-xs font-semibold text-[var(--ink)]"
+                          >
+                            <option value="Harassment">Harassment</option>
+                            <option value="Inappropriate content">
+                              Inappropriate content
+                            </option>
+                            <option value="Other">Other</option>
+                          </select>
+                          <textarea
+                            rows={3}
+                            value={reportDetails}
+                            onChange={(e) => setReportDetails(e.target.value)}
+                            placeholder="Describe what happened..."
+                            className="w-full rounded-[12px] border border-[var(--line)] bg-[var(--sage)] p-3 text-xs text-[var(--ink)]"
+                          />
+                          <div className="space-y-2.5">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                // TODO(backend): POST /v1/moderation/incident
+                                addSafetyReportV2({
+                                  id: `rep-chat-${Date.now()}`,
+                                  partnerName: partner.name,
+                                  category: reportCategory,
+                                  details:
+                                    reportDetails.trim() ||
+                                    `Reported inside thread ${activeConversation.id}`,
+                                  createdAt: new Date().toISOString(),
+                                });
+                                setReportDetails("");
+                                setSheetMode("none");
+                                setChatNotice(
+                                  "Incident report saved locally (Demo — not sent to server)."
+                                );
+                              }}
+                              className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-[var(--danger)] px-5 text-sm font-semibold text-white"
+                            >
+                              Submit Report
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setSheetMode("tools")}
+                              className="v2-btn-secondary w-full"
+                            >
+                              Cancel
                             </button>
                           </div>
                         </div>

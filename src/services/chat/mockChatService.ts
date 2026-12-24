@@ -26,6 +26,7 @@ const initialConversations: ChatConversation[] = [
       name: "Maya",
       age: 25,
       location: "Indiranagar, Bengaluru",
+      verified: true,
       interests: ["Coffee", "Live music", "Indie films"],
     },
     lastMessage: "Have you been to the café in Indiranagar?",
@@ -59,6 +60,7 @@ const initialConversations: ChatConversation[] = [
       name: "Riya",
       age: 25,
       location: "Bengaluru",
+      verified: true,
       interests: ["Coffee", "Travelling", "Photography"],
     },
     lastMessage: "Have you tried any of the new indie cafes this week?",
@@ -209,6 +211,78 @@ export function clearMockConversationMessages(conversationId: string): void {
     conv.lastMessage = "Chat cleared";
     persistConversationStore();
   }
+}
+
+const FLAGGED_KEYWORDS = [
+  "hate",
+  "idiot",
+  "harass",
+  "threat",
+  "offensive",
+] as const;
+
+export function moderateChatContent(content: string): {
+  content: string;
+  isFlagged: boolean;
+} {
+  const lower = content.toLowerCase();
+  const hit = FLAGGED_KEYWORDS.some((kw) => lower.includes(kw));
+  if (!hit) {
+    return { content, isFlagged: false };
+  }
+  return {
+    content:
+      "[Message removed by AI Moderation: Violates community safety guidelines]",
+    isFlagged: true,
+  };
+}
+
+// TODO(backend): POST /v1/chats/{id}/messages/delete-me
+export function deleteMockMessagesForMe(
+  conversationId: string,
+  messageIds: string[]
+): void {
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (!conv) return;
+  const idSet = new Set(messageIds);
+  conv.messages = (conv.messages ?? []).filter((m) => !idSet.has(m.id));
+  const latest = conv.messages[conv.messages.length - 1];
+  conv.lastMessage = latest ? latest.content : "Say hello";
+  persistConversationStore();
+}
+
+// TODO(backend): POST /v1/chats/{id}/messages/delete-everyone
+export function deleteMockMessagesForEveryone(
+  conversationId: string,
+  messageIds: string[]
+): void {
+  const store = getConversationStore();
+  const conv = store.find((c) => c.id === conversationId);
+  if (!conv) return;
+  const idSet = new Set(messageIds);
+  const nowMs = Date.now();
+  const nowIso = new Date(nowMs).toISOString();
+  conv.messages = (conv.messages ?? []).map((m) => {
+    if (!idSet.has(m.id)) return m;
+    const createdMs = m.createdAt ? new Date(m.createdAt).getTime() : nowMs;
+    const within15m =
+      m.senderId === MOCK_CURRENT_USER_ID &&
+      !m.isDeletedForEveryone &&
+      nowMs - createdMs <= 15 * 60 * 1000;
+    if (!within15m) return m;
+    return {
+      ...m,
+      content: "You deleted this message",
+      isDeletedForEveryone: true,
+      deletedAt: nowIso,
+    };
+  });
+  const latest = conv.messages[conv.messages.length - 1];
+  if (latest) {
+    conv.lastMessage = latest.content;
+  }
+  persistConversationStore();
 }
 
 export function addMockConversationFromMatch(input: {
@@ -402,11 +476,19 @@ export const mockChatService: ChatService = {
         voiceDurationSec,
         voiceBars,
         stickerId,
+        replyToMessageId,
+        replyToSenderName,
+        replyToPreview,
       }) => {
         if (closed) return false;
         const store = getConversationStore();
         const conversation = store.find((c) => c.id === conversationId);
         if (!conversation) return false;
+
+        const moderated =
+          type === "text"
+            ? moderateChatContent(content)
+            : { content, isFlagged: false };
 
         const now = new Date().toISOString();
         const serverId = `msg-${Date.now()}`;
@@ -415,7 +497,7 @@ export const mockChatService: ChatService = {
           clientMessageId,
           conversationId,
           senderId: MOCK_CURRENT_USER_ID,
-          content,
+          content: moderated.content,
           type,
           datePlan,
           photoDataUrl,
@@ -424,6 +506,10 @@ export const mockChatService: ChatService = {
           voiceBars,
           stickerId,
           isEphemeral: Boolean(isEphemeral),
+          isFlagged: moderated.isFlagged,
+          replyToMessageId,
+          replyToSenderName,
+          replyToPreview,
           createdAt: now,
           status: "sent",
         };
@@ -434,7 +520,7 @@ export const mockChatService: ChatService = {
               ? `Shared date plan: ${datePlan.planTitle}`
               : type === "voice"
                 ? `Voice message (${voiceDurationSec ?? 1}s)`
-                : content;
+                : moderated.content;
           conversation.lastMessageAt = now;
         }
         persistConversationStore();
@@ -499,6 +585,7 @@ export const mockChatService: ChatService = {
           persistConversationStore();
 
           handlers.onEvent({ type: "message", message: replyMsg });
+          handlers.onEvent({ type: "read", conversationId });
         }, 1800);
         timers.push(replyTimer);
 
