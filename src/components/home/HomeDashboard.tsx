@@ -15,6 +15,7 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
+import { ActiveFriendsRail } from "@/components/feed/ActiveFriendsRail";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
 import { useBillingSync } from "@/components/v2/SubscriptionFlowSelector";
 import { getEffectiveLimits, getTierConfig } from "@/config/plans";
@@ -421,7 +422,10 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
               </div>
             )}
 
-            {loading ? (
+            {/* Active Friends & Matched Connections Rail */}
+          <ActiveFriendsRail />
+
+          {loading ? (
               <div className="rounded-[22px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-10 text-center">
                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[var(--d2-muted-fill)] border-t-[var(--d2-ink)]" />
                 <p className="mt-3 text-sm font-semibold text-[var(--d2-muted)]">
@@ -671,6 +675,57 @@ export function HomeDashboard({ user }: HomeDashboardProps) {
             <ArrowUpRight className="h-4 w-4" />
           </span>
         </Link>
+
+        {/* Home Dashboard Quick Hub Widgets (Flutter HomeDashboardScreen parity) */}
+        <section
+          aria-label="Quick spaces"
+          className="grid grid-cols-1 gap-3 sm:grid-cols-3"
+        >
+          <Link
+            href="/feed"
+            className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-4 transition-colors hover:bg-[var(--d2-pale-lime)]"
+          >
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                COMMUNITY FEED
+              </p>
+              <p className="mt-0.5 truncate text-sm font-bold text-[var(--d2-ink)]">
+                Stories &amp; Moments
+              </p>
+            </div>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-[var(--d2-muted)]" />
+          </Link>
+
+          <Link
+            href="/security-check/status"
+            className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-4 transition-colors hover:bg-[var(--d2-pale-lime)]"
+          >
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                IDENTITY ASSURANCE
+              </p>
+              <p className="mt-0.5 truncate text-sm font-bold text-[var(--d2-ink)]">
+                Verification Status
+              </p>
+            </div>
+            <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--d2-blue)]" />
+          </Link>
+
+          <Link
+            href="/plans"
+            className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-4 transition-colors hover:bg-[var(--d2-pale-lime)]"
+          >
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                MEMBERSHIP
+              </p>
+              <p className="mt-0.5 truncate text-sm font-bold text-[var(--d2-ink)]">
+                Plans &amp; Perks
+              </p>
+            </div>
+            <Sparkles className="h-4 w-4 shrink-0 text-[var(--d2-blue)]" />
+          </Link>
+        </section>
 
         {/* Full Profile Details Modal */}
         {detailCandidate && (

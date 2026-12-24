@@ -8,6 +8,7 @@ import {
   ChevronLeft,
   Compass,
   CreditCard,
+  Flame,
   Heart,
   Home,
   MessageCircle,
@@ -32,6 +33,7 @@ import { chatService } from "@/services/chat/chatService";
 import type { AuthUser } from "@/services/auth/types";
 
 export type PrimaryNavKey =
+  | "feed"
   | "home"
   | "explore"
   | "likes"
@@ -68,7 +70,8 @@ const DISCOVER_NAV_ITEMS: readonly {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: "home", label: "Home", href: "/home", icon: Home },
+  { key: "feed", label: "Feed", href: "/feed", icon: Flame },
+  { key: "home", label: "Match", href: "/home", icon: Home },
   { key: "explore", label: "Explore", href: "/explore", icon: Compass },
   { key: "likes", label: "Likes", href: "/likes", icon: Heart },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
@@ -98,9 +101,9 @@ const MOBILE_PRIMARY_TABS: readonly {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
 }[] = [
-  { key: "home", label: "Home", href: "/home", icon: Home },
-  { key: "explore", label: "Explore", href: "/explore", icon: Compass },
-  { key: "likes", label: "Likes", href: "/likes", icon: Heart },
+  { key: "feed", label: "Feed", href: "/feed", icon: Flame },
+  { key: "icebreakers", label: "Games", href: "/icebreakers", icon: Sparkles },
+  { key: "home", label: "Match", href: "/home", icon: Home },
   { key: "chats", label: "Chats", href: "/chats", icon: MessageCircle },
 ];
 
@@ -170,6 +173,9 @@ function resolveActiveNav(
   pathname: string,
   explicit?: PrimaryNavKey
 ): PrimaryNavKey {
+  if (pathname.startsWith("/feed")) {
+    return "feed";
+  }
   if (pathname.startsWith("/icebreakers") || pathname.startsWith("/games")) {
     return "icebreakers";
   }

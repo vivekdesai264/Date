@@ -1202,3 +1202,227 @@ export function addHelpTicketV2(input: {
   }
   return { tickets: saved ? next : existing, saved };
 }
+
+/* -------------------------------------------------------------------------- */
+/* Batch A: Social Feed Posts, 24h Expiring Stories & Hidden/Reported Posts   */
+/* -------------------------------------------------------------------------- */
+
+export interface FeedStoryV2 {
+  id: string;
+  userId: string;
+  username: string;
+  avatarUrl?: string;
+  caption: string;
+  mediaUrl?: string;
+  isCurrentUser?: boolean;
+  isLive?: boolean;
+  createdAt: string;
+  expiresAt: string;
+}
+
+export interface FeedDemoPostV2 {
+  id: string;
+  userId: string;
+  author: string;
+  handle: string;
+  avatarUrl?: string;
+  subtitle: string;
+  caption: string;
+  hashtags: string[];
+  mediaUrl?: string;
+  tab: "for_you" | "following" | "clips";
+  createdAt: string;
+  baseLikes: number;
+  baseShares: number;
+}
+
+// TODO(backend): GET /v1/feed/stories
+export const SEEDED_FEED_STORIES_V2: readonly FeedStoryV2[] = [
+  {
+    id: "story_ananya",
+    userId: "cand-1",
+    username: "ananya_24",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+    caption: "Filter coffee morning in Indiranagar before gallery setup.",
+    isLive: true,
+    createdAt: "2026-12-24T06:00:00.000Z",
+    expiresAt: "2099-12-31T23:59:59.000Z",
+  },
+  {
+    id: "story_rohan",
+    userId: "cand-2",
+    username: "rohan_arc",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80",
+    caption: "Sunrise run along Bandra Bandstand.",
+    createdAt: "2026-12-24T05:30:00.000Z",
+    expiresAt: "2099-12-31T23:59:59.000Z",
+  },
+  {
+    id: "story_maya",
+    userId: "cand-3",
+    username: "maya_creates",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+    caption: "Indie film matinee at Koramangala tonight.",
+    createdAt: "2026-12-24T04:00:00.000Z",
+    expiresAt: "2099-12-31T23:59:59.000Z",
+  },
+];
+
+// TODO(backend): GET /v1/feed/posts
+export const SEEDED_FEED_POSTS_V2: readonly FeedDemoPostV2[] = [
+  {
+    id: "feed_post_1",
+    userId: "cand-1",
+    author: "Ananya",
+    handle: "@ananya_24",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80",
+    subtitle: "Indiranagar, Bengaluru · 2h ago",
+    caption:
+      "Spent the afternoon sketching at a quiet corner table with freshly brewed Chikmagalur pour-over.",
+    hashtags: ["#bengalurucafes", "#filtercoffee", "#artdate", "#date2"],
+    mediaUrl:
+      "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=900&q=80",
+    tab: "for_you",
+    createdAt: "2026-12-24T08:00:00.000Z",
+    baseLikes: 142,
+    baseShares: 6,
+  },
+  {
+    id: "feed_post_2",
+    userId: "cand-3",
+    author: "Maya",
+    handle: "@maya_creates",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=400&q=80",
+    subtitle: "Koramangala · Verified · 4h ago",
+    caption:
+      "Golden hour gelato and vinyl browsing after a sunny afternoon walk. Looking for someone who always stays for the movie credits.",
+    hashtags: ["#dateplanner", "#vinyl", "#goldenhour", "#indiecinema"],
+    mediaUrl:
+      "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=900&q=80",
+    tab: "following",
+    createdAt: "2026-12-24T06:00:00.000Z",
+    baseLikes: 98,
+    baseShares: 4,
+  },
+  {
+    id: "feed_post_3",
+    userId: "cand-4",
+    author: "Kabir",
+    handle: "@kabir_bakes",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80",
+    subtitle: "Hauz Khas, New Delhi · 6h ago",
+    caption:
+      "Sunday heritage walk clip + sourdough loaf fresh out of the oven. Next week: trivia night?",
+    hashtags: ["#delhiwalks", "#sourdough", "#weekendvibes"],
+    mediaUrl:
+      "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80",
+    tab: "clips",
+    createdAt: "2026-12-24T04:00:00.000Z",
+    baseLikes: 76,
+    baseShares: 3,
+  },
+];
+
+const USER_STORIES_BASE_KEY = "date2_v2_user_stories";
+const HIDDEN_POSTS_BASE_KEY = "date2_v2_hidden_feed_posts";
+
+function isValidFeedStoryV2(raw: unknown): raw is FeedStoryV2 {
+  if (!raw || typeof raw !== "object") return false;
+  const obj = raw as Record<string, unknown>;
+  return (
+    typeof obj.id === "string" &&
+    typeof obj.userId === "string" &&
+    typeof obj.username === "string" &&
+    typeof obj.caption === "string" &&
+    typeof obj.createdAt === "string" &&
+    typeof obj.expiresAt === "string"
+  );
+}
+
+// TODO(backend): GET /v1/feed/stories
+export function readUserStoriesV2(nowMs: number = Date.now()): FeedStoryV2[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(
+      getScopedDate2Key(USER_STORIES_BASE_KEY)
+    );
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const active = parsed
+      .filter(isValidFeedStoryV2)
+      .filter((s) => {
+        const exp = new Date(s.expiresAt).getTime();
+        return Number.isFinite(exp) && exp > nowMs;
+      });
+    if (active.length !== parsed.length) {
+      writeDate2Storage(getScopedDate2Key(USER_STORIES_BASE_KEY), active);
+    }
+    return active;
+  } catch {
+    return [];
+  }
+}
+
+// TODO(backend): POST /v1/feed/stories
+export function addUserStoryV2(input: {
+  userId: string;
+  username: string;
+  avatarUrl?: string;
+  caption: string;
+  mediaUrl?: string;
+}): FeedStoryV2[] {
+  const now = Date.now();
+  const story: FeedStoryV2 = {
+    id: `story-self-${now}`,
+    userId: input.userId,
+    username: input.username,
+    avatarUrl: input.avatarUrl,
+    caption: input.caption.trim(),
+    ...(input.mediaUrl ? { mediaUrl: input.mediaUrl } : {}),
+    isCurrentUser: true,
+    createdAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + 24 * 60 * 60 * 1000).toISOString(),
+  };
+  const next = [story, ...readUserStoriesV2(now)].slice(0, 20);
+  writeDate2Storage(getScopedDate2Key(USER_STORIES_BASE_KEY), next);
+  return next;
+}
+
+// TODO(backend): DELETE /v1/feed/stories/:id
+export function deleteUserStoryV2(storyId: string): FeedStoryV2[] {
+  const next = readUserStoriesV2().filter((s) => s.id !== storyId);
+  writeDate2Storage(getScopedDate2Key(USER_STORIES_BASE_KEY), next);
+  return next;
+}
+
+export function readHiddenFeedPostIdsV2(): string[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(
+      getScopedDate2Key(HIDDEN_POSTS_BASE_KEY)
+    );
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((id): id is string => typeof id === "string")
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+// TODO(backend): POST /v1/feed/posts/:id/hide
+export function hideFeedPostV2(postId: string): string[] {
+  const current = readHiddenFeedPostIdsV2();
+  if (current.includes(postId)) return current;
+  const next = [postId, ...current].slice(0, 200);
+  writeDate2Storage(getScopedDate2Key(HIDDEN_POSTS_BASE_KEY), next);
+  return next;
+}
