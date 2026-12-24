@@ -21,6 +21,7 @@ import {
   Sparkles,
   Sun,
   User,
+  Users,
   Video,
   X,
 } from "lucide-react";
@@ -39,6 +40,7 @@ export type PrimaryNavKey =
   | "chats"
   | "profile"
   | "icebreakers"
+  | "companions"
   | "video-call"
   | "privacy"
   | "plans";
@@ -93,6 +95,7 @@ const YOUR_SPACE_NAV_ITEMS: readonly {
   icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
 }[] = [
   { key: "icebreakers", label: "Icebreakers", href: "/icebreakers", icon: Sparkles },
+  { key: "companions", label: "Companions", href: "/companions", icon: Users },
   { key: "video-call", label: "Video Call", href: "/video-call", icon: Video },
   { key: "privacy", label: "Privacy", href: "/privacy", icon: ShieldCheck },
   {
@@ -140,6 +143,12 @@ const MORE_DRAWER_ITEMS: readonly {
     icon: Sparkles,
   },
   {
+    label: "Companions",
+    description: "Platonic escrow companions & KYC",
+    href: "/companions",
+    icon: Users,
+  },
+  {
     label: "Video Call",
     description: "Camera & mic check before calls",
     href: "/video-call",
@@ -183,6 +192,9 @@ function resolveActiveNav(
 ): PrimaryNavKey {
   if (pathname.startsWith("/feed")) {
     return "feed";
+  }
+  if (pathname.startsWith("/companions")) {
+    return "companions";
   }
   if (pathname.startsWith("/icebreakers") || pathname.startsWith("/games")) {
     return "icebreakers";
