@@ -421,7 +421,7 @@ export function AppShellV2({
                       title={item.label}
                       aria-label={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      className={`relative flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-4 py-2 text-sm transition-colors ${
+                      className={`relative flex min-h-[44px] w-full items-center justify-start overflow-hidden rounded-[10px] px-4 py-2 text-sm transition-colors ${
                         isActive
                           ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)]"
                           : "font-medium text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
@@ -435,20 +435,20 @@ export function AppShellV2({
                           }`}
                         />
                       </span>
-                      <span className="d2-rail-label flex-1">
-                        {item.label}
+                      <span className="d2-rail-label flex min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden">
+                        <span className="truncate pl-3">{item.label}</span>
+                        {showBadge && (
+                          <span
+                            className={`d2-rail-badge-pill inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                              isActive
+                                ? "bg-[var(--d2-card)] text-[var(--d2-ink)]"
+                                : "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
+                            }`}
+                          >
+                            {unreadCount}
+                          </span>
+                        )}
                       </span>
-                      {showBadge && (
-                        <span
-                          className={`d2-rail-badge-pill inline-flex shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
-                            isActive
-                              ? "bg-[var(--d2-card)] text-[var(--d2-ink)]"
-                              : "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
-                          }`}
-                        >
-                          {unreadCount}
-                        </span>
-                      )}
                       {showBadge && (
                         <span
                           aria-hidden="true"
@@ -477,7 +477,7 @@ export function AppShellV2({
                       title={item.label}
                       aria-label={item.label}
                       aria-current={isActive ? "page" : undefined}
-                      className={`flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] px-4 py-2 text-sm transition-colors ${
+                      className={`flex min-h-[44px] w-full items-center justify-start overflow-hidden rounded-[10px] px-4 py-2 text-sm transition-colors ${
                         isActive
                           ? "bg-[var(--d2-lime)] font-bold text-[var(--d2-ink-on-lime)]"
                           : "font-medium text-[var(--d2-muted)] hover:bg-[var(--d2-muted-fill)] hover:text-[var(--d2-ink)]"
@@ -491,8 +491,8 @@ export function AppShellV2({
                           }`}
                         />
                       </span>
-                      <span className="d2-rail-label flex-1">
-                        {item.label}
+                      <span className="d2-rail-label min-w-0 flex-1 overflow-hidden">
+                        <span className="block truncate pl-3">{item.label}</span>
                       </span>
                     </Link>
                   );
@@ -501,44 +501,23 @@ export function AppShellV2({
             </div>
           </div>
 
-          {/* Rail Footer: Discovery Pause Notice, Dark Mode + User Card */}
+          {/* Rail Footer: Discovery Pause Notice + User Card */}
           <div className="mt-4 space-y-2 border-t border-[var(--d2-hairline)] pt-3">
             {discoveryPaused && (
               <Link
                 href="/privacy"
                 title="Discovery paused · Resume"
                 aria-label="Discovery paused · Resume"
-                className="flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-2 text-xs font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90"
+                className="flex min-h-[44px] w-full items-center justify-start overflow-hidden rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] px-4 py-2 text-xs font-semibold text-[var(--d2-pale-lime-ink)] hover:opacity-90"
               >
                 <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
                   <PauseCircle strokeWidth={1.9} className="h-5 w-5 shrink-0" />
                 </span>
-                <span className="d2-rail-label flex-1">
-                  Discovery paused
+                <span className="d2-rail-label min-w-0 flex-1 overflow-hidden">
+                  <span className="block truncate pl-3">Discovery paused</span>
                 </span>
               </Link>
             )}
-
-            <button
-              type="button"
-              onClick={handleToggleDark}
-              aria-label={
-                isDarkTheme ? "Switch to light mode" : "Switch to dark mode"
-              }
-              title={isDarkTheme ? "Light mode" : "Dark mode"}
-              className="flex min-h-[44px] w-full items-center justify-start gap-3 rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-2 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)]"
-            >
-              <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center">
-                {isDarkTheme ? (
-                  <Sun strokeWidth={1.9} className="h-5 w-5 shrink-0" />
-                ) : (
-                  <Moon strokeWidth={1.9} className="h-5 w-5 shrink-0" />
-                )}
-              </span>
-              <span className="d2-rail-label flex-1 text-left">
-                {isDarkTheme ? "Light mode" : "Dark mode"}
-              </span>
-            </button>
 
             <ProfileAccountMenu
               theme="date2"

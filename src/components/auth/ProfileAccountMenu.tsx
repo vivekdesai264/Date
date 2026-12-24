@@ -202,38 +202,40 @@ export function ProfileAccountMenu({
             aria-expanded={menuOpen}
             aria-label={`${nameWithAge} account menu`}
             onClick={() => setMenuOpen((prev) => !prev)}
-            className="flex min-h-[48px] w-full items-center justify-start gap-3 rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))]"
+            className="flex min-h-[48px] w-full items-center justify-start overflow-hidden rounded-[12px] px-2 py-1.5 text-left transition-colors hover:bg-[var(--d2-muted-fill,var(--sage))]"
           >
-            <div className="flex min-w-0 flex-1 items-center gap-3">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center">
               <ProfileAvatar
                 name={primaryName}
                 photoUrl={mainPhotoUrl}
                 size="sm"
                 className="shrink-0"
               />
-              <div className="d2-rail-label min-w-0 flex-1">
-                <p className="truncate text-xs font-bold text-[var(--d2-ink,var(--ink))]">
+            </span>
+            <span className="d2-rail-label flex min-w-0 flex-1 items-center justify-between gap-2 overflow-hidden">
+              <span className="min-w-0 flex-1 pl-3">
+                <span className="block truncate text-xs font-bold text-[var(--d2-ink,var(--ink))]">
                   {nameWithAge}
-                </p>
-                <p className="truncate text-[11px] text-[var(--d2-muted,var(--muted))]">
+                </span>
+                <span className="block truncate text-[11px] text-[var(--d2-muted,var(--muted))]">
                   {secondaryText}
-                </p>
-              </div>
-            </div>
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 20 20"
-              fill="currentColor"
-              className={`d2-rail-label h-4 w-4 shrink-0 text-[var(--d2-muted,var(--muted))] transition-transform ${
-                menuOpen ? "rotate-180" : ""
-              }`}
-            >
-              <path
-                fillRule="evenodd"
-                d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
-                clipRule="evenodd"
-              />
-            </svg>
+                </span>
+              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 20 20"
+                fill="currentColor"
+                className={`h-4 w-4 shrink-0 text-[var(--d2-muted,var(--muted))] transition-transform ${
+                  menuOpen ? "rotate-180" : ""
+                }`}
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z"
+                  clipRule="evenodd"
+                />
+              </svg>
+            </span>
           </button>
         ) : (
           <button
