@@ -88,26 +88,26 @@ export function ResetPasswordForm({
       : "/login";
 
     return (
-      <div className="space-y-5">
-        <div className="rounded-[20px] border border-[var(--line)] bg-[var(--lime-soft)] p-6 text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-[12px] bg-[var(--lime)] text-[var(--ink)]">
+      <div className="space-y-4 font-helvetica">
+        <div className="rounded-[16px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-6 text-center">
+          <div className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-[12px] bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
               fill="none"
-              className="h-6 w-6"
+              className="h-5 w-5"
               stroke="currentColor"
-              strokeWidth="2.5"
+              strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
             >
               <path d="m5 13 4 4L19 7" />
             </svg>
           </div>
-          <h2 className="text-lg font-extrabold tracking-tight text-[var(--ink)]">
-            Password Updated!
+          <h2 className="text-lg font-bold tracking-tight text-[var(--d2-pale-lime-ink)]">
+            Password updated!
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+          <p className="mt-1.5 text-sm leading-relaxed text-[var(--d2-pale-lime-muted)]">
             {successMessage ||
               "Your password has been updated. Please sign in with your new credentials."}
           </p>
@@ -115,9 +115,9 @@ export function ResetPasswordForm({
 
         <Link
           href={loginHref}
-          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-[var(--lime)] px-5 text-sm font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
+          className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[10px] bg-[var(--d2-lime)] px-5 text-sm font-semibold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--d2-blue)]"
         >
-          Go to Log In
+          Go to log in
         </Link>
       </div>
     );
@@ -130,8 +130,10 @@ export function ResetPasswordForm({
       {!hasContextToken && (
         <FormField
           id="reset-token"
-          label="Reset Token"
+          label="Reset token"
           required
+          labelVariant="sentence"
+          showRequiredMark={false}
           error={errors.token}
           hint="Paste the token from your password reset link or complete OTP verification."
         >
@@ -166,89 +168,100 @@ export function ResetPasswordForm({
         </FormField>
       )}
 
-      <FormField
-        id="reset-new-password"
-        label="New Password"
-        required
-        error={errors.newPassword}
-      >
-        <PasswordInput
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <FormField
           id="reset-new-password"
-          name="newPassword"
-          value={newPassword}
-          autoComplete="new-password"
-          placeholder={`Minimum ${PASSWORD_MIN_LENGTH} characters`}
-          disabled={isSubmitting}
-          hasError={Boolean(errors.newPassword)}
-          describedBy={
-            errors.newPassword ? "reset-new-password-error" : undefined
-          }
-          onChange={(next) => {
-            setNewPassword(next);
-            setErrors((prev) => ({
-              ...prev,
-              newPassword: prev.newPassword
-                ? validateStrongPassword(next)
-                : null,
-              confirmPassword: confirmPassword
-                ? validateConfirmPassword(next, confirmPassword)
-                : prev.confirmPassword,
-            }));
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              newPassword: validateStrongPassword(newPassword),
-            }))
-          }
-        />
-        <PasswordStrengthMeter password={newPassword} />
-      </FormField>
-
-      <FormField
-        id="reset-confirm-password"
-        label="Confirm New Password"
-        required
-        error={errors.confirmPassword}
-      >
-        <PasswordInput
-          id="reset-confirm-password"
-          name="confirmPassword"
-          value={confirmPassword}
-          autoComplete="new-password"
-          placeholder="Re-enter your new password"
-          disabled={isSubmitting}
-          hasError={Boolean(errors.confirmPassword)}
-          describedBy={
-            errors.confirmPassword ? "reset-confirm-password-error" : undefined
-          }
-          onChange={(next) => {
-            setConfirmPassword(next);
-            if (errors.confirmPassword || next.length > 0) {
+          label="New password"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.newPassword}
+        >
+          <PasswordInput
+            id="reset-new-password"
+            name="newPassword"
+            value={newPassword}
+            autoComplete="new-password"
+            placeholder={`Minimum ${PASSWORD_MIN_LENGTH} characters`}
+            disabled={isSubmitting}
+            hasError={Boolean(errors.newPassword)}
+            describedBy={
+              errors.newPassword ? "reset-new-password-error" : undefined
+            }
+            onChange={(next) => {
+              setNewPassword(next);
               setErrors((prev) => ({
                 ...prev,
-                confirmPassword: validateConfirmPassword(newPassword, next),
+                newPassword: prev.newPassword
+                  ? validateStrongPassword(next)
+                  : null,
+                confirmPassword: confirmPassword
+                  ? validateConfirmPassword(next, confirmPassword)
+                  : prev.confirmPassword,
               }));
+            }}
+            onBlur={() =>
+              setErrors((prev) => ({
+                ...prev,
+                newPassword: validateStrongPassword(newPassword),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              confirmPassword: validateConfirmPassword(
-                newPassword,
-                confirmPassword
-              ),
-            }))
-          }
-        />
-      </FormField>
+          />
+        </FormField>
+
+        <FormField
+          id="reset-confirm-password"
+          label="Confirm new password"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.confirmPassword}
+        >
+          <PasswordInput
+            id="reset-confirm-password"
+            name="confirmPassword"
+            value={confirmPassword}
+            autoComplete="new-password"
+            placeholder="Re-enter your new password"
+            disabled={isSubmitting}
+            hasError={Boolean(errors.confirmPassword)}
+            describedBy={
+              errors.confirmPassword ? "reset-confirm-password-error" : undefined
+            }
+            onChange={(next) => {
+              setConfirmPassword(next);
+              if (errors.confirmPassword || next.length > 0) {
+                setErrors((prev) => ({
+                  ...prev,
+                  confirmPassword: validateConfirmPassword(newPassword, next),
+                }));
+              }
+            }}
+            onBlur={() =>
+              setErrors((prev) => ({
+                ...prev,
+                confirmPassword: validateConfirmPassword(
+                  newPassword,
+                  confirmPassword
+                ),
+              }))
+            }
+          />
+        </FormField>
+
+        {newPassword.length > 0 && (
+          <div className="sm:col-span-2">
+            <PasswordStrengthMeter password={newPassword} />
+          </div>
+        )}
+      </div>
 
       <div className="pt-1">
         <SubmitButton
           isLoading={isSubmitting}
-          loadingText="Updating Password..."
+          loadingText="Updating password..."
         >
-          Update Password &amp; Sign In
+          Update password &amp; sign in
         </SubmitButton>
       </div>
     </form>

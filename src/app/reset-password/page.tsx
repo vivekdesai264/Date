@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthBannerLayout } from "@/components/auth/AuthBannerLayout";
 import { ResetPasswordForm } from "@/components/auth/ResetPasswordForm";
 
 export const metadata: Metadata = {
@@ -27,18 +27,18 @@ export default async function ResetPasswordPage({
     : "Create a strong, unique password for your Date² account.";
 
   return (
-    <AuthLayout
-      title="Set New Password"
+    <AuthBannerLayout
+      eyebrow="ACCOUNT ACCESS"
+      title="Set new password"
       subtitle={subtitle}
-      backHref="/login"
       footer={
         <p>
           Need a fresh reset code?{" "}
           <Link
             href="/forgot-password"
-            className="font-bold text-[var(--blue)] transition-colors hover:underline"
+            className="font-medium text-[var(--d2-ink)] underline underline-offset-4 transition-opacity hover:opacity-80"
           >
-            Request Verification Code
+            Request verification code
           </Link>
         </p>
       }
@@ -47,6 +47,6 @@ export default async function ResetPasswordPage({
         initialToken={initialToken}
         targetEmail={targetEmail}
       />
-    </AuthLayout>
+    </AuthBannerLayout>
   );
 }
