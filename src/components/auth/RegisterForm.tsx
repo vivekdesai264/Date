@@ -30,6 +30,7 @@ type UsernameAvailability =
 export function RegisterForm() {
   const router = useRouter();
   const [username, setUsername] = useState("");
+  const [usernameFocused, setUsernameFocused] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -257,15 +258,14 @@ export function RegisterForm() {
   const showMockNotice =
     AUTH_CONFIG.mode === "mock" && process.env.NODE_ENV !== "production";
 
+  const showUsernameHint =
+    usernameFocused ||
+    username.length > 0 ||
+    availability.status === "error" ||
+    Boolean(usernameErrorText);
+
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4 font-helvetica">
-      {showMockNotice && (
-        <StatusBanner
-          variant="info"
-          message="Frontend Demo Mode: Accounts use mock local auth until backend endpoints go live."
-        />
-      )}
-
       {formError && <StatusBanner variant="error" message={formError} />}
 
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
@@ -279,7 +279,9 @@ export function RegisterForm() {
           hint={
             availability.status === "error"
               ? availability.message
-              : `${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} chars: a–z, 0–9 & _`
+              : showUsernameHint
+                ? `${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} chars: a–z, 0–9 & _`
+                : undefined
           }
           rightAccessory={renderUsernameAccessory()}
         >
@@ -295,8 +297,11 @@ export function RegisterForm() {
             aria-describedby={
               usernameErrorText
                 ? "register-username-error"
-                : "register-username-hint"
+                : showUsernameHint
+                  ? "register-username-hint"
+                  : undefined
             }
+            onFocus={() => setUsernameFocused(true)}
             onChange={(e) => {
               const next = e.target.value;
               setUsername(next);
@@ -307,12 +312,13 @@ export function RegisterForm() {
                 }));
               }
             }}
-            onBlur={() =>
+            onBlur={() => {
+              setUsernameFocused(false);
               setErrors((prev) => ({
                 ...prev,
                 username: validateUsername(username),
-              }))
-            }
+              }));
+            }}
             className={`date2-input-base ${
               usernameErrorText
                 ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
@@ -507,6 +513,13 @@ export function RegisterForm() {
           Create account
         </SubmitButton>
       </div>
+
+      {showMockNotice && (
+        <p className="text-center text-[11px] text-[var(--d2-muted)]">
+          Frontend Demo Mode: Accounts use local browser auth until backend
+          endpoints go live.
+        </p>
+      )}
     </form>
   );
 }

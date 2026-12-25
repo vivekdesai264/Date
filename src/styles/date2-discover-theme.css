@@ -373,6 +373,20 @@ html.dark [data-date2-theme="discover"] {
 [data-date2-theme="discover"].d2-auth-banner .date2-input-base {
   background-color: var(--d2-card);
   border: 1px solid var(--d2-hairline);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  min-height: 46px;
+  padding-top: 0.6875rem;
+  padding-bottom: 0.6875rem;
+  padding-left: 0.875rem;
+}
+
+[data-date2-theme="discover"].d2-auth-banner .date2-input-base:not(.pr-12) {
+  padding-right: 0.875rem;
+}
+
+[data-date2-theme="discover"].d2-auth-banner .date2-input-base.pr-12 {
+  padding-right: 3rem;
 }
 
 [data-date2-theme="discover"].d2-auth-banner .date2-input-base:focus {

@@ -27,7 +27,7 @@ export function FormField({
 }: FormFieldProps) {
   const labelClasses =
     labelVariant === "sentence"
-      ? "block text-xs font-semibold text-[var(--ink)]"
+      ? "block text-[13px] font-semibold text-[var(--d2-ink,var(--ink))]"
       : "block text-[11px] font-bold uppercase tracking-[0.11em] text-[var(--ink)]";
 
   return (
