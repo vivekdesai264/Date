@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AUTH_CONFIG } from "@/services/auth/endpoints";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthBannerLayout } from "@/components/auth/AuthBannerLayout";
 import { ForgotPasswordForm } from "@/components/auth/ForgotPasswordForm";
 
 export const metadata: Metadata = {
@@ -18,23 +18,23 @@ export default function ForgotPasswordPage() {
     : "Enter your registered email address to request a 6-digit password reset code.";
 
   return (
-    <AuthLayout
-      title="Reset Password"
+    <AuthBannerLayout
+      eyebrow="ACCOUNT ACCESS"
+      title="Reset password"
       subtitle={subtitle}
-      backHref="/login"
       footer={
         <p>
           Remember password?{" "}
           <Link
             href="/login"
-            className="font-bold text-[var(--blue)] transition-colors hover:underline"
+            className="font-medium text-[var(--d2-ink)] underline underline-offset-4 transition-opacity hover:opacity-80"
           >
-            Log In
+            Log in
           </Link>
         </p>
       }
     >
       <ForgotPasswordForm />
-    </AuthLayout>
+    </AuthBannerLayout>
   );
 }

@@ -47,8 +47,10 @@ export function ForgotPasswordForm() {
 
       <FormField
         id="forgot-email"
-        label="Registered Email"
+        label="Registered email"
         required
+        labelVariant="sentence"
+        showRequiredMark={false}
         error={emailError}
       >
         <input
@@ -56,7 +58,7 @@ export function ForgotPasswordForm() {
           name="email"
           type="email"
           autoComplete="email"
-          placeholder="your.name@example.com"
+          placeholder="you@example.com"
           value={email}
           disabled={isSubmitting}
           aria-invalid={Boolean(emailError)}
@@ -83,8 +85,8 @@ export function ForgotPasswordForm() {
         />
       </FormField>
 
-      <SubmitButton isLoading={isSubmitting} loadingText="Sending Code...">
-        Send Verification Code
+      <SubmitButton isLoading={isSubmitting} loadingText="Sending code...">
+        Send verification code
       </SubmitButton>
     </form>
   );
