@@ -6,6 +6,7 @@ import { Date2InfoModal, type InfoModalKey } from "./Date2InfoModal";
 import { Date2Logo } from "./Date2Logo";
 
 interface AuthBannerLayoutProps {
+  headerBadge?: React.ReactNode;
   eyebrow?: string;
   title: string;
   subtitle: string;
@@ -14,6 +15,7 @@ interface AuthBannerLayoutProps {
 }
 
 export function AuthBannerLayout({
+  headerBadge,
   eyebrow = "WELCOME TO DATE²",
   title,
   subtitle,
@@ -55,7 +57,7 @@ export function AuthBannerLayout({
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-[1320px] flex-1 min-w-0 flex-col px-4 sm:px-8 lg:px-10">
         {/* Rounded Sunlit Meadow Banner */}
-        <div className="relative h-[155px] w-full overflow-hidden rounded-[18px] bg-[var(--d2-muted-fill)] sm:h-[220px] sm:rounded-[22px] md:h-[255px] lg:h-[280px]">
+        <div className="relative h-[150px] w-full overflow-hidden rounded-[18px] bg-[var(--d2-muted-fill)] sm:h-[210px] sm:rounded-[22px] md:h-[235px] lg:h-[248px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/hero-meadow.jpg"
@@ -77,9 +79,12 @@ export function AuthBannerLayout({
         {/* Centered Form Stack */}
         <section
           aria-labelledby="auth-banner-title"
-          className="mx-auto flex w-full max-w-[540px] flex-1 min-w-0 flex-col justify-start pt-6 pb-8 sm:pt-8 sm:pb-10"
+          className="mx-auto flex w-full max-w-[540px] flex-1 min-w-0 flex-col justify-start pt-5 pb-6 sm:pt-6 sm:pb-8"
         >
           <div className="text-center">
+            {headerBadge && (
+              <div className="mb-2.5 flex justify-center">{headerBadge}</div>
+            )}
             <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--d2-muted)]">
               {eyebrow}
             </p>
