@@ -580,6 +580,13 @@ export function DatePlannerViewV2() {
               >
                 Refine plan
               </button>
+              <button
+                type="button"
+                onClick={() => router.push("/date-planner/detail")}
+                className="flex min-h-[44px] w-full items-center justify-center text-xs font-semibold text-[var(--blue)] underline underline-offset-4 hover:opacity-80"
+              >
+                Open full itinerary details
+              </button>
             </div>
           </div>
         </AppShellV2>

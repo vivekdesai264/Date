@@ -65,7 +65,7 @@ export function AboutYouStep2Screen() {
   };
 
   return (
-    <FlowShellV2 guard="onboarding">
+    <FlowShellV2 guard="none">
       <div className="flex flex-1 flex-col justify-between gap-[24px]">
         <div className="space-y-[24px]">
           <Header

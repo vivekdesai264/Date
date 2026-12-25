@@ -3,25 +3,46 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
-import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
 
 interface OnboardingLayoutProps {
-  currentStep: 1 | 2 | 3 | 4;
+  currentStep: number;
+  totalSteps?: 4 | 11;
   children: React.ReactNode;
 }
 
-const ONBOARDING_STEPS = [
+const ONBOARDING_STEPS_4 = [
   { step: 1, label: "Identity" },
   { step: 2, label: "Meet" },
   { step: 3, label: "Interests" },
   { step: 4, label: "Photos" },
 ] as const;
 
+const ONBOARDING_STEPS_11 = [
+  { step: 1, label: "Basics" },
+  { step: 2, label: "Birthday" },
+  { step: 3, label: "Sex" },
+  { step: 4, label: "Gender" },
+  { step: 5, label: "Pronouns" },
+  { step: 6, label: "Orientation" },
+  { step: 7, label: "Intent" },
+  { step: 8, label: "Meet" },
+  { step: 9, label: "Interests" },
+  { step: 10, label: "Photos" },
+  { step: 11, label: "Review" },
+] as const;
+
 export function OnboardingLayout({
   currentStep,
+  totalSteps = 4,
   children,
 }: OnboardingLayoutProps) {
+  const steps = totalSteps === 11 ? ONBOARDING_STEPS_11 : ONBOARDING_STEPS_4;
+  const activeLabel =
+    steps.find((item) => item.step === currentStep)?.label ?? "Profile";
+  const formattedCurrent = String(currentStep).padStart(2, "0");
+  const formattedTotal = String(totalSteps).padStart(2, "0");
+
   return (
     <div
       data-client-theme=""
@@ -43,59 +64,66 @@ export function OnboardingLayout({
             >
               <Date2Logo height={24} />
             </Link>
-            <div className="sm:hidden">
-              <ProfileAccountMenu theme="date2" />
-            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 sm:justify-end">
-            <ol
-              aria-label="Profile onboarding progress"
-              className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--white)] p-1"
-            >
-              {ONBOARDING_STEPS.map((item) => {
-                const isActive = item.step === currentStep;
-                const isDone = item.step < currentStep;
-                return (
-                  <li
-                    key={item.step}
-                    aria-current={isActive ? "step" : undefined}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                      isActive
-                        ? "bg-[var(--lime)] font-bold text-[var(--ink)]"
-                        : isDone
-                          ? "bg-[var(--lime-soft)] text-[var(--ink)]"
-                          : "bg-[var(--sage)] text-[var(--muted)]"
-                    }`}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${
+            {totalSteps === 11 ? (
+              <div className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--white)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)]">
+                <span className="rounded-full bg-[var(--lime)] px-2 py-0.5 text-[11px] font-bold tabular-nums text-[var(--ink)]">
+                  {formattedCurrent} / {formattedTotal}
+                </span>
+                <span>{activeLabel}</span>
+              </div>
+            ) : (
+              <ol
+                aria-label="Profile onboarding progress"
+                className="flex flex-wrap items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--white)] p-1"
+              >
+                {ONBOARDING_STEPS_4.map((item) => {
+                  const isActive = item.step === currentStep;
+                  const isDone = item.step < currentStep;
+                  return (
+                    <li
+                      key={item.step}
+                      aria-current={isActive ? "step" : undefined}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
                         isActive
-                          ? "bg-[var(--ink)] text-[var(--white)]"
+                          ? "bg-[var(--lime)] font-bold text-[var(--ink)]"
                           : isDone
-                            ? "bg-[var(--lime)] text-[var(--ink)]"
-                            : "bg-[var(--white)] text-[var(--muted)]"
+                            ? "bg-[var(--lime-soft)] text-[var(--ink)]"
+                            : "bg-[var(--sage)] text-[var(--muted)]"
                       }`}
                     >
-                      {isDone ? "✓" : item.step}
-                    </span>
-                    <span>{item.label}</span>
-                  </li>
-                );
-              })}
-            </ol>
-
-            <div className="hidden sm:block">
-              <ProfileAccountMenu theme="date2" />
-            </div>
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${
+                          isActive
+                            ? "bg-[var(--ink)] text-[var(--white)]"
+                            : isDone
+                              ? "bg-[var(--lime)] text-[var(--ink)]"
+                              : "bg-[var(--white)] text-[var(--muted)]"
+                        }`}
+                      >
+                        {isDone ? "✓" : item.step}
+                      </span>
+                      <span>{item.label}</span>
+                    </li>
+                  );
+                })}
+              </ol>
+            )}
           </div>
         </header>
 
         {/* Segmented Lime Progress Bar + Step Counter */}
         <div className="space-y-1.5">
-          <div className="grid grid-cols-4 gap-1.5">
-            {ONBOARDING_STEPS.map((item) => (
+          <div
+            style={{
+              gridTemplateColumns: `repeat(${totalSteps}, minmax(0, 1fr))`,
+            }}
+            className="grid gap-1.5"
+          >
+            {steps.map((item) => (
               <div
                 key={item.step}
                 className={`h-1 rounded-full transition-colors ${
@@ -107,7 +135,7 @@ export function OnboardingLayout({
           <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-[0.08em]">
             <span className="text-[var(--muted)]">PROFILE ONBOARDING</span>
             <span className="tabular-nums text-[var(--blue)]">
-              0{currentStep} / 04
+              {formattedCurrent} / {formattedTotal}
             </span>
           </div>
         </div>

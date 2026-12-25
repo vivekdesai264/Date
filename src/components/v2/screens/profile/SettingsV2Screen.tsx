@@ -133,6 +133,16 @@ export function SettingsV2Screen() {
             {(
               [
                 {
+                  href: "/profile/edit",
+                  title: "Edit Profile",
+                  subtitle: "Photos, bio, prompts & interests",
+                },
+                {
+                  href: "/profile/personal-info",
+                  title: "Personal Information",
+                  subtitle: "Identity, pronouns, orientation & visibility",
+                },
+                {
                   href: "/notifications",
                   title: "Notifications",
                   subtitle: "Matches, safety alerts & billing updates",

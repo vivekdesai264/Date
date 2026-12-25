@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { readDate2Storage, writeDate2Storage } from "@/lib/storage/date2Storage";
 
 export type ChatThemeId =
@@ -28,9 +29,25 @@ export interface ChatThemePreset {
   timestampClass: string;
 }
 
-const LOVE_HEARTS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><path d="M20 26c0-3.2 2.6-5.5 5.6-5.5 2 0 3.7 1 4.4 2.4.7-1.4 2.4-2.4 4.4-2.4 3 0 5.6 2.3 5.6 5.5 0 4.6-5.5 8.8-10 12.2-4.5-3.4-10-7.6-10-12.2z" fill="%23F472B6" fill-opacity="0.22"/><path d="M48 52c0-2 1.6-3.4 3.5-3.4 1.2 0 2.3.6 2.8 1.5.5-.9 1.6-1.5 2.8-1.5 1.9 0 3.5 1.4 3.5 3.4 0 2.8-3.4 5.4-6.3 7.5-2.9-2.1-6.3-4.7-6.3-7.5z" fill="%23EC4899" fill-opacity="0.18"/></svg>`;
+export interface ChatThreadAppearance {
+  isClassic: boolean;
+  isDarkCanvas: boolean;
+  canvasStyle: CSSProperties;
+  sentBubbleStyle: CSSProperties;
+  receivedBubbleStyle: CSSProperties;
+  metaStyle?: CSSProperties;
+  readCheckColor?: string;
+  isLightSentText: boolean;
+  isLightReceivedText: boolean;
+}
 
-const CUTE_CATS_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="%233B4D7A" stroke-opacity="0.18" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 32l3-8 6 5h10l6-5 3 8c1 5-2 11-14 11S17 37 18 32z"/><circle cx="27" cy="34" r="1.2" fill="%233B4D7A" fill-opacity="0.25"/><circle cx="37" cy="34" r="1.2" fill="%233B4D7A" fill-opacity="0.25"/><path d="M30 38c1.2 1 2.8 1 4 0"/><circle cx="62" cy="60" r="3.2"/><circle cx="57" cy="54" r="1.5"/><circle cx="62" cy="52" r="1.5"/><circle cx="67" cy="54" r="1.5"/></svg>`;
+const LOVE_HEARTS_SVG = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 72 72"><path d="M20 26c0-3.2 2.6-5.5 5.6-5.5 2 0 3.7 1 4.4 2.4.7-1.4 2.4-2.4 4.4-2.4 3 0 5.6 2.3 5.6 5.5 0 4.6-5.5 8.8-10 12.2-4.5-3.4-10-7.6-10-12.2z" fill="#F472B6" fill-opacity="0.28"/><path d="M48 52c0-2 1.6-3.4 3.5-3.4 1.2 0 2.3.6 2.8 1.5.5-.9 1.6-1.5 2.8-1.5 1.9 0 3.5 1.4 3.5 3.4 0 2.8-3.4 5.4-6.3 7.5-2.9-2.1-6.3-4.7-6.3-7.5z" fill="#EC4899" fill-opacity="0.22"/></svg>`
+);
+
+const CUTE_CATS_SVG = encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="84" height="84" viewBox="0 0 84 84" fill="none" stroke="#3B4D7A" stroke-opacity="0.24" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 32l3-8 6 5h10l6-5 3 8c1 5-2 11-14 11S17 37 18 32z"/><circle cx="27" cy="34" r="1.2" fill="#3B4D7A" fill-opacity="0.3"/><circle cx="37" cy="34" r="1.2" fill="#3B4D7A" fill-opacity="0.3"/><path d="M30 38c1.2 1 2.8 1 4 0"/><circle cx="62" cy="60" r="3.2"/><circle cx="57" cy="54" r="1.5"/><circle cx="62" cy="52" r="1.5"/><circle cx="67" cy="54" r="1.5"/></svg>`
+);
 
 export const CHAT_THEMES: ChatThemePreset[] = [
   {
@@ -48,61 +65,245 @@ export const CHAT_THEMES: ChatThemePreset[] = [
     id: "love_hearts",
     name: "Love",
     subtitle: "Magenta accents",
-    swatchColor: "var(--magenta)",
-    canvasBgColor: "var(--white)",
+    swatchColor: "#BE185D",
+    canvasBgColor: "#FFF5F8",
     patternDataUri: `url("data:image/svg+xml,${LOVE_HEARTS_SVG}")`,
-    sentBubbleClass: "rounded-br-sm bg-[var(--magenta)] text-[var(--white)]",
+    sentBubbleClass: "rounded-br-sm bg-[#BE185D] text-white",
     receivedBubbleClass:
-      "rounded-bl-sm border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]",
-    timestampClass: "text-[var(--muted)]",
+      "rounded-bl-sm border border-[#FBCFE8] bg-white text-[#040515]",
+    timestampClass: "text-[#831843]",
   },
   {
     id: "cute_cats",
     name: "Cute Cats",
     subtitle: "Warm sage doodle pattern",
-    swatchColor: "var(--sage)",
-    canvasBgColor: "var(--sage)",
+    swatchColor: "#D8DDD0",
+    canvasBgColor: "#E8EAE0",
     patternDataUri: `url("data:image/svg+xml,${CUTE_CATS_SVG}")`,
-    sentBubbleClass: "rounded-br-sm bg-[var(--ink)] text-[var(--white)]",
+    sentBubbleClass: "rounded-br-sm bg-[#1F2430] text-white",
     receivedBubbleClass:
-      "rounded-bl-sm border border-[var(--line)] bg-[var(--white)] text-[var(--ink)]",
-    timestampClass: "text-[var(--muted)]",
+      "rounded-bl-sm border border-[#D5D9C8] bg-white text-[#040515]",
+    timestampClass: "text-[#3A3F32]",
   },
   {
     id: "midnight_sky",
     name: "Midnight Ink",
     subtitle: "Deep near-black surface",
-    swatchColor: "var(--ink)",
-    canvasBgColor: "var(--ink)",
+    swatchColor: "#12151C",
+    canvasBgColor: "#12151C",
     isDark: true,
-    sentBubbleClass: "rounded-br-sm bg-[var(--lime)] text-[var(--ink)]",
+    sentBubbleClass: "rounded-br-sm bg-[#E2FA6E] text-[#040515]",
     receivedBubbleClass:
-      "rounded-bl-sm border border-white/10 bg-[var(--ink-hover)] text-[var(--white)]",
-    timestampClass: "text-white/70",
+      "rounded-bl-sm border border-white/10 bg-[#212633] text-[#F5F6F0]",
+    timestampClass: "text-white/75",
   },
   {
     id: "mint_breeze",
     name: "Fresh Clover",
     subtitle: "Crisp botanical green",
-    swatchColor: "var(--success)",
-    canvasBgColor: "var(--success-soft)",
-    sentBubbleClass: "rounded-br-sm bg-[var(--success)] text-[var(--white)]",
+    swatchColor: "#166534",
+    canvasBgColor: "#E6F4EC",
+    sentBubbleClass: "rounded-br-sm bg-[#166534] text-white",
     receivedBubbleClass:
-      "rounded-bl-sm border border-[var(--line)] bg-[var(--white)] text-[var(--ink)]",
-    timestampClass: "text-[var(--success)]",
+      "rounded-bl-sm border border-[#BBE2CA] bg-white text-[#040515]",
+    timestampClass: "text-[#14532D]",
   },
   {
     id: "sunset_peach",
     name: "Electric Blue",
     subtitle: "Cobalt accent canvas",
-    swatchColor: "var(--blue)",
-    canvasBgColor: "var(--white)",
-    sentBubbleClass: "rounded-br-sm bg-[var(--blue)] text-[var(--white)]",
+    swatchColor: "#0A47D1",
+    canvasBgColor: "#EAF0FF",
+    sentBubbleClass: "rounded-br-sm bg-[#0A47D1] text-white",
     receivedBubbleClass:
-      "rounded-bl-sm border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)]",
-    timestampClass: "text-[var(--muted)]",
+      "rounded-bl-sm border border-[#C7D7FE] bg-white text-[#040515]",
+    timestampClass: "text-[#1E3A8A]",
   },
 ];
+
+export function resolveChatThreadAppearance(
+  savedTheme: SavedChatTheme
+): ChatThreadAppearance {
+  if (savedTheme.id === "custom" && savedTheme.customWallpaperDataUrl) {
+    const dim = Boolean(savedTheme.dimOverlay);
+    const safeUrl = `url("${savedTheme.customWallpaperDataUrl}")`;
+    return {
+      isClassic: false,
+      isDarkCanvas: dim,
+      canvasStyle: {
+        backgroundColor: dim ? "#12151C" : "#F1F2EC",
+        backgroundImage: dim
+          ? `linear-gradient(rgba(4, 5, 21, 0.45), rgba(4, 5, 21, 0.45)), ${safeUrl}`
+          : safeUrl,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+        backgroundRepeat: "no-repeat",
+      },
+      sentBubbleStyle: {
+        backgroundColor: "#E2FA6E",
+        color: "#040515",
+        boxShadow: "0 1px 4px rgba(4, 5, 21, 0.16)",
+      },
+      receivedBubbleStyle: {
+        backgroundColor: "rgba(255, 255, 255, 0.94)",
+        color: "#040515",
+        border: "1px solid rgba(4, 5, 21, 0.12)",
+        boxShadow: "0 1px 4px rgba(4, 5, 21, 0.12)",
+      },
+      metaStyle: {
+        color: dim ? "#F8F9F4" : "#040515",
+        backgroundColor: dim
+          ? "rgba(4, 5, 21, 0.62)"
+          : "rgba(255, 255, 255, 0.86)",
+        padding: "2px 8px",
+        borderRadius: "9999px",
+      },
+      readCheckColor: dim ? "#E2FA6E" : "#0A47D1",
+      isLightSentText: false,
+      isLightReceivedText: false,
+    };
+  }
+
+  switch (savedTheme.id) {
+    case "love_hearts": {
+      const preset = CHAT_THEMES.find((t) => t.id === "love_hearts");
+      return {
+        isClassic: false,
+        isDarkCanvas: false,
+        canvasStyle: {
+          backgroundColor: "#FFF5F8",
+          backgroundImage: preset?.patternDataUri,
+          backgroundRepeat: "repeat",
+        },
+        sentBubbleStyle: {
+          backgroundColor: "#BE185D",
+          color: "#FFFFFF",
+        },
+        receivedBubbleStyle: {
+          backgroundColor: "#FFFFFF",
+          color: "#040515",
+          border: "1px solid #FBCFE8",
+        },
+        metaStyle: { color: "#831843" },
+        readCheckColor: "#BE185D",
+        isLightSentText: true,
+        isLightReceivedText: false,
+      };
+    }
+
+    case "cute_cats": {
+      const preset = CHAT_THEMES.find((t) => t.id === "cute_cats");
+      return {
+        isClassic: false,
+        isDarkCanvas: false,
+        canvasStyle: {
+          backgroundColor: "#E8EAE0",
+          backgroundImage: preset?.patternDataUri,
+          backgroundRepeat: "repeat",
+        },
+        sentBubbleStyle: {
+          backgroundColor: "#1F2430",
+          color: "#FFFFFF",
+        },
+        receivedBubbleStyle: {
+          backgroundColor: "#FFFFFF",
+          color: "#040515",
+          border: "1px solid #D5D9C8",
+        },
+        metaStyle: { color: "#3A3F32" },
+        readCheckColor: "#1F2430",
+        isLightSentText: true,
+        isLightReceivedText: false,
+      };
+    }
+
+    case "midnight_sky":
+      return {
+        isClassic: false,
+        isDarkCanvas: true,
+        canvasStyle: {
+          backgroundColor: "#12151C",
+        },
+        sentBubbleStyle: {
+          backgroundColor: "#E2FA6E",
+          color: "#040515",
+        },
+        receivedBubbleStyle: {
+          backgroundColor: "#212633",
+          color: "#F5F6F0",
+          border: "1px solid rgba(255, 255, 255, 0.12)",
+        },
+        metaStyle: { color: "rgba(245, 246, 240, 0.78)" },
+        readCheckColor: "#E2FA6E",
+        isLightSentText: false,
+        isLightReceivedText: true,
+      };
+
+    case "mint_breeze":
+      return {
+        isClassic: false,
+        isDarkCanvas: false,
+        canvasStyle: {
+          backgroundColor: "#E6F4EC",
+        },
+        sentBubbleStyle: {
+          backgroundColor: "#166534",
+          color: "#FFFFFF",
+        },
+        receivedBubbleStyle: {
+          backgroundColor: "#FFFFFF",
+          color: "#040515",
+          border: "1px solid #BBE2CA",
+        },
+        metaStyle: { color: "#14532D" },
+        readCheckColor: "#166534",
+        isLightSentText: true,
+        isLightReceivedText: false,
+      };
+
+    case "sunset_peach":
+      return {
+        isClassic: false,
+        isDarkCanvas: false,
+        canvasStyle: {
+          backgroundColor: "#EAF0FF",
+        },
+        sentBubbleStyle: {
+          backgroundColor: "#0A47D1",
+          color: "#FFFFFF",
+        },
+        receivedBubbleStyle: {
+          backgroundColor: "#FFFFFF",
+          color: "#040515",
+          border: "1px solid #C7D7FE",
+        },
+        metaStyle: { color: "#1E3A8A" },
+        readCheckColor: "#0A47D1",
+        isLightSentText: true,
+        isLightReceivedText: false,
+      };
+
+    case "classic":
+    default:
+      return {
+        isClassic: true,
+        isDarkCanvas: false,
+        canvasStyle: {
+          backgroundColor: "var(--d2-card)",
+        },
+        sentBubbleStyle: {
+          backgroundColor: "var(--d2-lime)",
+          color: "var(--d2-ink-on-lime)",
+        },
+        receivedBubbleStyle: {
+          backgroundColor: "var(--d2-muted-fill)",
+          color: "var(--d2-ink)",
+        },
+        isLightSentText: false,
+        isLightReceivedText: false,
+      };
+  }
+}
 
 const CHAT_THEMES_STORAGE_KEY = "date2_v1_chat_themes";
 

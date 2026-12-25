@@ -33,10 +33,13 @@ export interface ChatMessage {
   senderId: string;
   senderName?: string;
   content: string;
-  type?: "text" | "game_result" | "date_plan" | "photo" | "voice" | "sticker";
+  type?: "text" | "game_result" | "date_plan" | "photo" | "voice" | "sticker" | "meetup";
   gameResult?: GameResultChatPayload;
   datePlan?: DatePlanChatPayload;
   photoDataUrl?: string;
+  attachmentName?: string;
+  meetupVenue?: string;
+  meetupTime?: string;
   voiceUrl?: string;
   voiceDurationSec?: number;
   voiceBars?: number[];
@@ -179,9 +182,12 @@ export interface ChatSocketConnection {
     content: string;
     clientMessageId: string;
     isEphemeral?: boolean;
-    type?: "text" | "date_plan" | "photo" | "voice" | "sticker";
+    type?: "text" | "date_plan" | "photo" | "voice" | "sticker" | "meetup";
     datePlan?: DatePlanChatPayload;
     photoDataUrl?: string;
+    attachmentName?: string;
+    meetupVenue?: string;
+    meetupTime?: string;
     voiceUrl?: string;
     voiceDurationSec?: number;
     voiceBars?: number[];

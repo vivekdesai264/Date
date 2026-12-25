@@ -13,15 +13,16 @@ import {
   CheckCheck,
   ChevronRight,
   Copy,
-  CreditCard,
   EyeOff,
   Flag,
   Gamepad2,
   Heart,
+  MapPin,
   Mic,
   MoreVertical,
   Music,
   Palette,
+  Paperclip,
   Phone,
   Plus,
   Reply,
@@ -35,6 +36,7 @@ import {
   X,
 } from "lucide-react";
 import { AiCoachPanel } from "@/components/chat/AiCoachPanel";
+import { ChatAttachmentSheet } from "@/components/chat/ChatAttachmentSheet";
 import {
   VoiceMessageBubble,
   formatVoiceDuration,
@@ -44,9 +46,9 @@ import { OnboardingGuard } from "@/components/guards/OnboardingGuard";
 import { AudioCallOverlay } from "@/components/home/workspace/AudioCallOverlay";
 import { ChatThemeDrawer } from "@/components/home/workspace/ChatThemeDrawer";
 import { AppShellV2 } from "@/components/v2/AppShellV2";
-import { useBillingStatus } from "@/components/v2/SubscriptionLinkPill";
 import {
   readChatThemeMap,
+  resolveChatThreadAppearance,
   writeChatThemeForConversation,
   type SavedChatTheme,
 } from "@/lib/chat/chatThemes";
@@ -89,6 +91,7 @@ import {
 type ChatSheetMode =
   | "none"
   | "tools"
+  | "attachment"
   | "ai_coach"
   | "vanish_confirm"
   | "theme"
@@ -135,7 +138,6 @@ export function ChatsViewV2() {
   >({});
   const [mutedIds, setMutedIds] = useState<string[]>([]);
   const [blockedUsers, setBlockedUsers] = useState<BlockedUserV2[]>([]);
-  const { summaryLabel } = useBillingStatus();
 
   const [firstMoveOpen, setFirstMoveOpen] = useState(requestedFirstMove);
   const [vanishOn, setVanishOn] = useState(false);
@@ -149,7 +151,10 @@ export function ChatsViewV2() {
       fromSelf: boolean;
       text: string;
       createdAt: string;
-      type?: "text" | "voice";
+      type?: "text" | "voice" | "photo" | "meetup";
+      photoDataUrl?: string;
+      meetupVenue?: string;
+      meetupTime?: string;
       voiceUrl?: string;
       voiceDurationSec?: number;
       voiceBars?: number[];
@@ -542,6 +547,112 @@ export function ChatsViewV2() {
     );
   };
 
+  const handleSendAttachmentMessage = (payload: {
+    type: "photo" | "meetup";
+    content: string;
+    photoDataUrl?: string;
+    attachmentName?: string;
+    meetupVenue?: string;
+    meetupTime?: string;
+  }) => {
+    if (!activeConversation || isBlocked) return;
+    const now = new Date().toISOString();
+
+    if (vanishOn) {
+      setVanishExpired(false);
+      setVanishMessages((prev) => [
+        ...prev,
+        {
+          id: `vm-${payload.type}-${Date.now()}`,
+          fromSelf: true,
+          text: payload.content,
+          createdAt: now,
+          type: payload.type,
+          photoDataUrl: payload.photoDataUrl,
+          meetupVenue: payload.meetupVenue,
+          meetupTime: payload.meetupTime,
+        },
+      ]);
+      setSheetMode("none");
+      return;
+    }
+
+    if (simulateOffline) {
+      const failedId = `fail-${payload.type}-${Date.now()}`;
+      setFailedMessages((prev) => ({
+        ...prev,
+        [activeConversation.id]: [
+          ...(prev[activeConversation.id] ?? []),
+          { id: failedId, text: payload.content },
+        ],
+      }));
+      setSheetMode("none");
+      return;
+    }
+
+    removeClearedChatIdV2(activeConversation.id);
+    const clientMessageId = `cli-${payload.type}-${Date.now()}`;
+    const optimistic: ChatMessage = {
+      id: clientMessageId,
+      clientMessageId,
+      conversationId: activeConversation.id,
+      senderId: "current-user",
+      content: payload.content,
+      type: payload.type,
+      photoDataUrl: payload.photoDataUrl,
+      attachmentName: payload.attachmentName,
+      meetupVenue: payload.meetupVenue,
+      meetupTime: payload.meetupTime,
+      createdAt: now,
+      status: "sending",
+    };
+
+    const previewLabel =
+      payload.type === "photo"
+        ? payload.content || "Sent a photo"
+        : `Meetup pin: ${payload.meetupVenue ?? payload.content}`;
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: [...(c.messages ?? []), optimistic],
+              lastMessage: previewLabel,
+              lastMessageAt: now,
+            }
+          : c
+      )
+    );
+
+    const dispatched = streamRef.current?.sendMessage({
+      conversationId: activeConversation.id,
+      content: payload.content,
+      clientMessageId,
+      type: payload.type,
+      photoDataUrl: payload.photoDataUrl,
+      attachmentName: payload.attachmentName,
+      meetupVenue: payload.meetupVenue,
+      meetupTime: payload.meetupTime,
+    });
+
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeConversation.id
+          ? {
+              ...c,
+              messages: (c.messages ?? []).map((m) =>
+                m.id === clientMessageId
+                  ? { ...m, status: dispatched ? "sent" : "sending" }
+                  : m
+              ),
+            }
+          : c
+      )
+    );
+    setSheetMode("none");
+  };
+
   const handleSendVoiceNote = async () => {
     const recorded = await finishRecording();
     if (!recorded || !activeConversation || isBlocked) return;
@@ -926,6 +1037,7 @@ export function ChatsViewV2() {
     (activeConversation && chatThemeMap[activeConversation.id]) || {
       id: "classic",
     };
+  const activeThemeAppearance = resolveChatThreadAppearance(activeSavedTheme);
   const activeFailed = activeConversation
     ? failedMessages[activeConversation.id] ?? []
     : [];
@@ -1351,16 +1463,21 @@ export function ChatsViewV2() {
                   </div>
                 )}
 
-                {/* Scrollable Message List (Solid bubbles, no wallpaper) */}
+                {/* Scrollable Message List */}
                 <div
+                  key={activeConversation.id}
                   ref={messageScrollRef}
+                  data-chat-theme={vanishOn ? "vanish" : activeSavedTheme.id}
                   onCopy={handleThreadDeterrence}
                   onCut={handleThreadDeterrence}
                   onContextMenu={handleThreadDeterrence}
-                  className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 ${
+                  style={vanishOn ? undefined : activeThemeAppearance.canvasStyle}
+                  className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-5 transition-colors duration-200 ${
                     vanishOn
                       ? "select-none bg-[var(--thread-bg)]"
-                      : "bg-[var(--d2-card)]"
+                      : activeThemeAppearance.isClassic
+                        ? "bg-[var(--d2-card)]"
+                        : ""
                   }`}
                 >
                   {vanishOn ? (
@@ -1414,6 +1531,33 @@ export function ChatsViewV2() {
                                       bars={vm.voiceBars}
                                       isLightBubbleText={!vm.fromSelf}
                                     />
+                                  ) : vm.type === "photo" && vm.photoDataUrl ? (
+                                    <div className="space-y-1.5">
+                                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                                      <img
+                                        src={vm.photoDataUrl}
+                                        alt={vm.text || "Shared photo"}
+                                        className="max-h-56 w-full rounded-[12px] object-cover"
+                                      />
+                                      {vm.text && (
+                                        <p className="text-sm">{vm.text}</p>
+                                      )}
+                                    </div>
+                                  ) : vm.type === "meetup" ? (
+                                    <div className="space-y-1 rounded-[12px] bg-[var(--d2-card)]/15 p-2.5 text-xs">
+                                      <p className="inline-flex items-center gap-1 font-bold uppercase tracking-[0.06em]">
+                                        <MapPin className="h-3.5 w-3.5" />
+                                        <span>Meetup Pin</span>
+                                      </p>
+                                      <p className="text-sm font-semibold">
+                                        {vm.meetupVenue ?? vm.text}
+                                      </p>
+                                      {vm.meetupTime && (
+                                        <p className="opacity-80">
+                                          {vm.meetupTime}
+                                        </p>
+                                      )}
+                                    </div>
                                   ) : (
                                     vm.text
                                   )}
@@ -1450,7 +1594,10 @@ export function ChatsViewV2() {
                       )}
 
                       <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+                        <p
+                          style={activeThemeAppearance.metaStyle}
+                          className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--d2-muted)]"
+                        >
                           TODAY {isMuted ? "· MUTED" : ""}
                         </p>
                         {isBlocked && (
@@ -1629,7 +1776,10 @@ export function ChatsViewV2() {
                                       }`}
                                     >
                                       {isGroupStart && (
-                                        <span className="mb-1 px-1 text-[11px] font-semibold text-[var(--d2-muted)]">
+                                        <span
+                                          style={activeThemeAppearance.metaStyle}
+                                          className="mb-1 px-1 text-[11px] font-semibold text-[var(--d2-muted)]"
+                                        >
                                           {isSelf ? "You" : partner.name}
                                         </span>
                                       )}
@@ -1646,14 +1796,24 @@ export function ChatsViewV2() {
                                               );
                                             }
                                           }}
-                                          className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] ${
+                                          style={
+                                            !msg.isDeletedForEveryone &&
+                                            !msg.isFlagged
+                                              ? isSelf
+                                                ? activeThemeAppearance.sentBubbleStyle
+                                                : activeThemeAppearance.receivedBubbleStyle
+                                              : undefined
+                                          }
+                                          className={`max-w-[85%] sm:max-w-[78%] rounded-[18px] px-4 py-3 text-[15px] sm:text-base leading-[1.55] transition-colors duration-200 ${
                                             msg.isDeletedForEveryone
                                               ? "border border-dashed border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] italic text-[var(--d2-muted)]"
                                               : msg.isFlagged
                                                 ? "border border-[var(--d2-danger)] bg-[var(--d2-danger-soft)] text-[var(--d2-danger)]"
-                                                : isSelf
-                                                  ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
-                                                  : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
+                                                : activeThemeAppearance.isClassic
+                                                  ? isSelf
+                                                    ? "bg-[var(--d2-lime)] text-[var(--d2-ink-on-lime)]"
+                                                    : "bg-[var(--d2-muted-fill)] text-[var(--d2-ink)]"
+                                                  : ""
                                           } ${
                                             isSelected
                                               ? "ring-2 ring-[var(--d2-blue)]"
@@ -1662,7 +1822,13 @@ export function ChatsViewV2() {
                                         >
                                           {msg.replyToPreview &&
                                             !msg.isDeletedForEveryone && (
-                                              <div className="mb-2 rounded-[10px] border-l-2 border-[var(--d2-blue)] bg-[var(--d2-card)]/65 px-2.5 py-1.5 text-xs text-[var(--d2-ink)]">
+                                              <div
+                                                className={`mb-2 rounded-[10px] border-l-2 border-[var(--d2-blue)] px-2.5 py-1.5 text-xs ${
+                                                  activeThemeAppearance.isClassic
+                                                    ? "bg-[var(--d2-card)]/65 text-[var(--d2-ink)]"
+                                                    : "bg-white/90 text-[#040515]"
+                                                }`}
+                                              >
                                                 <p className="font-bold">
                                                   {msg.replyToSenderName ?? "Reply"}
                                                 </p>
@@ -1677,8 +1843,44 @@ export function ChatsViewV2() {
                                               voiceUrl={msg.voiceUrl}
                                               durationSec={msg.voiceDurationSec}
                                               bars={msg.voiceBars}
-                                              isLightBubbleText={false}
+                                              isLightBubbleText={
+                                                isSelf
+                                                  ? activeThemeAppearance.isLightSentText
+                                                  : activeThemeAppearance.isLightReceivedText
+                                              }
                                             />
+                                          ) : msg.type === "photo" &&
+                                            msg.photoDataUrl &&
+                                            !msg.isDeletedForEveryone ? (
+                                            <div className="space-y-1.5">
+                                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                                              <img
+                                                src={msg.photoDataUrl}
+                                                alt={msg.content || "Shared photo"}
+                                                className="max-h-60 w-full rounded-[12px] object-cover"
+                                              />
+                                              {msg.content && (
+                                                <p className="text-sm">
+                                                  {msg.content}
+                                                </p>
+                                              )}
+                                            </div>
+                                          ) : msg.type === "meetup" &&
+                                            !msg.isDeletedForEveryone ? (
+                                            <div className="space-y-1 rounded-[12px] bg-[var(--d2-card)]/75 px-3 py-2.5 text-xs text-[var(--d2-ink)]">
+                                              <p className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[var(--d2-blue)]">
+                                                <MapPin className="h-3.5 w-3.5" />
+                                                <span>Meetup Pin</span>
+                                              </p>
+                                              <p className="text-sm font-bold">
+                                                {msg.meetupVenue ?? msg.content}
+                                              </p>
+                                              {msg.meetupTime && (
+                                                <p className="text-[var(--d2-muted)]">
+                                                  {msg.meetupTime}
+                                                </p>
+                                              )}
+                                            </div>
                                           ) : (
                                             msg.content
                                           )}
@@ -1719,7 +1921,10 @@ export function ChatsViewV2() {
                                         )}
                                       </div>
                                       {isGroupEnd && (
-                                        <span className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-[var(--d2-muted)]">
+                                        <span
+                                          style={activeThemeAppearance.metaStyle}
+                                          className="mt-1 inline-flex items-center gap-1 px-1 text-[11px] text-[var(--d2-muted)]"
+                                        >
                                           <span>
                                             {formatMessageTime(msg.createdAt)}
                                           </span>
@@ -1729,11 +1934,27 @@ export function ChatsViewV2() {
                                               {msg.status === "read" ? (
                                                 <CheckCheck
                                                   aria-label="Read"
+                                                  style={
+                                                    activeThemeAppearance.readCheckColor
+                                                      ? {
+                                                          color:
+                                                            activeThemeAppearance.readCheckColor,
+                                                        }
+                                                      : undefined
+                                                  }
                                                   className="h-3.5 w-3.5 text-[var(--d2-blue)]"
                                                 />
                                               ) : msg.status === "sent" ? (
                                                 <Check
                                                   aria-label="Sent"
+                                                  style={
+                                                    activeThemeAppearance.readCheckColor
+                                                      ? {
+                                                          color:
+                                                            activeThemeAppearance.readCheckColor,
+                                                        }
+                                                      : undefined
+                                                  }
                                                   className="h-3 w-3 text-[var(--blue)]"
                                                 />
                                               ) : (
@@ -2039,6 +2260,19 @@ export function ChatsViewV2() {
                         />
                         <button
                           type="button"
+                          onClick={() => setSheetMode("attachment")}
+                          aria-label="Send photo or meetup attachment"
+                          title="Send photo or meetup attachment"
+                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors ${
+                            vanishOn
+                              ? "bg-[var(--ink)] text-[var(--lime)] hover:bg-[var(--ink-hover)]"
+                              : "bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                          }`}
+                        >
+                          <Paperclip className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => void startRecording()}
                           aria-label="Record voice message"
                           title="Record voice message"
@@ -2263,22 +2497,6 @@ export function ChatsViewV2() {
                               <ChevronRight className="h-5 w-5 shrink-0 text-[var(--muted)]" />
                             </button>
 
-                            <Link
-                              href="/plans"
-                              onClick={() => setSheetMode("none")}
-                              className="flex min-h-[64px] w-full items-center justify-between rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-left transition-colors hover:bg-[var(--lime-soft)]"
-                            >
-                              <div>
-                                <p className="text-sm font-semibold text-[var(--ink)]">
-                                  Subscription &amp; Billing
-                                </p>
-                                <p className="text-xs text-[var(--muted)]">
-                                  {summaryLabel}
-                                </p>
-                              </div>
-                              <CreditCard className="h-5 w-5 text-[var(--blue)]" />
-                            </Link>
-
                             <div className="grid grid-cols-2 gap-2.5 pt-1">
                               <button
                                 type="button"
@@ -2339,6 +2557,30 @@ export function ChatsViewV2() {
                             </button>
                           </div>
                         </div>
+                      )}
+
+                      {sheetMode === "attachment" && (
+                        <ChatAttachmentSheet
+                          partnerName={partner.name}
+                          vanishOn={vanishOn}
+                          onSendPhoto={({ photoDataUrl, caption, fileName }) =>
+                            handleSendAttachmentMessage({
+                              type: "photo",
+                              content: caption || `Shared photo (${fileName})`,
+                              photoDataUrl,
+                              attachmentName: fileName,
+                            })
+                          }
+                          onSendMeetup={({ venue, time }) =>
+                            handleSendAttachmentMessage({
+                              type: "meetup",
+                              content: `Meetup pin: ${venue} (${time})`,
+                              meetupVenue: venue,
+                              meetupTime: time,
+                            })
+                          }
+                          onClose={() => setSheetMode("none")}
+                        />
                       )}
 
                       {sheetMode === "ai_coach" && (

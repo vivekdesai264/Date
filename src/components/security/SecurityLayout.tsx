@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import { ProfileAccountMenu } from "@/components/auth/ProfileAccountMenu";
 import { Date2Logo } from "@/components/auth/Date2Logo";
 import { SegmentedProgress } from "@/components/v2/ui/PdfPrimitives";
+import { authService } from "@/services/auth/authService";
+import { profileService } from "@/services/profile/profileService";
 
 interface SecurityLayoutProps {
   title: string;
@@ -30,6 +32,36 @@ export function SecurityLayout({
   stepLabel,
   wide = true,
 }: SecurityLayoutProps) {
+  const [showAccountMenu, setShowAccountMenu] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    let active = true;
+
+    async function checkSessionAndGate() {
+      try {
+        const session = await authService.getSession(controller.signal);
+        if (!active || !session.authenticated || !session.user?.emailVerified) {
+          return;
+        }
+        const info = await profileService
+          .getPersonalInfo(controller.signal)
+          .catch(() => null);
+        if (active && info?.profileCompleted) {
+          setShowAccountMenu(true);
+        }
+      } catch {
+        // Leave Account menu hidden when unauthenticated
+      }
+    }
+
+    void checkSessionAndGate();
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, []);
+
   return (
     <div
       data-client-theme=""
@@ -69,7 +101,11 @@ export function SecurityLayout({
               </div>
 
               <div className="flex items-center justify-end">
-                <ProfileAccountMenu theme="date2" />
+                {showAccountMenu ? (
+                  <ProfileAccountMenu theme="date2" />
+                ) : (
+                  <div className="h-11 w-11" />
+                )}
               </div>
             </header>
 

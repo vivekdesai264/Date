@@ -26,6 +26,8 @@ import {
   writeDiscoveryPreferencesV2,
   type DateIntentionOption,
 } from "@/lib/v2/date2V2State";
+import { writeLocalOnboarding } from "@/lib/local/localDataLayer";
+import { authService } from "@/services/auth/authService";
 import type { AuthUser } from "@/services/auth/types";
 import {
   ProfileServiceError,
@@ -125,10 +127,12 @@ interface PersonalInfoOnboardingProps {
   user?: AuthUser;
 }
 
+type OnboardingStep11 = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11;
+
 export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
   const router = useRouter();
 
-  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
+  const [step, setStep] = useState<OnboardingStep11>(1);
   const [sex, setSex] = useState<SexOptionId | null>(null);
   const [interestedIn, setInterestedIn] = useState<DiscoveryPreferenceId[]>([]);
   const [visibility, setVisibility] = useState<ProfileVisibilitySettings>(
@@ -274,34 +278,49 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     );
   };
 
-  const handleContinueStep1 = () => {
+  const goToStep = (next: OnboardingStep11) => {
     setSubmitError(null);
+    setStep(next);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleContinueDob = () => {
+    if (!dob) {
+      setDobError("Please enter your date of birth.");
+      return;
+    }
+    const birth = new Date(dob);
+    const age = (Date.now() - birth.getTime()) / (1000 * 60 * 60 * 24 * 365.25);
+    if (Number.isNaN(birth.getTime()) || age < 18) {
+      setDobError("You must be at least 18 years old to join DaTe².");
+      return;
+    }
+    setDobError(null);
+    goToStep(3);
+  };
+
+  const handleContinueSex = () => {
     if (!sex) {
       setSexError("Choose one option for your profile.");
       return;
     }
-    setStep(2);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    goToStep(4);
   };
 
-  const handleContinueStep2 = () => {
-    setSubmitError(null);
+  const handleContinueMeet = () => {
     if (interestedIn.length === 0) {
       setDiscoveryError("Choose one or more options to continue.");
       return;
     }
-    setStep(3);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    goToStep(9);
   };
 
-  const handleContinueStep3 = () => {
-    setSubmitError(null);
+  const handleContinueInterests = () => {
     if (selectedInterestIds.length < 3) {
       setInterestsError("Pick at least 3 interests to get started.");
       return;
     }
-    setStep(4);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    goToStep(10);
   };
 
   const handleCompleteProfile = async () => {
@@ -309,15 +328,15 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     setSubmitError(null);
 
     if (!sex) {
-      setStep(1);
+      goToStep(3);
       return;
     }
     if (interestedIn.length === 0) {
-      setStep(2);
+      goToStep(8);
       return;
     }
     if (selectedInterestIds.length < 3) {
-      setStep(3);
+      goToStep(9);
       return;
     }
 
@@ -338,7 +357,9 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     setIsCompleting(true);
     writeDate2Storage(`date2_v1_spectrum_${user?.id ?? "guest"}`, {
       firstName,
+      displayName: firstName.trim() || user?.username || "",
       shortBio,
+      bio: shortBio,
       dob,
       genderIdentity: resolvedGender,
       customGenderIdentity,
@@ -356,6 +377,12 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
       ageMin,
       ageMax,
       dateIntention: connectionIntent,
+    });
+    writeLocalOnboarding({
+      step1Complete: true,
+      step2Complete: true,
+      step3Complete: true,
+      completed: true,
     });
 
     try {
@@ -377,6 +404,11 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
         );
       }
     } catch (err) {
+      const session = await authService.getSession().catch(() => null);
+      if (!session?.authenticated) {
+        router.push("/onboarding/complete");
+        return;
+      }
       setSubmitError(
         err instanceof ProfileServiceError
           ? err.message
@@ -400,14 +432,48 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
     return categories.length > 0 ? [...v2Mapped, ...categories] : v2Mapped;
   }, [categories]);
 
-  const layoutStep: 1 | 2 | 3 | 4 = step;
   const sexLabel = SEX_OPTIONS.find((opt) => opt.id === sex)?.label ?? "";
   const discoveryLabels = DISCOVERY_PREFERENCE_OPTIONS.filter((opt) =>
     interestedIn.includes(opt.id)
   ).map((opt) => opt.label);
 
+  const stepHeader = (
+    num: OnboardingStep11,
+    eyebrowText: string,
+    heading: string,
+    sub: string,
+    backTarget?: OnboardingStep11
+  ) => (
+    <div className="space-y-4">
+      {backTarget && (
+        <button
+          type="button"
+          onClick={() => goToStep(backTarget)}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
+        >
+          <ChevronLeft className="h-4 w-4" />
+          <span>Back</span>
+        </button>
+      )}
+      <div>
+        <div className="flex items-center justify-between">
+          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
+            {eyebrowText}
+          </p>
+          <span className="text-[11px] font-bold tabular-nums tracking-[0.06em] text-[var(--blue)]">
+            {String(num).padStart(2, "0")} / 11
+          </span>
+        </div>
+        <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
+          {heading}
+        </h2>
+        <p className="mt-1 text-sm text-[var(--muted)]">{sub}</p>
+      </div>
+    </div>
+  );
+
   return (
-    <OnboardingLayout currentStep={layoutStep}>
+    <OnboardingLayout currentStep={step} totalSteps={11}>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start lg:gap-8">
         {/* Main Card */}
         <div className="rounded-[24px] border border-[var(--line)] bg-[var(--white)] p-6 sm:p-8 lg:col-span-7">
@@ -417,25 +483,105 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
             </div>
           )}
 
-          {/* PAGE 18: ABOUT YOU · 1 OF 3 — How do you identify? */}
+          {/* STEP 1 / 11: Basic Profile & Bio */}
           {step === 1 && (
             <div className="space-y-6">
-              <div>
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                    ABOUT YOU
-                  </p>
-                  <span className="text-[11px] font-bold tracking-[0.06em] text-[var(--blue)]">
-                    01 / 04
-                  </span>
+              {stepHeader(
+                1,
+                "STEP 1 · BASIC INFO",
+                "What should we call you?",
+                "Add your first name and a short line about yourself."
+              )}
+
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
+                    First Name
+                  </label>
+                  <input
+                    type="text"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    placeholder="Your first name"
+                    className="date2-input-base"
+                  />
                 </div>
-                <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
-                  How do you identify?
-                </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  Choose one option for your profile.
-                </p>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
+                    Short Bio (Optional)
+                  </label>
+                  <textarea
+                    rows={3}
+                    maxLength={300}
+                    value={shortBio}
+                    onChange={(e) => setShortBio(e.target.value)}
+                    placeholder="Coffee walks, indie cinema, and slow Sunday mornings."
+                    className="date2-input-base min-h-[88px] resize-y"
+                  />
+                </div>
               </div>
+
+              <button
+                type="button"
+                onClick={() => goToStep(2)}
+                className="v2-btn-primary w-full"
+              >
+                Continue
+              </button>
+            </div>
+          )}
+
+          {/* STEP 2 / 11: Birthday (18+) */}
+          {step === 2 && (
+            <div className="space-y-6">
+              {stepHeader(
+                2,
+                "STEP 2 · BIRTHDAY",
+                "When is your birthday?",
+                "Your age shows on your profile; DaTe² requires members to be 18+.",
+                1
+              )}
+
+              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+                <label className="mb-1.5 block text-xs font-semibold text-[var(--ink)]">
+                  Date of Birth (18+)
+                </label>
+                <input
+                  type="date"
+                  value={dob}
+                  onChange={(e) => {
+                    setDob(e.target.value);
+                    setDobError(null);
+                  }}
+                  className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-sm text-[var(--ink)]"
+                />
+                {dobError && (
+                  <p role="alert" className="mt-2 text-xs font-semibold text-[var(--pink)]">
+                    {dobError}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={handleContinueDob}
+                className="v2-btn-primary w-full"
+              >
+                Continue
+              </button>
+            </div>
+          )}
+
+          {/* STEP 3 / 11: Biological Sex + Visibility */}
+          {step === 3 && (
+            <div className="space-y-6">
+              {stepHeader(
+                3,
+                "STEP 3 · SEX",
+                "How do you identify?",
+                "Choose one option for your profile.",
+                2
+              )}
 
               <div className="space-y-3" role="radiogroup" aria-label="How do you identify?">
                 {SEX_OPTIONS.map((option) => {
@@ -486,104 +632,6 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 </p>
               )}
 
-              {/* DOB (18+ Check) & Pronouns */}
-              <div className="grid grid-cols-1 gap-4 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
-                    Date of Birth (18+)
-                  </label>
-                  <input
-                    type="date"
-                    value={dob}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setDob(val);
-                      if (val) {
-                        const birth = new Date(val);
-                        const age =
-                          (Date.now() - birth.getTime()) /
-                          (1000 * 60 * 60 * 24 * 365.25);
-                        setDobError(
-                          age < 18
-                            ? "You must be at least 18 years old to join DaTe²."
-                            : null
-                        );
-                      }
-                    }}
-                    className="min-h-[48px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-sm text-[var(--ink)]"
-                  />
-                  {dobError && (
-                    <p role="alert" className="mt-1 text-xs font-semibold text-[var(--pink)]">
-                      {dobError}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
-                    Pronouns
-                  </label>
-                  <div className="flex flex-wrap gap-1.5">
-                    {PRONOUN_OPTIONS.map((p) => (
-                      <button
-                        key={p}
-                        type="button"
-                        onClick={() => setPronouns(p)}
-                        className={`min-h-[40px] rounded-full border px-3 text-xs font-semibold ${
-                          pronouns === p
-                            ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                            : "border-[var(--line)] bg-white text-[var(--ink)]"
-                        }`}
-                      >
-                        {p}
-                      </button>
-                    ))}
-                  </div>
-                  {pronouns === "Custom pronouns" && (
-                    <input
-                      type="text"
-                      value={customPronouns}
-                      onChange={(e) => setCustomPronouns(e.target.value)}
-                      placeholder="Enter your pronouns (e.g. ze/zir)"
-                      className="mt-2 min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-xs text-[var(--ink)]"
-                    />
-                  )}
-                </div>
-              </div>
-
-              {/* Gender Identity */}
-              <div className="space-y-2.5 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
-                <p className="text-xs font-semibold text-[var(--ink)]">
-                  Gender identity
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {GENDER_IDENTITY_OPTIONS.map((g) => (
-                    <button
-                      key={g}
-                      type="button"
-                      onClick={() => setGenderIdentity(g)}
-                      className={`min-h-[40px] rounded-full border px-3 text-xs font-semibold ${
-                        genderIdentity === g
-                          ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
-                          : "border-[var(--line)] bg-white text-[var(--ink)]"
-                      }`}
-                    >
-                      {g}
-                    </button>
-                  ))}
-                </div>
-                {genderIdentity === "Prefer to self-describe" && (
-                  <input
-                    type="text"
-                    value={customGenderIdentity}
-                    onChange={(e) => setCustomGenderIdentity(e.target.value)}
-                    placeholder="Self-describe your gender identity"
-                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-xs text-[var(--ink)]"
-                  />
-                )}
-              </div>
-
-              {/* Show on my profile toggle */}
               <button
                 type="button"
                 onClick={() =>
@@ -615,7 +663,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
 
               <button
                 type="button"
-                onClick={handleContinueStep1}
+                onClick={handleContinueSex}
                 className="v2-btn-primary w-full"
               >
                 Continue
@@ -623,36 +671,242 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
             </div>
           )}
 
-          {/* PAGE 19: ABOUT YOU · 2 OF 3 — Who would you meet? */}
-          {step === 2 && (
+          {/* STEP 4 / 11: Gender Identity */}
+          {step === 4 && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(1)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  <span>Back</span>
-                </button>
+              {stepHeader(
+                4,
+                "STEP 4 · GENDER IDENTITY",
+                "What’s your gender identity?",
+                "Select the identity that feels most accurate to you.",
+                3
+              )}
+
+              <div className="space-y-2.5 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+                <div className="flex flex-wrap gap-2">
+                  {GENDER_IDENTITY_OPTIONS.map((g) => (
+                    <button
+                      key={g}
+                      type="button"
+                      onClick={() => setGenderIdentity(g)}
+                      className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold ${
+                        genderIdentity === g
+                          ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                          : "border-[var(--line)] bg-white text-[var(--ink)]"
+                      }`}
+                    >
+                      {g}
+                    </button>
+                  ))}
+                </div>
+                {genderIdentity === "Prefer to self-describe" && (
+                  <input
+                    type="text"
+                    value={customGenderIdentity}
+                    onChange={(e) => setCustomGenderIdentity(e.target.value)}
+                    placeholder="Self-describe your gender identity"
+                    className="mt-2 min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-xs text-[var(--ink)]"
+                  />
+                )}
               </div>
 
-              <div>
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                    ABOUT YOU
-                  </p>
-                  <span className="text-[11px] font-bold tracking-[0.06em] text-[var(--blue)]">
-                    02 / 04
-                  </span>
+              <button
+                type="button"
+                onClick={() => goToStep(5)}
+                className="v2-btn-primary w-full"
+              >
+                Continue
+              </button>
+            </div>
+          )}
+
+          {/* STEP 5 / 11: Pronouns */}
+          {step === 5 && (
+            <div className="space-y-6">
+              {stepHeader(
+                5,
+                "STEP 5 · PRONOUNS",
+                "What are your pronouns?",
+                "Let matches know how to refer to you.",
+                4
+              )}
+
+              <div className="space-y-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+                <div className="flex flex-wrap gap-2">
+                  {PRONOUN_OPTIONS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setPronouns(p)}
+                      className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold ${
+                        pronouns === p
+                          ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                          : "border-[var(--line)] bg-white text-[var(--ink)]"
+                      }`}
+                    >
+                      {p}
+                    </button>
+                  ))}
                 </div>
-                <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
-                  Who would you meet?
-                </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  Choose one or more options.
-                </p>
+                {pronouns === "Custom pronouns" && (
+                  <input
+                    type="text"
+                    value={customPronouns}
+                    onChange={(e) => setCustomPronouns(e.target.value)}
+                    placeholder="Enter your pronouns (e.g. ze/zir)"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-xs text-[var(--ink)]"
+                  />
+                )}
               </div>
+
+              <button
+                type="button"
+                onClick={() => goToStep(6)}
+                className="v2-btn-primary w-full"
+              >
+                Continue
+              </button>
+            </div>
+          )}
+
+          {/* STEP 6 / 11: Sexual Orientation */}
+          {step === 6 && (
+            <div className="space-y-6">
+              {stepHeader(
+                6,
+                "STEP 6 · ORIENTATION",
+                "What’s your orientation?",
+                "Helps us tailor affirming matches and filters.",
+                5
+              )}
+
+              <div className="space-y-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+                <div className="flex flex-wrap gap-2">
+                  {ORIENTATION_OPTIONS.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => setOrientation(opt)}
+                      className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold ${
+                        orientation === opt
+                          ? "border-[var(--ink)] bg-[var(--ink)] text-white"
+                          : "border-[var(--line)] bg-white text-[var(--ink)]"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  ))}
+                </div>
+                {orientation === "Prefer to self-describe" && (
+                  <input
+                    type="text"
+                    value={customOrientation}
+                    onChange={(e) => setCustomOrientation(e.target.value)}
+                    placeholder="Self-describe your orientation"
+                    className="min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-xs text-[var(--ink)]"
+                  />
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => goToStep(7)}
+                className="v2-btn-primary w-full"
+              >
+                Continue
+              </button>
+            </div>
+          )}
+
+          {/* STEP 7 / 11: Connection & Relationship Preferences */}
+          {step === 7 && (
+            <div className="space-y-6">
+              {stepHeader(
+                7,
+                "STEP 7 · INTENTIONS",
+                "What are you looking for?",
+                "Pick your connection goal and relationship styles.",
+                6
+              )}
+
+              <div className="space-y-4 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
+                    Connection Intent
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {(["Long-term", "Short-term", "Open to both"] as const).map(
+                      (intent) => (
+                        <button
+                          key={intent}
+                          type="button"
+                          onClick={() => setConnectionIntent(intent)}
+                          className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold ${
+                            connectionIntent === intent
+                              ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                              : "border-[var(--line)] bg-white text-[var(--ink)]"
+                          }`}
+                        >
+                          {intent}
+                        </button>
+                      )
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
+                    Relationship preferences (select all that apply)
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {CONNECTION_PREFERENCE_OPTIONS.map((pref) => {
+                      const active = connectionPreferences.includes(pref);
+                      return (
+                        <button
+                          key={pref}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() =>
+                            setConnectionPreferences((prev) =>
+                              prev.includes(pref)
+                                ? prev.filter((item) => item !== pref)
+                                : [...prev, pref]
+                            )
+                          }
+                          className={`min-h-[44px] rounded-full border px-4 text-xs font-semibold ${
+                            active
+                              ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                              : "border-[var(--line)] bg-white text-[var(--ink)]"
+                          }`}
+                        >
+                          {pref}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => goToStep(8)}
+                className="v2-btn-primary w-full"
+              >
+                Continue
+              </button>
+            </div>
+          )}
+
+          {/* STEP 8 / 11: Who would you meet + Distance & Age range */}
+          {step === 8 && (
+            <div className="space-y-6">
+              {stepHeader(
+                8,
+                "STEP 8 · MATCHING PREFERENCES",
+                "Who would you meet?",
+                "Choose one or more groups, plus your distance and age range.",
+                7
+              )}
 
               <div className="space-y-3">
                 {MEET_OPTIONS.map((opt) => {
@@ -693,142 +947,52 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 </p>
               )}
 
-              {/* Orientation, Connection Intent & Distance/Age Sliders */}
-              <div className="space-y-4 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4">
+              <div className="grid grid-cols-1 gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 sm:grid-cols-2">
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
-                    Orientation
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {ORIENTATION_OPTIONS.map((opt) => (
-                      <button
-                        key={opt}
-                        type="button"
-                        onClick={() => setOrientation(opt)}
-                        className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
-                          orientation === opt
-                            ? "border-[var(--ink)] bg-[var(--ink)] text-white"
-                            : "border-[var(--line)] bg-white text-[var(--ink)]"
-                        }`}
-                      >
-                        {opt}
-                      </button>
-                    ))}
+                  <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
+                    <span>Max distance</span>
+                    <span>{distanceKm} km</span>
                   </div>
-                  {orientation === "Prefer to self-describe" && (
-                    <input
-                      type="text"
-                      value={customOrientation}
-                      onChange={(e) => setCustomOrientation(e.target.value)}
-                      placeholder="Self-describe your orientation"
-                      className="mt-2 min-h-[44px] w-full rounded-[12px] border border-[var(--line)] bg-white px-3 text-xs text-[var(--ink)]"
-                    />
-                  )}
+                  <input
+                    type="range"
+                    min={2}
+                    max={100}
+                    value={distanceKm}
+                    onChange={(e) => setDistanceKm(Number(e.target.value))}
+                    className="mt-1.5 w-full accent-[var(--ink)]"
+                  />
                 </div>
-
                 <div>
-                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
-                    Connection Intent
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {(["Long-term", "Short-term", "Open to both"] as const).map(
-                      (intent) => (
-                        <button
-                          key={intent}
-                          type="button"
-                          onClick={() => setConnectionIntent(intent)}
-                          className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
-                            connectionIntent === intent
-                              ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
-                              : "border-[var(--line)] bg-white text-[var(--ink)]"
-                          }`}
-                        >
-                          {intent}
-                        </button>
-                      )
-                    )}
+                  <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
+                    <span>Age range</span>
+                    <span>
+                      {ageMin}–{ageMax}
+                    </span>
                   </div>
-                </div>
-
-                <div>
-                  <p className="mb-2 text-xs font-semibold text-[var(--ink)]">
-                    Relationship preferences (select all that apply)
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {CONNECTION_PREFERENCE_OPTIONS.map((pref) => {
-                      const active = connectionPreferences.includes(pref);
-                      return (
-                        <button
-                          key={pref}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() =>
-                            setConnectionPreferences((prev) =>
-                              prev.includes(pref)
-                                ? prev.filter((item) => item !== pref)
-                                : [...prev, pref]
-                            )
-                          }
-                          className={`min-h-[40px] rounded-full border px-3.5 text-xs font-semibold ${
-                            active
-                              ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
-                              : "border-[var(--line)] bg-white text-[var(--ink)]"
-                          }`}
-                        >
-                          {pref}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
-                      <span>Max distance</span>
-                      <span>{distanceKm} km</span>
-                    </div>
+                  <div className="mt-1.5 flex items-center gap-2">
                     <input
                       type="range"
-                      min={2}
-                      max={100}
-                      value={distanceKm}
-                      onChange={(e) => setDistanceKm(Number(e.target.value))}
-                      className="mt-1.5 w-full accent-[var(--ink)]"
+                      min={18}
+                      max={ageMax - 1}
+                      value={ageMin}
+                      onChange={(e) => setAgeMin(Number(e.target.value))}
+                      className="w-full accent-[var(--ink)]"
                     />
-                  </div>
-                  <div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-[var(--ink)]">
-                      <span>Age range</span>
-                      <span>
-                        {ageMin}–{ageMax}
-                      </span>
-                    </div>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <input
-                        type="range"
-                        min={18}
-                        max={ageMax - 1}
-                        value={ageMin}
-                        onChange={(e) => setAgeMin(Number(e.target.value))}
-                        className="w-full accent-[var(--ink)]"
-                      />
-                      <input
-                        type="range"
-                        min={ageMin + 1}
-                        max={65}
-                        value={ageMax}
-                        onChange={(e) => setAgeMax(Number(e.target.value))}
-                        className="w-full accent-[var(--blue)]"
-                      />
-                    </div>
+                    <input
+                      type="range"
+                      min={ageMin + 1}
+                      max={65}
+                      value={ageMax}
+                      onChange={(e) => setAgeMax(Number(e.target.value))}
+                      className="w-full accent-[var(--blue)]"
+                    />
                   </div>
                 </div>
               </div>
 
               <button
                 type="button"
-                onClick={handleContinueStep2}
+                onClick={handleContinueMeet}
                 className="v2-btn-primary w-full"
               >
                 Continue
@@ -836,36 +1000,16 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
             </div>
           )}
 
-          {/* PAGE 20: ABOUT YOU · 3 OF 3 — What's your thing? */}
-          {step === 3 && (
+          {/* STEP 9 / 11: Interests & Hobbies */}
+          {step === 9 && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  <span>Back</span>
-                </button>
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-                    ABOUT YOU
-                  </p>
-                  <span className="text-[11px] font-bold tracking-[0.06em] text-[var(--blue)]">
-                    03 / 04
-                  </span>
-                </div>
-                <h2 className="mt-1.5 text-[28px] font-extrabold leading-tight tracking-[-0.02em] text-[var(--ink)] sm:text-[32px]">
-                  What’s your thing?
-                </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  Pick at least 3 interests to get started.
-                </p>
-              </div>
+              {stepHeader(
+                9,
+                "STEP 9 · INTERESTS",
+                "What’s your thing?",
+                "Pick at least 3 interests to get started.",
+                8
+              )}
 
               <input
                 type="text"
@@ -884,31 +1028,31 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                   );
                   if (filteredTags.length === 0) return null;
                   return (
-                  <div key={group.name} className="space-y-2.5">
-                    <h3 className="text-xs font-semibold text-[var(--ink)]">
-                      {group.name}
-                    </h3>
-                    <div className="flex flex-wrap gap-2.5">
-                      {filteredTags.map((tag) => {
-                        const selected = selectedInterestIds.includes(tag.id);
-                        return (
-                          <button
-                            key={tag.id}
-                            type="button"
-                            aria-pressed={selected}
-                            onClick={() => toggleInterest(tag.id)}
-                            className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
-                              selected
-                                ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
-                                : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
-                            }`}
-                          >
-                            {tag.label}
-                          </button>
-                        );
-                      })}
+                    <div key={group.name} className="space-y-2.5">
+                      <h3 className="text-xs font-semibold text-[var(--ink)]">
+                        {group.name}
+                      </h3>
+                      <div className="flex flex-wrap gap-2.5">
+                        {filteredTags.map((tag) => {
+                          const selected = selectedInterestIds.includes(tag.id);
+                          return (
+                            <button
+                              key={tag.id}
+                              type="button"
+                              aria-pressed={selected}
+                              onClick={() => toggleInterest(tag.id)}
+                              className={`min-h-[44px] rounded-full border px-4 py-2 text-sm font-semibold transition-all ${
+                                selected
+                                  ? "border-[var(--ink)] bg-[var(--lime-soft)] text-[var(--ink)]"
+                                  : "border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                              }`}
+                            >
+                              {tag.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
                   );
                 })}
               </div>
@@ -926,7 +1070,7 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 </p>
                 <button
                   type="button"
-                  onClick={handleContinueStep3}
+                  onClick={handleContinueInterests}
                   className="v2-btn-primary w-full"
                 >
                   Continue to photos
@@ -935,31 +1079,16 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
             </div>
           )}
 
-          {/* Step 4: Photos & Quick Profile Essentials */}
-          {step === 4 && (
+          {/* STEP 10 / 11: Profile Photos */}
+          {step === 10 && (
             <div className="space-y-6">
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="button"
-                  onClick={() => setStep(3)}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[8px] px-2.5 text-xs font-semibold text-[var(--muted)] hover:bg-[var(--sage)] hover:text-[var(--ink)]"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                  <span>Back to interests</span>
-                </button>
-              </div>
-
-              <div>
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--muted)]">
-                  FINAL STEP · PHOTOS & DETAILS
-                </p>
-                <h2 className="mt-1 text-[28px] font-semibold leading-9 text-[var(--ink)]">
-                  Add your photos
-                </h2>
-                <p className="mt-1 text-sm text-[var(--muted)]">
-                  Finish your profile so matches can see what you’re about.
-                </p>
-              </div>
+              {stepHeader(
+                10,
+                "STEP 10 · PHOTOS",
+                "Add your photos",
+                "Add up to 6 photos so matches can see what you’re about.",
+                9
+              )}
 
               <ProfilePhotoManager
                 photos={photos}
@@ -967,50 +1096,40 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                 disabled={isCompleting}
               />
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
-                    First Name (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Your first name"
-                    className="w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-semibold text-[var(--ink)]">
-                    Short Bio (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={shortBio}
-                    onChange={(e) => setShortBio(e.target.value)}
-                    placeholder="Coffee & live music on weekends"
-                    className="w-full min-h-[48px] rounded-[8px] border border-[var(--line)] bg-white px-4 py-2.5 text-sm text-[var(--ink)] placeholder:text-[var(--muted)] focus:border-[var(--ink)] focus:outline-none"
-                  />
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => goToStep(11)}
+                className="v2-btn-primary w-full"
+              >
+                Continue to review
+              </button>
+            </div>
+          )}
 
-              <div className="rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--muted)] space-y-2.5">
+          {/* STEP 11 / 11: Review & Complete */}
+          {step === 11 && (
+            <div className="space-y-6">
+              {stepHeader(
+                11,
+                "STEP 11 · REVIEW & FINISH",
+                "Review your profile",
+                "Double-check everything before entering discovery.",
+                10
+              )}
+
+              <div className="space-y-3 rounded-[16px] border border-[var(--line)] bg-[var(--sage)] p-4 text-xs text-[var(--muted)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="font-semibold text-[var(--ink)]">Review Draft</p>
                   <span className="rounded-full bg-[var(--lime-soft)] px-2.5 py-0.5 text-[11px] font-bold text-[var(--ink)]">
-                    {[
-                      Boolean(sex),
-                      Boolean(genderIdentity),
-                      Boolean(dob),
-                      interestedIn.length > 0,
-                      selectedInterestIds.length >= 3,
-                      photos.length > 0 || Boolean(firstName.trim()),
-                    ].filter(Boolean).length * 16 + 4}
-                    % complete
+                    11 / 11 Steps Ready
                   </span>
                 </div>
                 <p>
-                  Identifying as <strong>{sexLabel || "—"}</strong> ·{" "}
+                  Name: <strong>{firstName.trim() || user?.username || "—"}</strong>{" "}
+                  · Birthday: <strong>{dob || "—"}</strong>
+                </p>
+                <p>
+                  Sex: <strong>{sexLabel || "—"}</strong> · Gender:{" "}
                   <strong>
                     {genderIdentity === "Prefer to self-describe" &&
                     customGenderIdentity.trim()
@@ -1027,41 +1146,57 @@ export function PersonalInfoOnboarding({ user }: PersonalInfoOnboardingProps) {
                     customOrientation.trim()
                       ? customOrientation.trim()
                       : orientation}
-                  </strong>{" "}
-                  · Intent:{" "}
+                  </strong>
+                </p>
+                <p>
+                  Intent:{" "}
                   <strong>
                     {connectionPreferences.length > 0
                       ? connectionPreferences.join(", ")
                       : connectionIntent}
-                  </strong>
+                  </strong>{" "}
+                  · Open to <strong>{discoveryLabels.join(", ") || "—"}</strong> ({distanceKm}{" "}
+                  km, Ages {ageMin}–{ageMax})
                 </p>
                 <p>
-                  Open to <strong>{discoveryLabels.join(", ") || "—"}</strong> ·{" "}
-                  {distanceKm} km, Ages {ageMin}–{ageMax} ·{" "}
                   <strong>{selectedInterestIds.length} interests</strong> ·{" "}
                   <strong>{photos.length} photos</strong>
                 </p>
                 <div className="flex flex-wrap gap-2 pt-1">
                   <button
                     type="button"
-                    onClick={() => setStep(1)}
+                    onClick={() => goToStep(1)}
+                    className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                  >
+                    Edit basics
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToStep(4)}
                     className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                   >
                     Edit identity
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(2)}
+                    onClick={() => goToStep(8)}
                     className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                   >
                     Edit matching
                   </button>
                   <button
                     type="button"
-                    onClick={() => setStep(3)}
+                    onClick={() => goToStep(9)}
                     className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
                   >
                     Edit interests
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => goToStep(10)}
+                    className="rounded-full border border-[var(--line)] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                  >
+                    Edit photos
                   </button>
                 </div>
               </div>

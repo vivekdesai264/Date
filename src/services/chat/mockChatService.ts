@@ -472,6 +472,9 @@ export const mockChatService: ChatService = {
         type = "text",
         datePlan,
         photoDataUrl,
+        attachmentName,
+        meetupVenue,
+        meetupTime,
         voiceUrl,
         voiceDurationSec,
         voiceBars,
@@ -501,6 +504,9 @@ export const mockChatService: ChatService = {
           type,
           datePlan,
           photoDataUrl,
+          attachmentName,
+          meetupVenue,
+          meetupTime,
           voiceUrl,
           voiceDurationSec,
           voiceBars,
@@ -520,7 +526,11 @@ export const mockChatService: ChatService = {
               ? `Shared date plan: ${datePlan.planTitle}`
               : type === "voice"
                 ? `Voice message (${voiceDurationSec ?? 1}s)`
-                : moderated.content;
+                : type === "photo"
+                  ? moderated.content || "Sent a photo"
+                  : type === "meetup"
+                    ? `Meetup pin: ${meetupVenue ?? moderated.content}`
+                    : moderated.content;
           conversation.lastMessageAt = now;
         }
         persistConversationStore();
@@ -571,7 +581,11 @@ export const mockChatService: ChatService = {
                 ? "That itinerary looks awesome — let's do it! (Simulated reply)"
                 : type === "voice"
                   ? "Loved hearing your voice note! (Simulated reply)"
-                  : "Thanks for messaging! (Simulated reply in local test mode)",
+                  : type === "photo"
+                    ? "Great photo! (Simulated reply)"
+                    : type === "meetup"
+                      ? "That meetup spot works for me! (Simulated reply)"
+                      : "Thanks for messaging! (Simulated reply in local test mode)",
             type: "text",
             isEphemeral: Boolean(isEphemeral),
             createdAt: replyTime,
