@@ -157,13 +157,13 @@ export function OtpInputGroup({
           onKeyDown={(e) => handleKeyDown(index, e)}
           onPaste={(e) => handlePaste(index, e)}
           onFocus={(e) => e.currentTarget.select()}
-          className={`h-11 w-9 min-[375px]:h-12 min-[375px]:w-11 sm:h-14 sm:w-12 rounded-[10px] border text-center text-lg font-bold tracking-wider text-[var(--ink)] transition-all duration-150 focus:outline-none focus:ring-2 sm:text-xl ${
+          className={`h-11 w-9 min-[375px]:h-12 min-[375px]:w-11 sm:h-[52px] sm:w-12 rounded-[10px] border text-center text-lg font-bold tracking-wider text-[var(--d2-ink,var(--ink))] transition-all duration-150 focus:outline-none focus:ring-2 sm:text-xl ${
             hasError
-              ? "border-[var(--pink)] bg-[var(--pink-soft)] focus:border-[var(--pink)] focus:ring-[var(--pink)]"
+              ? "border-[var(--d2-danger,var(--pink))] bg-[var(--d2-danger-soft,var(--pink-soft))] focus:border-[var(--d2-danger,var(--pink))] focus:ring-[var(--d2-danger,var(--pink))]"
               : digit
-                ? "border-[var(--ink)] bg-[var(--lime-soft)] focus:border-[var(--ink)] focus:ring-[var(--blue)]"
-                : "border-[var(--line)] bg-[var(--sage)] focus:border-[var(--ink)] focus:bg-[var(--white)] focus:ring-[var(--blue)]"
-          } disabled:cursor-not-allowed disabled:bg-[var(--sage)] disabled:text-[var(--muted)] disabled:opacity-75`}
+                ? "border-[var(--d2-ink,var(--ink))] bg-[var(--d2-pale-lime,var(--lime-soft))] focus:border-[var(--d2-ink,var(--ink))] focus:ring-[var(--d2-blue,var(--blue))]"
+                : "border-[var(--d2-hairline,var(--line))] bg-[var(--d2-card,var(--sage))] focus:border-[var(--d2-ink,var(--ink))] focus:bg-[var(--d2-card,var(--white))] focus:ring-[var(--d2-blue,var(--blue))]"
+          } disabled:cursor-not-allowed disabled:bg-[var(--d2-muted-fill,var(--sage))] disabled:text-[var(--d2-muted,var(--muted))] disabled:opacity-75`}
         />
       ))}
     </div>

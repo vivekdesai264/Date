@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthBannerLayout } from "@/components/auth/AuthBannerLayout";
 import { VerifyEmailForm } from "@/components/auth/VerifyEmailForm";
 
 export const metadata: Metadata = {
@@ -24,25 +24,25 @@ export default async function VerifyEmailPage({
   const mode = params.mode === "reset" ? "reset" : "verify";
   const createdNotice = params.created === "1";
 
-  const title = mode === "reset" ? "Verify Reset Code" : "Verify Your Email";
+  const title = mode === "reset" ? "Verify reset code" : "Verify your email";
   const subtitle = initialEmail
     ? `Enter the 6-digit verification code sent to ${initialEmail}.`
     : "Enter the 6-digit verification code sent to your inbox.";
 
   return (
-    <AuthLayout
+    <AuthBannerLayout
+      eyebrow="ACCOUNT ACCESS"
       title={title}
       subtitle={subtitle}
-      backHref={mode === "reset" ? "/forgot-password" : "/register"}
       footer={
         mode === "reset" ? (
           <p>
             Remember password?{" "}
             <Link
               href="/login"
-              className="font-bold text-[var(--blue)] transition-colors hover:underline"
+              className="font-medium text-[var(--d2-ink)] underline underline-offset-4 transition-opacity hover:opacity-80"
             >
-              Log In
+              Log in
             </Link>
           </p>
         ) : (
@@ -50,9 +50,9 @@ export default async function VerifyEmailPage({
             Need to start fresh?{" "}
             <Link
               href="/register"
-              className="font-bold text-[var(--blue)] transition-colors hover:underline"
+              className="font-medium text-[var(--d2-ink)] underline underline-offset-4 transition-opacity hover:opacity-80"
             >
-              Back to Sign Up
+              Back to Sign up
             </Link>
           </p>
         )
@@ -63,6 +63,6 @@ export default async function VerifyEmailPage({
         mode={mode}
         createdNotice={createdNotice}
       />
-    </AuthLayout>
+    </AuthBannerLayout>
   );
 }

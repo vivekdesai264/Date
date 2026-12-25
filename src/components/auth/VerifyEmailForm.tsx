@@ -292,7 +292,7 @@ export function VerifyEmailForm({
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 font-helvetica">
       {createdNotice && !isResetMode && (
         <StatusBanner
           variant="success"
@@ -309,12 +309,12 @@ export function VerifyEmailForm({
       )}
 
       {/* Recipient Email Display + Edit Email */}
-      <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3">
+      <div className="flex items-center justify-between gap-3 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 py-3">
         <div className="min-w-0">
-          <p className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--muted)]">
-            Verification Target
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[var(--d2-muted)]">
+            Verification target
           </p>
-          <p className="truncate text-sm font-bold text-[var(--ink)]">
+          <p className="mt-0.5 truncate text-sm font-semibold text-[var(--d2-ink)]">
             {email || "No email selected"}
           </p>
         </div>
@@ -325,25 +325,25 @@ export function VerifyEmailForm({
             setDraftEmailError(null);
             setEditModalOpen(true);
           }}
-          className="shrink-0 rounded-[10px] border border-[var(--line)] bg-[var(--white)] px-3 py-1.5 text-xs font-bold text-[var(--blue)] transition-colors hover:bg-[var(--lime-soft)]"
+          className="inline-flex min-h-[36px] shrink-0 cursor-pointer items-center rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-3 py-1.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-pale-lime)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--d2-blue)]"
         >
-          Edit Email
+          Edit email
         </button>
       </div>
 
       {/* OTP Form */}
       <form onSubmit={handleVerify} noValidate className="space-y-4">
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--ink)]">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[13px] font-semibold text-[var(--d2-ink)]">
               Verification code
             </span>
             <button
               type="button"
               onClick={() => void handlePasteFromClipboard()}
-              className="inline-flex items-center gap-1 text-xs font-bold text-[var(--blue)] hover:underline"
+              className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-[var(--d2-blue)] underline-offset-4 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--d2-blue)]"
             >
-              Paste Code
+              Paste code
             </button>
           </div>
 
@@ -360,13 +360,13 @@ export function VerifyEmailForm({
           {otpError ? (
             <div
               role="alert"
-              className="rounded-[12px] border border-[var(--pink)]/25 bg-[var(--pink-soft)] px-4 py-3 text-xs text-[var(--pink)]"
+              className="rounded-[12px] border border-[var(--d2-danger)]/25 bg-[var(--d2-danger-soft)] px-4 py-3 text-xs text-[var(--d2-danger)]"
             >
               <p className="font-bold">Code not accepted</p>
               <p className="mt-0.5 leading-relaxed">{otpError}</p>
             </div>
           ) : (
-            <p className="text-xs text-[var(--muted)]">
+            <p className="text-center text-xs text-[var(--d2-muted)]">
               The code expires in 10 minutes.
             </p>
           )}
@@ -377,20 +377,20 @@ export function VerifyEmailForm({
           loadingText="Verifying..."
           disabled={otp.trim().length < 6}
         >
-          {isResetMode ? "Verify Reset Code" : "Verify email"}
+          {isResetMode ? "Verify reset code" : "Verify email"}
         </SubmitButton>
       </form>
 
       {/* Resend Timer Row */}
-      <div className="flex flex-col items-center justify-between gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--sage)] px-4 py-3 text-xs sm:flex-row">
-        <span className="text-[var(--muted)]">
+      <div className="flex flex-col items-center justify-between gap-2 rounded-[12px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-4 py-3 text-xs sm:flex-row">
+        <span className="text-[var(--d2-muted)]">
           Use the latest email if you requested a new code.
         </span>
         <button
           type="button"
           onClick={() => void handleResend()}
           disabled={countdown > 0 || isResending || isVerifying}
-          className="font-bold text-[var(--blue)] transition-colors hover:underline disabled:cursor-not-allowed disabled:text-[var(--muted)] disabled:no-underline"
+          className="cursor-pointer font-semibold text-[var(--d2-blue)] transition-colors hover:underline disabled:cursor-not-allowed disabled:text-[var(--d2-muted)] disabled:no-underline"
         >
           {isResending
             ? "Sending..."
@@ -405,24 +405,24 @@ export function VerifyEmailForm({
           <button
             type="button"
             onClick={() => void handleSwitchAccount()}
-            className="text-xs font-bold text-[var(--muted)] transition-colors hover:text-[var(--ink)] hover:underline"
+            className="cursor-pointer text-xs font-medium text-[var(--d2-muted)] underline-offset-4 transition-colors hover:text-[var(--d2-ink)] hover:underline"
           >
-            Switch Account
+            Switch account
           </button>
         </div>
       )}
 
       {/* Dev-Only Local Testing Helper (never rendered in API/prod) */}
       {isMockDev && demoOtpSnapshot && (
-        <div className="rounded-[16px] border border-[var(--line)] bg-[var(--lime-soft)] p-4 text-xs">
+        <div className="rounded-[14px] border border-[var(--d2-hairline)] bg-[var(--d2-pale-lime)] p-4 text-xs">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-bold text-[var(--ink)]">
+            <span className="font-semibold text-[var(--d2-pale-lime-ink)]">
               Demo OTP Code (Mock Testing Only):{" "}
-              <code className="rounded bg-[var(--white)] px-2 py-0.5 font-mono text-sm font-bold text-[var(--blue)]">
+              <code className="rounded bg-[var(--d2-card)] px-2 py-0.5 font-mono text-sm font-bold text-[var(--d2-blue)]">
                 {demoOtpSnapshot.code}
               </code>
             </span>
-            <span className="font-bold text-[var(--ink)]">
+            <span className="font-semibold text-[var(--d2-pale-lime-ink)]">
               {demoRemainingSeconds > 0
                 ? `Expires in ${formatExpiry(demoRemainingSeconds)}`
                 : "Expired"}
@@ -436,7 +436,7 @@ export function VerifyEmailForm({
                 setOtp(demoOtpSnapshot.code);
                 setOtpError(null);
               }}
-              className="rounded-[10px] bg-[var(--lime)] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--lime-hover)]"
+              className="cursor-pointer rounded-[10px] bg-[var(--d2-lime)] px-3 py-1.5 text-xs font-semibold text-[var(--d2-ink-on-lime)] transition-colors hover:bg-[var(--d2-lime-hover)]"
             >
               Fill Demo OTP
             </button>
@@ -451,7 +451,7 @@ export function VerifyEmailForm({
                     "Demo OTP marked expired. Submit to verify expiry handling or tap Resend code.",
                 });
               }}
-              className="rounded-[10px] border border-[var(--line)] bg-[var(--white)] px-3 py-1.5 text-xs font-bold text-[var(--ink)] transition-colors hover:bg-[var(--sage)]"
+              className="cursor-pointer rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] px-3 py-1.5 text-xs font-semibold text-[var(--d2-ink)] transition-colors hover:bg-[var(--d2-muted-fill)]"
             >
               Expire OTP (Test)
             </button>
@@ -465,16 +465,16 @@ export function VerifyEmailForm({
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-email-dialog-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--scrim)] p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[var(--d2-scrim)] p-4 backdrop-blur-sm"
         >
-          <div className="w-full max-w-md rounded-[20px] border border-[var(--line)] bg-[var(--white)] p-6">
+          <div className="w-full max-w-md rounded-[20px] border border-[var(--d2-hairline)] bg-[var(--d2-card)] p-6">
             <h2
               id="edit-email-dialog-title"
-              className="text-lg font-extrabold tracking-tight text-[var(--ink)]"
+              className="text-lg font-bold tracking-tight text-[var(--d2-ink)]"
             >
-              Edit Email Address
+              Edit email address
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--muted)]">
+            <p className="mt-1 text-xs leading-relaxed text-[var(--d2-muted)]">
               Enter the corrected email address to receive a new 6-digit code.
             </p>
 
@@ -485,15 +485,17 @@ export function VerifyEmailForm({
             >
               <FormField
                 id="modal-edit-email"
-                label="New Email Address"
+                label="New email address"
                 required
+                labelVariant="sentence"
+                showRequiredMark={false}
                 error={draftEmailError}
               >
                 <input
                   id="modal-edit-email"
                   type="email"
                   value={draftEmail}
-                  placeholder="your.name@example.com"
+                  placeholder="you@example.com"
                   onChange={(e) => {
                     setDraftEmail(e.target.value);
                     if (draftEmailError) {
@@ -510,16 +512,16 @@ export function VerifyEmailForm({
                 <button
                   type="button"
                   onClick={() => setEditModalOpen(false)}
-                  className="rounded-[10px] border border-[var(--line)] bg-[var(--sage)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-soft)]"
+                  className="cursor-pointer rounded-[10px] border border-[var(--d2-hairline)] bg-[var(--d2-muted-fill)] px-4 py-2.5 text-xs font-semibold text-[var(--d2-ink)] hover:bg-[var(--d2-pale-lime)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isResending}
-                  className="rounded-[10px] bg-[var(--lime)] px-4 py-2.5 text-xs font-bold text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:opacity-60"
+                  className="cursor-pointer rounded-[10px] bg-[var(--d2-lime)] px-4 py-2.5 text-xs font-semibold text-[var(--d2-ink-on-lime)] hover:bg-[var(--d2-lime-hover)] disabled:opacity-60"
                 >
-                  {isResending ? "Updating..." : "Update & Resend"}
+                  {isResending ? "Updating..." : "Update & resend"}
                 </button>
               </div>
             </form>
