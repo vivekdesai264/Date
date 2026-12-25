@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AUTH_CONFIG } from "@/services/auth/endpoints";
 import { AuthServiceError, authService } from "@/services/auth/authService";
@@ -267,182 +268,199 @@ export function RegisterForm() {
 
       {formError && <StatusBanner variant="error" message={formError} />}
 
-      <FormField
-        id="register-username"
-        label="Username"
-        required
-        error={usernameErrorText}
-        hint={
-          availability.status === "error"
-            ? availability.message
-            : `${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} chars: lowercase letters, numbers & _`
-        }
-        rightAccessory={renderUsernameAccessory()}
-      >
-        <input
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <FormField
           id="register-username"
-          name="username"
-          type="text"
-          autoComplete="username"
-          placeholder="e.g. ananya_24"
-          value={username}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(usernameErrorText)}
-          aria-describedby={
-            usernameErrorText
-              ? "register-username-error"
-              : "register-username-hint"
+          label="Username"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={usernameErrorText}
+          hint={
+            availability.status === "error"
+              ? availability.message
+              : `${USERNAME_MIN_LENGTH}–${USERNAME_MAX_LENGTH} chars: a–z, 0–9 & _`
           }
-          onChange={(e) => {
-            const next = e.target.value;
-            setUsername(next);
-            if (errors.username) {
+          rightAccessory={renderUsernameAccessory()}
+        >
+          <input
+            id="register-username"
+            name="username"
+            type="text"
+            autoComplete="username"
+            placeholder="e.g. ananya_24"
+            value={username}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(usernameErrorText)}
+            aria-describedby={
+              usernameErrorText
+                ? "register-username-error"
+                : "register-username-hint"
+            }
+            onChange={(e) => {
+              const next = e.target.value;
+              setUsername(next);
+              if (errors.username) {
+                setErrors((prev) => ({
+                  ...prev,
+                  username: validateUsername(next),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                username: validateUsername(next),
-              }));
+                username: validateUsername(username),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              username: validateUsername(username),
-            }))
-          }
-          className={`date2-input-base ${
-            usernameErrorText
-              ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
-              : availability.status === "available"
-                ? "border-[var(--ink)]"
-                : ""
-          }`}
-        />
+            className={`date2-input-base ${
+              usernameErrorText
+                ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
+                : availability.status === "available"
+                  ? "border-[var(--ink)]"
+                  : ""
+            }`}
+          />
 
-        {showNormalizedPreview && !usernameErrorText && (
-          <p className="pt-1 text-xs font-bold text-[var(--blue)]">
-            Normalized: @{normalized}
-          </p>
-        )}
-      </FormField>
+          {showNormalizedPreview && !usernameErrorText && (
+            <p className="pt-1 text-xs font-bold text-[var(--blue)]">
+              Normalized: @{normalized}
+            </p>
+          )}
+        </FormField>
 
-      <FormField
-        id="register-email"
-        label="Email"
-        required
-        error={errors.email}
-      >
-        <input
+        <FormField
           id="register-email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          placeholder="your.name@example.com"
-          value={email}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(errors.email)}
-          aria-describedby={errors.email ? "register-email-error" : undefined}
-          onChange={(e) => {
-            const next = e.target.value;
-            setEmail(next);
-            if (errors.email) {
+          label="Email"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.email}
+        >
+          <input
+            id="register-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "register-email-error" : undefined}
+            onChange={(e) => {
+              const next = e.target.value;
+              setEmail(next);
+              if (errors.email) {
+                setErrors((prev) => ({
+                  ...prev,
+                  email: validateEmail(next, "Email is required"),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                email: validateEmail(next, "Email is required"),
-              }));
+                email: validateEmail(email, "Email is required"),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              email: validateEmail(email, "Email is required"),
-            }))
-          }
-          className={`date2-input-base ${
-            errors.email
-              ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
-              : ""
-          }`}
-        />
-      </FormField>
+            className={`date2-input-base ${
+              errors.email
+                ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
+                : ""
+            }`}
+          />
+        </FormField>
+      </div>
 
-      <FormField
-        id="register-password"
-        label="Password"
-        required
-        error={errors.password}
-      >
-        <PasswordInput
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <FormField
           id="register-password"
-          name="password"
-          value={password}
-          autoComplete="new-password"
-          placeholder="Enter a strong password"
-          disabled={isSubmitting}
-          hasError={Boolean(errors.password)}
-          describedBy={errors.password ? "register-password-error" : undefined}
-          onChange={(next) => {
-            setPassword(next);
-            setErrors((prev) => ({
-              ...prev,
-              password: prev.password ? validateStrongPassword(next) : null,
-              confirmPassword: confirmPassword
-                ? validateConfirmPassword(next, confirmPassword)
-                : prev.confirmPassword,
-            }));
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              password: validateStrongPassword(password),
-            }))
-          }
-        />
-        <PasswordStrengthMeter password={password} />
-      </FormField>
-
-      <FormField
-        id="register-confirm-password"
-        label="Confirm Password"
-        required
-        error={errors.confirmPassword}
-      >
-        <PasswordInput
-          id="register-confirm-password"
-          name="confirmPassword"
-          value={confirmPassword}
-          autoComplete="new-password"
-          placeholder="Re-enter your password"
-          disabled={isSubmitting}
-          hasError={Boolean(errors.confirmPassword)}
-          describedBy={
-            errors.confirmPassword
-              ? "register-confirm-password-error"
-              : undefined
-          }
-          onChange={(next) => {
-            setConfirmPassword(next);
-            if (errors.confirmPassword || next.length > 0) {
+          label="Password"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.password}
+        >
+          <PasswordInput
+            id="register-password"
+            name="password"
+            value={password}
+            autoComplete="new-password"
+            placeholder="At least 8 characters"
+            disabled={isSubmitting}
+            hasError={Boolean(errors.password)}
+            describedBy={errors.password ? "register-password-error" : undefined}
+            onChange={(next) => {
+              setPassword(next);
               setErrors((prev) => ({
                 ...prev,
-                confirmPassword: validateConfirmPassword(password, next),
+                password: prev.password ? validateStrongPassword(next) : null,
+                confirmPassword: confirmPassword
+                  ? validateConfirmPassword(next, confirmPassword)
+                  : prev.confirmPassword,
               }));
+            }}
+            onBlur={() =>
+              setErrors((prev) => ({
+                ...prev,
+                password: validateStrongPassword(password),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              confirmPassword: validateConfirmPassword(
-                password,
-                confirmPassword
-              ),
-            }))
-          }
-        />
-      </FormField>
+          />
+        </FormField>
 
-      {/* Terms Acceptance Checkbox matching Flutter */}
-      <div className="space-y-1 pt-1">
-        <label className="flex cursor-pointer items-start gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--sage)] px-3.5 py-3 text-xs leading-relaxed text-[var(--ink)]">
+        <FormField
+          id="register-confirm-password"
+          label="Confirm password"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.confirmPassword}
+        >
+          <PasswordInput
+            id="register-confirm-password"
+            name="confirmPassword"
+            value={confirmPassword}
+            autoComplete="new-password"
+            placeholder="Re-enter your password"
+            disabled={isSubmitting}
+            hasError={Boolean(errors.confirmPassword)}
+            describedBy={
+              errors.confirmPassword
+                ? "register-confirm-password-error"
+                : undefined
+            }
+            onChange={(next) => {
+              setConfirmPassword(next);
+              if (errors.confirmPassword || next.length > 0) {
+                setErrors((prev) => ({
+                  ...prev,
+                  confirmPassword: validateConfirmPassword(password, next),
+                }));
+              }
+            }}
+            onBlur={() =>
+              setErrors((prev) => ({
+                ...prev,
+                confirmPassword: validateConfirmPassword(
+                  password,
+                  confirmPassword
+                ),
+              }))
+            }
+          />
+        </FormField>
+
+        {password.length > 0 && (
+          <div className="sm:col-span-2">
+            <PasswordStrengthMeter password={password} />
+          </div>
+        )}
+      </div>
+
+      {/* Terms Acceptance Checkbox matching Flutter & Mockup */}
+      <div className="space-y-1.5 pt-0.5">
+        <label className="flex cursor-pointer items-center gap-2.5 text-xs leading-relaxed text-[var(--d2-muted)]">
           <input
             type="checkbox"
             checked={acceptedTerms}
@@ -454,9 +472,25 @@ export function RegisterForm() {
                 setErrors((prev) => ({ ...prev, terms: null }));
               }
             }}
-            className="mt-0.5 h-4 w-4 rounded border-[var(--line)] accent-[var(--ink)] focus:ring-[var(--blue)]"
+            className="h-4 w-4 shrink-0 rounded border-[var(--d2-hairline)] accent-[var(--d2-ink)] focus:ring-[var(--d2-blue)]"
           />
-          <span>I accept the Terms of Service &amp; Affirming Guidelines.</span>
+          <span>
+            By signing up, you agree to our{" "}
+            <Link
+              href="/terms"
+              className="font-medium text-[var(--d2-ink)] underline underline-offset-2 hover:opacity-80"
+            >
+              Terms
+            </Link>{" "}
+            and{" "}
+            <Link
+              href="/privacy-policy"
+              className="font-medium text-[var(--d2-ink)] underline underline-offset-2 hover:opacity-80"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </span>
         </label>
         {errors.terms && (
           <p role="alert" className="text-xs font-bold text-[var(--danger)]">
@@ -468,9 +502,9 @@ export function RegisterForm() {
       <div className="pt-1">
         <SubmitButton
           isLoading={isSubmitting}
-          loadingText="Creating Account..."
+          loadingText="Creating account..."
         >
-          Create Account
+          Create account
         </SubmitButton>
       </div>
     </form>

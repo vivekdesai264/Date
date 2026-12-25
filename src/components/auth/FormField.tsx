@@ -9,6 +9,8 @@ interface FormFieldProps {
   hint?: string;
   rightAccessory?: React.ReactNode;
   required?: boolean;
+  labelVariant?: "eyebrow" | "sentence";
+  showRequiredMark?: boolean;
   children: React.ReactNode;
 }
 
@@ -19,17 +21,21 @@ export function FormField({
   hint,
   rightAccessory,
   required = false,
+  labelVariant = "eyebrow",
+  showRequiredMark = true,
   children,
 }: FormFieldProps) {
+  const labelClasses =
+    labelVariant === "sentence"
+      ? "block text-xs font-semibold text-[var(--ink)]"
+      : "block text-[11px] font-bold uppercase tracking-[0.11em] text-[var(--ink)]";
+
   return (
     <div className="space-y-1.5 font-helvetica">
       <div className="flex items-center justify-between gap-2">
-        <label
-          htmlFor={id}
-          className="block text-[11px] font-bold uppercase tracking-[0.11em] text-[var(--ink)]"
-        >
+        <label htmlFor={id} className={labelClasses}>
           {label}
-          {required && (
+          {required && showRequiredMark && (
             <span aria-hidden="true" className="ml-0.5 text-[var(--danger)]">
               *
             </span>

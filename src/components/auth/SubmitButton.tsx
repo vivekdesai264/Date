@@ -28,7 +28,7 @@ export function SubmitButton({
 
   const variantStyles =
     variant === "primary"
-      ? "bg-[var(--lime)] text-[var(--ink)] hover:bg-[var(--lime-hover)] disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
+      ? "bg-[var(--lime)] text-[var(--d2-ink-on-lime,var(--ink))] hover:bg-[var(--lime-hover)] disabled:bg-[var(--sage)] disabled:text-[var(--muted)]"
       : "border border-[var(--line)] bg-[var(--sage)] text-[var(--ink)] hover:bg-[var(--lime-soft)] disabled:opacity-60";
 
   return (

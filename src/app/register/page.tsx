@@ -1,32 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthBannerLayout } from "@/components/auth/AuthBannerLayout";
 import { RegisterForm } from "@/components/auth/RegisterForm";
 
 export const metadata: Metadata = {
-  title: "Create Your Account",
+  title: "Sign Up",
   description: "Begin your verified, affirming journey on Date².",
 };
 
 export default function RegisterPage() {
   return (
-    <AuthLayout
-      title="Create Your Account"
-      subtitle="Begin your verified, affirming journey on date²."
-      backHref="/welcome"
+    <AuthBannerLayout
+      eyebrow="WELCOME TO DATE²"
+      title="Sign up"
+      subtitle="A little about you to get started."
       footer={
         <p>
-          Already have an account?{" "}
+          Already a user?{" "}
           <Link
             href="/login"
-            className="font-bold text-[var(--blue)] transition-colors hover:underline"
+            className="font-medium text-[var(--d2-ink)] underline underline-offset-4 transition-opacity hover:opacity-80"
           >
-            Log In
+            Log in
           </Link>
         </p>
       }
     >
       <RegisterForm />
-    </AuthLayout>
+    </AuthBannerLayout>
   );
 }

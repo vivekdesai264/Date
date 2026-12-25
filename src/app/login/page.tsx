@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AuthLayout } from "@/components/auth/AuthLayout";
+import { AuthBannerLayout } from "@/components/auth/AuthBannerLayout";
 import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
@@ -23,16 +23,16 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   const prefilledEmail = typeof params.email === "string" ? params.email : "";
 
   return (
-    <AuthLayout
+    <AuthBannerLayout
+      eyebrow="WELCOME TO DATE²"
       title="Log in"
       subtitle="Good to see you again."
-      backHref="/welcome"
       footer={
         <p>
           New to date²?{" "}
           <Link
             href="/register"
-            className="font-bold text-[var(--blue)] transition-colors hover:underline"
+            className="font-medium text-[var(--d2-ink)] underline underline-offset-4 transition-opacity hover:opacity-80"
           >
             Sign up
           </Link>
@@ -44,6 +44,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         postSignupNotice={postSignupNotice}
         prefilledIdentifier={prefilledEmail}
       />
-    </AuthLayout>
+    </AuthBannerLayout>
   );
 }

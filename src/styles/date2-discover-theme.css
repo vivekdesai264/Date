@@ -368,3 +368,19 @@ html.dark [data-date2-theme="discover"] {
     transition-duration: 0ms;
   }
 }
+
+/* Auth Banner Card-Surface Inputs (Login & Sign up) */
+[data-date2-theme="discover"].d2-auth-banner .date2-input-base {
+  background-color: var(--d2-card);
+  border: 1px solid var(--d2-hairline);
+}
+
+[data-date2-theme="discover"].d2-auth-banner .date2-input-base:focus {
+  background-color: var(--d2-card);
+  border-color: var(--d2-ink);
+}
+
+[data-date2-theme="discover"].d2-auth-banner .date2-input-base[aria-invalid="true"] {
+  border-color: var(--d2-danger);
+  background-color: var(--d2-danger-soft);
+}

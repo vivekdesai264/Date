@@ -160,88 +160,95 @@ export function LoginForm({
         />
       )}
 
-      <FormField
-        id="login-identifier"
-        label="Email"
-        required
-        error={errors.identifier}
-      >
-        <input
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        <FormField
           id="login-identifier"
-          name="identifier"
-          type="text"
-          autoComplete="email"
-          placeholder="you@example.com"
-          value={identifier}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(errors.identifier)}
-          aria-describedby={
-            errors.identifier ? "login-identifier-error" : undefined
-          }
-          onChange={(e) => {
-            const next = e.target.value;
-            setIdentifier(next);
-            if (errors.identifier) {
+          label="Email"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.identifier}
+        >
+          <input
+            id="login-identifier"
+            name="identifier"
+            type="text"
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={identifier}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.identifier)}
+            aria-describedby={
+              errors.identifier ? "login-identifier-error" : undefined
+            }
+            onChange={(e) => {
+              const next = e.target.value;
+              setIdentifier(next);
+              if (errors.identifier) {
+                setErrors((prev) => ({
+                  ...prev,
+                  identifier: validateLoginIdentifier(next),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                identifier: validateLoginIdentifier(next),
-              }));
+                identifier: validateLoginIdentifier(identifier),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              identifier: validateLoginIdentifier(identifier),
-            }))
-          }
-          className={`date2-input-base ${
-            errors.identifier
-              ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
-              : ""
-          }`}
-        />
-      </FormField>
+            className={`date2-input-base ${
+              errors.identifier
+                ? "border-[var(--danger)] focus:border-[var(--danger)] focus:ring-[var(--danger)]"
+                : ""
+            }`}
+          />
+        </FormField>
 
-      <FormField
-        id="login-password"
-        label="Password"
-        required
-        error={errors.password}
-        rightAccessory={
-          <Link
-            href="/forgot-password"
-            className="text-xs font-bold text-[var(--blue)] transition-colors hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue)]"
-          >
-            Forgot password?
-          </Link>
-        }
-      >
-        <PasswordInput
+        <FormField
           id="login-password"
-          name="password"
-          value={password}
-          autoComplete="current-password"
-          placeholder="Enter your password"
-          disabled={isSubmitting}
-          hasError={Boolean(errors.password)}
-          describedBy={errors.password ? "login-password-error" : undefined}
-          onChange={(next) => {
-            setPassword(next);
-            if (errors.password) {
+          label="Password"
+          required
+          labelVariant="sentence"
+          showRequiredMark={false}
+          error={errors.password}
+        >
+          <PasswordInput
+            id="login-password"
+            name="password"
+            value={password}
+            autoComplete="current-password"
+            placeholder="Enter your password"
+            disabled={isSubmitting}
+            hasError={Boolean(errors.password)}
+            describedBy={errors.password ? "login-password-error" : undefined}
+            onChange={(next) => {
+              setPassword(next);
+              if (errors.password) {
+                setErrors((prev) => ({
+                  ...prev,
+                  password: validateLoginPassword(next),
+                }));
+              }
+            }}
+            onBlur={() =>
               setErrors((prev) => ({
                 ...prev,
-                password: validateLoginPassword(next),
-              }));
+                password: validateLoginPassword(password),
+              }))
             }
-          }}
-          onBlur={() =>
-            setErrors((prev) => ({
-              ...prev,
-              password: validateLoginPassword(password),
-            }))
-          }
-        />
-      </FormField>
+          />
+        </FormField>
+      </div>
+
+      <div className="-mt-2 flex justify-end">
+        <Link
+          href="/forgot-password"
+          className="text-xs font-medium text-[var(--d2-muted)] underline underline-offset-4 transition-colors hover:text-[var(--d2-ink)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--d2-blue)]"
+        >
+          Forgot password?
+        </Link>
+      </div>
 
       <SubmitButton isLoading={isSubmitting} loadingText="Authenticating...">
         Log in
